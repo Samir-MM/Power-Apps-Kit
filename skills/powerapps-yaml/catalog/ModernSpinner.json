@@ -1,0 +1,234 @@
+{
+ "control": "ModernSpinner",
+ "yaml": "ModernSpinner@1.1.0",
+ "variants": [],
+ "family": "modern",
+ "status": "verified",
+ "insert": "Insert > Display > Spinner",
+ "verified_at": "2026-12-14",
+ "parent_context": [
+  "grid_layout_child",
+  "vertical_horizontal_autolayout_child"
+ ],
+ "output_properties": [
+  "AccessibleLabel",
+  "Appearance",
+  "BasePaletteColor",
+  "Color",
+  "ContentLanguage",
+  "DisplayMode",
+  "Font",
+  "FontWeight",
+  "Height",
+  "Italic",
+  "Label",
+  "LabelPosition",
+  "LineHeight",
+  "PaddingBottom",
+  "PaddingLeft",
+  "PaddingRight",
+  "PaddingTop",
+  "Size",
+  "SpinnerColor",
+  "Strikethrough",
+  "Tooltip",
+  "TrackColor",
+  "Underline",
+  "Visible",
+  "Width",
+  "X",
+  "Y"
+ ],
+ "visual": "SpinnerColor and TrackColor set the ring; Label renders beside it in Color.",
+ "notes": [],
+ "example": null,
+ "properties": {
+  "AccessibleLabel": {
+   "type": "Text",
+   "verified": true
+  },
+  "Appearance": {
+   "type": "enum:SpinnerAppearance",
+   "enum": "SpinnerAppearance",
+   "values": [
+    "Inverted",
+    "Primary"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Inverted",
+    "Primary"
+   ]
+  },
+  "BasePaletteColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "Color": {
+   "type": "Color",
+   "verified": true
+  },
+  "ContentLanguage": {
+   "type": "Text",
+   "verified": true
+  },
+  "DisplayMode": {
+   "type": "enum:DisplayMode",
+   "enum": "DisplayMode",
+   "values": [
+    "Disabled",
+    "Edit",
+    "View"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Disabled",
+    "Edit",
+    "View"
+   ]
+  },
+  "Font": {
+   "type": "enum:Font",
+   "enum": "Font",
+   "values": [
+    "Arial",
+    "Courier New",
+    "Dancing Script",
+    "Georgia",
+    "Great Vibes",
+    "Lato",
+    "Lato Black",
+    "Lato Hairline",
+    "Lato Light",
+    "Open Sans",
+    "Open Sans Condensed",
+    "Patrick Hand",
+    "Segoe UI",
+    "Verdana"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Arial",
+    "Courier New",
+    "Dancing Script",
+    "Georgia",
+    "Great Vibes",
+    "Lato",
+    "Lato Black",
+    "Lato Hairline",
+    "Lato Light",
+    "Open Sans",
+    "Open Sans Condensed",
+    "Patrick Hand",
+    "Segoe UI",
+    "Verdana"
+   ]
+  },
+  "FontWeight": {
+   "type": "enum:FontWeight",
+   "enum": "FontWeight",
+   "values": [
+    "Bold",
+    "Lighter",
+    "Normal",
+    "Semibold"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Bold",
+    "Lighter",
+    "Normal",
+    "Semibold"
+   ]
+  },
+  "Height": {
+   "type": "Number",
+   "verified": true
+  },
+  "Italic": {
+   "type": "Boolean",
+   "verified": true
+  },
+  "Label": {
+   "type": "Text",
+   "verified": true
+  },
+  "LabelPosition": {
+   "type": "enum:SpinnerLabelPosition",
+   "enum": "SpinnerLabelPosition",
+   "values": [
+    "Above",
+    "After",
+    "Before",
+    "Below"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Above",
+    "After",
+    "Before",
+    "Below"
+   ]
+  },
+  "LineHeight": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingBottom": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingLeft": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingRight": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingTop": {
+   "type": "Number",
+   "verified": true
+  },
+  "Size": {
+   "type": "Number",
+   "verified": true
+  },
+  "SpinnerColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "Strikethrough": {
+   "type": "Boolean",
+   "verified": true
+  },
+  "Tooltip": {
+   "type": "Text",
+   "verified": true
+  },
+  "TrackColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "Underline": {
+   "type": "Boolean",
+   "verified": true
+  },
+  "Visible": {
+   "type": "Boolean",
+   "verified": true
+  },
+  "Width": {
+   "type": "Number",
+   "verified": true
+  },
+  "X": {
+   "type": "Number",
+   "verified": true
+  },
+  "Y": {
+   "type": "Number",
+   "verified": true
+  }
+ }
+}

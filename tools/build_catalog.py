@@ -41,12 +41,21 @@ def collect_examples(ok_batches):
     return used
 
 
-def collect_probes():
-    """Return {control_type: {mode: (sent_props, back_props or None)}}."""
+def collect_probes(ok_batches):
+    """Return {control_type: {mode: (sent_props, back_props or None)}}.
+
+    A batch listed in ok_batches pasted with zero errors; without a copy-back
+    file its controls count as pasted but give no default information."""
     result = {}
     for sent_file in sorted(EVIDENCE.glob("*.sent.yaml")):
+        batch = sent_file.name.split(".")[0]
         back_file = sent_file.with_name(sent_file.name.replace(".sent.", ".back."))
-        back = {n: (b.get("Properties") or {}) for n, b in nodes(load(back_file))} if back_file.exists() else {}
+        if back_file.exists():
+            back = {n: (b.get("Properties") or {}) for n, b in nodes(load(back_file))}
+        elif batch in ok_batches:
+            back = {n: dict(node.get("Properties") or {}) for n, node in nodes(load(sent_file))}
+        else:
+            back = {}
         for name, node in nodes(load(sent_file)):
             m = PROBE_NAME.match(name)
             if not m:
@@ -59,8 +68,11 @@ def collect_probes():
 def main():
     vendor = load(VENDOR)
     enums, vcontrols = vendor["enums"], vendor["controls"]
+    overrides = load(EVIDENCE / "type-overrides.yaml")["controls"]
+    for ctype, props in overrides.items():
+        vcontrols[ctype]["input_properties"].update(props)
     manifest = load(EVIDENCE / "manifest.yaml")
-    probes = collect_probes()
+    probes = collect_probes(manifest.get("ok_batches", []))
     examples = collect_examples(manifest.get("ok_batches", []))
     OUT.mkdir(parents=True, exist_ok=True)
     index = []
@@ -71,6 +83,11 @@ def main():
         props = {}
         for prop, ptype in sorted({**vprops, **(facts.get("extra_properties") or {})}.items()):
             entry = {"type": ptype.replace("@enum:", "enum:")}
+            if ptype.startswith("@text:"):
+                entry = {"type": "Text", "values": ptype[len("@text:"):].split("|")}
+            elif ptype.startswith("@column:"):
+                entry = {"type": "ColumnName", "default": '="%s"' % ptype[len("@column:"):],
+                         "verified": True, "verified_by": "insert"}
             if ptype.startswith("@enum:"):
                 key = ptype[len("@enum:"):]
                 entry["enum"] = key.split(".")[-1]
@@ -78,7 +95,7 @@ def main():
             pasted = [m for m, (sent, back) in runs.items() if prop in sent and back is not None]
             if pasted or prop in examples.get(ctype, ()):
                 entry["verified"] = prop not in errors
-            if "values" in entry:
+            if "enum" in entry:
                 tested = {sent[prop].split(".", 1)[1].strip("'") for sent, back in runs.values()
                           if back is not None and prop in sent}
                 entry["values_verified"] = [v for v in entry["values"] if str(v) in tested]

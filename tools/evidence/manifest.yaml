@@ -1,7 +1,7 @@
 # Per-control facts observed in Power Apps Studio. build_catalog.py merges these
 # with the probe evidence and the vendored appforge property list.
 # Batches of hand-written controls that pasted with zero formula errors.
-ok_batches: [d1]
+ok_batches: [d1, d2, b1E, b2E]
 controls:
   ModernText:
     yaml: ModernText@1.0.2
@@ -115,3 +115,164 @@ controls:
     insert: Insert > Input > Rating
     verified_at: 2026-12-14
     visual: Stars render in Color.
+  ModernTabList:
+    yaml: ModernTabList@1.0.2
+    insert: Insert > Navigation > Tab list
+    verified_at: 2026-12-14
+    visual: No Fill or border. Color sets the tab text; BasePaletteColor sets the selected-tab underline.
+    notes:
+      - Without Items it shows the localized sample tabs (Artículo 1, Artículo 2).
+    example: |-
+      - tabSections:
+          Control: ModernTabList@1.0.2
+          Properties:
+            Default: |-
+              ={Value: "Details"}
+            Items: =["Overview", "Details", "History"]
+  Toolbar:
+    yaml: Toolbar@2.0.5
+    family: modern
+    insert: Insert > Navigation > Toolbar
+    verified_at: 2026-12-14
+    visual: No Fill or border. BasePaletteColor colors the Primary item; FontColor colors the other items.
+    notes:
+      - Alignment, Layout and Padding are Text, not enums. Values seen in Studio - Alignment "Horizontal", Layout "Icon before", Padding "Medium".
+      - Item* properties hold the NAME of a column in Items (for example ItemDisplayName = "ItemDisplayName"). A name that is not a column is a formula error.
+      - The inserted Items table uses the columns ItemKey, ItemDisplayName, ItemIconName, ItemAppearance, ItemIconStyle, ItemTooltip and ItemDisabled.
+      - With your own column names, also set OnSelect. The inserted OnSelect reads the ItemKey column and becomes a formula error.
+      - DefaultSelectedItems pastes as =Table({ItemKey:"edit"}) but has no visible effect on the default items.
+    example: |-
+      - tbrActions:
+          Control: Toolbar@2.0.5
+          Properties:
+            ItemAppearance: ="Look"
+            ItemDisplayName: ="Label"
+            ItemIconName: ="Icon"
+            ItemKey: ="Key"
+            Items: |-
+              =Table({Key: "save", Label: "Save", Icon: "Save", Look: "Primary"}, {Key: "drop", Label: "Delete", Icon: "Delete", Look: "Subtle"})
+            OnSelect: =Notify("toolbar")
+  ModernInformationButton:
+    yaml: ModernInformationButton@1.0.3
+    insert: Insert > Display > Information button
+    verified_at: 2026-12-14
+    visual: IconColor sets the info glyph. There is no Fill.
+  ModernIcon:
+    yaml: ModernIcon@1.1.3
+    insert: Insert > Media > Icon
+    verified_at: 2026-12-14
+    visual: Fill, BorderColor, BorderStyle and BorderThickness render as set; IconColor sets the glyph.
+  ModernAvatar:
+    yaml: ModernAvatar@1.1.2
+    insert: Insert > Display > Avatar
+    verified_at: 2026-12-14
+    visual: Fill and border render as set. Without Image it shows the signed-in user's photo.
+    notes:
+      - Image takes an image value. An inline SVG works only through EncodeUrl - ="data:image/svg+xml;utf8," & EncodeUrl("<svg ...>"). Without EncodeUrl the image fails silently and the initials show.
+  ModernAvatarGroup:
+    yaml: ModernAvatarGroup@1.3.1
+    insert: Insert > Display > Avatar group
+    verified_at: 2026-12-14
+    visual: Border renders as set. There is no Fill. Without Items it shows five sample people.
+    notes:
+      - Items columns are name, image, color and presence; ItemName, ItemImage, ItemColor and ItemPresence read them (ItemName = ThisItem.name).
+    example: |-
+      - avgTeam:
+          Control: ModernAvatarGroup@1.3.1
+          Properties:
+            Items: |-
+              =Table({name: "Ana Lopez", image: "", color: "red", presence: "available"}, {name: "Luis Perez", image: "", color: "blue", presence: "busy"})
+  ModernPersona:
+    yaml: ModernPersona@1.2.2
+    insert: Insert > Display > Persona
+    verified_at: 2026-12-14
+    visual: Border renders as set; NameColor colors the name. There is no Fill. Without data it shows the signed-in user.
+  ModernBadge:
+    yaml: ModernBadge@1.0.0
+    insert: Insert > Display > Badge
+    verified_at: 2026-12-14
+    visual: Fill, border and Color render as set.
+  ModernProgressBar:
+    yaml: ModernProgressBar@1.0.0
+    insert: Insert > Display > Progress bar
+    verified_at: 2026-12-14
+    visual: FillColor sets the progress part and TrackColor the rest. No Fill or border.
+  ModernSpinner:
+    yaml: ModernSpinner@1.1.0
+    insert: Insert > Display > Spinner
+    verified_at: 2026-12-14
+    visual: SpinnerColor and TrackColor set the ring; Label renders beside it in Color.
+  ModernLink:
+    yaml: ModernLink@1.0.1
+    insert: Insert > Display > Link
+    verified_at: 2026-12-14
+    visual: Fill, border and Color render as set.
+  Timer:
+    yaml: Timer@2.1.1
+    family: classic
+    insert: Insert > Input > Timer
+    verified_at: 2026-12-14
+    visual: Fill, border, Color and Text render as set (classic styling with Hover/Pressed/Disabled variants).
+  HtmlViewer:
+    yaml: HtmlViewer@2.1.0
+    family: classic
+    insert: Insert > Display > HTML text
+    verified_at: 2026-12-14
+    visual: Fill, border and Color render as set; HtmlText overrides Color for marked-up spans.
+  ModernAttachments:
+    yaml: ModernAttachments@1.5.0
+    insert: Insert > Input > Attachments
+    verified_at: 2026-12-14
+    visual: Fill and border render as set.
+  PenInput:
+    notes:
+      - AcceptedFileTypes takes a list of extensions, =[".pdf", ".png"]. Items needs a table of attachments from a data source and is not verified.
+  PenInput:
+    yaml: PenInput@2.3.0
+    family: classic
+    insert: Insert > Input > Pen input
+    verified_at: 2026-12-14
+    visual: Fill and border render as set.
+  ListBox:
+    yaml: ListBox@2.2.0
+    family: classic
+    insert: Insert > Input > List box
+    verified_at: 2026-12-14
+    visual: Fill, border, Color and SelectionFill render as set.
+    notes:
+      - Studio inserts it with a child property map Items.Value = Value; the sample list is 1, 2, 3.
+    example: |-
+      - lstOptions:
+          Control: ListBox@2.2.0
+          Properties:
+            Items: =["Alpha", "Beta", "Gamma"]
+  RichTextEditor:
+    yaml: RichTextEditor@2.7.1
+    family: classic
+    insert: Insert > Input > Rich text editor
+    verified_at: 2026-12-14
+    visual: BorderColor renders; the editor keeps its own white background and toolbar.
+  ModernCard:
+    yaml: ModernCard@1.3.0
+    status: preview
+    insert: Insert > Display > Card
+    verified_at: 2026-12-14
+    visual: Fill, TitleColor and SubtitleColor render as set. Without data it shows a sample image, Title and Subtitle.
+    notes:
+      - Image and HeaderImage take an image value; inline SVG needs EncodeUrl.
+  Header:
+    yaml: Header@0.0.44
+    status: preview
+    insert: Insert > Layout > Header
+    verified_at: 2026-12-14
+    visual: Fill, border and FontColor render as set. Shows the screen name as title and the signed-in user's photo.
+    notes:
+      - Style is Text, not an enum.
+      - Logo and UserImage take a RECORD with a Value field - ={Value: <image>}. A record with any other field name pastes with no error and shows nothing.
+    example: |-
+      - hdrMain:
+          Control: Header@0.0.44
+          Properties:
+            Logo: |-
+              ={Value: "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='#2e7d32'/></svg>")}
+            Title: ="Orders"

@@ -24,8 +24,15 @@ SKIP_TYPES = {"Table", "Record", "Image", "Media", "Polymorphic", "OptionSetValu
 SKIP_PROPS = {"X", "Y", "Width", "Height"}
 
 
+OVERRIDES = Path(__file__).resolve().parent / "evidence/type-overrides.yaml"
+
+
 def load_catalog():
-    return yaml.safe_load(CATALOG.read_text())
+    cat = yaml.safe_load(CATALOG.read_text())
+    if OVERRIDES.exists():
+        for ctype, props in (yaml.safe_load(OVERRIDES.read_text())["controls"] or {}).items():
+            cat["controls"][ctype]["input_properties"].update(props)
+    return cat
 
 
 def fx_enum(name):
@@ -69,6 +76,11 @@ def probe_value(prop, ptype, mode, enums):
         return "=true" if a else "=false"
     if ptype == "Color":
         return "=RGBA(255, 0, 0, 1)" if a else "=RGBA(0, 128, 0, 1)"
+    if ptype.startswith("@text:"):
+        values = ptype[len("@text:"):].split("|")
+        return '="%s"' % (values[0] if a else values[-1])
+    if ptype.startswith("@column:"):
+        return None
     if ptype == "Event":
         return '=Notify("probe")'
     if ptype.startswith("@enum:"):

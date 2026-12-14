@@ -1,0 +1,183 @@
+{
+ "control": "ModernIcon",
+ "yaml": "ModernIcon@1.1.3",
+ "variants": [],
+ "family": "modern",
+ "status": "verified",
+ "insert": "Insert > Media > Icon",
+ "verified_at": "2026-12-14",
+ "parent_context": [
+  "grid_layout_child",
+  "vertical_horizontal_autolayout_child"
+ ],
+ "output_properties": [
+  "AccessibleLabel",
+  "BasePaletteColor",
+  "BorderColor",
+  "BorderStyle",
+  "BorderThickness",
+  "ContentLanguage",
+  "DisplayMode",
+  "Fill",
+  "Height",
+  "PaddingBottom",
+  "PaddingLeft",
+  "PaddingRight",
+  "PaddingTop",
+  "RadiusBottomLeft",
+  "RadiusBottomRight",
+  "RadiusTopLeft",
+  "RadiusTopRight",
+  "Tooltip",
+  "Visible",
+  "Width",
+  "X",
+  "Y"
+ ],
+ "visual": "Fill, BorderColor, BorderStyle and BorderThickness render as set; IconColor sets the glyph.",
+ "notes": [],
+ "example": null,
+ "properties": {
+  "AccessibleLabel": {
+   "type": "Text",
+   "verified": true
+  },
+  "BasePaletteColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "BorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "BorderStyle": {
+   "type": "enum:BorderStyle",
+   "enum": "BorderStyle",
+   "values": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ]
+  },
+  "BorderThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "ContentLanguage": {
+   "type": "Text",
+   "verified": true
+  },
+  "DisplayMode": {
+   "type": "enum:DisplayMode",
+   "enum": "DisplayMode",
+   "values": [
+    "Disabled",
+    "Edit",
+    "View"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Disabled",
+    "Edit",
+    "View"
+   ]
+  },
+  "Fill": {
+   "type": "Color",
+   "verified": true
+  },
+  "Height": {
+   "type": "Number",
+   "verified": true
+  },
+  "Icon": {
+   "type": "Text",
+   "verified": true
+  },
+  "IconColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "IconStyle": {
+   "type": "enum:IconStyle",
+   "enum": "IconStyle",
+   "values": [
+    "Filled",
+    "Outline"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Filled",
+    "Outline"
+   ]
+  },
+  "OnSelect": {
+   "type": "Event",
+   "verified": true
+  },
+  "PaddingBottom": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingLeft": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingRight": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingTop": {
+   "type": "Number",
+   "verified": true
+  },
+  "RadiusBottomLeft": {
+   "type": "Number",
+   "verified": true
+  },
+  "RadiusBottomRight": {
+   "type": "Number",
+   "verified": true
+  },
+  "RadiusTopLeft": {
+   "type": "Number",
+   "verified": true
+  },
+  "RadiusTopRight": {
+   "type": "Number",
+   "verified": true
+  },
+  "Rotation": {
+   "type": "Number",
+   "verified": true
+  },
+  "Tooltip": {
+   "type": "Text",
+   "verified": true
+  },
+  "Visible": {
+   "type": "Boolean",
+   "verified": true
+  },
+  "Width": {
+   "type": "Number",
+   "verified": true
+  },
+  "X": {
+   "type": "Number",
+   "verified": true
+  },
+  "Y": {
+   "type": "Number",
+   "verified": true
+  }
+ }
+}

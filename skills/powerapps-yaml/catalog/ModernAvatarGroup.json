@@ -1,0 +1,326 @@
+{
+ "control": "ModernAvatarGroup",
+ "yaml": "ModernAvatarGroup@1.3.1",
+ "variants": [],
+ "family": "modern",
+ "status": "verified",
+ "insert": "Insert > Display > Avatar group",
+ "verified_at": "2026-12-14",
+ "parent_context": [
+  "grid_layout_child",
+  "vertical_horizontal_autolayout_child"
+ ],
+ "output_properties": [
+  "AccessibleLabel",
+  "BasePaletteColor",
+  "BorderColor",
+  "BorderStyle",
+  "BorderThickness",
+  "ContentLanguage",
+  "DisplayMode",
+  "Height",
+  "PaddingBottom",
+  "PaddingLeft",
+  "PaddingRight",
+  "PaddingTop",
+  "RadiusBottomLeft",
+  "RadiusBottomRight",
+  "RadiusTopLeft",
+  "RadiusTopRight",
+  "Selected",
+  "Tooltip",
+  "Visible",
+  "Width",
+  "X",
+  "Y"
+ ],
+ "visual": "Border renders as set. There is no Fill. Without Items it shows five sample people.",
+ "notes": [
+  "Items columns are name, image, color and presence; ItemName, ItemImage, ItemColor and ItemPresence read them (ItemName = ThisItem.name)."
+ ],
+ "example": "- avgTeam:\n    Control: ModernAvatarGroup@1.3.1\n    Properties:\n      Items: |-\n        =Table({name: \"Ana Lopez\", image: \"\", color: \"red\", presence: \"available\"}, {name: \"Luis Perez\", image: \"\", color: \"blue\", presence: \"busy\"})",
+ "properties": {
+  "AccessibleLabel": {
+   "type": "Text",
+   "verified": true
+  },
+  "Appearance": {
+   "type": "enum:AvatarColor",
+   "enum": "AvatarColor",
+   "values": [
+    "Anchor",
+    "Beige",
+    "Blue",
+    "Brand",
+    "Brass",
+    "Brown",
+    "Cornflower",
+    "Cranberry",
+    "DarkGreen",
+    "DarkRed",
+    "Forest",
+    "Gold",
+    "Grape",
+    "Lavender",
+    "LightTeal",
+    "Lilac",
+    "Magenta",
+    "Marigold",
+    "Mink",
+    "Navy",
+    "Peach",
+    "Pink",
+    "Platinum",
+    "Plum",
+    "Pumpkin",
+    "Purple",
+    "Red",
+    "RoyalBlue",
+    "Seafoam",
+    "Steel",
+    "Teal"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Anchor",
+    "Beige",
+    "Blue",
+    "Brand",
+    "Brass",
+    "Brown",
+    "Cornflower",
+    "Cranberry",
+    "DarkGreen",
+    "DarkRed",
+    "Forest",
+    "Gold",
+    "Grape",
+    "Lavender",
+    "LightTeal",
+    "Lilac",
+    "Magenta",
+    "Marigold",
+    "Mink",
+    "Navy",
+    "Peach",
+    "Pink",
+    "Platinum",
+    "Plum",
+    "Pumpkin",
+    "Purple",
+    "Red",
+    "RoyalBlue",
+    "Seafoam",
+    "Steel",
+    "Teal"
+   ]
+  },
+  "AvatarSize": {
+   "type": "Number",
+   "verified": true
+  },
+  "BasePaletteColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "BorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "BorderStyle": {
+   "type": "enum:BorderStyle",
+   "enum": "BorderStyle",
+   "values": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ]
+  },
+  "BorderThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "ContentLanguage": {
+   "type": "Text",
+   "verified": true
+  },
+  "Default": {
+   "type": "Record",
+   "verified": true
+  },
+  "DisplayMode": {
+   "type": "enum:DisplayMode",
+   "enum": "DisplayMode",
+   "values": [
+    "Disabled",
+    "Edit",
+    "View"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Disabled",
+    "Edit",
+    "View"
+   ]
+  },
+  "Gap": {
+   "type": "Number",
+   "verified": true
+  },
+  "Height": {
+   "type": "Number",
+   "verified": true
+  },
+  "ItemColor": {
+   "type": "Text",
+   "verified": true
+  },
+  "ItemImage": {
+   "type": "Text",
+   "verified": true
+  },
+  "ItemInitials": {
+   "type": "Text",
+   "verified": true
+  },
+  "ItemName": {
+   "type": "Text",
+   "verified": true
+  },
+  "ItemPresence": {
+   "type": "Text",
+   "verified": true
+  },
+  "ItemTooltip": {
+   "type": "Text",
+   "verified": true
+  },
+  "Items": {
+   "type": "Table",
+   "verified": true
+  },
+  "Layout": {
+   "type": "enum:AvatarGroupLayout",
+   "enum": "AvatarGroupLayout",
+   "values": [
+    "Spread",
+    "Stack"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Spread",
+    "Stack"
+   ]
+  },
+  "MaxInlineItems": {
+   "type": "Number",
+   "verified": true
+  },
+  "OnChange": {
+   "type": "Event",
+   "verified": true
+  },
+  "OnSelect": {
+   "type": "Event",
+   "verified": true
+  },
+  "OverflowButtonLabel": {
+   "type": "Text",
+   "verified": true
+  },
+  "OverflowIndicator": {
+   "type": "enum:AvatarGroupOverflowIndicator",
+   "enum": "AvatarGroupOverflowIndicator",
+   "values": [
+    "Auto",
+    "Count",
+    "Icon"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Auto",
+    "Count",
+    "Icon"
+   ]
+  },
+  "PaddingBottom": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingLeft": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingRight": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingTop": {
+   "type": "Number",
+   "verified": true
+  },
+  "RadiusBottomLeft": {
+   "type": "Number",
+   "verified": true
+  },
+  "RadiusBottomRight": {
+   "type": "Number",
+   "verified": true
+  },
+  "RadiusTopLeft": {
+   "type": "Number",
+   "verified": true
+  },
+  "RadiusTopRight": {
+   "type": "Number",
+   "verified": true
+  },
+  "Shape": {
+   "type": "enum:AvatarShape",
+   "enum": "AvatarShape",
+   "values": [
+    "Circular",
+    "Rounded",
+    "Square"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Circular",
+    "Rounded",
+    "Square"
+   ]
+  },
+  "ShowPresence": {
+   "type": "Boolean",
+   "verified": true
+  },
+  "Tooltip": {
+   "type": "Text",
+   "verified": true
+  },
+  "Visible": {
+   "type": "Boolean",
+   "verified": true
+  },
+  "Width": {
+   "type": "Number",
+   "verified": true
+  },
+  "X": {
+   "type": "Number",
+   "verified": true
+  },
+  "Y": {
+   "type": "Number",
+   "verified": true
+  }
+ }
+}

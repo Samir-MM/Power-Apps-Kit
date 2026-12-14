@@ -1,0 +1,252 @@
+{
+ "control": "Toolbar",
+ "yaml": "Toolbar@2.0.5",
+ "variants": [],
+ "family": "modern",
+ "status": "verified",
+ "insert": "Insert > Navigation > Toolbar",
+ "verified_at": "2026-12-14",
+ "parent_context": [
+  "grid_layout_child",
+  "vertical_horizontal_autolayout_child"
+ ],
+ "output_properties": [
+  "ContentLanguage",
+  "DisplayMode",
+  "Height",
+  "ItemAppearance",
+  "ItemDisabled",
+  "ItemDisplayName",
+  "ItemIconName",
+  "ItemIconStyle",
+  "ItemKey",
+  "ItemTooltip",
+  "ItemVisible",
+  "Selected",
+  "SelectedItems",
+  "Visible",
+  "Width",
+  "X",
+  "Y"
+ ],
+ "visual": "No Fill or border. BasePaletteColor colors the Primary item; FontColor colors the other items.",
+ "notes": [
+  "Alignment, Layout and Padding are Text, not enums. Values seen in Studio - Alignment \"Horizontal\", Layout \"Icon before\", Padding \"Medium\".",
+  "Item* properties hold the NAME of a column in Items (for example ItemDisplayName = \"ItemDisplayName\"). A name that is not a column is a formula error.",
+  "The inserted Items table uses the columns ItemKey, ItemDisplayName, ItemIconName, ItemAppearance, ItemIconStyle, ItemTooltip and ItemDisabled.",
+  "With your own column names, also set OnSelect. The inserted OnSelect reads the ItemKey column and becomes a formula error.",
+  "DefaultSelectedItems pastes as =Table({ItemKey:\"edit\"}) but has no visible effect on the default items."
+ ],
+ "example": "- tbrActions:\n    Control: Toolbar@2.0.5\n    Properties:\n      ItemAppearance: =\"Look\"\n      ItemDisplayName: =\"Label\"\n      ItemIconName: =\"Icon\"\n      ItemKey: =\"Key\"\n      Items: |-\n        =Table({Key: \"save\", Label: \"Save\", Icon: \"Save\", Look: \"Primary\"}, {Key: \"drop\", Label: \"Delete\", Icon: \"Delete\", Look: \"Subtle\"})\n      OnSelect: =Notify(\"toolbar\")",
+ "properties": {
+  "AccessibleLabel": {
+   "type": "Text",
+   "verified": true
+  },
+  "Alignment": {
+   "type": "Text",
+   "values": [
+    "Horizontal",
+    "Vertical"
+   ],
+   "verified": true
+  },
+  "BasePaletteColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "ContentLanguage": {
+   "type": "Text",
+   "verified": true
+  },
+  "DefaultSelectedItems": {
+   "type": "Table",
+   "verified": true
+  },
+  "DisplayMode": {
+   "type": "enum:DisplayMode",
+   "enum": "DisplayMode",
+   "values": [
+    "Disabled",
+    "Edit",
+    "View"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Disabled",
+    "Edit",
+    "View"
+   ]
+  },
+  "Font": {
+   "type": "enum:Font",
+   "enum": "Font",
+   "values": [
+    "Arial",
+    "Courier New",
+    "Dancing Script",
+    "Georgia",
+    "Great Vibes",
+    "Lato",
+    "Lato Black",
+    "Lato Hairline",
+    "Lato Light",
+    "Open Sans",
+    "Open Sans Condensed",
+    "Patrick Hand",
+    "Segoe UI",
+    "Verdana"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Arial",
+    "Courier New",
+    "Dancing Script",
+    "Georgia",
+    "Great Vibes",
+    "Lato",
+    "Lato Black",
+    "Lato Hairline",
+    "Lato Light",
+    "Open Sans",
+    "Open Sans Condensed",
+    "Patrick Hand",
+    "Segoe UI",
+    "Verdana"
+   ]
+  },
+  "FontColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "FontItalic": {
+   "type": "Boolean",
+   "verified": true
+  },
+  "FontSize": {
+   "type": "Number",
+   "verified": true
+  },
+  "FontStrikethrough": {
+   "type": "Boolean",
+   "verified": true
+  },
+  "FontUnderline": {
+   "type": "Boolean",
+   "verified": true
+  },
+  "FontWeight": {
+   "type": "enum:FontWeight",
+   "enum": "FontWeight",
+   "values": [
+    "Bold",
+    "Lighter",
+    "Normal",
+    "Semibold"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Bold",
+    "Lighter",
+    "Normal",
+    "Semibold"
+   ]
+  },
+  "Height": {
+   "type": "Number",
+   "verified": true
+  },
+  "ItemAppearance": {
+   "type": "ColumnName",
+   "default": "=\"ItemAppearance\"",
+   "verified": true,
+   "verified_by": "insert"
+  },
+  "ItemDisabled": {
+   "type": "ColumnName",
+   "default": "=\"ItemDisabled\"",
+   "verified": true,
+   "verified_by": "insert"
+  },
+  "ItemDisplayName": {
+   "type": "ColumnName",
+   "default": "=\"ItemDisplayName\"",
+   "verified": true,
+   "verified_by": "insert"
+  },
+  "ItemIconName": {
+   "type": "ColumnName",
+   "default": "=\"ItemIconName\"",
+   "verified": true,
+   "verified_by": "insert"
+  },
+  "ItemIconStyle": {
+   "type": "ColumnName",
+   "default": "=\"ItemIconStyle\"",
+   "verified": true,
+   "verified_by": "insert"
+  },
+  "ItemKey": {
+   "type": "ColumnName",
+   "default": "=\"ItemKey\"",
+   "verified": true,
+   "verified_by": "insert"
+  },
+  "ItemTooltip": {
+   "type": "ColumnName",
+   "default": "=\"ItemTooltip\"",
+   "verified": true,
+   "verified_by": "insert"
+  },
+  "ItemVisible": {
+   "type": "ColumnName",
+   "default": "=\"ItemVisible\"",
+   "verified": true,
+   "verified_by": "insert"
+  },
+  "Items": {
+   "type": "Table",
+   "verified": true
+  },
+  "Layout": {
+   "type": "Text",
+   "values": [
+    "Icon before",
+    "Icon after",
+    "Icon above",
+    "Icon only",
+    "Text only"
+   ],
+   "verified": true
+  },
+  "OnSelect": {
+   "type": "Event",
+   "verified": true
+  },
+  "Padding": {
+   "type": "Text",
+   "values": [
+    "Small",
+    "Medium",
+    "Large"
+   ],
+   "verified": true
+  },
+  "Visible": {
+   "type": "Boolean",
+   "verified": true
+  },
+  "Width": {
+   "type": "Number",
+   "verified": true
+  },
+  "X": {
+   "type": "Number",
+   "verified": true
+  },
+  "Y": {
+   "type": "Number",
+   "verified": true
+  }
+ }
+}

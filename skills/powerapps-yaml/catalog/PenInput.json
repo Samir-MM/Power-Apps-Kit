@@ -1,0 +1,150 @@
+{
+ "control": "PenInput",
+ "yaml": "PenInput@2.3.0",
+ "variants": [],
+ "family": "classic",
+ "status": "verified",
+ "insert": "Insert > Input > Pen input",
+ "verified_at": "2026-12-14",
+ "parent_context": [
+  "grid_layout_child",
+  "vertical_horizontal_autolayout_child"
+ ],
+ "output_properties": [
+  "AccessibleLabel",
+  "BorderColor",
+  "BorderStyle",
+  "BorderThickness",
+  "ContentLanguage",
+  "DisplayMode",
+  "Fill",
+  "Height",
+  "Image",
+  "RecognizedText",
+  "ShowControls",
+  "Strokes",
+  "Tooltip",
+  "Visible",
+  "Width",
+  "X",
+  "Y"
+ ],
+ "visual": "Fill and border render as set.",
+ "notes": [],
+ "example": null,
+ "properties": {
+  "AccessibleLabel": {
+   "type": "Text",
+   "verified": true
+  },
+  "BorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "BorderStyle": {
+   "type": "enum:BorderStyle",
+   "enum": "BorderStyle",
+   "values": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ]
+  },
+  "BorderThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "Color": {
+   "type": "Color",
+   "verified": true
+  },
+  "ContentLanguage": {
+   "type": "Text",
+   "verified": true
+  },
+  "DisplayMode": {
+   "type": "enum:DisplayMode",
+   "enum": "DisplayMode",
+   "values": [
+    "Disabled",
+    "Edit",
+    "View"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Disabled",
+    "Edit",
+    "View"
+   ]
+  },
+  "Fill": {
+   "type": "Color",
+   "verified": true
+  },
+  "Height": {
+   "type": "Number",
+   "verified": true
+  },
+  "Input": {
+   "type": "Number",
+   "verified": true
+  },
+  "Mode": {
+   "type": "enum:PenMode",
+   "enum": "PenMode",
+   "values": [
+    "Draw",
+    "Erase"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Draw",
+    "Erase"
+   ]
+  },
+  "OnSelect": {
+   "type": "Event",
+   "verified": true
+  },
+  "Reset": {
+   "type": "Boolean",
+   "verified": true
+  },
+  "ShowControls": {
+   "type": "Boolean",
+   "verified": true
+  },
+  "Size": {
+   "type": "Number",
+   "verified": true
+  },
+  "Tooltip": {
+   "type": "Text",
+   "verified": true
+  },
+  "Visible": {
+   "type": "Boolean",
+   "verified": true
+  },
+  "Width": {
+   "type": "Number",
+   "verified": true
+  },
+  "X": {
+   "type": "Number",
+   "verified": true
+  },
+  "Y": {
+   "type": "Number",
+   "verified": true
+  }
+ }
+}

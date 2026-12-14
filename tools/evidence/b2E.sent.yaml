@@ -1,0 +1,1525 @@
+- prbModernTabListE1:
+    Control: ModernTabList@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Justify
+      Appearance: =TabListAppearance.Subtle
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+      TabSize: =TabSize.Medium
+- prbModernTabListE2:
+    Control: ModernTabList@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Left
+      Appearance: =TabListAppearance.SubtleCircular
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+- prbModernTabListE3:
+    Control: ModernTabList@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbModernTabListE4:
+    Control: ModernTabList@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbModernTabListE5:
+    Control: ModernTabList@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbModernTabListE6:
+    Control: ModernTabList@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbModernTabListE7:
+    Control: ModernTabList@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbModernTabListE8:
+    Control: ModernTabList@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbModernTabListE9:
+    Control: ModernTabList@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbModernTabListE10:
+    Control: ModernTabList@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbModernTabListE11:
+    Control: ModernTabList@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbModernTabListE12:
+    Control: ModernTabList@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbToolbarE1:
+    Control: Toolbar@2.0.5
+    Properties:
+      X: =40
+      Y: =40
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+- prbToolbarE2:
+    Control: Toolbar@2.0.5
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+- prbToolbarE3:
+    Control: Toolbar@2.0.5
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbToolbarE4:
+    Control: Toolbar@2.0.5
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbToolbarE5:
+    Control: Toolbar@2.0.5
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbToolbarE6:
+    Control: Toolbar@2.0.5
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbToolbarE7:
+    Control: Toolbar@2.0.5
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbToolbarE8:
+    Control: Toolbar@2.0.5
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbToolbarE9:
+    Control: Toolbar@2.0.5
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbToolbarE10:
+    Control: Toolbar@2.0.5
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbToolbarE11:
+    Control: Toolbar@2.0.5
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbToolbarE12:
+    Control: Toolbar@2.0.5
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbModernInformationButtonE1:
+    Control: ModernInformationButton@1.0.3
+    Properties:
+      X: =40
+      Y: =40
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+- prbModernInformationButtonE2:
+    Control: ModernInformationButton@1.0.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+- prbModernInformationButtonE3:
+    Control: ModernInformationButton@1.0.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbModernInformationButtonE4:
+    Control: ModernInformationButton@1.0.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbModernInformationButtonE5:
+    Control: ModernInformationButton@1.0.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbModernInformationButtonE6:
+    Control: ModernInformationButton@1.0.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbModernInformationButtonE7:
+    Control: ModernInformationButton@1.0.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbModernInformationButtonE8:
+    Control: ModernInformationButton@1.0.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbModernInformationButtonE9:
+    Control: ModernInformationButton@1.0.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbModernInformationButtonE10:
+    Control: ModernInformationButton@1.0.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbModernInformationButtonE11:
+    Control: ModernInformationButton@1.0.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbModernInformationButtonE12:
+    Control: ModernInformationButton@1.0.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbModernIconE1:
+    Control: ModernIcon@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+- prbModernIconE2:
+    Control: ModernIcon@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.None
+- prbModernAvatarE1:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Beige
+      Badge: =PresenceBadge.Away
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+      Shape: =AvatarShape.Rounded
+- prbModernAvatarE2:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Blue
+      Badge: =PresenceBadge.Blocked
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+- prbModernAvatarE3:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Brand
+      Badge: =PresenceBadge.Busy
+      Font: =Font.Georgia
+- prbModernAvatarE4:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Brass
+      Badge: =PresenceBadge.'Do not disturb'
+      Font: =Font.'Great Vibes'
+- prbModernAvatarE5:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Brown
+      Badge: =PresenceBadge.None
+      Font: =Font.Lato
+- prbModernAvatarE6:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Cornflower
+      Badge: =PresenceBadge.Offline
+      Font: =Font.'Lato Black'
+- prbModernAvatarE7:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Cranberry
+      Badge: =PresenceBadge.'Out of office'
+      Font: =Font.'Lato Hairline'
+- prbModernAvatarE8:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.DarkGreen
+      Font: =Font.'Lato Light'
+- prbModernAvatarE9:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.DarkRed
+      Font: =Font.'Open Sans'
+- prbModernAvatarE10:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Forest
+      Font: =Font.'Open Sans Condensed'
+- prbModernAvatarE11:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Gold
+      Font: =Font.'Patrick Hand'
+- prbModernAvatarE12:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Grape
+      Font: =Font.'Segoe UI'
+- prbModernAvatarE13:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Lavender
+- prbModernAvatarE14:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.LightTeal
+- prbModernAvatarE15:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Lilac
+- prbModernAvatarE16:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Magenta
+- prbModernAvatarE17:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Marigold
+- prbModernAvatarE18:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Mink
+- prbModernAvatarE19:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Navy
+- prbModernAvatarE20:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Peach
+- prbModernAvatarE21:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Pink
+- prbModernAvatarE22:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Platinum
+- prbModernAvatarE23:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Plum
+- prbModernAvatarE24:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Pumpkin
+- prbModernAvatarE25:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Purple
+- prbModernAvatarE26:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Red
+- prbModernAvatarE27:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.RoyalBlue
+- prbModernAvatarE28:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Seafoam
+- prbModernAvatarE29:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Steel
+- prbModernAvatarGroupE1:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Beige
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      OverflowIndicator: =AvatarGroupOverflowIndicator.Count
+      Shape: =AvatarShape.Rounded
+- prbModernAvatarGroupE2:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Blue
+      BorderStyle: =BorderStyle.None
+- prbModernAvatarGroupE3:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Brand
+- prbModernAvatarGroupE4:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Brass
+- prbModernAvatarGroupE5:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Brown
+- prbModernAvatarGroupE6:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Cornflower
+- prbModernAvatarGroupE7:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Cranberry
+- prbModernAvatarGroupE8:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.DarkGreen
+- prbModernAvatarGroupE9:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.DarkRed
+- prbModernAvatarGroupE10:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Forest
+- prbModernAvatarGroupE11:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Gold
+- prbModernAvatarGroupE12:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Grape
+- prbModernAvatarGroupE13:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Lavender
+- prbModernAvatarGroupE14:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.LightTeal
+- prbModernAvatarGroupE15:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Lilac
+- prbModernAvatarGroupE16:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Magenta
+- prbModernAvatarGroupE17:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Marigold
+- prbModernAvatarGroupE18:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Mink
+- prbModernAvatarGroupE19:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Navy
+- prbModernAvatarGroupE20:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Peach
+- prbModernAvatarGroupE21:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Pink
+- prbModernAvatarGroupE22:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Platinum
+- prbModernAvatarGroupE23:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Plum
+- prbModernAvatarGroupE24:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Pumpkin
+- prbModernAvatarGroupE25:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Purple
+- prbModernAvatarGroupE26:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Red
+- prbModernAvatarGroupE27:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.RoyalBlue
+- prbModernAvatarGroupE28:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Seafoam
+- prbModernAvatarGroupE29:
+    Control: ModernAvatarGroup@1.3.1
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Steel
+- prbModernPersonaE1:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Justify
+      Appearance: =AvatarColor.Beige
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+      Presence: =PresenceBadge.Away
+      Shape: =AvatarShape.Rounded
+      TextPosition: =PersonaTextPosition.Before
+      VerticalAlign: =VerticalAlign.Middle
+- prbModernPersonaE2:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Left
+      Appearance: =AvatarColor.Blue
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+      Presence: =PresenceBadge.Blocked
+- prbModernPersonaE3:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Brand
+      Font: =Font.Georgia
+      Presence: =PresenceBadge.Busy
+- prbModernPersonaE4:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Brass
+      Font: =Font.'Great Vibes'
+      Presence: =PresenceBadge.'Do not disturb'
+- prbModernPersonaE5:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Brown
+      Font: =Font.Lato
+      Presence: =PresenceBadge.None
+- prbModernPersonaE6:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Cornflower
+      Font: =Font.'Lato Black'
+      Presence: =PresenceBadge.Offline
+- prbModernPersonaE7:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Cranberry
+      Font: =Font.'Lato Hairline'
+      Presence: =PresenceBadge.'Out of office'
+- prbModernPersonaE8:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.DarkGreen
+      Font: =Font.'Lato Light'
+- prbModernPersonaE9:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.DarkRed
+      Font: =Font.'Open Sans'
+- prbModernPersonaE10:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Forest
+      Font: =Font.'Open Sans Condensed'
+- prbModernPersonaE11:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Gold
+      Font: =Font.'Patrick Hand'
+- prbModernPersonaE12:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Grape
+      Font: =Font.'Segoe UI'
+- prbModernPersonaE13:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Lavender
+- prbModernPersonaE14:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.LightTeal
+- prbModernPersonaE15:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Lilac
+- prbModernPersonaE16:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Magenta
+- prbModernPersonaE17:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Marigold
+- prbModernPersonaE18:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Mink
+- prbModernPersonaE19:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Navy
+- prbModernPersonaE20:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Peach
+- prbModernPersonaE21:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Pink
+- prbModernPersonaE22:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Platinum
+- prbModernPersonaE23:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Plum
+- prbModernPersonaE24:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Pumpkin
+- prbModernPersonaE25:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Purple
+- prbModernPersonaE26:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Red
+- prbModernPersonaE27:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.RoyalBlue
+- prbModernPersonaE28:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Seafoam
+- prbModernPersonaE29:
+    Control: ModernPersona@1.2.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =AvatarColor.Steel
+- prbModernBadgeE1:
+    Control: ModernBadge@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Justify
+      Appearance: =BadgeAppearance.Ghost
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+      Intent: =BadgeIntent.Caution
+      Shape: =BadgeShape.Rounded
+      VerticalAlign: =VerticalAlign.Middle
+- prbModernBadgeE2:
+    Control: ModernBadge@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Left
+      Appearance: =BadgeAppearance.Outline
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+      Intent: =BadgeIntent.Critical
+- prbModernBadgeE3:
+    Control: ModernBadge@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+      Intent: =BadgeIntent.Highlight
+- prbModernBadgeE4:
+    Control: ModernBadge@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+      Intent: =BadgeIntent.Informative
+- prbModernBadgeE5:
+    Control: ModernBadge@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+      Intent: =BadgeIntent.Neutral
+- prbModernBadgeE6:
+    Control: ModernBadge@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+      Intent: =BadgeIntent.Positive
+- prbModernBadgeE7:
+    Control: ModernBadge@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbModernBadgeE8:
+    Control: ModernBadge@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbModernBadgeE9:
+    Control: ModernBadge@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbModernBadgeE10:
+    Control: ModernBadge@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbModernBadgeE11:
+    Control: ModernBadge@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbModernBadgeE12:
+    Control: ModernBadge@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbModernProgressBarE1:
+    Control: ModernProgressBar@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      DisplayMode: =DisplayMode.Edit
+      ProgressColor: =ProgressColor.Error
+- prbModernProgressBarE2:
+    Control: ModernProgressBar@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      ProgressColor: =ProgressColor.Success
+- prbModernSpinnerE1:
+    Control: ModernSpinner@1.1.0
+    Properties:
+      X: =40
+      Y: =40
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+      LabelPosition: =SpinnerLabelPosition.After
+- prbModernSpinnerE2:
+    Control: ModernSpinner@1.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+      LabelPosition: =SpinnerLabelPosition.Before
+- prbModernSpinnerE3:
+    Control: ModernSpinner@1.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbModernSpinnerE4:
+    Control: ModernSpinner@1.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbModernSpinnerE5:
+    Control: ModernSpinner@1.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbModernSpinnerE6:
+    Control: ModernSpinner@1.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbModernSpinnerE7:
+    Control: ModernSpinner@1.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbModernSpinnerE8:
+    Control: ModernSpinner@1.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbModernSpinnerE9:
+    Control: ModernSpinner@1.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbModernSpinnerE10:
+    Control: ModernSpinner@1.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbModernSpinnerE11:
+    Control: ModernSpinner@1.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbModernSpinnerE12:
+    Control: ModernSpinner@1.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbModernLinkE1:
+    Control: ModernLink@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Justify
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+      VerticalAlign: =VerticalAlign.Middle
+- prbModernLinkE2:
+    Control: ModernLink@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Left
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+- prbModernLinkE3:
+    Control: ModernLink@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbModernLinkE4:
+    Control: ModernLink@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbModernLinkE5:
+    Control: ModernLink@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbModernLinkE6:
+    Control: ModernLink@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbModernLinkE7:
+    Control: ModernLink@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbModernLinkE8:
+    Control: ModernLink@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbModernLinkE9:
+    Control: ModernLink@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbModernLinkE10:
+    Control: ModernLink@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbModernLinkE11:
+    Control: ModernLink@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbModernLinkE12:
+    Control: ModernLink@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbTimerE1:
+    Control: Timer@2.1.1
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Justify
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+      VerticalAlign: =VerticalAlign.Middle
+- prbTimerE2:
+    Control: Timer@2.1.1
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Left
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+- prbTimerE3:
+    Control: Timer@2.1.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbTimerE4:
+    Control: Timer@2.1.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbTimerE5:
+    Control: Timer@2.1.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbTimerE6:
+    Control: Timer@2.1.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbTimerE7:
+    Control: Timer@2.1.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbTimerE8:
+    Control: Timer@2.1.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbTimerE9:
+    Control: Timer@2.1.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbTimerE10:
+    Control: Timer@2.1.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbTimerE11:
+    Control: Timer@2.1.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbTimerE12:
+    Control: Timer@2.1.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbHtmlViewerE1:
+    Control: HtmlViewer@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+- prbHtmlViewerE2:
+    Control: HtmlViewer@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+- prbHtmlViewerE3:
+    Control: HtmlViewer@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbHtmlViewerE4:
+    Control: HtmlViewer@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbHtmlViewerE5:
+    Control: HtmlViewer@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbHtmlViewerE6:
+    Control: HtmlViewer@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbHtmlViewerE7:
+    Control: HtmlViewer@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbHtmlViewerE8:
+    Control: HtmlViewer@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbHtmlViewerE9:
+    Control: HtmlViewer@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbHtmlViewerE10:
+    Control: HtmlViewer@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbHtmlViewerE11:
+    Control: HtmlViewer@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbHtmlViewerE12:
+    Control: HtmlViewer@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbModernAttachmentsE1:
+    Control: ModernAttachments@1.5.0
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      DropShadow: =DropShadow.ExtraBold
+      Font: =Font.'Courier New'
+- prbModernAttachmentsE2:
+    Control: ModernAttachments@1.5.0
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.None
+      DropShadow: =DropShadow.Light
+      Font: =Font.'Dancing Script'
+- prbModernAttachmentsE3:
+    Control: ModernAttachments@1.5.0
+    Properties:
+      X: =40
+      Y: =40
+      DropShadow: =DropShadow.None
+      Font: =Font.Georgia
+- prbModernAttachmentsE4:
+    Control: ModernAttachments@1.5.0
+    Properties:
+      X: =40
+      Y: =40
+      DropShadow: =DropShadow.Regular
+      Font: =Font.'Great Vibes'
+- prbModernAttachmentsE5:
+    Control: ModernAttachments@1.5.0
+    Properties:
+      X: =40
+      Y: =40
+      DropShadow: =DropShadow.Semibold
+      Font: =Font.Lato
+- prbModernAttachmentsE6:
+    Control: ModernAttachments@1.5.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbModernAttachmentsE7:
+    Control: ModernAttachments@1.5.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbModernAttachmentsE8:
+    Control: ModernAttachments@1.5.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbModernAttachmentsE9:
+    Control: ModernAttachments@1.5.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbModernAttachmentsE10:
+    Control: ModernAttachments@1.5.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbModernAttachmentsE11:
+    Control: ModernAttachments@1.5.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbModernAttachmentsE12:
+    Control: ModernAttachments@1.5.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbPenInputE1:
+    Control: PenInput@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+- prbPenInputE2:
+    Control: PenInput@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.None
+- prbListBoxE1:
+    Control: ListBox@2.2.0
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+- prbListBoxE2:
+    Control: ListBox@2.2.0
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+- prbListBoxE3:
+    Control: ListBox@2.2.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbListBoxE4:
+    Control: ListBox@2.2.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbListBoxE5:
+    Control: ListBox@2.2.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbListBoxE6:
+    Control: ListBox@2.2.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbListBoxE7:
+    Control: ListBox@2.2.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbListBoxE8:
+    Control: ListBox@2.2.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbListBoxE9:
+    Control: ListBox@2.2.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbListBoxE10:
+    Control: ListBox@2.2.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbListBoxE11:
+    Control: ListBox@2.2.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbListBoxE12:
+    Control: ListBox@2.2.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbRichTextEditorE1:
+    Control: RichTextEditor@2.7.1
+    Properties:
+      X: =40
+      Y: =40
+      DisplayMode: =DisplayMode.Edit
+- prbModernCardE1:
+    Control: ModernCard@1.3.0
+    Properties:
+      X: =40
+      Y: =40
+      DisplayMode: =DisplayMode.Edit
+      DropShadow: =DropShadow.ExtraBold
+      ImagePosition: =ImagePosition.Fill
+- prbModernCardE2:
+    Control: ModernCard@1.3.0
+    Properties:
+      X: =40
+      Y: =40
+      DropShadow: =DropShadow.Light
+      ImagePosition: =ImagePosition.Fit
+- prbModernCardE3:
+    Control: ModernCard@1.3.0
+    Properties:
+      X: =40
+      Y: =40
+      DropShadow: =DropShadow.None
+      ImagePosition: =ImagePosition.Stretch
+- prbModernCardE4:
+    Control: ModernCard@1.3.0
+    Properties:
+      X: =40
+      Y: =40
+      DropShadow: =DropShadow.Regular
+- prbModernCardE5:
+    Control: ModernCard@1.3.0
+    Properties:
+      X: =40
+      Y: =40
+      DropShadow: =DropShadow.Semibold
+- prbHeaderE1:
+    Control: Header@0.0.44
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Justify
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+- prbHeaderE2:
+    Control: Header@0.0.44
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Left
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+- prbHeaderE3:
+    Control: Header@0.0.44
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbHeaderE4:
+    Control: Header@0.0.44
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbHeaderE5:
+    Control: Header@0.0.44
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbHeaderE6:
+    Control: Header@0.0.44
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbHeaderE7:
+    Control: Header@0.0.44
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbHeaderE8:
+    Control: Header@0.0.44
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbHeaderE9:
+    Control: Header@0.0.44
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbHeaderE10:
+    Control: Header@0.0.44
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbHeaderE11:
+    Control: Header@0.0.44
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbHeaderE12:
+    Control: Header@0.0.44
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'

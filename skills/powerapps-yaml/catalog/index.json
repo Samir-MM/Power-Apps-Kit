@@ -1,11 +1,75 @@
 [
  {
+  "control": "Header",
+  "yaml": "Header@0.0.44",
+  "status": "preview",
+  "insert": "Insert > Layout > Header",
+  "properties": 38,
+  "verified": 38
+ },
+ {
+  "control": "HtmlViewer",
+  "yaml": "HtmlViewer@2.1.0",
+  "status": "verified",
+  "insert": "Insert > Display > HTML text",
+  "properties": 25,
+  "verified": 25
+ },
+ {
+  "control": "ListBox",
+  "yaml": "ListBox@2.2.0",
+  "status": "verified",
+  "insert": "Insert > Input > List box",
+  "properties": 48,
+  "verified": 48
+ },
+ {
+  "control": "ModernAttachments",
+  "yaml": "ModernAttachments@1.5.0",
+  "status": "verified",
+  "insert": "Insert > Input > Attachments",
+  "properties": 37,
+  "verified": 36
+ },
+ {
+  "control": "ModernAvatar",
+  "yaml": "ModernAvatar@1.1.2",
+  "status": "verified",
+  "insert": "Insert > Display > Avatar",
+  "properties": 35,
+  "verified": 35
+ },
+ {
+  "control": "ModernAvatarGroup",
+  "yaml": "ModernAvatarGroup@1.3.1",
+  "status": "verified",
+  "insert": "Insert > Display > Avatar group",
+  "properties": 40,
+  "verified": 40
+ },
+ {
+  "control": "ModernBadge",
+  "yaml": "ModernBadge@1.0.0",
+  "status": "verified",
+  "insert": "Insert > Display > Badge",
+  "properties": 38,
+  "verified": 38
+ },
+ {
   "control": "ModernButton",
   "yaml": "ModernButton@1.0.0",
   "status": "verified",
   "insert": "Insert > Input > Button",
   "properties": 37,
   "verified": 37
+ },
+ {
+  "control": "ModernCard",
+  "yaml": "ModernCard@1.3.0",
+  "status": "preview",
+  "insert": "Insert > Display > Card",
+  "properties": 29,
+  "verified": 29
  },
  {
   "control": "ModernCheckbox",
@@ -40,12 +104,52 @@
   "verified": 35
  },
  {
+  "control": "ModernIcon",
+  "yaml": "ModernIcon@1.1.3",
+  "status": "verified",
+  "insert": "Insert > Media > Icon",
+  "properties": 27,
+  "verified": 27
+ },
+ {
+  "control": "ModernInformationButton",
+  "yaml": "ModernInformationButton@1.0.3",
+  "status": "verified",
+  "insert": "Insert > Display > Information button",
+  "properties": 23,
+  "verified": 23
+ },
+ {
+  "control": "ModernLink",
+  "yaml": "ModernLink@1.0.1",
+  "status": "verified",
+  "insert": "Insert > Display > Link",
+  "properties": 35,
+  "verified": 35
+ },
+ {
   "control": "ModernNumberInput",
   "yaml": "ModernNumberInput@1.1.3",
   "status": "verified",
   "insert": "Insert > Input > Number input",
   "properties": 38,
   "verified": 38
+ },
+ {
+  "control": "ModernPersona",
+  "yaml": "ModernPersona@1.2.2",
+  "status": "verified",
+  "insert": "Insert > Display > Persona",
+  "properties": 48,
+  "verified": 48
+ },
+ {
+  "control": "ModernProgressBar",
+  "yaml": "ModernProgressBar@1.0.0",
+  "status": "verified",
+  "insert": "Insert > Display > Progress bar",
+  "properties": 18,
+  "verified": 18
  },
  {
   "control": "ModernRadio",
@@ -72,6 +176,22 @@
   "verified": 16
  },
  {
+  "control": "ModernSpinner",
+  "yaml": "ModernSpinner@1.1.0",
+  "status": "verified",
+  "insert": "Insert > Display > Spinner",
+  "properties": 27,
+  "verified": 27
+ },
+ {
+  "control": "ModernTabList",
+  "yaml": "ModernTabList@1.0.2",
+  "status": "verified",
+  "insert": "Insert > Navigation > Tab list",
+  "properties": 29,
+  "verified": 29
+ },
+ {
   "control": "ModernText",
   "yaml": "ModernText@1.0.2",
   "status": "verified",
@@ -94,5 +214,37 @@
   "insert": "Insert > Input > Toggle",
   "properties": 23,
   "verified": 23
+ },
+ {
+  "control": "PenInput",
+  "yaml": "PenInput@2.3.0",
+  "status": "verified",
+  "insert": "Insert > Input > Pen input",
+  "properties": 20,
+  "verified": 20
+ },
+ {
+  "control": "RichTextEditor",
+  "yaml": "RichTextEditor@2.7.1",
+  "status": "verified",
+  "insert": "Insert > Input > Rich text editor",
+  "properties": 14,
+  "verified": 14
+ },
+ {
+  "control": "Timer",
+  "yaml": "Timer@2.1.1",
+  "status": "verified",
+  "insert": "Insert > Input > Timer",
+  "properties": 51,
+  "verified": 51
+ },
+ {
+  "control": "Toolbar",
+  "yaml": "Toolbar@2.0.5",
+  "status": "verified",
+  "insert": "Insert > Navigation > Toolbar",
+  "properties": 30,
+  "verified": 30
  }
 ]
