@@ -1,0 +1,98 @@
+[
+ {
+  "control": "ModernButton",
+  "yaml": "ModernButton@1.0.0",
+  "status": "verified",
+  "insert": "Insert > Input > Button",
+  "properties": 37,
+  "verified": 37
+ },
+ {
+  "control": "ModernCheckbox",
+  "yaml": "ModernCheckbox@1.0.2",
+  "status": "verified",
+  "insert": "Insert > Input > Checkbox",
+  "properties": 22,
+  "verified": 22
+ },
+ {
+  "control": "ModernCombobox",
+  "yaml": "ModernCombobox@1.1.3",
+  "status": "verified",
+  "insert": "Insert > Input > Combo box",
+  "properties": 41,
+  "verified": 41
+ },
+ {
+  "control": "ModernDatePicker",
+  "yaml": "ModernDatePicker@1.0.2",
+  "status": "verified",
+  "insert": "Insert > Input > Date picker",
+  "properties": 39,
+  "verified": 39
+ },
+ {
+  "control": "ModernDropdown",
+  "yaml": "ModernDropdown@1.0.4",
+  "status": "verified",
+  "insert": "Insert > Input > Drop down",
+  "properties": 35,
+  "verified": 35
+ },
+ {
+  "control": "ModernNumberInput",
+  "yaml": "ModernNumberInput@1.1.3",
+  "status": "verified",
+  "insert": "Insert > Input > Number input",
+  "properties": 38,
+  "verified": 38
+ },
+ {
+  "control": "ModernRadio",
+  "yaml": "ModernRadio@1.0.2",
+  "status": "verified",
+  "insert": "Insert > Input > Radio",
+  "properties": 40,
+  "verified": 40
+ },
+ {
+  "control": "ModernRating",
+  "yaml": "ModernRating@1.1.0",
+  "status": "verified",
+  "insert": "Insert > Input > Rating",
+  "properties": 15,
+  "verified": 15
+ },
+ {
+  "control": "ModernSlider",
+  "yaml": "ModernSlider@1.0.2",
+  "status": "verified",
+  "insert": "Insert > Input > Slider",
+  "properties": 16,
+  "verified": 16
+ },
+ {
+  "control": "ModernText",
+  "yaml": "ModernText@1.0.2",
+  "status": "verified",
+  "insert": "Insert > Display > Text",
+  "properties": 33,
+  "verified": 33
+ },
+ {
+  "control": "ModernTextInput",
+  "yaml": "ModernTextInput@1.1.4",
+  "status": "verified",
+  "insert": "Insert > Input > Text input",
+  "properties": 38,
+  "verified": 38
+ },
+ {
+  "control": "ModernToggle",
+  "yaml": "ModernToggle@1.0.1",
+  "status": "verified",
+  "insert": "Insert > Input > Toggle",
+  "properties": 23,
+  "verified": 23
+ }
+]

@@ -1,0 +1,344 @@
+{
+ "control": "ModernNumberInput",
+ "yaml": "ModernNumberInput@1.1.3",
+ "variants": [],
+ "family": "modern",
+ "status": "verified",
+ "insert": "Insert > Input > Number input",
+ "verified_at": "2026-12-14",
+ "parent_context": [
+  "grid_layout_child",
+  "vertical_horizontal_autolayout_child"
+ ],
+ "output_properties": [
+  "AccessibleLabel",
+  "Align",
+  "Appearance",
+  "BasePaletteColor",
+  "BorderColor",
+  "BorderStyle",
+  "BorderThickness",
+  "Color",
+  "ContentLanguage",
+  "DisplayMode",
+  "Fill",
+  "Font",
+  "FontWeight",
+  "Height",
+  "HintText",
+  "Italic",
+  "Max",
+  "Min",
+  "PaddingBottom",
+  "PaddingLeft",
+  "PaddingRight",
+  "PaddingTop",
+  "Precision",
+  "RadiusBottomLeft",
+  "RadiusBottomRight",
+  "RadiusTopLeft",
+  "RadiusTopRight",
+  "Size",
+  "Step",
+  "Strikethrough",
+  "Underline",
+  "ValidationState",
+  "Value",
+  "Visible",
+  "Width",
+  "X",
+  "Y"
+ ],
+ "visual": "Fill, Color, BorderColor and Radius* render as set.",
+ "notes": [
+  {
+   "Precision values are digits, so quote them as identifiers": "=DecimalPrecision.'2'. =DecimalPrecision.2 is a formula error."
+  },
+  "The initial value is Default (a number). Value is output only."
+ ],
+ "example": null,
+ "properties": {
+  "AccessibleLabel": {
+   "type": "Text",
+   "verified": true
+  },
+  "Align": {
+   "type": "enum:Align",
+   "enum": "Align",
+   "values": [
+    "Center",
+    "Justify",
+    "Left",
+    "Right"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Center",
+    "Justify",
+    "Left",
+    "Right"
+   ]
+  },
+  "Appearance": {
+   "type": "enum:Appearance",
+   "enum": "Appearance",
+   "values": [
+    "FilledDarker",
+    "FilledLighter",
+    "Outline"
+   ],
+   "verified": true,
+   "values_verified": [
+    "FilledDarker",
+    "FilledLighter",
+    "Outline"
+   ],
+   "default": "=Appearance.FilledDarker"
+  },
+  "BasePaletteColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "BorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "BorderStyle": {
+   "type": "enum:BorderStyle",
+   "enum": "BorderStyle",
+   "values": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ]
+  },
+  "BorderThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "Color": {
+   "type": "Color",
+   "verified": true
+  },
+  "ContentLanguage": {
+   "type": "Text",
+   "verified": true
+  },
+  "Default": {
+   "type": "Number",
+   "verified": true
+  },
+  "DisplayMode": {
+   "type": "enum:DisplayMode",
+   "enum": "DisplayMode",
+   "values": [
+    "Disabled",
+    "Edit",
+    "View"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Disabled",
+    "Edit",
+    "View"
+   ]
+  },
+  "Fill": {
+   "type": "Color",
+   "verified": true
+  },
+  "Font": {
+   "type": "enum:Font",
+   "enum": "Font",
+   "values": [
+    "Arial",
+    "Courier New",
+    "Dancing Script",
+    "Georgia",
+    "Great Vibes",
+    "Lato",
+    "Lato Black",
+    "Lato Hairline",
+    "Lato Light",
+    "Open Sans",
+    "Open Sans Condensed",
+    "Patrick Hand",
+    "Segoe UI",
+    "Verdana"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Arial",
+    "Courier New",
+    "Dancing Script",
+    "Georgia",
+    "Great Vibes",
+    "Lato",
+    "Lato Black",
+    "Lato Hairline",
+    "Lato Light",
+    "Open Sans",
+    "Open Sans Condensed",
+    "Patrick Hand",
+    "Segoe UI",
+    "Verdana"
+   ]
+  },
+  "FontWeight": {
+   "type": "enum:FontWeight",
+   "enum": "FontWeight",
+   "values": [
+    "Bold",
+    "Lighter",
+    "Normal",
+    "Semibold"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Bold",
+    "Lighter",
+    "Normal",
+    "Semibold"
+   ]
+  },
+  "Height": {
+   "type": "Number",
+   "verified": true
+  },
+  "HintText": {
+   "type": "Text",
+   "verified": true
+  },
+  "Italic": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "Max": {
+   "type": "Number",
+   "verified": true
+  },
+  "Min": {
+   "type": "Number",
+   "verified": true
+  },
+  "OnChange": {
+   "type": "Event",
+   "verified": true
+  },
+  "PaddingBottom": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingLeft": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingRight": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingTop": {
+   "type": "Number",
+   "verified": true
+  },
+  "Precision": {
+   "type": "enum:DecimalPrecision",
+   "enum": "DecimalPrecision",
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    "Auto"
+   ],
+   "verified": true,
+   "values_verified": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    "Auto"
+   ],
+   "default": "=DecimalPrecision.Auto"
+  },
+  "RadiusBottomLeft": {
+   "type": "Number",
+   "verified": true
+  },
+  "RadiusBottomRight": {
+   "type": "Number",
+   "verified": true
+  },
+  "RadiusTopLeft": {
+   "type": "Number",
+   "verified": true
+  },
+  "RadiusTopRight": {
+   "type": "Number",
+   "verified": true
+  },
+  "Size": {
+   "type": "Number",
+   "verified": true
+  },
+  "Step": {
+   "type": "Number",
+   "verified": true
+  },
+  "Strikethrough": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "Underline": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "ValidationState": {
+   "type": "enum:ValidationState",
+   "enum": "ValidationState",
+   "values": [
+    "Error",
+    "None"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Error",
+    "None"
+   ],
+   "default": "=ValidationState.None"
+  },
+  "Visible": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=true"
+  },
+  "Width": {
+   "type": "Number",
+   "verified": true,
+   "default": "=320"
+  },
+  "X": {
+   "type": "Number",
+   "verified": true
+  },
+  "Y": {
+   "type": "Number",
+   "verified": true
+  }
+ }
+}

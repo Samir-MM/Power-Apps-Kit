@@ -1,0 +1,306 @@
+{
+ "control": "ModernRadio",
+ "yaml": "ModernRadio@1.0.2",
+ "variants": [],
+ "family": "modern",
+ "status": "verified",
+ "insert": "Insert > Input > Radio",
+ "verified_at": "2026-12-14",
+ "parent_context": [
+  "grid_layout_child",
+  "vertical_horizontal_autolayout_child"
+ ],
+ "output_properties": [
+  "AccessibleLabel",
+  "BasePaletteColor",
+  "BorderColor",
+  "BorderStyle",
+  "BorderThickness",
+  "Color",
+  "ContentLanguage",
+  "DisabledColor",
+  "DisplayMode",
+  "Fill",
+  "Font",
+  "FontWeight",
+  "Height",
+  "Italic",
+  "Layout",
+  "LineHeight",
+  "PaddingBottom",
+  "PaddingLeft",
+  "PaddingRight",
+  "PaddingTop",
+  "RadioBackgroundFill",
+  "RadioBorderColor",
+  "RadioSelectionFill",
+  "RadioSize",
+  "RadiusBottomLeft",
+  "RadiusBottomRight",
+  "RadiusTopLeft",
+  "RadiusTopRight",
+  "Selected",
+  "Size",
+  "Strikethrough",
+  "Underline",
+  "Visible",
+  "Width",
+  "X",
+  "Y"
+ ],
+ "visual": "Fill, BorderColor and Radius* style the whole group box; label text renders in Color.",
+ "notes": [
+  "Without Items it shows the sample options 1 and 2."
+ ],
+ "example": "- radSize:\n    Control: ModernRadio@1.0.2\n    Properties:\n      Default: |-\n        ={Value: \"Gamma\"}\n      Items: =[\"Alpha\", \"Beta\", \"Gamma\"]",
+ "properties": {
+  "AccessibleLabel": {
+   "type": "Text",
+   "verified": true
+  },
+  "BasePaletteColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "BorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "BorderStyle": {
+   "type": "enum:BorderStyle",
+   "enum": "BorderStyle",
+   "values": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ]
+  },
+  "BorderThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "Color": {
+   "type": "Color",
+   "verified": true
+  },
+  "ContentLanguage": {
+   "type": "Text",
+   "verified": true
+  },
+  "Default": {
+   "type": "Record",
+   "verified": true
+  },
+  "DisabledColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "DisplayMode": {
+   "type": "enum:DisplayMode",
+   "enum": "DisplayMode",
+   "values": [
+    "Disabled",
+    "Edit",
+    "View"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Disabled",
+    "Edit",
+    "View"
+   ]
+  },
+  "Fill": {
+   "type": "Color",
+   "verified": true
+  },
+  "Font": {
+   "type": "enum:Font",
+   "enum": "Font",
+   "values": [
+    "Arial",
+    "Courier New",
+    "Dancing Script",
+    "Georgia",
+    "Great Vibes",
+    "Lato",
+    "Lato Black",
+    "Lato Hairline",
+    "Lato Light",
+    "Open Sans",
+    "Open Sans Condensed",
+    "Patrick Hand",
+    "Segoe UI",
+    "Verdana"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Arial",
+    "Courier New",
+    "Dancing Script",
+    "Georgia",
+    "Great Vibes",
+    "Lato",
+    "Lato Black",
+    "Lato Hairline",
+    "Lato Light",
+    "Open Sans",
+    "Open Sans Condensed",
+    "Patrick Hand",
+    "Segoe UI",
+    "Verdana"
+   ]
+  },
+  "FontWeight": {
+   "type": "enum:FontWeight",
+   "enum": "FontWeight",
+   "values": [
+    "Bold",
+    "Lighter",
+    "Normal",
+    "Semibold"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Bold",
+    "Lighter",
+    "Normal",
+    "Semibold"
+   ]
+  },
+  "Height": {
+   "type": "Number",
+   "verified": true
+  },
+  "Italic": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "ItemDisplayText": {
+   "type": "Text",
+   "verified": true
+  },
+  "Items": {
+   "type": "Table",
+   "verified": true
+  },
+  "Layout": {
+   "type": "enum:OptionLayout",
+   "enum": "OptionLayout",
+   "values": [
+    "Horizontal",
+    "HorizontalStacked",
+    "Vertical"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Horizontal",
+    "HorizontalStacked",
+    "Vertical"
+   ],
+   "default": "=OptionLayout.Vertical"
+  },
+  "LineHeight": {
+   "type": "Number",
+   "verified": true
+  },
+  "OnChange": {
+   "type": "Event",
+   "verified": true
+  },
+  "PaddingBottom": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingLeft": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingRight": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingTop": {
+   "type": "Number",
+   "verified": true
+  },
+  "RadioBackgroundFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "RadioBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "RadioSelectionFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "RadioSize": {
+   "type": "Number",
+   "verified": true
+  },
+  "RadiusBottomLeft": {
+   "type": "Number",
+   "verified": true
+  },
+  "RadiusBottomRight": {
+   "type": "Number",
+   "verified": true
+  },
+  "RadiusTopLeft": {
+   "type": "Number",
+   "verified": true
+  },
+  "RadiusTopRight": {
+   "type": "Number",
+   "verified": true
+  },
+  "Required": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "Size": {
+   "type": "Number",
+   "verified": true
+  },
+  "Strikethrough": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "Underline": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "Visible": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=true"
+  },
+  "Width": {
+   "type": "Number",
+   "verified": true,
+   "default": "=320"
+  },
+  "X": {
+   "type": "Number",
+   "verified": true
+  },
+  "Y": {
+   "type": "Number",
+   "verified": true
+  }
+ }
+}

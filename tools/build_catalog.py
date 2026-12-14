@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Build skills/powerapps-yaml/catalog/<Control>.json from Studio evidence.
+
+Evidence lives in tools/evidence/:
+  <batch><mode>.sent.yaml / <batch><mode>.back.yaml  probe pasted / copied back
+  manifest.yaml                                      per-control facts and notes
+A property counts as verified when its control's probe pasted with zero
+formula errors, or when the manifest lists the error it produced.
+Defaults: a value Studio dropped on copy-back equals the property's default.
+"""
+import json
+import re
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+EVIDENCE = ROOT / "tools/evidence"
+VENDOR = ROOT / "skills/powerapps-yaml/vendor/appforge/control-properties.yml"
+OUT = ROOT / "skills/powerapps-yaml/catalog"
+PROBE_NAME = re.compile(r"^prb(?P<type>.+?)(?P<mode>[ABV]|E\d+)$")
+
+
+def load(path):
+    return yaml.safe_load(path.read_text()) or []
+
+
+def nodes(doc):
+    for item in doc:
+        for name, node in item.items():
+            yield name, node
+
+
+def collect_examples(ok_batches):
+    """Properties used by non-probe controls in batches that pasted with no errors."""
+    used = {}
+    for batch in ok_batches:
+        for name, node in nodes(load(EVIDENCE / f"{batch}.sent.yaml")):
+            ctype = node["Control"].split("@")[0]
+            used.setdefault(ctype, set()).update((node.get("Properties") or {}).keys())
+    return used
+
+
+def collect_probes():
+    """Return {control_type: {mode: (sent_props, back_props or None)}}."""
+    result = {}
+    for sent_file in sorted(EVIDENCE.glob("*.sent.yaml")):
+        back_file = sent_file.with_name(sent_file.name.replace(".sent.", ".back."))
+        back = {n: (b.get("Properties") or {}) for n, b in nodes(load(back_file))} if back_file.exists() else {}
+        for name, node in nodes(load(sent_file)):
+            m = PROBE_NAME.match(name)
+            if not m:
+                continue
+            ctype = node["Control"].split("@")[0]
+            result.setdefault(ctype, {})[m["mode"]] = (node.get("Properties") or {}, back.get(name))
+    return result
+
+
+def main():
+    vendor = load(VENDOR)
+    enums, vcontrols = vendor["enums"], vendor["controls"]
+    manifest = load(EVIDENCE / "manifest.yaml")
+    probes = collect_probes()
+    examples = collect_examples(manifest.get("ok_batches", []))
+    OUT.mkdir(parents=True, exist_ok=True)
+    index = []
+    for ctype, facts in sorted(manifest["controls"].items()):
+        vprops = vcontrols.get(ctype, {}).get("input_properties", {})
+        runs = probes.get(ctype, {})
+        errors = facts.get("errors", {}) or {}
+        props = {}
+        for prop, ptype in sorted({**vprops, **(facts.get("extra_properties") or {})}.items()):
+            entry = {"type": ptype.replace("@enum:", "enum:")}
+            if ptype.startswith("@enum:"):
+                key = ptype[len("@enum:"):]
+                entry["enum"] = key.split(".")[-1]
+                entry["values"] = enums.get(key, [])
+            pasted = [m for m, (sent, back) in runs.items() if prop in sent and back is not None]
+            if pasted or prop in examples.get(ctype, ()):
+                entry["verified"] = prop not in errors
+            if "values" in entry:
+                tested = {sent[prop].split(".", 1)[1].strip("'") for sent, back in runs.values()
+                          if back is not None and prop in sent}
+                entry["values_verified"] = [v for v in entry["values"] if str(v) in tested]
+            for mode in ("A", "B"):
+                sent, back = runs.get(mode, ({}, None))
+                if back is not None and prop in sent and prop not in back:
+                    entry["default"] = sent[prop]
+            if prop in errors:
+                entry["error"] = errors[prop]
+            props[prop] = entry
+        for prop, value in (facts.get("defaults") or {}).items():
+            props.setdefault(prop, {})["default"] = value
+        doc = {
+            "control": ctype,
+            "yaml": facts["yaml"],
+            "variants": facts.get("variants", []),
+            "family": facts.get("family", "modern"),
+            "status": facts.get("status", "verified"),
+            "insert": facts.get("insert"),
+            "verified_at": facts.get("verified_at"),
+            "parent_context": vcontrols.get(ctype, {}).get("parent_context", []),
+            "output_properties": vcontrols.get(ctype, {}).get("output_properties", []),
+            "visual": facts.get("visual"),
+            "notes": facts.get("notes", []),
+            "example": facts.get("example"),
+            "properties": props,
+        }
+        (OUT / f"{ctype.replace('/', '-')}.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False, default=str) + "\n")
+        verified = sum(1 for p in props.values() if p.get("verified"))
+        index.append({"control": ctype, "yaml": facts["yaml"], "status": doc["status"],
+                      "insert": doc["insert"], "properties": len(props), "verified": verified})
+    (OUT / "index.json").write_text(json.dumps(index, indent=1, ensure_ascii=False, default=str) + "\n")
+    for row in index:
+        print(f"{row['yaml']:<32} {row['verified']}/{row['properties']} {row['status']}")
+
+
+if __name__ == "__main__":
+    main()

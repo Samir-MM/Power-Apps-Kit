@@ -1,0 +1,815 @@
+- prbModernTextE1:
+    Control: ModernText@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Justify
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+      VerticalAlign: =VerticalAlign.Middle
+- prbModernTextE2:
+    Control: ModernText@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Left
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+- prbModernTextE3:
+    Control: ModernText@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbModernTextE4:
+    Control: ModernText@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbModernTextE5:
+    Control: ModernText@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbModernTextE6:
+    Control: ModernText@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbModernTextE7:
+    Control: ModernText@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbModernTextE8:
+    Control: ModernText@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbModernTextE9:
+    Control: ModernText@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbModernTextE10:
+    Control: ModernText@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbModernTextE11:
+    Control: ModernText@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbModernTextE12:
+    Control: ModernText@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbModernButtonE1:
+    Control: ModernButton@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Justify
+      Appearance: =ButtonAppearance.Primary
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+      Layout: =ButtonLayout.IconBefore
+      VerticalAlign: =VerticalAlign.Middle
+- prbModernButtonE2:
+    Control: ModernButton@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Left
+      Appearance: =ButtonAppearance.Secondary
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+      Layout: =ButtonLayout.IconOnly
+- prbModernButtonE3:
+    Control: ModernButton@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =ButtonAppearance.Subtle
+      Font: =Font.Georgia
+- prbModernButtonE4:
+    Control: ModernButton@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbModernButtonE5:
+    Control: ModernButton@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbModernButtonE6:
+    Control: ModernButton@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbModernButtonE7:
+    Control: ModernButton@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbModernButtonE8:
+    Control: ModernButton@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbModernButtonE9:
+    Control: ModernButton@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbModernButtonE10:
+    Control: ModernButton@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbModernButtonE11:
+    Control: ModernButton@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbModernButtonE12:
+    Control: ModernButton@1.0.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbModernTextInputE1:
+    Control: ModernTextInput@1.1.4
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Justify
+      Appearance: =Appearance.FilledLighter
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+      TriggerOutput: =TriggerOutput.FocusOut
+      Type: =TextInputType.Password
+- prbModernTextInputE2:
+    Control: ModernTextInput@1.1.4
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Left
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+      Type: =TextInputType.Search
+- prbModernTextInputE3:
+    Control: ModernTextInput@1.1.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbModernTextInputE4:
+    Control: ModernTextInput@1.1.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbModernTextInputE5:
+    Control: ModernTextInput@1.1.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbModernTextInputE6:
+    Control: ModernTextInput@1.1.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbModernTextInputE7:
+    Control: ModernTextInput@1.1.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbModernTextInputE8:
+    Control: ModernTextInput@1.1.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbModernTextInputE9:
+    Control: ModernTextInput@1.1.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbModernTextInputE10:
+    Control: ModernTextInput@1.1.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbModernTextInputE11:
+    Control: ModernTextInput@1.1.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbModernTextInputE12:
+    Control: ModernTextInput@1.1.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbModernNumberInputE1:
+    Control: ModernNumberInput@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Justify
+      Appearance: =Appearance.FilledLighter
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+      Precision: =DecimalPrecision.'1'
+- prbModernNumberInputE2:
+    Control: ModernNumberInput@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Left
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+      Precision: =DecimalPrecision.'2'
+- prbModernNumberInputE3:
+    Control: ModernNumberInput@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+      Precision: =DecimalPrecision.'3'
+- prbModernNumberInputE4:
+    Control: ModernNumberInput@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+      Precision: =DecimalPrecision.'4'
+- prbModernNumberInputE5:
+    Control: ModernNumberInput@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+      Precision: =DecimalPrecision.'5'
+- prbModernNumberInputE6:
+    Control: ModernNumberInput@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbModernNumberInputE7:
+    Control: ModernNumberInput@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbModernNumberInputE8:
+    Control: ModernNumberInput@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbModernNumberInputE9:
+    Control: ModernNumberInput@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbModernNumberInputE10:
+    Control: ModernNumberInput@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbModernNumberInputE11:
+    Control: ModernNumberInput@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbModernNumberInputE12:
+    Control: ModernNumberInput@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbModernDropdownE1:
+    Control: ModernDropdown@1.0.4
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =Appearance.FilledLighter
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+- prbModernDropdownE2:
+    Control: ModernDropdown@1.0.4
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+- prbModernDropdownE3:
+    Control: ModernDropdown@1.0.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbModernDropdownE4:
+    Control: ModernDropdown@1.0.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbModernDropdownE5:
+    Control: ModernDropdown@1.0.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbModernDropdownE6:
+    Control: ModernDropdown@1.0.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbModernDropdownE7:
+    Control: ModernDropdown@1.0.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbModernDropdownE8:
+    Control: ModernDropdown@1.0.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbModernDropdownE9:
+    Control: ModernDropdown@1.0.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbModernDropdownE10:
+    Control: ModernDropdown@1.0.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbModernDropdownE11:
+    Control: ModernDropdown@1.0.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbModernDropdownE12:
+    Control: ModernDropdown@1.0.4
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbModernComboboxE1:
+    Control: ModernCombobox@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =Appearance.FilledLighter
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+- prbModernComboboxE2:
+    Control: ModernCombobox@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+- prbModernComboboxE3:
+    Control: ModernCombobox@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbModernComboboxE4:
+    Control: ModernCombobox@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbModernComboboxE5:
+    Control: ModernCombobox@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbModernComboboxE6:
+    Control: ModernCombobox@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbModernComboboxE7:
+    Control: ModernCombobox@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbModernComboboxE8:
+    Control: ModernCombobox@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbModernComboboxE9:
+    Control: ModernCombobox@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbModernComboboxE10:
+    Control: ModernCombobox@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbModernComboboxE11:
+    Control: ModernCombobox@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbModernComboboxE12:
+    Control: ModernCombobox@1.1.3
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbModernDatePickerE1:
+    Control: ModernDatePicker@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Appearance: =Appearance.FilledLighter
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+      Format: =DatePickerFormat.Short
+      StartOfWeek: =StartOfWeek.Monday
+- prbModernDatePickerE2:
+    Control: ModernDatePicker@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+      StartOfWeek: =StartOfWeek.MondayZero
+- prbModernDatePickerE3:
+    Control: ModernDatePicker@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+      StartOfWeek: =StartOfWeek.Saturday
+- prbModernDatePickerE4:
+    Control: ModernDatePicker@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+      StartOfWeek: =StartOfWeek.Sunday
+- prbModernDatePickerE5:
+    Control: ModernDatePicker@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+      StartOfWeek: =StartOfWeek.Thursday
+- prbModernDatePickerE6:
+    Control: ModernDatePicker@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+      StartOfWeek: =StartOfWeek.Tuesday
+- prbModernDatePickerE7:
+    Control: ModernDatePicker@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbModernDatePickerE8:
+    Control: ModernDatePicker@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbModernDatePickerE9:
+    Control: ModernDatePicker@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbModernDatePickerE10:
+    Control: ModernDatePicker@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbModernDatePickerE11:
+    Control: ModernDatePicker@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbModernDatePickerE12:
+    Control: ModernDatePicker@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbModernCheckboxE1:
+    Control: ModernCheckbox@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+- prbModernCheckboxE2:
+    Control: ModernCheckbox@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+- prbModernCheckboxE3:
+    Control: ModernCheckbox@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbModernCheckboxE4:
+    Control: ModernCheckbox@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbModernCheckboxE5:
+    Control: ModernCheckbox@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbModernCheckboxE6:
+    Control: ModernCheckbox@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbModernCheckboxE7:
+    Control: ModernCheckbox@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbModernCheckboxE8:
+    Control: ModernCheckbox@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbModernCheckboxE9:
+    Control: ModernCheckbox@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbModernCheckboxE10:
+    Control: ModernCheckbox@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbModernCheckboxE11:
+    Control: ModernCheckbox@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbModernCheckboxE12:
+    Control: ModernCheckbox@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbModernRadioE1:
+    Control: ModernRadio@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+      Layout: =OptionLayout.HorizontalStacked
+- prbModernRadioE2:
+    Control: ModernRadio@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+- prbModernRadioE3:
+    Control: ModernRadio@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbModernRadioE4:
+    Control: ModernRadio@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbModernRadioE5:
+    Control: ModernRadio@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbModernRadioE6:
+    Control: ModernRadio@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbModernRadioE7:
+    Control: ModernRadio@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbModernRadioE8:
+    Control: ModernRadio@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbModernRadioE9:
+    Control: ModernRadio@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbModernRadioE10:
+    Control: ModernRadio@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbModernRadioE11:
+    Control: ModernRadio@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbModernRadioE12:
+    Control: ModernRadio@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbModernToggleE1:
+    Control: ModernToggle@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+      LabelPosition: =ToggleLabelPosition.After
+- prbModernToggleE2:
+    Control: ModernToggle@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+- prbModernToggleE3:
+    Control: ModernToggle@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbModernToggleE4:
+    Control: ModernToggle@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbModernToggleE5:
+    Control: ModernToggle@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbModernToggleE6:
+    Control: ModernToggle@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbModernToggleE7:
+    Control: ModernToggle@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbModernToggleE8:
+    Control: ModernToggle@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbModernToggleE9:
+    Control: ModernToggle@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbModernToggleE10:
+    Control: ModernToggle@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbModernToggleE11:
+    Control: ModernToggle@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbModernToggleE12:
+    Control: ModernToggle@1.0.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbModernSliderE1:
+    Control: ModernSlider@1.0.2
+    Properties:
+      X: =40
+      Y: =40
+      DisplayMode: =DisplayMode.Edit
+- prbModernRatingE1:
+    Control: ModernRating@1.1.0
+    Properties:
+      X: =40
+      Y: =40
+      DisplayMode: =DisplayMode.Edit

@@ -1,0 +1,117 @@
+# Per-control facts observed in Power Apps Studio. build_catalog.py merges these
+# with the probe evidence and the vendored appforge property list.
+# Batches of hand-written controls that pasted with zero formula errors.
+ok_batches: [d1]
+controls:
+  ModernText:
+    yaml: ModernText@1.0.2
+    insert: Insert > Display > Text
+    verified_at: 2026-12-14
+    visual: Fill, Color, BorderColor, BorderStyle, BorderThickness, Radius*, Padding*, Size all render as set.
+    notes:
+      - AutoHeight=true ignores Height and sizes to the text. With a fixed Height, long text shows a scrollbar.
+      - One Color per control; a differently colored word needs its own control.
+  ModernButton:
+    yaml: ModernButton@1.0.0
+    insert: Insert > Input > Button
+    verified_at: 2026-12-14
+    visual: Color and border render exactly. There is no Fill property; the fill comes from BasePaletteColor, which builds a palette, so the rendered fill is a shade of the color given, not the exact color.
+    notes:
+      - Need an exact fill color (black, brand color)? Use Classic/Button, which has Fill, HoverFill and PressedFill.
+  ModernTextInput:
+    yaml: ModernTextInput@1.1.4
+    insert: Insert > Input > Text input
+    verified_at: 2026-12-14
+    visual: Fill, BorderColor, Radius*, Padding* render as set; Placeholder text stays gray.
+    notes:
+      - The initial value is Default. Value and Text are output properties and are rejected as inputs.
+    example: |-
+      - txtPassword:
+          Control: ModernTextInput@1.1.4
+          Properties:
+            Default: ="Prefilled"
+            Type: =TextInputType.Password
+  ModernNumberInput:
+    yaml: ModernNumberInput@1.1.3
+    insert: Insert > Input > Number input
+    verified_at: 2026-12-14
+    visual: Fill, Color, BorderColor and Radius* render as set.
+    notes:
+      - Precision values are digits, so quote them as identifiers: =DecimalPrecision.'2'. =DecimalPrecision.2 is a formula error.
+      - The initial value is Default (a number). Value is output only.
+  ModernDropdown:
+    yaml: ModernDropdown@1.0.4
+    insert: Insert > Input > Drop down
+    verified_at: 2026-12-14
+    visual: Fill, BorderColor and Radius* render as set.
+    notes:
+      - With Items as a plain list (["A","B"]), set ItemDisplayText to =ThisItem.Value. The inserted default points to a column that does not exist and shows a formula error.
+      - 'Default takes a record. Write it as ={Value:"Beta"} or as a |- block; ={Value: "Beta"} on one line is invalid YAML.'
+    example: |-
+      - drpStatus:
+          Control: ModernDropdown@1.0.4
+          Properties:
+            Default: ={Value:"Beta"}
+            ItemDisplayText: =ThisItem.Value
+            Items: =["Alpha", "Beta", "Gamma"]
+  ModernCombobox:
+    yaml: ModernCombobox@1.1.3
+    insert: Insert > Input > Combo box
+    verified_at: 2026-12-14
+    visual: Fill, BorderColor and Radius* render as set; with nothing selected it shows the localized placeholder.
+    notes:
+      - SelectMultiple defaults to true.
+      - With Items as a plain list, set ItemDisplayText to =ThisItem.Value.
+    example: |-
+      - cmbTags:
+          Control: ModernCombobox@1.1.3
+          Properties:
+            DefaultSelectedItems: =["Beta", "Gamma"]
+            ItemDisplayText: =ThisItem.Value
+            Items: =["Alpha", "Beta", "Gamma"]
+  ModernDatePicker:
+    yaml: ModernDatePicker@1.0.2
+    insert: Insert > Input > Date picker
+    verified_at: 2026-12-14
+    visual: Fill, BorderColor and Radius* render as set. The date shows in the user's locale (domingo 15 marzo 2026).
+    example: |-
+      - dteDue:
+          Control: ModernDatePicker@1.0.2
+          Properties:
+            DefaultDate: =Date(2026, 3, 15)
+            EndDate: =Date(2026, 12, 31)
+            StartDate: =Date(2026, 1, 1)
+  ModernCheckbox:
+    yaml: ModernCheckbox@1.0.2
+    insert: Insert > Input > Checkbox
+    verified_at: 2026-12-14
+    visual: Label renders in Color. The box keeps its own styling; there is no Fill around it.
+  ModernRadio:
+    yaml: ModernRadio@1.0.2
+    insert: Insert > Input > Radio
+    verified_at: 2026-12-14
+    visual: Fill, BorderColor and Radius* style the whole group box; label text renders in Color.
+    notes:
+      - Without Items it shows the sample options 1 and 2.
+    example: |-
+      - radSize:
+          Control: ModernRadio@1.0.2
+          Properties:
+            Default: |-
+              ={Value: "Gamma"}
+            Items: =["Alpha", "Beta", "Gamma"]
+  ModernToggle:
+    yaml: ModernToggle@1.0.1
+    insert: Insert > Input > Toggle
+    verified_at: 2026-12-14
+    visual: Label renders in Color.
+  ModernSlider:
+    yaml: ModernSlider@1.0.2
+    insert: Insert > Input > Slider
+    verified_at: 2026-12-14
+    visual: The filled part of the track renders in the color set by the slider color properties.
+  ModernRating:
+    yaml: ModernRating@1.1.0
+    insert: Insert > Input > Rating
+    verified_at: 2026-12-14
+    visual: Stars render in Color.
