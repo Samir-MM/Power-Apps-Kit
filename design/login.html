@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Diseño de inicio de sesión</title>
+<style>
+  /* Theme tokens: write these once, reuse on every screen. */
+  :root {
+    --bg: #dedede;
+    --surface: #ffffff;
+    --ink: #0b2a24;
+    --muted: #595959;
+    --border: #d9d9d9;
+    --primary: #111111;
+    --link: #0958d9;
+    --panel: #e3ecfc;
+    --radius-card: 8px;
+    --radius-panel: 12px;
+    --radius-control: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); font-family: "Segoe UI", system-ui, sans-serif; color: var(--ink);
+         min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+
+  /* Screen: 1366 x 768 canvas */
+  .screen { width: 1366px; height: 768px; background: var(--surface); border-radius: var(--radius-card);
+            display: flex; padding: 16px; gap: 16px; }
+
+  /* Left panel */
+  .hero { flex: 1; position: relative; overflow: hidden; background: var(--panel); border-radius: var(--radius-panel);
+          padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+  .brand { position: relative; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 18px; }
+  .logo { width: 20px; height: 20px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  .hero-body { position: relative; display: flex; flex-direction: column; gap: 12px; }
+  .hero h2 { font-size: 24px; font-weight: 600; }
+  .hero p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+  .stat { border: 1px solid rgba(255,255,255,.9); border-radius: var(--radius-panel); padding: 12px; margin-top: 4px; height: 84px;
+          display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.55); }
+  .avatars { display: flex; gap: 4px; }
+  .avatars span { width: 28px; height: 28px; border-radius: 50%; background: #888; }
+  .avatars span:first-child { margin-left: 0; background: #444; }
+  .avatars span:nth-child(2) { background: #c9b458; }
+  .stat strong { font-size: 14px; font-weight: 600; display: block; }
+  .stat small { font-size: 12px; color: var(--muted); }
+
+  /* Right form */
+  .form-side { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .form { width: 300px; display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+  .form .logo { align-self: center; }
+  .form h1 { font-size: 20px; font-weight: 600; text-align: center; }
+  .sub { font-size: 13px; color: var(--muted); text-align: center; margin-top: -6px; margin-bottom: 8px; }
+  .btn { height: 36px; border-radius: var(--radius-control); border: 0; font: inherit; font-size: 13px; cursor: pointer; }
+  .btn.primary { background: var(--primary); color: #fff; }
+  label { font-size: 12px; font-weight: 600; }
+  input { height: 36px; border: 1px solid var(--border); border-radius: var(--radius-control); padding: 0 10px; font: inherit; font-size: 12px; }
+  .note { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.4; }
+  .note a { color: var(--link); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <section class="hero">
+    <!-- In Power Apps this whole block is the HtmlText of one HtmlViewer control. Inline styles only. -->
+    <div class="bg" style="position:absolute;inset:0;overflow:hidden;background:linear-gradient(160deg,#f7faff 0%,#e9f0fe 55%,#d9e5fb 100%);">
+      <!-- large pale sphere, top -->
+      <div style="position:absolute;width:640px;height:640px;border-radius:50%;top:-330px;left:-60px;background:radial-gradient(circle at 38% 62%,#ffffff 0%,#f1f6ff 55%,#dde8fc 100%);box-shadow:0 30px 80px rgba(120,160,235,.25);"></div>
+      <!-- bright blue sphere, right -->
+      <div style="position:absolute;width:170px;height:170px;border-radius:50%;top:285px;right:-28px;background:radial-gradient(circle at 32% 28%,#a9ccff 0%,#5b9bff 45%,#3b82f6 100%);box-shadow:0 0 60px rgba(59,130,246,.45),inset -10px -14px 30px rgba(30,90,220,.35);filter:blur(.6px);"></div>
+      <!-- large soft blue sphere, lower right -->
+      <div style="position:absolute;width:360px;height:360px;border-radius:50%;top:330px;right:-150px;background:radial-gradient(circle at 30% 22%,#c3d8ff 0%,#8fb6fa 45%,#6f9ef2 100%);opacity:.88;box-shadow:inset 12px 16px 40px rgba(255,255,255,.55);"></div>
+      <!-- small sphere, left edge -->
+      <div style="position:absolute;width:84px;height:84px;border-radius:50%;top:372px;left:-42px;background:radial-gradient(circle at 35% 30%,#a9ccff 0%,#4f8ff7 100%);box-shadow:0 0 30px rgba(59,130,246,.4);"></div>
+      <!-- faint sphere, bottom left -->
+      <div style="position:absolute;width:240px;height:240px;border-radius:50%;bottom:-130px;left:30px;background:radial-gradient(circle at 40% 30%,rgba(255,255,255,.9) 0%,rgba(255,255,255,.25) 100%);"></div>
+      <!-- bottom fade so the text stays readable -->
+      <div style="position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(to top,rgba(233,240,254,.9),rgba(233,240,254,0));"></div>
+    </div>
+    <div class="brand"><span class="logo"></span>Aprobaciones</div>
+    <div class="hero-body">
+      <h2>Aprueba solicitudes, una decisión a la vez</h2>
+      <p>Tus datos están completamente seguros y cifrados.<br>No compartiremos información con nadie sin tu permiso.<br>Puedes desactivar el acceso a tus datos en cualquier momento.</p>
+      <div class="stat">
+        <div class="avatars"><span></span><span></span><span></span></div>
+        <div><strong>+500 solicitudes al mes</strong><small>Tu equipo ya aprueba más rápido, cada día.</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-side">
+    <div class="form">
+      <span class="logo"></span>
+      <h1>Bienvenido a Aprobaciones</h1>
+      <p class="sub">Inicia sesión para continuar</p>
+      <label for="email">Correo electrónico</label>
+      <input id="email" placeholder="Ingresa tu correo">
+      <button class="btn primary">Iniciar sesión</button>
+      <p class="note">Solo pedimos lo necesario para gestionar tus solicitudes. Tú controlas lo que se comparte.</p>
+      <p class="note"><a href="#" style="font-weight:600;">Detalles de privacidad</a></p>
+    </div>
+  </section>
+</div>
+</body>
+</html>
