@@ -11,8 +11,10 @@ cmp:  python3 tools/probe.py cmp probe.yaml copied.yaml
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
+
 
 import yaml
 
@@ -27,8 +29,23 @@ SKIP_PROPS = {"X", "Y", "Width", "Height"}
 OVERRIDES = Path(__file__).resolve().parent / "evidence/type-overrides.yaml"
 
 
+class Yaml12Loader(yaml.SafeLoader):
+    """SafeLoader with YAML 1.2 booleans: only true/false, so enum members like Off stay text."""
+
+
+Yaml12Loader.yaml_implicit_resolvers = {
+    first: [(tag, rx) for tag, rx in resolvers if tag != "tag:yaml.org,2002:bool"]
+    for first, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()}
+Yaml12Loader.add_implicit_resolver(
+    "tag:yaml.org,2002:bool", re.compile(r"^(?:true|True|TRUE|false|False|FALSE)$"), list("tTfF"))
+
+
+def load12(text):
+    return yaml.load(text, Loader=Yaml12Loader)
+
+
 def load_catalog():
-    cat = yaml.safe_load(CATALOG.read_text())
+    cat = load12(CATALOG.read_text())
     extra = yaml.safe_load((Path(__file__).resolve().parent / "evidence/extra-controls.yaml").read_text())
     cat["enums"].update(extra["enums"])
     cat["controls"].update(extra["controls"])
@@ -81,7 +98,7 @@ def probe_value(prop, ptype, mode, enums):
     if ptype == "Number":
         return "=7" if a else "=11"
     if ptype == "Text":
-        if prop == "ContentLanguage":
+        if prop in ("ContentLanguage", "Language"):
             return '="es-ES"' if a else '="en-US"'
         return '="probe A"' if a else '="probe B"'
     if ptype == "Boolean":

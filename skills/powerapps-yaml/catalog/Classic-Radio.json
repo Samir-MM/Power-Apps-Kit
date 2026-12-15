@@ -1,0 +1,348 @@
+{
+ "control": "Classic/Radio",
+ "yaml": "Classic/Radio@2.3.0",
+ "variants": [],
+ "node_keys": {},
+ "children": null,
+ "family": "classic",
+ "status": "verified",
+ "insert": "Insert > Input > Radio (modern controls toggle off)",
+ "verified_at": "2026-12-14",
+ "parent_context": [
+  "grid_layout_child",
+  "vertical_horizontal_autolayout_child"
+ ],
+ "output_properties": [
+  "AccessibleLabel",
+  "Align",
+  "BorderColor",
+  "BorderStyle",
+  "BorderThickness",
+  "Color",
+  "ContentLanguage",
+  "Default",
+  "DisabledBorderColor",
+  "DisabledColor",
+  "DisabledFill",
+  "DisplayMode",
+  "Fill",
+  "FocusedBorderColor",
+  "FocusedBorderThickness",
+  "Font",
+  "FontWeight",
+  "Height",
+  "HoverColor",
+  "HoverFill",
+  "Italic",
+  "Layout",
+  "LineHeight",
+  "PaddingBottom",
+  "PaddingLeft",
+  "PaddingRight",
+  "PaddingTop",
+  "PressedColor",
+  "PressedFill",
+  "RadioBackgroundFill",
+  "RadioBorderColor",
+  "RadioSelectionFill",
+  "RadioSize",
+  "Selected",
+  "SelectedText",
+  "Size",
+  "Strikethrough",
+  "TabIndex",
+  "Tooltip",
+  "Underline",
+  "Visible",
+  "Width",
+  "X",
+  "Y"
+ ],
+ "visual": "Fill, Color and RadioBackgroundFill render as set.",
+ "notes": [],
+ "example": null,
+ "properties": {
+  "AccessibleLabel": {
+   "type": "Text",
+   "verified": true
+  },
+  "Align": {
+   "type": "enum:Align",
+   "enum": "Align",
+   "values": [
+    "Center",
+    "Justify",
+    "Left",
+    "Right"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Center",
+    "Justify",
+    "Left",
+    "Right"
+   ]
+  },
+  "BorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "BorderStyle": {
+   "type": "enum:BorderStyle",
+   "enum": "BorderStyle",
+   "values": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "default": "=BorderStyle.Solid"
+  },
+  "BorderThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "Color": {
+   "type": "Color",
+   "verified": true
+  },
+  "ContentLanguage": {
+   "type": "Text",
+   "verified": true
+  },
+  "Default": {
+   "type": "Text",
+   "verified": true
+  },
+  "DisabledBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "DisabledColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "DisabledFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "DisplayMode": {
+   "type": "enum:DisplayMode",
+   "enum": "DisplayMode",
+   "values": [
+    "Disabled",
+    "Edit",
+    "View"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Disabled",
+    "Edit",
+    "View"
+   ]
+  },
+  "Fill": {
+   "type": "Color",
+   "verified": true
+  },
+  "FocusedBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "FocusedBorderThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "Font": {
+   "type": "enum:Font",
+   "enum": "Font",
+   "values": [
+    "Arial",
+    "Courier New",
+    "Dancing Script",
+    "Georgia",
+    "Great Vibes",
+    "Lato",
+    "Lato Black",
+    "Lato Hairline",
+    "Lato Light",
+    "Open Sans",
+    "Open Sans Condensed",
+    "Patrick Hand",
+    "Segoe UI",
+    "Verdana"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Arial",
+    "Courier New",
+    "Dancing Script",
+    "Georgia",
+    "Great Vibes",
+    "Lato",
+    "Lato Black",
+    "Lato Hairline",
+    "Lato Light",
+    "Open Sans",
+    "Open Sans Condensed",
+    "Patrick Hand",
+    "Segoe UI",
+    "Verdana"
+   ]
+  },
+  "FontWeight": {
+   "type": "enum:FontWeight",
+   "enum": "FontWeight",
+   "values": [
+    "Bold",
+    "Lighter",
+    "Normal",
+    "Semibold"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Bold",
+    "Lighter",
+    "Normal",
+    "Semibold"
+   ]
+  },
+  "Height": {
+   "type": "Number",
+   "verified": true
+  },
+  "HoverColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "HoverFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "Italic": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "Items": {
+   "type": "Table"
+  },
+  "Layout": {
+   "type": "enum:Layout",
+   "enum": "Layout",
+   "values": [
+    "Horizontal",
+    "Vertical"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Horizontal",
+    "Vertical"
+   ],
+   "default": "=Layout.Vertical"
+  },
+  "LineHeight": {
+   "type": "Number",
+   "verified": true
+  },
+  "OnChange": {
+   "type": "Event",
+   "verified": true
+  },
+  "OnSelect": {
+   "type": "Event",
+   "verified": true
+  },
+  "PaddingBottom": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingLeft": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingRight": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingTop": {
+   "type": "Number",
+   "verified": true
+  },
+  "PressedColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "PressedFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "RadioBackgroundFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "RadioBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "RadioSelectionFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "RadioSize": {
+   "type": "Number",
+   "verified": true
+  },
+  "Reset": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "Size": {
+   "type": "Number",
+   "verified": true
+  },
+  "Strikethrough": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "TabIndex": {
+   "type": "Number",
+   "verified": true
+  },
+  "Tooltip": {
+   "type": "Text",
+   "verified": true
+  },
+  "Underline": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "Visible": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=true"
+  },
+  "Width": {
+   "type": "Number",
+   "verified": true
+  },
+  "X": {
+   "type": "Number",
+   "verified": true
+  },
+  "Y": {
+   "type": "Number",
+   "verified": true
+  }
+ }
+}

@@ -1,5 +1,133 @@
 [
  {
+  "control": "AddMedia",
+  "yaml": "AddMedia@2.2.1",
+  "status": "verified",
+  "insert": "Insert > Media > Add picture (inserts a Group of Image + AddMedia)",
+  "properties": 41,
+  "verified": 41
+ },
+ {
+  "control": "Arrow",
+  "yaml": "Arrow@2.3.0",
+  "status": "verified",
+  "insert": "Insert > Shapes > Next arrow (no Variant) or Back arrow (Variant BackArrow)",
+  "properties": 23,
+  "verified": 23
+ },
+ {
+  "control": "Audio",
+  "yaml": "Audio@2.3.1",
+  "status": "verified",
+  "insert": "Insert > Media > Audio",
+  "properties": 28,
+  "verified": 26
+ },
+ {
+  "control": "BarChart",
+  "yaml": "BarChart@2.4.0",
+  "status": "verified",
+  "insert": "Insert > Charts > Column chart (inserts a Group of Label title + BarChart + Legend)",
+  "properties": 35,
+  "verified": 34
+ },
+ {
+  "control": "Circle",
+  "yaml": "Circle@2.3.0",
+  "status": "verified",
+  "insert": "Insert > Shapes > Circle",
+  "properties": 20,
+  "verified": 20
+ },
+ {
+  "control": "Classic/Button",
+  "yaml": "Classic/Button@2.2.0",
+  "status": "verified",
+  "insert": "Insert > Input > Button (modern controls toggle off)",
+  "properties": 44,
+  "verified": 44
+ },
+ {
+  "control": "Classic/CheckBox",
+  "yaml": "Classic/CheckBox@2.1.0",
+  "status": "verified",
+  "insert": "Insert > Input > Check box (modern controls toggle off)",
+  "properties": 46,
+  "verified": 46
+ },
+ {
+  "control": "Classic/ComboBox",
+  "yaml": "Classic/ComboBox@2.4.0",
+  "status": "verified",
+  "insert": "Insert > Input > Combo box (modern controls toggle off)",
+  "properties": 59,
+  "verified": 54
+ },
+ {
+  "control": "Classic/DatePicker",
+  "yaml": "Classic/DatePicker@2.6.0",
+  "status": "verified",
+  "insert": "Insert > Input > Date picker (modern controls toggle off)",
+  "properties": 42,
+  "verified": 41
+ },
+ {
+  "control": "Classic/DropDown",
+  "yaml": "Classic/DropDown@2.3.1",
+  "status": "verified",
+  "insert": "Insert > Input > Drop down (modern controls toggle off)",
+  "properties": 50,
+  "verified": 49
+ },
+ {
+  "control": "Classic/Icon",
+  "yaml": "Classic/Icon@2.5.0",
+  "status": "verified",
+  "insert": "Insert > Icons",
+  "properties": 34,
+  "verified": 34
+ },
+ {
+  "control": "Classic/Radio",
+  "yaml": "Classic/Radio@2.3.0",
+  "status": "verified",
+  "insert": "Insert > Input > Radio (modern controls toggle off)",
+  "properties": 46,
+  "verified": 45
+ },
+ {
+  "control": "Classic/Slider",
+  "yaml": "Classic/Slider@2.1.0",
+  "status": "verified",
+  "insert": "Insert > Input > Slider (modern controls toggle off)",
+  "properties": 35,
+  "verified": 35
+ },
+ {
+  "control": "Classic/TextInput",
+  "yaml": "Classic/TextInput@2.3.2",
+  "status": "verified",
+  "insert": "Insert > Input > Text input (modern controls toggle off)",
+  "properties": 54,
+  "verified": 54
+ },
+ {
+  "control": "Classic/Toggle",
+  "yaml": "Classic/Toggle@2.1.0",
+  "status": "verified",
+  "insert": "Insert > Input > Toggle (modern controls toggle off)",
+  "properties": 43,
+  "verified": 43
+ },
+ {
+  "control": "Export",
+  "yaml": "Export@2.1.0",
+  "status": "verified",
+  "insert": "Insert > Input > Export",
+  "properties": 41,
+  "verified": 40
+ },
+ {
   "control": "Form",
   "yaml": "Form@2.4.4",
   "status": "verified",
@@ -46,6 +174,46 @@
   "insert": "Insert > Display > HTML text",
   "properties": 25,
   "verified": 25
+ },
+ {
+  "control": "Image",
+  "yaml": "Image@2.2.3",
+  "status": "verified",
+  "insert": "Insert > Media > Image",
+  "properties": 40,
+  "verified": 39
+ },
+ {
+  "control": "Import",
+  "yaml": "Import@2.1.0",
+  "status": "verified",
+  "insert": "Insert > Input > Import",
+  "properties": 40,
+  "verified": 40
+ },
+ {
+  "control": "Label",
+  "yaml": "Label@2.5.1",
+  "status": "verified",
+  "insert": "Insert > Text label (modern controls toggle off)",
+  "properties": 45,
+  "verified": 45
+ },
+ {
+  "control": "Legend",
+  "yaml": "Legend@2.1.0",
+  "status": "verified",
+  "insert": "Inserted together with a chart",
+  "properties": 22,
+  "verified": 22
+ },
+ {
+  "control": "LineChart",
+  "yaml": "LineChart@2.3.0",
+  "status": "verified",
+  "insert": "Insert > Charts > Line chart",
+  "properties": 32,
+  "verified": 31
  },
  {
   "control": "ListBox",
@@ -288,10 +456,66 @@
   "verified": 23
  },
  {
+  "control": "Octagon",
+  "yaml": "Octagon@2.3.0",
+  "status": "verified",
+  "insert": "Insert > Shapes > Octagon",
+  "properties": 20,
+  "verified": 20
+ },
+ {
+  "control": "PDFViewer",
+  "yaml": "PDFViewer@2.5.0",
+  "status": "preview",
+  "insert": "Insert > Media > PDF viewer (experimental)",
+  "properties": 29,
+  "verified": 28
+ },
+ {
+  "control": "PartialCircle",
+  "yaml": "PartialCircle@2.3.0",
+  "status": "verified",
+  "insert": "Insert > Shapes > Half circle / Quarter circle",
+  "properties": 20,
+  "verified": 20
+ },
+ {
   "control": "PenInput",
   "yaml": "PenInput@2.3.0",
   "status": "verified",
   "insert": "Insert > Input > Pen input",
+  "properties": 20,
+  "verified": 20
+ },
+ {
+  "control": "Pentagon",
+  "yaml": "Pentagon@2.3.0",
+  "status": "verified",
+  "insert": "Insert > Shapes > Pentagon",
+  "properties": 20,
+  "verified": 20
+ },
+ {
+  "control": "PieChart",
+  "yaml": "PieChart@2.3.0",
+  "status": "verified",
+  "insert": "Insert > Charts > Pie chart",
+  "properties": 25,
+  "verified": 25
+ },
+ {
+  "control": "Rating",
+  "yaml": "Rating@2.1.0",
+  "status": "verified",
+  "insert": "Insert > Input > Rating (modern controls toggle off)",
+  "properties": 23,
+  "verified": 23
+ },
+ {
+  "control": "Rectangle",
+  "yaml": "Rectangle@2.3.0",
+  "status": "verified",
+  "insert": "Insert > Shapes > Rectangle",
   "properties": 20,
   "verified": 20
  },
@@ -302,6 +526,14 @@
   "insert": "Insert > Input > Rich text editor",
   "properties": 14,
   "verified": 14
+ },
+ {
+  "control": "Star",
+  "yaml": "Star@2.4.0",
+  "status": "verified",
+  "insert": "Insert > Shapes > 5-point star / 12-point star",
+  "properties": 20,
+  "verified": 20
  },
  {
   "control": "Table",
@@ -334,5 +566,21 @@
   "insert": "Insert > Navigation > Toolbar",
   "properties": 30,
   "verified": 30
+ },
+ {
+  "control": "Triangle",
+  "yaml": "Triangle@2.3.0",
+  "status": "verified",
+  "insert": "Insert > Shapes > Triangle (no Variant) or Right triangle (Variant RightAngled)",
+  "properties": 20,
+  "verified": 20
+ },
+ {
+  "control": "Video",
+  "yaml": "Video@2.4.2",
+  "status": "verified",
+  "insert": "Insert > Media > Video",
+  "properties": 29,
+  "verified": 26
  }
 ]

@@ -1,0 +1,157 @@
+- Image4:
+    Control: Image@2.2.3
+    Properties:
+      X: =40
+      Y: =40
+- UploadedImage1:
+    Control: Image@2.2.3
+    Group: AddMediaWithImage1
+    Properties:
+      Height: =AddMediaButton1.Height
+      Image: =If(IsBlank(AddMediaButton1.Media), SampleImage, AddMediaButton1.Media)
+      ImagePosition: =ImagePosition.Fill
+      Width: =AddMediaButton1.Width
+      X: =AddMediaButton1.X
+      Y: =AddMediaButton1.Y
+- AddMediaButton1:
+    Control: AddMedia@2.2.1
+    Group: AddMediaWithImage1
+    Properties:
+      Size: =25
+      X: =60
+      Y: =60
+- Video1:
+    Control: Video@2.4.2
+    Properties:
+      X: =80
+      Y: =80
+- Audio1:
+    Control: Audio@2.3.1
+    Properties:
+      X: =100
+      Y: =100
+- Import1:
+    Control: Import@2.1.0
+    Properties:
+      X: =120
+      Y: =120
+- Export1:
+    Control: Export@2.1.0
+    Properties:
+      X: =140
+      Y: =140
+- PdfViewer1:
+    Control: PDFViewer@2.5.0
+    Properties:
+      X: =160
+      Y: =160
+- Title4:
+    Control: Label@2.5.1
+    Group: CompositeColumnChart1
+    Properties:
+      Align: =Align.Center
+      BorderColor: =RGBA(0, 0, 0, 1)
+      Height: =25
+      Size: =14
+      Text: ="Título del gráfico"
+      Width: =400
+      X: =180
+      Y: =180
+- ColumnChart1:
+    Control: BarChart@2.4.0
+    Group: CompositeColumnChart1
+    Properties:
+      Items.Labels: =City
+      Items.Series1: =Area
+      Items.Series2: =Density
+      Items.Series3: =Population
+      Items.Series4: =Population
+      Items.Series5: =Population
+      Items.Series6: =Population
+      Items.Series7: =Population
+      Items.Series8: =Population
+      Items.Series9: =Population
+      X: =180
+      Y: =210
+- Legend1:
+    Control: Legend@2.1.0
+    Group: CompositeColumnChart1
+    Properties:
+      Height: =80
+      ItemColorSet: =ColumnChart1.ItemColorSet
+      Items: =ColumnChart1.SeriesLabels
+      Items.Value: =Value
+      Width: =320
+      X: =220
+      Y: =620
+- Title5:
+    Control: Label@2.5.1
+    Group: CompositePieChart1
+    Properties:
+      Align: =Align.Center
+      BorderColor: =RGBA(0, 0, 0, 1)
+      Height: =25
+      Size: =14
+      Text: ="Título del gráfico"
+      Width: =400
+      X: =200
+      Y: =200
+- PieChart1:
+    Control: PieChart@2.3.0
+    Group: CompositePieChart1
+    Properties:
+      Items.Labels: =City
+      Items.Series: =Area
+      X: =200
+      Y: =230
+- Legend2:
+    Control: Legend@2.1.0
+    Group: CompositePieChart1
+    Properties:
+      Height: =200
+      ItemColorSet: =PieChart1.ItemColorSet
+      Items: =PieChart1.SeriesLabels
+      Items.Value: =Value
+      Size: =16
+      Width: =400
+      X: =200
+      Y: =568
+- Title6:
+    Control: Label@2.5.1
+    Group: CompositeLineChart1
+    Properties:
+      Align: =Align.Center
+      BorderColor: =RGBA(0, 0, 0, 1)
+      Height: =25
+      Size: =14
+      Text: ="Título del gráfico"
+      Width: =400
+      X: =240
+      Y: =240
+- LineChart1:
+    Control: LineChart@2.3.0
+    Group: CompositeLineChart1
+    Properties:
+      Items.Labels: =City
+      Items.Series1: =Area
+      Items.Series2: =Density
+      Items.Series3: =Population
+      Items.Series4: =Population
+      Items.Series5: =Population
+      Items.Series6: =Population
+      Items.Series7: =Population
+      Items.Series8: =Population
+      Items.Series9: =Population
+      X: =240
+      Y: =270
+- Legend3:
+    Control: Legend@2.1.0
+    Group: CompositeLineChart1
+    Properties:
+      Height: =80
+      ItemColorSet: =LineChart1.ItemColorSet
+      Items: =LineChart1.SeriesLabels
+      Items.Value: =Value
+      Width: =320
+      X: =280
+      Y: =680

@@ -1,0 +1,233 @@
+{
+ "control": "Classic/Slider",
+ "yaml": "Classic/Slider@2.1.0",
+ "variants": [],
+ "node_keys": {},
+ "children": null,
+ "family": "classic",
+ "status": "verified",
+ "insert": "Insert > Input > Slider (modern controls toggle off)",
+ "verified_at": "2026-12-14",
+ "parent_context": [
+  "grid_layout_child",
+  "vertical_horizontal_autolayout_child"
+ ],
+ "output_properties": [
+  "AccessibleLabel",
+  "BorderColor",
+  "BorderStyle",
+  "BorderThickness",
+  "ContentLanguage",
+  "DisabledBorderColor",
+  "DisplayMode",
+  "FocusedBorderColor",
+  "FocusedBorderThickness",
+  "HandleActiveFill",
+  "HandleFill",
+  "HandleHoverFill",
+  "HandleSize",
+  "Height",
+  "HoverBorderColor",
+  "Layout",
+  "Max",
+  "Min",
+  "PressedBorderColor",
+  "RailFill",
+  "RailHoverFill",
+  "RailThickness",
+  "ShowValue",
+  "TabIndex",
+  "Tooltip",
+  "Value",
+  "ValueFill",
+  "ValueHoverFill",
+  "Visible",
+  "Width",
+  "X",
+  "Y"
+ ],
+ "visual": "ValueFill, HandleFill and RailFill render as set.",
+ "notes": [],
+ "example": null,
+ "properties": {
+  "AccessibleLabel": {
+   "type": "Text",
+   "verified": true
+  },
+  "BorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "BorderStyle": {
+   "type": "enum:BorderStyle",
+   "enum": "BorderStyle",
+   "values": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "default": "=BorderStyle.Solid"
+  },
+  "BorderThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "ContentLanguage": {
+   "type": "Text",
+   "verified": true
+  },
+  "Default": {
+   "type": "Number",
+   "verified": true
+  },
+  "DisabledBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "DisplayMode": {
+   "type": "enum:DisplayMode",
+   "enum": "DisplayMode",
+   "values": [
+    "Disabled",
+    "Edit",
+    "View"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Disabled",
+    "Edit",
+    "View"
+   ]
+  },
+  "FocusedBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "FocusedBorderThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "HandleActiveFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "HandleFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "HandleHoverFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "HandleSize": {
+   "type": "Number",
+   "verified": true
+  },
+  "Height": {
+   "type": "Number",
+   "verified": true
+  },
+  "HoverBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "Layout": {
+   "type": "enum:Layout",
+   "enum": "Layout",
+   "values": [
+    "Horizontal",
+    "Vertical"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Horizontal",
+    "Vertical"
+   ],
+   "default": "=Layout.Horizontal"
+  },
+  "Max": {
+   "type": "Number",
+   "verified": true
+  },
+  "Min": {
+   "type": "Number",
+   "verified": true
+  },
+  "OnChange": {
+   "type": "Event",
+   "verified": true
+  },
+  "OnSelect": {
+   "type": "Event",
+   "verified": true
+  },
+  "PressedBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "RailFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "RailHoverFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "RailThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "Reset": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "ShowValue": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=true"
+  },
+  "TabIndex": {
+   "type": "Number",
+   "verified": true
+  },
+  "Tooltip": {
+   "type": "Text",
+   "verified": true
+  },
+  "ValueFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "ValueHoverFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "Visible": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=true"
+  },
+  "Width": {
+   "type": "Number",
+   "verified": true,
+   "default": "=320"
+  },
+  "X": {
+   "type": "Number",
+   "verified": true
+  },
+  "Y": {
+   "type": "Number",
+   "verified": true
+  }
+ }
+}

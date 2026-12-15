@@ -1,0 +1,601 @@
+- prbAddMediaE1:
+    Control: AddMedia@2.2.1
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Justify
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+      VerticalAlign: =VerticalAlign.Middle
+- prbAddMediaE2:
+    Control: AddMedia@2.2.1
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Left
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+- prbAddMediaE3:
+    Control: AddMedia@2.2.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbAddMediaE4:
+    Control: AddMedia@2.2.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbAddMediaE5:
+    Control: AddMedia@2.2.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbAddMediaE6:
+    Control: AddMedia@2.2.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbAddMediaE7:
+    Control: AddMedia@2.2.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbAddMediaE8:
+    Control: AddMedia@2.2.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbAddMediaE9:
+    Control: AddMedia@2.2.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbAddMediaE10:
+    Control: AddMedia@2.2.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbAddMediaE11:
+    Control: AddMedia@2.2.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbAddMediaE12:
+    Control: AddMedia@2.2.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbVideoE1:
+    Control: Video@2.4.2
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      ImagePosition: =ImagePosition.Fill
+- prbVideoE2:
+    Control: Video@2.4.2
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.None
+      ImagePosition: =ImagePosition.Fit
+- prbVideoE3:
+    Control: Video@2.4.2
+    Properties:
+      X: =40
+      Y: =40
+      ImagePosition: =ImagePosition.Stretch
+- prbAudioE1:
+    Control: Audio@2.3.1
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      ImagePosition: =ImagePosition.Fill
+- prbAudioE2:
+    Control: Audio@2.3.1
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.None
+      ImagePosition: =ImagePosition.Fit
+- prbAudioE3:
+    Control: Audio@2.3.1
+    Properties:
+      X: =40
+      Y: =40
+      ImagePosition: =ImagePosition.Stretch
+- prbImportE1:
+    Control: Import@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Justify
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+      VerticalAlign: =VerticalAlign.Middle
+- prbImportE2:
+    Control: Import@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Left
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+- prbImportE3:
+    Control: Import@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbImportE4:
+    Control: Import@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbImportE5:
+    Control: Import@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbImportE6:
+    Control: Import@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbImportE7:
+    Control: Import@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbImportE8:
+    Control: Import@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbImportE9:
+    Control: Import@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbImportE10:
+    Control: Import@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbImportE11:
+    Control: Import@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbImportE12:
+    Control: Import@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbExportE1:
+    Control: Export@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Justify
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+      VerticalAlign: =VerticalAlign.Middle
+- prbExportE2:
+    Control: Export@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Align: =Align.Left
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+- prbExportE3:
+    Control: Export@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbExportE4:
+    Control: Export@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbExportE5:
+    Control: Export@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbExportE6:
+    Control: Export@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbExportE7:
+    Control: Export@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbExportE8:
+    Control: Export@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbExportE9:
+    Control: Export@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbExportE10:
+    Control: Export@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbExportE11:
+    Control: Export@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbExportE12:
+    Control: Export@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbPDFViewerE1:
+    Control: PDFViewer@2.5.0
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+- prbPDFViewerE2:
+    Control: PDFViewer@2.5.0
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.None
+- prbBarChartE1:
+    Control: BarChart@2.4.0
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      GridStyle: =GridStyle.None
+- prbBarChartE2:
+    Control: BarChart@2.4.0
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      GridStyle: =GridStyle.XOnly
+- prbBarChartE3:
+    Control: BarChart@2.4.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbBarChartE4:
+    Control: BarChart@2.4.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbBarChartE5:
+    Control: BarChart@2.4.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbBarChartE6:
+    Control: BarChart@2.4.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbBarChartE7:
+    Control: BarChart@2.4.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbBarChartE8:
+    Control: BarChart@2.4.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbBarChartE9:
+    Control: BarChart@2.4.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbBarChartE10:
+    Control: BarChart@2.4.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbBarChartE11:
+    Control: BarChart@2.4.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbBarChartE12:
+    Control: BarChart@2.4.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbPieChartE1:
+    Control: PieChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+- prbPieChartE2:
+    Control: PieChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+- prbPieChartE3:
+    Control: PieChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbPieChartE4:
+    Control: PieChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbPieChartE5:
+    Control: PieChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbPieChartE6:
+    Control: PieChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbPieChartE7:
+    Control: PieChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbPieChartE8:
+    Control: PieChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbPieChartE9:
+    Control: PieChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbPieChartE10:
+    Control: PieChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbPieChartE11:
+    Control: PieChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbPieChartE12:
+    Control: PieChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbLineChartE1:
+    Control: LineChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      GridStyle: =GridStyle.None
+- prbLineChartE2:
+    Control: LineChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      GridStyle: =GridStyle.XOnly
+- prbLineChartE3:
+    Control: LineChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbLineChartE4:
+    Control: LineChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbLineChartE5:
+    Control: LineChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbLineChartE6:
+    Control: LineChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbLineChartE7:
+    Control: LineChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbLineChartE8:
+    Control: LineChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbLineChartE9:
+    Control: LineChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbLineChartE10:
+    Control: LineChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbLineChartE11:
+    Control: LineChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbLineChartE12:
+    Control: LineChart@2.3.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- prbLegendE1:
+    Control: Legend@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.Dotted
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+- prbLegendE2:
+    Control: Legend@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      BorderStyle: =BorderStyle.None
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+- prbLegendE3:
+    Control: Legend@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbLegendE4:
+    Control: Legend@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbLegendE5:
+    Control: Legend@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbLegendE6:
+    Control: Legend@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbLegendE7:
+    Control: Legend@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbLegendE8:
+    Control: Legend@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbLegendE9:
+    Control: Legend@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbLegendE10:
+    Control: Legend@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbLegendE11:
+    Control: Legend@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbLegendE12:
+    Control: Legend@2.1.0
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'

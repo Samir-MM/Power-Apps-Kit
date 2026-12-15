@@ -14,7 +14,7 @@ from pathlib import Path
 
 import yaml
 
-from probe import fx_enum
+from probe import Yaml12Loader, fx_enum
 
 ROOT = Path(__file__).resolve().parent.parent
 EVIDENCE = ROOT / "tools/evidence"
@@ -23,7 +23,7 @@ OUT = ROOT / "skills/powerapps-yaml/catalog"
 PROBE_NAME = re.compile(r"^prb(?P<type>.+?)(?P<mode>[ABV]|E\d+)$")
 
 
-class UniqueKeyLoader(yaml.SafeLoader):
+class UniqueKeyLoader(Yaml12Loader):
     """SafeLoader that rejects duplicate mapping keys, as Studio does (PA1001)."""
 
     def construct_mapping(self, node, deep=False):

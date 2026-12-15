@@ -1,0 +1,272 @@
+{
+ "control": "BarChart",
+ "yaml": "BarChart@2.4.0",
+ "variants": [],
+ "node_keys": {},
+ "children": null,
+ "family": "classic",
+ "status": "verified",
+ "insert": "Insert > Charts > Column chart (inserts a Group of Label title + BarChart + Legend)",
+ "verified_at": "2026-12-14",
+ "parent_context": [
+  "grid_layout_child",
+  "vertical_horizontal_autolayout_child"
+ ],
+ "output_properties": [
+  "AccessibleLabel",
+  "BorderColor",
+  "BorderStyle",
+  "BorderThickness",
+  "Color",
+  "ContentLanguage",
+  "DisabledBorderColor",
+  "DisplayMode",
+  "Font",
+  "Height",
+  "HoverBorderColor",
+  "ItemColorSet",
+  "ItemsGap",
+  "Markers",
+  "MarkerSuffix",
+  "MinimumBarWidth",
+  "NumberOfSeries",
+  "PaddingBottom",
+  "PaddingLeft",
+  "PaddingRight",
+  "PaddingTop",
+  "PressedBorderColor",
+  "Selected",
+  "SelectedItems",
+  "SeriesAxisMax",
+  "SeriesAxisMin",
+  "SeriesLabels",
+  "Size",
+  "TabIndex",
+  "Visible",
+  "Width",
+  "X",
+  "XLabelAngle",
+  "Y",
+  "YLabelAngle"
+ ],
+ "visual": "Inline Table() data draws one column per row and series; values are printed on the bars.",
+ "notes": [
+  "Columns are mapped with dotted keys next to Items, for example Items.Labels: =Month and Items.Series1: =Sales. Set NumberOfSeries to the number of SeriesN keys used.",
+  "The colors come from ItemColorSet, a table of colors, for example =[RGBA(230, 0, 0, 1), RGBA(25, 80, 220, 1)]."
+ ],
+ "example": "- chtSales:\n    Control: BarChart@2.4.0\n    Properties:\n      X: =20\n      Y: =20\n      Width: =420\n      Height: =260\n      Items: |-\n        =Table({Month: \"Jan\", Sales: 120, Cost: 80}, {Month: \"Feb\", Sales: 150, Cost: 90}, {Month: \"Mar\", Sales: 90, Cost: 70})\n      Items.Labels: =Month\n      Items.Series1: =Sales\n      Items.Series2: =Cost\n      NumberOfSeries: =2",
+ "properties": {
+  "AccessibleLabel": {
+   "type": "Text",
+   "verified": true
+  },
+  "BorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "BorderStyle": {
+   "type": "enum:BorderStyle",
+   "enum": "BorderStyle",
+   "values": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "default": "=BorderStyle.Solid"
+  },
+  "BorderThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "Color": {
+   "type": "Color",
+   "verified": true
+  },
+  "ContentLanguage": {
+   "type": "Text",
+   "verified": true
+  },
+  "DisabledBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "DisplayMode": {
+   "type": "enum:DisplayMode",
+   "enum": "DisplayMode",
+   "values": [
+    "Disabled",
+    "Edit",
+    "View"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Disabled",
+    "Edit",
+    "View"
+   ]
+  },
+  "Font": {
+   "type": "enum:Font",
+   "enum": "Font",
+   "values": [
+    "Arial",
+    "Courier New",
+    "Dancing Script",
+    "Georgia",
+    "Great Vibes",
+    "Lato",
+    "Lato Black",
+    "Lato Hairline",
+    "Lato Light",
+    "Open Sans",
+    "Open Sans Condensed",
+    "Patrick Hand",
+    "Segoe UI",
+    "Verdana"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Arial",
+    "Courier New",
+    "Dancing Script",
+    "Georgia",
+    "Great Vibes",
+    "Lato",
+    "Lato Black",
+    "Lato Hairline",
+    "Lato Light",
+    "Open Sans",
+    "Open Sans Condensed",
+    "Patrick Hand",
+    "Segoe UI",
+    "Verdana"
+   ]
+  },
+  "GridStyle": {
+   "type": "enum:GridStyle",
+   "enum": "GridStyle",
+   "values": [
+    "All",
+    "None",
+    "XOnly",
+    "YOnly"
+   ],
+   "verified": true,
+   "values_verified": [
+    "All",
+    "None",
+    "XOnly",
+    "YOnly"
+   ]
+  },
+  "Height": {
+   "type": "Number",
+   "verified": true
+  },
+  "HoverBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "ItemColorSet": {
+   "type": "Table"
+  },
+  "Items": {
+   "type": "Table",
+   "verified": true
+  },
+  "ItemsGap": {
+   "type": "Number",
+   "verified": true
+  },
+  "MarkerSuffix": {
+   "type": "Text",
+   "verified": true
+  },
+  "Markers": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=true"
+  },
+  "MinimumBarWidth": {
+   "type": "Number",
+   "verified": true
+  },
+  "NumberOfSeries": {
+   "type": "Number",
+   "verified": true
+  },
+  "OnSelect": {
+   "type": "Event",
+   "verified": true
+  },
+  "PaddingBottom": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingLeft": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingRight": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingTop": {
+   "type": "Number",
+   "verified": true
+  },
+  "PressedBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "SeriesAxisMax": {
+   "type": "Number",
+   "verified": true
+  },
+  "SeriesAxisMin": {
+   "type": "Number",
+   "verified": true
+  },
+  "Size": {
+   "type": "Number",
+   "verified": true
+  },
+  "TabIndex": {
+   "type": "Number",
+   "verified": true
+  },
+  "Visible": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=true"
+  },
+  "Width": {
+   "type": "Number",
+   "verified": true
+  },
+  "X": {
+   "type": "Number",
+   "verified": true
+  },
+  "XLabelAngle": {
+   "type": "Number",
+   "verified": true
+  },
+  "Y": {
+   "type": "Number",
+   "verified": true
+  },
+  "YLabelAngle": {
+   "type": "Number",
+   "verified": true
+  }
+ }
+}

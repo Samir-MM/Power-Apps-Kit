@@ -1,0 +1,154 @@
+{
+ "control": "Star",
+ "yaml": "Star@2.4.0",
+ "variants": [
+  "5Points",
+  "6Points",
+  "8Points",
+  "12Points"
+ ],
+ "node_keys": {},
+ "children": null,
+ "family": "classic",
+ "status": "verified",
+ "insert": "Insert > Shapes > 5-point star / 12-point star",
+ "verified_at": "2026-12-14",
+ "parent_context": [
+  "grid_layout_child",
+  "vertical_horizontal_autolayout_child"
+ ],
+ "output_properties": [
+  "AccessibleLabel",
+  "BorderColor",
+  "BorderStyle",
+  "BorderThickness",
+  "ContentLanguage",
+  "DisabledFill",
+  "DisplayMode",
+  "Fill",
+  "FocusedBorderColor",
+  "FocusedBorderThickness",
+  "Height",
+  "HoverFill",
+  "PressedFill",
+  "TabIndex",
+  "Tooltip",
+  "Visible",
+  "Width",
+  "X",
+  "Y"
+ ],
+ "visual": "Fill and border render as set.",
+ "notes": [
+  "The Variant starts with a digit; write it as Variant: 5Points (Studio accepts it unquoted)."
+ ],
+ "example": null,
+ "properties": {
+  "AccessibleLabel": {
+   "type": "Text",
+   "verified": true
+  },
+  "BorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "BorderStyle": {
+   "type": "enum:BorderStyle",
+   "enum": "BorderStyle",
+   "values": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "default": "=BorderStyle.Solid"
+  },
+  "BorderThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "ContentLanguage": {
+   "type": "Text",
+   "verified": true
+  },
+  "DisabledFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "DisplayMode": {
+   "type": "enum:DisplayMode",
+   "enum": "DisplayMode",
+   "values": [
+    "Disabled",
+    "Edit",
+    "View"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Disabled",
+    "Edit",
+    "View"
+   ]
+  },
+  "Fill": {
+   "type": "Color",
+   "verified": true
+  },
+  "FocusedBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "FocusedBorderThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "Height": {
+   "type": "Number",
+   "verified": true
+  },
+  "HoverFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "OnSelect": {
+   "type": "Event",
+   "verified": true
+  },
+  "PressedFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "TabIndex": {
+   "type": "Number",
+   "verified": true
+  },
+  "Tooltip": {
+   "type": "Text",
+   "verified": true
+  },
+  "Visible": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=true"
+  },
+  "Width": {
+   "type": "Number",
+   "verified": true
+  },
+  "X": {
+   "type": "Number",
+   "verified": true
+  },
+  "Y": {
+   "type": "Number",
+   "verified": true
+  }
+ }
+}

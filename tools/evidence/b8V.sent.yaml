@@ -1,0 +1,196 @@
+- prbAddMediaV:
+    Control: AddMedia@2.2.1
+    Properties:
+      X: =40
+      Y: =40
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      Color: =RGBA(25, 80, 220, 1)
+      DisabledBorderColor: =RGBA(0, 160, 80, 1)
+      DisabledColor: =RGBA(0, 160, 80, 1)
+      DisabledFill: =RGBA(0, 160, 80, 1)
+      Fill: =RGBA(255, 235, 59, 1)
+      FocusedBorderColor: =RGBA(0, 160, 80, 1)
+      HoverBorderColor: =RGBA(0, 160, 80, 1)
+      HoverColor: =RGBA(0, 160, 80, 1)
+      HoverFill: =RGBA(0, 160, 80, 1)
+      Padding: =10
+      PressedBorderColor: =RGBA(0, 160, 80, 1)
+      PressedColor: =RGBA(0, 160, 80, 1)
+      PressedFill: =RGBA(0, 160, 80, 1)
+      Size: =18
+      Text: ="Probe V"
+- prbVideoV:
+    Control: Video@2.4.2
+    Properties:
+      X: =380
+      Y: =40
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      Fill: =RGBA(255, 235, 59, 1)
+      FocusedBorderColor: =RGBA(0, 160, 80, 1)
+- prbAudioV:
+    Control: Audio@2.3.1
+    Properties:
+      X: =720
+      Y: =40
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      Fill: =RGBA(255, 235, 59, 1)
+      FocusedBorderColor: =RGBA(0, 160, 80, 1)
+- prbImportV:
+    Control: Import@2.1.0
+    Properties:
+      X: =1060
+      Y: =40
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      Color: =RGBA(25, 80, 220, 1)
+      DisabledBorderColor: =RGBA(0, 160, 80, 1)
+      DisabledColor: =RGBA(0, 160, 80, 1)
+      DisabledFill: =RGBA(0, 160, 80, 1)
+      Fill: =RGBA(255, 235, 59, 1)
+      FocusedBorderColor: =RGBA(0, 160, 80, 1)
+      HoverBorderColor: =RGBA(0, 160, 80, 1)
+      HoverColor: =RGBA(0, 160, 80, 1)
+      HoverFill: =RGBA(0, 160, 80, 1)
+      Padding: =10
+      PressedBorderColor: =RGBA(0, 160, 80, 1)
+      PressedColor: =RGBA(0, 160, 80, 1)
+      PressedFill: =RGBA(0, 160, 80, 1)
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      Size: =18
+      Text: ="Probe V"
+- prbExportV:
+    Control: Export@2.1.0
+    Properties:
+      X: =40
+      Y: =210
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      Color: =RGBA(25, 80, 220, 1)
+      DisabledBorderColor: =RGBA(0, 160, 80, 1)
+      DisabledColor: =RGBA(0, 160, 80, 1)
+      DisabledFill: =RGBA(0, 160, 80, 1)
+      Fill: =RGBA(255, 235, 59, 1)
+      FocusedBorderColor: =RGBA(0, 160, 80, 1)
+      HoverBorderColor: =RGBA(0, 160, 80, 1)
+      HoverColor: =RGBA(0, 160, 80, 1)
+      HoverFill: =RGBA(0, 160, 80, 1)
+      Padding: =10
+      PressedBorderColor: =RGBA(0, 160, 80, 1)
+      PressedColor: =RGBA(0, 160, 80, 1)
+      PressedFill: =RGBA(0, 160, 80, 1)
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      Size: =18
+      Text: ="Probe V"
+- prbPDFViewerV:
+    Control: PDFViewer@2.5.0
+    Properties:
+      X: =380
+      Y: =210
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      DisabledBorderColor: =RGBA(0, 160, 80, 1)
+      Fill: =RGBA(255, 235, 59, 1)
+      HoverBorderColor: =RGBA(0, 160, 80, 1)
+      PaddingBottom: =10
+      PaddingLeft: =10
+      PaddingRight: =10
+      PaddingTop: =10
+      PressedBorderColor: =RGBA(0, 160, 80, 1)
+- prbBarChartV:
+    Control: BarChart@2.4.0
+    Properties:
+      X: =720
+      Y: =210
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      Color: =RGBA(25, 80, 220, 1)
+      DisabledBorderColor: =RGBA(0, 160, 80, 1)
+      HoverBorderColor: =RGBA(0, 160, 80, 1)
+      PaddingBottom: =10
+      PaddingLeft: =10
+      PaddingRight: =10
+      PaddingTop: =10
+      PressedBorderColor: =RGBA(0, 160, 80, 1)
+      Size: =18
+- prbPieChartV:
+    Control: PieChart@2.3.0
+    Properties:
+      X: =1060
+      Y: =210
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      Color: =RGBA(25, 80, 220, 1)
+      DisabledBorderColor: =RGBA(0, 160, 80, 1)
+      HoverBorderColor: =RGBA(0, 160, 80, 1)
+      ItemBorderColor: =RGBA(0, 160, 80, 1)
+      PressedBorderColor: =RGBA(0, 160, 80, 1)
+      Size: =18
+- prbLineChartV:
+    Control: LineChart@2.3.0
+    Properties:
+      X: =40
+      Y: =380
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      Color: =RGBA(25, 80, 220, 1)
+      DisabledBorderColor: =RGBA(0, 160, 80, 1)
+      HoverBorderColor: =RGBA(0, 160, 80, 1)
+      PaddingBottom: =10
+      PaddingLeft: =10
+      PaddingRight: =10
+      PaddingTop: =10
+      PressedBorderColor: =RGBA(0, 160, 80, 1)
+      Size: =18
+- prbLegendV:
+    Control: Legend@2.1.0
+    Properties:
+      X: =380
+      Y: =380
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      Color: =RGBA(25, 80, 220, 1)
+      DisabledBorderColor: =RGBA(0, 160, 80, 1)
+      DisabledColor: =RGBA(0, 160, 80, 1)
+      DisabledFill: =RGBA(0, 160, 80, 1)
+      HoverBorderColor: =RGBA(0, 160, 80, 1)
+      PressedBorderColor: =RGBA(0, 160, 80, 1)
+      Size: =18

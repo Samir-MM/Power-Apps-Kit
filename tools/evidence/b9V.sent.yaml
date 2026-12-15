@@ -1,0 +1,274 @@
+- prbClassicButtonV:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: =40
+      Y: =40
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      Color: =RGBA(25, 80, 220, 1)
+      DisabledBorderColor: =RGBA(0, 160, 80, 1)
+      DisabledColor: =RGBA(0, 160, 80, 1)
+      DisabledFill: =RGBA(0, 160, 80, 1)
+      Fill: =RGBA(255, 235, 59, 1)
+      FocusedBorderColor: =RGBA(0, 160, 80, 1)
+      HoverBorderColor: =RGBA(0, 160, 80, 1)
+      HoverColor: =RGBA(0, 160, 80, 1)
+      HoverFill: =RGBA(0, 160, 80, 1)
+      PaddingBottom: =10
+      PaddingLeft: =10
+      PaddingRight: =10
+      PaddingTop: =10
+      PressedBorderColor: =RGBA(0, 160, 80, 1)
+      PressedColor: =RGBA(0, 160, 80, 1)
+      PressedFill: =RGBA(0, 160, 80, 1)
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      Size: =18
+      Text: ="Probe V"
+- prbClassicTextInputV:
+    Control: Classic/TextInput@2.3.2
+    Properties:
+      X: =380
+      Y: =40
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      Color: =RGBA(25, 80, 220, 1)
+      DisabledBorderColor: =RGBA(0, 160, 80, 1)
+      DisabledColor: =RGBA(0, 160, 80, 1)
+      DisabledFill: =RGBA(0, 160, 80, 1)
+      Fill: =RGBA(255, 235, 59, 1)
+      FocusedBorderColor: =RGBA(0, 160, 80, 1)
+      HintText: ="Probe V"
+      HoverBorderColor: =RGBA(0, 160, 80, 1)
+      HoverColor: =RGBA(0, 160, 80, 1)
+      HoverFill: =RGBA(0, 160, 80, 1)
+      PaddingBottom: =10
+      PaddingLeft: =10
+      PaddingRight: =10
+      PaddingTop: =10
+      PressedBorderColor: =RGBA(0, 160, 80, 1)
+      PressedColor: =RGBA(0, 160, 80, 1)
+      PressedFill: =RGBA(0, 160, 80, 1)
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      Size: =18
+- prbClassicDropDownV:
+    Control: Classic/DropDown@2.3.1
+    Properties:
+      X: =720
+      Y: =40
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      ChevronBackground: =RGBA(0, 160, 80, 1)
+      ChevronDisabledBackground: =RGBA(0, 160, 80, 1)
+      ChevronDisabledFill: =RGBA(0, 160, 80, 1)
+      ChevronFill: =RGBA(0, 160, 80, 1)
+      ChevronHoverBackground: =RGBA(0, 160, 80, 1)
+      ChevronHoverFill: =RGBA(0, 160, 80, 1)
+      Color: =RGBA(25, 80, 220, 1)
+      DisabledBorderColor: =RGBA(0, 160, 80, 1)
+      DisabledColor: =RGBA(0, 160, 80, 1)
+      DisabledFill: =RGBA(0, 160, 80, 1)
+      Fill: =RGBA(255, 235, 59, 1)
+      FocusedBorderColor: =RGBA(0, 160, 80, 1)
+      HoverBorderColor: =RGBA(0, 160, 80, 1)
+      HoverColor: =RGBA(0, 160, 80, 1)
+      HoverFill: =RGBA(0, 160, 80, 1)
+      PaddingBottom: =10
+      PaddingLeft: =10
+      PaddingRight: =10
+      PaddingTop: =10
+      PressedBorderColor: =RGBA(0, 160, 80, 1)
+      PressedColor: =RGBA(0, 160, 80, 1)
+      PressedFill: =RGBA(0, 160, 80, 1)
+      SelectionColor: =RGBA(0, 160, 80, 1)
+      SelectionFill: =RGBA(0, 160, 80, 1)
+      Size: =18
+- prbClassicComboBoxV:
+    Control: Classic/ComboBox@2.4.0
+    Properties:
+      X: =1060
+      Y: =40
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      ChevronBackground: =RGBA(0, 160, 80, 1)
+      ChevronDisabledBackground: =RGBA(0, 160, 80, 1)
+      ChevronDisabledFill: =RGBA(0, 160, 80, 1)
+      ChevronFill: =RGBA(0, 160, 80, 1)
+      ChevronHoverBackground: =RGBA(0, 160, 80, 1)
+      ChevronHoverFill: =RGBA(0, 160, 80, 1)
+      Color: =RGBA(25, 80, 220, 1)
+      DisabledBorderColor: =RGBA(0, 160, 80, 1)
+      DisabledColor: =RGBA(0, 160, 80, 1)
+      DisabledFill: =RGBA(0, 160, 80, 1)
+      Fill: =RGBA(255, 235, 59, 1)
+      FocusedBorderColor: =RGBA(0, 160, 80, 1)
+      HoverBorderColor: =RGBA(0, 160, 80, 1)
+      HoverColor: =RGBA(0, 160, 80, 1)
+      HoverFill: =RGBA(0, 160, 80, 1)
+      PaddingBottom: =10
+      PaddingLeft: =10
+      PaddingRight: =10
+      PaddingTop: =10
+      PressedBorderColor: =RGBA(0, 160, 80, 1)
+      PressedColor: =RGBA(0, 160, 80, 1)
+      PressedFill: =RGBA(0, 160, 80, 1)
+      SelectionColor: =RGBA(0, 160, 80, 1)
+      SelectionFill: =RGBA(0, 160, 80, 1)
+      SelectionTagColor: =RGBA(0, 160, 80, 1)
+      SelectionTagFill: =RGBA(0, 160, 80, 1)
+      Size: =18
+- prbClassicDatePickerV:
+    Control: Classic/DatePicker@2.6.0
+    Properties:
+      X: =40
+      Y: =210
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      Color: =RGBA(25, 80, 220, 1)
+      DisabledBorderColor: =RGBA(0, 160, 80, 1)
+      DisabledColor: =RGBA(0, 160, 80, 1)
+      DisabledFill: =RGBA(0, 160, 80, 1)
+      Fill: =RGBA(255, 235, 59, 1)
+      FocusedBorderColor: =RGBA(0, 160, 80, 1)
+      IconBackground: =RGBA(0, 160, 80, 1)
+      IconFill: =RGBA(0, 160, 80, 1)
+      PaddingBottom: =10
+      PaddingLeft: =10
+      PaddingRight: =10
+      PaddingTop: =10
+      Size: =18
+- prbClassicCheckBoxV:
+    Control: Classic/CheckBox@2.1.0
+    Properties:
+      X: =380
+      Y: =210
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      CheckboxBackgroundFill: =RGBA(0, 160, 80, 1)
+      CheckboxBorderColor: =RGBA(0, 160, 80, 1)
+      CheckmarkFill: =RGBA(0, 160, 80, 1)
+      Color: =RGBA(25, 80, 220, 1)
+      DisabledBorderColor: =RGBA(0, 160, 80, 1)
+      DisabledColor: =RGBA(0, 160, 80, 1)
+      DisabledFill: =RGBA(0, 160, 80, 1)
+      Fill: =RGBA(255, 235, 59, 1)
+      FocusedBorderColor: =RGBA(0, 160, 80, 1)
+      HoverBorderColor: =RGBA(0, 160, 80, 1)
+      HoverColor: =RGBA(0, 160, 80, 1)
+      HoverFill: =RGBA(0, 160, 80, 1)
+      PaddingBottom: =10
+      PaddingLeft: =10
+      PaddingRight: =10
+      PaddingTop: =10
+      PressedBorderColor: =RGBA(0, 160, 80, 1)
+      PressedColor: =RGBA(0, 160, 80, 1)
+      PressedFill: =RGBA(0, 160, 80, 1)
+      Size: =18
+      Text: ="Probe V"
+- prbClassicRadioV:
+    Control: Classic/Radio@2.3.0
+    Properties:
+      X: =720
+      Y: =210
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      Color: =RGBA(25, 80, 220, 1)
+      DisabledBorderColor: =RGBA(0, 160, 80, 1)
+      DisabledColor: =RGBA(0, 160, 80, 1)
+      DisabledFill: =RGBA(0, 160, 80, 1)
+      Fill: =RGBA(255, 235, 59, 1)
+      FocusedBorderColor: =RGBA(0, 160, 80, 1)
+      HoverColor: =RGBA(0, 160, 80, 1)
+      HoverFill: =RGBA(0, 160, 80, 1)
+      PaddingBottom: =10
+      PaddingLeft: =10
+      PaddingRight: =10
+      PaddingTop: =10
+      PressedColor: =RGBA(0, 160, 80, 1)
+      PressedFill: =RGBA(0, 160, 80, 1)
+      RadioBackgroundFill: =RGBA(0, 160, 80, 1)
+      RadioBorderColor: =RGBA(0, 160, 80, 1)
+      RadioSelectionFill: =RGBA(0, 160, 80, 1)
+      Size: =18
+- prbClassicToggleV:
+    Control: Classic/Toggle@2.1.0
+    Properties:
+      X: =1060
+      Y: =210
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      Color: =RGBA(25, 80, 220, 1)
+      DisabledBorderColor: =RGBA(0, 160, 80, 1)
+      DisabledColor: =RGBA(0, 160, 80, 1)
+      FalseFill: =RGBA(0, 160, 80, 1)
+      FalseHoverFill: =RGBA(0, 160, 80, 1)
+      FocusedBorderColor: =RGBA(0, 160, 80, 1)
+      HandleFill: =RGBA(0, 160, 80, 1)
+      HoverBorderColor: =RGBA(0, 160, 80, 1)
+      PressedBorderColor: =RGBA(0, 160, 80, 1)
+      Size: =18
+      TrueFill: =RGBA(0, 160, 80, 1)
+      TrueHoverFill: =RGBA(0, 160, 80, 1)
+- prbClassicSliderV:
+    Control: Classic/Slider@2.1.0
+    Properties:
+      X: =40
+      Y: =380
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      DisabledBorderColor: =RGBA(0, 160, 80, 1)
+      FocusedBorderColor: =RGBA(0, 160, 80, 1)
+      HandleActiveFill: =RGBA(0, 160, 80, 1)
+      HandleFill: =RGBA(0, 160, 80, 1)
+      HandleHoverFill: =RGBA(0, 160, 80, 1)
+      HoverBorderColor: =RGBA(0, 160, 80, 1)
+      PressedBorderColor: =RGBA(0, 160, 80, 1)
+      RailFill: =RGBA(0, 160, 80, 1)
+      RailHoverFill: =RGBA(0, 160, 80, 1)
+      ValueFill: =RGBA(0, 160, 80, 1)
+      ValueHoverFill: =RGBA(0, 160, 80, 1)
+- prbRatingV:
+    Control: Rating@2.1.0
+    Properties:
+      X: =380
+      Y: =380
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      Fill: =RGBA(255, 235, 59, 1)
+      FocusedBorderColor: =RGBA(0, 160, 80, 1)
+      RatingFill: =RGBA(0, 160, 80, 1)

@@ -1,0 +1,336 @@
+{
+ "control": "Classic/CheckBox",
+ "yaml": "Classic/CheckBox@2.1.0",
+ "variants": [],
+ "node_keys": {},
+ "children": null,
+ "family": "classic",
+ "status": "verified",
+ "insert": "Insert > Input > Check box (modern controls toggle off)",
+ "verified_at": "2026-12-14",
+ "parent_context": [
+  "grid_layout_child",
+  "vertical_horizontal_autolayout_child"
+ ],
+ "output_properties": [
+  "BorderColor",
+  "BorderStyle",
+  "BorderThickness",
+  "CheckboxBackgroundFill",
+  "CheckboxBorderColor",
+  "CheckboxSize",
+  "CheckmarkFill",
+  "Color",
+  "ContentLanguage",
+  "DisabledBorderColor",
+  "DisabledColor",
+  "DisabledFill",
+  "DisplayMode",
+  "Fill",
+  "FocusedBorderColor",
+  "FocusedBorderThickness",
+  "Font",
+  "FontWeight",
+  "Height",
+  "HoverBorderColor",
+  "HoverColor",
+  "HoverFill",
+  "Italic",
+  "PaddingBottom",
+  "PaddingLeft",
+  "PaddingRight",
+  "PaddingTop",
+  "PressedBorderColor",
+  "PressedColor",
+  "PressedFill",
+  "Size",
+  "Strikethrough",
+  "TabIndex",
+  "Text",
+  "Tooltip",
+  "Underline",
+  "Value",
+  "VerticalAlign",
+  "Visible",
+  "Width",
+  "X",
+  "Y"
+ ],
+ "visual": "Fill, Color, border and CheckboxBackgroundFill render as set.",
+ "notes": [],
+ "example": null,
+ "properties": {
+  "BorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "BorderStyle": {
+   "type": "enum:BorderStyle",
+   "enum": "BorderStyle",
+   "values": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "default": "=BorderStyle.Solid"
+  },
+  "BorderThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "CheckboxBackgroundFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "CheckboxBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "CheckboxSize": {
+   "type": "Number",
+   "verified": true
+  },
+  "CheckmarkFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "Color": {
+   "type": "Color",
+   "verified": true
+  },
+  "ContentLanguage": {
+   "type": "Text",
+   "verified": true
+  },
+  "Default": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "DisabledBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "DisabledColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "DisabledFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "DisplayMode": {
+   "type": "enum:DisplayMode",
+   "enum": "DisplayMode",
+   "values": [
+    "Disabled",
+    "Edit",
+    "View"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Disabled",
+    "Edit",
+    "View"
+   ]
+  },
+  "Fill": {
+   "type": "Color",
+   "verified": true
+  },
+  "FocusedBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "FocusedBorderThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "Font": {
+   "type": "enum:Font",
+   "enum": "Font",
+   "values": [
+    "Arial",
+    "Courier New",
+    "Dancing Script",
+    "Georgia",
+    "Great Vibes",
+    "Lato",
+    "Lato Black",
+    "Lato Hairline",
+    "Lato Light",
+    "Open Sans",
+    "Open Sans Condensed",
+    "Patrick Hand",
+    "Segoe UI",
+    "Verdana"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Arial",
+    "Courier New",
+    "Dancing Script",
+    "Georgia",
+    "Great Vibes",
+    "Lato",
+    "Lato Black",
+    "Lato Hairline",
+    "Lato Light",
+    "Open Sans",
+    "Open Sans Condensed",
+    "Patrick Hand",
+    "Segoe UI",
+    "Verdana"
+   ]
+  },
+  "FontWeight": {
+   "type": "enum:FontWeight",
+   "enum": "FontWeight",
+   "values": [
+    "Bold",
+    "Lighter",
+    "Normal",
+    "Semibold"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Bold",
+    "Lighter",
+    "Normal",
+    "Semibold"
+   ]
+  },
+  "Height": {
+   "type": "Number",
+   "verified": true
+  },
+  "HoverBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "HoverColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "HoverFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "Italic": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "OnCheck": {
+   "type": "Event",
+   "verified": true
+  },
+  "OnSelect": {
+   "type": "Event",
+   "verified": true
+  },
+  "OnUncheck": {
+   "type": "Event",
+   "verified": true
+  },
+  "PaddingBottom": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingLeft": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingRight": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingTop": {
+   "type": "Number",
+   "verified": true
+  },
+  "PressedBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "PressedColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "PressedFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "Reset": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "Size": {
+   "type": "Number",
+   "verified": true
+  },
+  "Strikethrough": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "TabIndex": {
+   "type": "Number",
+   "verified": true
+  },
+  "Text": {
+   "type": "Text",
+   "verified": true
+  },
+  "Tooltip": {
+   "type": "Text",
+   "verified": true
+  },
+  "Underline": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "VerticalAlign": {
+   "type": "enum:VerticalAlign",
+   "enum": "VerticalAlign",
+   "values": [
+    "Bottom",
+    "Middle",
+    "Top"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Bottom",
+    "Middle",
+    "Top"
+   ]
+  },
+  "Visible": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=true"
+  },
+  "Width": {
+   "type": "Number",
+   "verified": true
+  },
+  "X": {
+   "type": "Number",
+   "verified": true
+  },
+  "Y": {
+   "type": "Number",
+   "verified": true
+  }
+ }
+}

@@ -1,0 +1,206 @@
+{
+ "control": "Legend",
+ "yaml": "Legend@2.1.0",
+ "variants": [],
+ "node_keys": {},
+ "children": null,
+ "family": "classic",
+ "status": "verified",
+ "insert": "Inserted together with a chart",
+ "verified_at": "2026-12-14",
+ "parent_context": [
+  "grid_layout_child",
+  "vertical_horizontal_autolayout_child"
+ ],
+ "output_properties": [
+  "BorderColor",
+  "BorderStyle",
+  "BorderThickness",
+  "Color",
+  "ContentLanguage",
+  "DisabledBorderColor",
+  "DisabledColor",
+  "DisabledFill",
+  "DisplayMode",
+  "Font",
+  "FontWeight",
+  "Height",
+  "HoverBorderColor",
+  "Italic",
+  "PressedBorderColor",
+  "Size",
+  "Visible",
+  "Width",
+  "X",
+  "Y"
+ ],
+ "visual": "Shows one colored dot and name per series of the chart it points to.",
+ "notes": [
+  "Bind it to a chart with Items: =chtSales.SeriesLabels, ItemColorSet: =chtSales.ItemColorSet and Items.Value: =Value."
+ ],
+ "example": "- lgdSales:\n    Control: Legend@2.1.0\n    Properties:\n      Width: =420\n      Height: =60\n      Items: =chtSales.SeriesLabels\n      ItemColorSet: =chtSales.ItemColorSet\n      Items.Value: =Value",
+ "properties": {
+  "BorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "BorderStyle": {
+   "type": "enum:BorderStyle",
+   "enum": "BorderStyle",
+   "values": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "default": "=BorderStyle.Solid"
+  },
+  "BorderThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "Color": {
+   "type": "Color",
+   "verified": true
+  },
+  "ContentLanguage": {
+   "type": "Text",
+   "verified": true
+  },
+  "DisabledBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "DisabledColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "DisabledFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "DisplayMode": {
+   "type": "enum:DisplayMode",
+   "enum": "DisplayMode",
+   "values": [
+    "Disabled",
+    "Edit",
+    "View"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Disabled",
+    "Edit",
+    "View"
+   ]
+  },
+  "Font": {
+   "type": "enum:Font",
+   "enum": "Font",
+   "values": [
+    "Arial",
+    "Courier New",
+    "Dancing Script",
+    "Georgia",
+    "Great Vibes",
+    "Lato",
+    "Lato Black",
+    "Lato Hairline",
+    "Lato Light",
+    "Open Sans",
+    "Open Sans Condensed",
+    "Patrick Hand",
+    "Segoe UI",
+    "Verdana"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Arial",
+    "Courier New",
+    "Dancing Script",
+    "Georgia",
+    "Great Vibes",
+    "Lato",
+    "Lato Black",
+    "Lato Hairline",
+    "Lato Light",
+    "Open Sans",
+    "Open Sans Condensed",
+    "Patrick Hand",
+    "Segoe UI",
+    "Verdana"
+   ]
+  },
+  "FontWeight": {
+   "type": "enum:FontWeight",
+   "enum": "FontWeight",
+   "values": [
+    "Bold",
+    "Lighter",
+    "Normal",
+    "Semibold"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Bold",
+    "Lighter",
+    "Normal",
+    "Semibold"
+   ]
+  },
+  "Height": {
+   "type": "Number",
+   "verified": true
+  },
+  "HoverBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "Italic": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "ItemColorSet": {
+   "type": "Table",
+   "verified": true
+  },
+  "Items": {
+   "type": "Table",
+   "verified": true
+  },
+  "PressedBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "Size": {
+   "type": "Number",
+   "verified": true,
+   "default": "=11"
+  },
+  "Visible": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=true"
+  },
+  "Width": {
+   "type": "Number",
+   "verified": true
+  },
+  "X": {
+   "type": "Number",
+   "verified": true
+  },
+  "Y": {
+   "type": "Number",
+   "verified": true
+  }
+ }
+}

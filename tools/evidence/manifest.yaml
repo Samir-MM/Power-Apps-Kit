@@ -1,7 +1,7 @@
 # Per-control facts observed in Power Apps Studio. build_catalog.py merges these
 # with the probe evidence and the vendored appforge property list.
 # Batches of hand-written controls that pasted with zero formula errors.
-ok_batches: [d1, d2, d3, d4, d5, d6, b1E, b2E, b3E, b4E, b5E, b6E]
+ok_batches: [d1, d2, d3, d4, d5, d6, d7, b1E, b2E, b3E, b4E, b5E, b6E, b7E, b8E, b9E]
 controls:
   ModernText:
     yaml: ModernText@1.0.2
@@ -491,3 +491,273 @@ controls:
     notes:
       - The node needs Layout next to Variant; without it Studio rejects the paste with PA1011.
       - DataSource and Item need a connected data source and are not verified with inline data.
+  Rectangle:
+    yaml: Rectangle@2.3.0
+    family: classic
+    insert: Insert > Shapes > Rectangle
+    verified_at: 2026-12-14
+    visual: Fill, BorderColor, BorderStyle and BorderThickness render as set.
+    notes:
+      - Use it for dividers and colored blocks; a GroupContainer is better when the block holds children.
+  Circle:
+    yaml: Circle@2.3.0
+    family: classic
+    insert: Insert > Shapes > Circle
+    verified_at: 2026-12-14
+    visual: Fill and border render as set; the shape is an ellipse that follows Width and Height.
+  Triangle:
+    yaml: Triangle@2.3.0
+    variants: [RightAngled]
+    family: classic
+    insert: Insert > Shapes > Triangle (no Variant) or Right triangle (Variant RightAngled)
+    verified_at: 2026-12-14
+    visual: Fill and border render as set.
+  Arrow:
+    yaml: Arrow@2.3.0
+    variants: [BackArrow]
+    family: classic
+    insert: Insert > Shapes > Next arrow (no Variant) or Back arrow (Variant BackArrow)
+    verified_at: 2026-12-14
+    visual: Fill colors the background circle area and Color colors the arrow itself.
+  PartialCircle:
+    yaml: PartialCircle@2.3.0
+    variants: [HalfCircle, QuarterCircle, ThreeQuarterCircle]
+    family: classic
+    insert: Insert > Shapes > Half circle / Quarter circle
+    verified_at: 2026-12-14
+    visual: Fill and border render as set.
+    notes:
+      - The Variant is required; HalfCircle and QuarterCircle were inserted in Studio, ThreeQuarterCircle comes from the appforge list.
+  Star:
+    yaml: Star@2.4.0
+    variants: [5Points, 6Points, 8Points, 12Points]
+    family: classic
+    insert: Insert > Shapes > 5-point star / 12-point star
+    verified_at: 2026-12-14
+    visual: Fill and border render as set.
+    notes:
+      - 'The Variant starts with a digit; write it as Variant: 5Points (Studio accepts it unquoted).'
+  Pentagon:
+    yaml: Pentagon@2.3.0
+    family: classic
+    insert: Insert > Shapes > Pentagon
+    verified_at: 2026-12-14
+    visual: Fill and border render as set.
+  Octagon:
+    yaml: Octagon@2.3.0
+    family: classic
+    insert: Insert > Shapes > Octagon
+    verified_at: 2026-12-14
+    visual: Fill and border render as set.
+  Image:
+    yaml: Image@2.2.3
+    family: classic
+    insert: Insert > Media > Image
+    verified_at: 2026-12-14
+    visual: Fill and border render; without an Image value a gray placeholder picture shows.
+    notes:
+      - Image takes a URL text, a media file name or a data URI.
+  Label:
+    yaml: Label@2.5.1
+    family: classic
+    insert: Insert > Text label (modern controls toggle off)
+    verified_at: 2026-12-14
+    visual: Fill, Color, border and font render as set.
+    notes:
+      - Live takes Live.Off, Live.Polite or Live.Assertive.
+      - Prefer ModernText; Label is what the classic chart templates insert for their titles.
+  Classic/Icon:
+    yaml: Classic/Icon@2.5.0
+    family: classic
+    insert: Insert > Icons
+    verified_at: 2026-12-14
+    visual: Fill colors the box and Color colors the glyph.
+    notes:
+      - 'The glyph is the Icon property, for example Icon: =Icon.ArrowDown. All Icon enum members pasted without errors.'
+  AddMedia:
+    yaml: AddMedia@2.2.1
+    family: classic
+    insert: Insert > Media > Add picture (inserts a Group of Image + AddMedia)
+    verified_at: 2026-12-14
+    visual: Fill, Color and border render as set.
+    notes:
+      - Studio inserts it inside a Group with an Image whose Image is =If(IsBlank(AddMediaButton1.Media), SampleImage, AddMediaButton1.Media). Paste the two controls without the Group key to keep them independent.
+  Video:
+    yaml: Video@2.4.2
+    family: classic
+    insert: Insert > Media > Video
+    verified_at: 2026-12-14
+    visual: Fill and border render; the player shows a play button over the default sample video.
+    notes:
+      - Media takes a URL or a media file; YouTube and Azure Media Services URLs are supported.
+  Audio:
+    yaml: Audio@2.3.1
+    family: classic
+    insert: Insert > Media > Audio
+    verified_at: 2026-12-14
+    visual: Fill and border render; the player bar keeps its own dark colors.
+  Import:
+    yaml: Import@2.1.0
+    family: classic
+    insert: Insert > Input > Import
+    verified_at: 2026-12-14
+    visual: Fill, Color and border render as set.
+  Export:
+    yaml: Export@2.1.0
+    family: classic
+    insert: Insert > Input > Export
+    verified_at: 2026-12-14
+    visual: Fill, Color and border render as set.
+    notes:
+      - Data (the collection to export) is a Table and is not set by the probe; Import and Export only work in the Power Apps mobile and Windows players.
+  PDFViewer:
+    yaml: PDFViewer@2.5.0
+    status: preview
+    family: classic
+    insert: Insert > Media > PDF viewer (experimental)
+    verified_at: 2026-12-14
+    visual: Fill and border render; the default sample document shows.
+    notes:
+      - Document takes a URL or a file Blob; it is not set by the probe.
+  BarChart:
+    yaml: BarChart@2.4.0
+    family: classic
+    insert: Insert > Charts > Column chart (inserts a Group of Label title + BarChart + Legend)
+    verified_at: 2026-12-14
+    visual: Inline Table() data draws one column per row and series; values are printed on the bars.
+    notes:
+      - 'Columns are mapped with dotted keys next to Items, for example Items.Labels: =Month and Items.Series1: =Sales. Set NumberOfSeries to the number of SeriesN keys used.'
+      - The colors come from ItemColorSet, a table of colors, for example =[RGBA(230, 0, 0, 1), RGBA(25, 80, 220, 1)].
+    example: |-
+      - chtSales:
+          Control: BarChart@2.4.0
+          Properties:
+            X: =20
+            Y: =20
+            Width: =420
+            Height: =260
+            Items: |-
+              =Table({Month: "Jan", Sales: 120, Cost: 80}, {Month: "Feb", Sales: 150, Cost: 90}, {Month: "Mar", Sales: 90, Cost: 70})
+            Items.Labels: =Month
+            Items.Series1: =Sales
+            Items.Series2: =Cost
+            NumberOfSeries: =2
+  PieChart:
+    yaml: PieChart@2.3.0
+    family: classic
+    insert: Insert > Charts > Pie chart
+    verified_at: 2026-12-14
+    visual: Inline Table() data draws one slice per row with its label outside; ItemColorSet colors the slices in row order.
+    notes:
+      - Pie charts use Items.Labels and Items.Series (no number).
+    example: |-
+      - chtShare:
+          Control: PieChart@2.3.0
+          Properties:
+            Width: =260
+            Height: =260
+            Items: |-
+              =Table({Region: "North", Share: 50}, {Region: "South", Share: 30}, {Region: "West", Share: 20})
+            Items.Labels: =Region
+            Items.Series: =Share
+            ItemColorSet: =[RGBA(230, 0, 0, 1), RGBA(25, 80, 220, 1), RGBA(0, 160, 80, 1)]
+  LineChart:
+    yaml: LineChart@2.3.0
+    family: classic
+    insert: Insert > Charts > Line chart
+    verified_at: 2026-12-14
+    visual: Inline Table() data draws one line per series with point markers and a value axis.
+    notes:
+      - Same dotted keys as BarChart (Items.Labels, Items.Series1..9) plus NumberOfSeries.
+    example: |-
+      - chtTrend:
+          Control: LineChart@2.3.0
+          Properties:
+            Width: =420
+            Height: =260
+            Items: |-
+              =Table({Month: "Jan", Visits: 300}, {Month: "Feb", Visits: 420}, {Month: "Mar", Visits: 380})
+            Items.Labels: =Month
+            Items.Series1: =Visits
+            NumberOfSeries: =1
+  Legend:
+    yaml: Legend@2.1.0
+    family: classic
+    insert: Inserted together with a chart
+    verified_at: 2026-12-14
+    visual: Shows one colored dot and name per series of the chart it points to.
+    notes:
+      - 'Bind it to a chart with Items: =chtSales.SeriesLabels, ItemColorSet: =chtSales.ItemColorSet and Items.Value: =Value.'
+    example: |-
+      - lgdSales:
+          Control: Legend@2.1.0
+          Properties:
+            Width: =420
+            Height: =60
+            Items: =chtSales.SeriesLabels
+            ItemColorSet: =chtSales.ItemColorSet
+            Items.Value: =Value
+  Classic/Button:
+    yaml: Classic/Button@2.2.0
+    family: classic
+    insert: Insert > Input > Button (modern controls toggle off)
+    verified_at: 2026-12-14
+    visual: Fill, Color, border and font render exactly as set.
+    notes:
+      - Use it instead of ModernButton when the fill must be an exact color; ModernButton has no Fill.
+  Classic/TextInput:
+    yaml: Classic/TextInput@2.3.2
+    family: classic
+    insert: Insert > Input > Text input (modern controls toggle off)
+    verified_at: 2026-12-14
+    visual: Fill, Color and border render as set.
+  Classic/DropDown:
+    yaml: Classic/DropDown@2.3.1
+    family: classic
+    insert: Insert > Input > Drop down (modern controls toggle off)
+    verified_at: 2026-12-14
+    visual: Fill, Color, border and the chevron color render as set.
+  Classic/ComboBox:
+    yaml: Classic/ComboBox@2.4.0
+    family: classic
+    insert: Insert > Input > Combo box (modern controls toggle off)
+    verified_at: 2026-12-14
+    visual: Fill, border and the chevron color render; the placeholder stays gray.
+  Classic/DatePicker:
+    yaml: Classic/DatePicker@2.6.0
+    family: classic
+    insert: Insert > Input > Date picker (modern controls toggle off)
+    verified_at: 2026-12-14
+    visual: Fill, Color and border render as set; the date shows in the app language.
+    notes:
+      - Language takes a language tag such as "en-US" or "es-ES"; any other text is a formula error.
+  Classic/CheckBox:
+    yaml: Classic/CheckBox@2.1.0
+    family: classic
+    insert: Insert > Input > Check box (modern controls toggle off)
+    verified_at: 2026-12-14
+    visual: Fill, Color, border and CheckboxBackgroundFill render as set.
+  Classic/Radio:
+    yaml: Classic/Radio@2.3.0
+    family: classic
+    insert: Insert > Input > Radio (modern controls toggle off)
+    verified_at: 2026-12-14
+    visual: Fill, Color and RadioBackgroundFill render as set.
+  Classic/Toggle:
+    yaml: Classic/Toggle@2.1.0
+    family: classic
+    insert: Insert > Input > Toggle (modern controls toggle off)
+    verified_at: 2026-12-14
+    visual: The track and handle scale with Height, so a tall toggle covers its label; keep Height near 40.
+  Classic/Slider:
+    yaml: Classic/Slider@2.1.0
+    family: classic
+    insert: Insert > Input > Slider (modern controls toggle off)
+    verified_at: 2026-12-14
+    visual: ValueFill, HandleFill and RailFill render as set.
+  Rating:
+    yaml: Rating@2.1.0
+    family: classic
+    insert: Insert > Input > Rating (modern controls toggle off)
+    verified_at: 2026-12-14
+    visual: Fill and RatingFill render as set; Max sets the number of stars.
