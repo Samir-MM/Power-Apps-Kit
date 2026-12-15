@@ -26,7 +26,7 @@ A property without `verified: true` was never pasted. Most are `Media`, `Documen
 
 `catalog/context.json` holds the screen properties and the parent-context properties (`AlignInContainer`, `FillPortions`, `LayoutMin*`/`Max*`, `LayoutGrid*Start`/`End`).
 
-Property names and types come from the MIT-licensed appforge catalog (`vendor/appforge/`). Versions, defaults, enum members, visuals and notes come from pasting into Studio. The catalog is generated; regenerate it with the repo's `tools/build_catalog.py` and never edit the JSON by hand.
+Property names and types come from the MIT-licensed appforge catalog (`vendor/appforge/`). Versions, defaults, enum members, visuals and notes come from pasting into Studio. The catalog is generated; regenerate it with `../powerapps-screen-builder/scripts/build_catalog.py` and never edit the JSON by hand.
 
 ## Choosing between modern and classic
 

@@ -1,2 +1,0 @@
-e236cd1001d2a77305cb77188a9052cf9b97c8d8
-Fuente: https://github.com/MicrosoftDocs/powerapps-docs (maker/canvas-apps) y https://github.com/MicrosoftDocs/connectors (excelonlinebusiness). Contenido de Microsoft Learn, descargado el 2026-12-08.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build skills/powerapps-yaml/catalog/<Control>.json from Studio evidence.
 
-Evidence lives in tools/evidence/:
+Evidence lives in scripts/evidence/:
   <batch><mode>.sent.yaml / <batch><mode>.back.yaml  probe pasted / copied back
   manifest.yaml                                      per-control facts and notes
 A property counts as verified when its control's probe pasted with zero
