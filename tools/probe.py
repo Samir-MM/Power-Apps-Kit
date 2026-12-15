@@ -29,6 +29,9 @@ OVERRIDES = Path(__file__).resolve().parent / "evidence/type-overrides.yaml"
 
 def load_catalog():
     cat = yaml.safe_load(CATALOG.read_text())
+    extra = yaml.safe_load((Path(__file__).resolve().parent / "evidence/extra-controls.yaml").read_text())
+    cat["enums"].update(extra["enums"])
+    cat["controls"].update(extra["controls"])
     if OVERRIDES.exists():
         for ctype, props in (yaml.safe_load(OVERRIDES.read_text())["controls"] or {}).items():
             cat["controls"][ctype]["input_properties"].update(props)

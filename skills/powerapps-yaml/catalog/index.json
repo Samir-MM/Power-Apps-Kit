@@ -56,6 +56,14 @@
   "verified": 38
  },
  {
+  "control": "ModernBreadcrumb",
+  "yaml": "ModernBreadcrumb@1.7.1",
+  "status": "preview",
+  "insert": "Insert > Navigation > Breadcrumb",
+  "properties": 29,
+  "verified": 29
+ },
+ {
   "control": "ModernButton",
   "yaml": "ModernButton@1.0.0",
   "status": "verified",
@@ -126,6 +134,14 @@
   "insert": "Insert > Display > Link",
   "properties": 35,
   "verified": 35
+ },
+ {
+  "control": "ModernMetricCard",
+  "yaml": "ModernMetricCard@1.2.0",
+  "status": "preview",
+  "insert": "Insert > Display > Metric card",
+  "properties": 53,
+  "verified": 53
  },
  {
   "control": "ModernNumberInput",

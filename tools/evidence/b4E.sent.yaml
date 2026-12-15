@@ -1,0 +1,88 @@
+- prbModernBreadcrumbE1:
+    Control: ModernBreadcrumb@1.7.1
+    Properties:
+      X: =40
+      Y: =40
+      ActiveItemFontWeight: =FontWeight.Lighter
+      DisplayMode: =DisplayMode.Edit
+      Font: =Font.'Courier New'
+      FontWeight: =FontWeight.Lighter
+- prbModernBreadcrumbE2:
+    Control: ModernBreadcrumb@1.7.1
+    Properties:
+      X: =40
+      Y: =40
+      ActiveItemFontWeight: =FontWeight.Normal
+      Font: =Font.'Dancing Script'
+      FontWeight: =FontWeight.Normal
+- prbModernBreadcrumbE3:
+    Control: ModernBreadcrumb@1.7.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Georgia
+- prbModernBreadcrumbE4:
+    Control: ModernBreadcrumb@1.7.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Great Vibes'
+- prbModernBreadcrumbE5:
+    Control: ModernBreadcrumb@1.7.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.Lato
+- prbModernBreadcrumbE6:
+    Control: ModernBreadcrumb@1.7.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Black'
+- prbModernBreadcrumbE7:
+    Control: ModernBreadcrumb@1.7.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Hairline'
+- prbModernBreadcrumbE8:
+    Control: ModernBreadcrumb@1.7.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Lato Light'
+- prbModernBreadcrumbE9:
+    Control: ModernBreadcrumb@1.7.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans'
+- prbModernBreadcrumbE10:
+    Control: ModernBreadcrumb@1.7.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Open Sans Condensed'
+- prbModernBreadcrumbE11:
+    Control: ModernBreadcrumb@1.7.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Patrick Hand'
+- prbModernBreadcrumbE12:
+    Control: ModernBreadcrumb@1.7.1
+    Properties:
+      X: =40
+      Y: =40
+      Font: =Font.'Segoe UI'
+- datBreadcrumb:
+    Control: ModernBreadcrumb@1.7.1
+    Properties:
+      X: =40
+      Y: =400
+      Width: =500
+      Default: |-
+        ={Key: "orders"}
+      Items: |-
+        =Table({Key: "home", Value: "Home", Icon: "Home"}, {Key: "orders", Value: "Orders", Icon: ""}, {Key: "detail", Value: "Order 1042", Icon: ""})
+      OnSelect: =Notify("crumb")

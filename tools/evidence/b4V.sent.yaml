@@ -1,0 +1,13 @@
+- prbModernBreadcrumbV:
+    Control: ModernBreadcrumb@1.7.1
+    Properties:
+      Items: |-
+        =Table({Key: "home", Value: "Home", Icon: "Home"}, {Key: "orders", Value: "Orders", Icon: ""})
+      ActiveItemColor: =RGBA(230, 0, 0, 1)
+      X: =40
+      Y: =40
+      Width: =320
+      Height: =150
+      BasePaletteColor: =RGBA(0, 160, 80, 1)
+      Color: =RGBA(25, 80, 220, 1)
+      Size: =18

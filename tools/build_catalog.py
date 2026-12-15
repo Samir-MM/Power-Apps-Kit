@@ -68,6 +68,9 @@ def collect_probes(ok_batches):
 def main():
     vendor = load(VENDOR)
     enums, vcontrols = vendor["enums"], vendor["controls"]
+    extra = load(EVIDENCE / "extra-controls.yaml")
+    enums.update(extra["enums"])
+    vcontrols.update(extra["controls"])
     overrides = load(EVIDENCE / "type-overrides.yaml")["controls"]
     for ctype, props in overrides.items():
         vcontrols[ctype]["input_properties"].update(props)

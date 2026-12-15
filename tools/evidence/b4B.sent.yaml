@@ -1,0 +1,30 @@
+- prbModernBreadcrumbB:
+    Control: ModernBreadcrumb@1.7.1
+    Properties:
+      X: =40
+      Y: =40
+      Width: =320
+      Height: =150
+      AccessibleLabel: ="probe B"
+      ActiveItemColor: =RGBA(0, 128, 0, 1)
+      ActiveItemFontWeight: =FontWeight.Semibold
+      ActiveItemItalic: =false
+      ActiveItemSize: =11
+      ActiveItemStrikethrough: =false
+      ActiveItemUnderline: =false
+      BasePaletteColor: =RGBA(0, 128, 0, 1)
+      Color: =RGBA(0, 128, 0, 1)
+      ContentLanguage: ="en-US"
+      DisplayMode: =DisplayMode.View
+      Font: =Font.Verdana
+      FontWeight: =FontWeight.Semibold
+      Italic: =false
+      ItemDisplayText: ="probe B"
+      ItemIcon: ="probe B"
+      OnChange: =Notify("probe")
+      OnSelect: =Notify("probe")
+      Size: =11
+      Strikethrough: =false
+      Tooltip: ="probe B"
+      Underline: =false
+      Visible: =false

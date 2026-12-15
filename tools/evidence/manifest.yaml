@@ -1,7 +1,7 @@
 # Per-control facts observed in Power Apps Studio. build_catalog.py merges these
 # with the probe evidence and the vendored appforge property list.
 # Batches of hand-written controls that pasted with zero formula errors.
-ok_batches: [d1, d2, b1E, b2E]
+ok_batches: [d1, d2, b1E, b2E, b3E, b4E]
 controls:
   ModernText:
     yaml: ModernText@1.0.2
@@ -276,3 +276,41 @@ controls:
             Logo: |-
               ={Value: "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='#2e7d32'/></svg>")}
             Title: ="Orders"
+  ModernMetricCard:
+    yaml: ModernMetricCard@1.2.0
+    status: preview
+    insert: Insert > Display > Metric card
+    verified_at: 2026-12-14
+    visual: Fill, border, Radius* and HighlightColor (a bar on the HighlightPosition side) render as set. There is no text color property; text colors come from the theme.
+    notes:
+      - Not in the appforge catalog; properties come from the Studio property list (tools/evidence/extra-controls.yaml).
+      - TrendValue is a Number (the badge shows it with a sign, +18.6). Text there is a runtime error, "no se puede convertir en un número".
+      - DisplayText is the big value and is Text, so format numbers yourself, for example Text(128450, "#,##0") & " USD".
+    example: |-
+      - mcRevenue:
+          Control: ModernMetricCard@1.2.0
+          Properties:
+            Description: ="September, North America"
+            DisplayText: =Text(128450, "#,##0") & " USD"
+            Title: ="Monthly revenue"
+            TrendText: ="% more than last month"
+            TrendType: =MetricCardTrendType.Positive
+            TrendValue: =18.6
+  ModernBreadcrumb:
+    yaml: ModernBreadcrumb@1.7.1
+    status: preview
+    insert: Insert > Navigation > Breadcrumb
+    verified_at: 2026-12-14
+    visual: Color colors the items and ActiveItemColor the last (current) item, which is also bold. No Fill or border.
+    notes:
+      - Not in the appforge catalog; properties come from the Studio property list (tools/evidence/extra-controls.yaml).
+      - Items columns are Key, Value and Icon; ItemDisplayText = ThisItem.Value and ItemIcon = ThisItem.Icon by default.
+      - The last item in Items is always shown as the active one, whatever Default says.
+      - Self.Selected is not valid in OnSelect; it is a formula error.
+    example: |-
+      - bcPath:
+          Control: ModernBreadcrumb@1.7.1
+          Properties:
+            Items: |-
+              =Table({Key: "home", Value: "Home", Icon: "Home"}, {Key: "orders", Value: "Orders", Icon: ""}, {Key: "detail", Value: "Order 1042", Icon: ""})
+            OnSelect: =Notify("crumb")

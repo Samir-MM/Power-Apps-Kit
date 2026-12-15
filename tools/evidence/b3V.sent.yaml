@@ -1,0 +1,20 @@
+- prbModernMetricCardV:
+    Control: ModernMetricCard@1.2.0
+    Properties:
+      X: =40
+      Y: =40
+      Width: =320
+      Height: =150
+      BorderColor: =RGBA(230, 0, 0, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =3
+      Fill: =RGBA(255, 235, 59, 1)
+      HighlightColor: =RGBA(0, 160, 80, 1)
+      PaddingBottom: =10
+      PaddingLeft: =10
+      PaddingRight: =10
+      PaddingTop: =10
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
