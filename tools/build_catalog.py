@@ -44,6 +44,10 @@ def load(path):
 
 
 def nodes(doc, recursive=False):
+    if isinstance(doc, dict):  # a `Screens:` document: walk each screen's children
+        for screen in (doc.get("Screens") or {}).values():
+            yield from nodes((screen or {}).get("Children") or [], recursive)
+        return
     for item in doc:
         for name, node in item.items():
             yield name, node
@@ -160,6 +164,16 @@ def main():
         verified = sum(1 for p in props.values() if p.get("verified"))
         index.append({"control": ctype, "yaml": facts["yaml"], "status": doc["status"],
                       "insert": doc["insert"], "properties": len(props), "verified": verified})
+    screen = manifest.get("screen", {})
+    for prop in screen.get("properties", {}).values():
+        if prop.get("enum"):
+            prop.setdefault("values", enums.get(prop["enum"], []))
+    context = {"parent_context_properties": {
+        ctx: {p: {"type": t.replace("@enum:", "enum:"), **({"enum": fx_enum(t[6:]), "values": enums.get(t[6:], [])} if t.startswith("@enum:") else {})}
+              for p, t in props.items()}
+        for ctx, props in vendor["parent_context_properties"].items()},
+        "screen": screen}
+    (OUT / "context.json").write_text(json.dumps(context, indent=1, ensure_ascii=False, default=str) + "\n")
     (OUT / "index.json").write_text(json.dumps(index, indent=1, ensure_ascii=False, default=str) + "\n")
     for row in index:
         print(f"{row['yaml']:<32} {row['verified']}/{row['properties']} {row['status']}")

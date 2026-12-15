@@ -761,3 +761,24 @@ controls:
     insert: Insert > Input > Rating (modern controls toggle off)
     verified_at: 2026-12-14
     visual: Fill and RatingFill render as set; Max sets the number of stars.
+screen:
+  verified_at: 2026-12-14
+  insert: Tree view > select any screen > paste a `Screens:` block (creates new screens)
+  notes:
+    - 'Copying a screen in the tree view gives the `Screens:` YAML: Screens > name > Properties > Children.'
+    - The Delete key does not delete a screen; use the screen's "..." menu > Delete.
+    - Responsive screens need the app setting Settings > Display > App layout = Adaptable; it is not part of the YAML.
+    - 'Breakpoints: read the screen''s Size (1 Small < 600, 2 Medium < 900, 3 Large < 1200, 4 ExtraLarge) as scrName.Size or Parent.Size from a direct child. Compare with ScreenSize.Small..ExtraLarge. App.ActiveScreenSize does not exist.'
+  properties:
+    BackgroundImage: {type: Image, verified: true}
+    ContentLanguage: {type: Text, verified: true}
+    CopilotContext: {type: Record, default: '={ScreenName: Self.Name}', verified: true, note: 'A record formula contains ": ", so write it as a |- block.'}
+    CopilotPromptSuggestions: {type: Table, default: '=[]', verified: true}
+    Fill: {type: Color, default: =Color.White, verified: true}
+    Height: {type: Number, default: '=Max(App.Height, App.MinScreenHeight)', verified: true}
+    ImagePosition: {type: 'enum:ImagePosition', enum: ImagePosition, default: =ImagePosition.Fit, verified: true}
+    LoadingSpinner: {type: 'enum:LoadingSpinner', enum: LoadingSpinner, values: [Controls, Data, None], verified: true}
+    LoadingSpinnerColor: {type: Color, verified: true}
+    OnHidden: {type: Behavior, verified: true}
+    OnVisible: {type: Behavior, verified: true}
+    Width: {type: Number, default: '=Max(App.Width, App.MinScreenWidth)', verified: true}
