@@ -1,0 +1,199 @@
+Screens:
+  scrResponsive:
+    Properties:
+      Fill: =RGBA(245, 245, 245, 1)
+    Children:
+      - conRoot:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            DropShadow: =DropShadow.None
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+          Children:
+            - conHeader:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Height: =56
+                  FillPortions: =0
+                  Fill: =RGBA(22, 119, 255, 1)
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutGap: =12
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  DropShadow: =DropShadow.None
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                Children:
+                  - icoMenu:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Icon: =Icon.Hamburger
+                        Color: =RGBA(255, 255, 255, 1)
+                        Width: =32
+                        Height: =32
+                        AlignInContainer: =AlignInContainer.Center
+                        Visible: =scrResponsive.Size <= ScreenSize.Medium
+                        OnSelect: =Set(varMenuOpen, !varMenuOpen)
+                  - lblTitle:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Dashboard (size " & scrResponsive.Size & ")"
+                        Color: =RGBA(255, 255, 255, 1)
+                        Size: =18
+                        AutoHeight: =true
+                        FillPortions: =1
+                        AlignInContainer: =AlignInContainer.Center
+            - conBody:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  FillPortions: =1
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  DropShadow: =DropShadow.None
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                Children:
+                  - conSidebar:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Width: =220
+                        FillPortions: =0
+                        Visible: =scrResponsive.Size >= ScreenSize.Large || varMenuOpen
+                        Fill: =RGBA(255, 255, 255, 1)
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =8
+                        PaddingTop: =16
+                        PaddingLeft: =16
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        DropShadow: =DropShadow.None
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                      Children:
+                        - lblNavHome:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              Text: ="Home"
+                              AutoHeight: =true
+                        - lblNavOrders:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              Text: ="Orders"
+                              AutoHeight: =true
+                  - conContent:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        FillPortions: =1
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutWrap: =true
+                        LayoutGap: =16
+                        LayoutOverflowY: =LayoutOverflow.Scroll
+                        PaddingTop: =16
+                        PaddingBottom: =16
+                        PaddingLeft: =16
+                        PaddingRight: =16
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        DropShadow: =DropShadow.None
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                      Children:
+                        - conCard1:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              Width: =(Parent.Width - 32 - 16 * (Switch(scrResponsive.Size, ScreenSize.Small, 1, ScreenSize.Medium, 2, 4) - 1)) / Switch(scrResponsive.Size, ScreenSize.Small, 1, ScreenSize.Medium, 2, 4)
+                              Height: =120
+                              FillPortions: =0
+                              Fill: =RGBA(255, 255, 255, 1)
+                              AlignInContainer: =AlignInContainer.Start
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              DropShadow: =DropShadow.None
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                            Children:
+                              - lblCard1:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    X: =16
+                                    Y: =16
+                                    Width: =Parent.Width - 32
+                                    Text: ="Card 1"
+                                    AutoHeight: =true
+                        - conCard2:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              Width: =conCard1.Width
+                              Height: =120
+                              FillPortions: =0
+                              Fill: =RGBA(255, 255, 255, 1)
+                              AlignInContainer: =AlignInContainer.Start
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              DropShadow: =DropShadow.None
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                        - conCard3:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              Width: =conCard1.Width
+                              Height: =120
+                              FillPortions: =0
+                              Fill: =RGBA(255, 255, 255, 1)
+                              AlignInContainer: =AlignInContainer.Start
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              DropShadow: =DropShadow.None
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                        - conCard4:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              Width: =conCard1.Width
+                              Height: =120
+                              FillPortions: =0
+                              Fill: =RGBA(255, 255, 255, 1)
+                              AlignInContainer: =AlignInContainer.Start
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              DropShadow: =DropShadow.None
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
