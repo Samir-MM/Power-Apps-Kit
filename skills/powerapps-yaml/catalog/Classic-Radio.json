@@ -59,7 +59,9 @@
   "Y"
  ],
  "visual": "Fill, Color and RadioBackgroundFill render as set.",
- "notes": [],
+ "notes": [
+  "Items: =[\"North\", \"South\"] with Items.Value: =Value lists the options (2026-12-14)."
+ ],
  "example": null,
  "properties": {
   "AccessibleLabel": {
@@ -232,7 +234,8 @@
    "default": "=false"
   },
   "Items": {
-   "type": "Table"
+   "type": "Table",
+   "verified": true
   },
   "Layout": {
    "type": "enum:Layout",

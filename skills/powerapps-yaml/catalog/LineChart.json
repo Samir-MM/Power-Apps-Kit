@@ -47,7 +47,8 @@
  ],
  "visual": "Inline Table() data draws one line per series with point markers and a value axis.",
  "notes": [
-  "Same dotted keys as BarChart (Items.Labels, Items.Series1..9) plus NumberOfSeries."
+  "Same dotted keys as BarChart (Items.Labels, Items.Series1..9) plus NumberOfSeries.",
+  "ItemColorSet: =[RGBA(...)] colors the line (2026-12-14)."
  ],
  "example": "- chtTrend:\n    Control: LineChart@2.3.0\n    Properties:\n      Width: =420\n      Height: =260\n      Items: |-\n        =Table({Month: \"Jan\", Visits: 300}, {Month: \"Feb\", Visits: 420}, {Month: \"Mar\", Visits: 380})\n      Items.Labels: =Month\n      Items.Series1: =Visits\n      NumberOfSeries: =1",
  "properties": {
@@ -168,7 +169,8 @@
    "verified": true
   },
   "ItemColorSet": {
-   "type": "Table"
+   "type": "Table",
+   "verified": true
   },
   "Items": {
    "type": "Table",

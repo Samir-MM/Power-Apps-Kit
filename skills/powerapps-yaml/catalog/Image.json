@@ -58,7 +58,8 @@
  ],
  "visual": "Fill and border render; without an Image value a gray placeholder picture shows.",
  "notes": [
-  "Image takes a URL text, a media file name or a data URI."
+  "Image takes a URL text, a media file name or a data URI.",
+  "Image takes SampleImage (the default placeholder, dropped on copy) or a URL text such as =\"https://.../logo.png\"; both render (2026-12-14)."
  ],
  "example": null,
  "properties": {
@@ -169,7 +170,8 @@
    "verified": true
   },
   "Image": {
-   "type": "Image"
+   "type": "Image",
+   "verified": true
   },
   "ImagePosition": {
    "type": "enum:ImagePosition",

@@ -38,7 +38,9 @@
   "Y"
  ],
  "visual": "Fill and border render; the player bar keeps its own dark colors.",
- "notes": [],
+ "notes": [
+  "Media takes a URL text; Image sets the cover picture (2026-12-14)."
+ ],
  "example": null,
  "properties": {
   "AccessibleLabel": {
@@ -112,7 +114,8 @@
    "verified": true
   },
   "Image": {
-   "type": "Image"
+   "type": "Image",
+   "verified": true
   },
   "ImagePosition": {
    "type": "enum:ImagePosition",
@@ -139,7 +142,8 @@
    "default": "=false"
   },
   "Media": {
-   "type": "Media"
+   "type": "Media",
+   "verified": true
   },
   "OnEnd": {
    "type": "Event",

@@ -56,7 +56,8 @@
  ],
  "visual": "Fill, Color and border render as set.",
  "notes": [
-  "Data (the collection to export) is a Table and is not set by the probe; Import and Export only work in the Power Apps mobile and Windows players."
+  "Data (the collection to export) is a Table and is not set by the probe; Import and Export only work in the Power Apps mobile and Windows players.",
+  "Data takes a table, for example =Table({Name: \"Lamp\"}) as a |- block (2026-12-14)."
  ],
  "example": null,
  "properties": {
@@ -113,7 +114,8 @@
    "verified": true
   },
   "Data": {
-   "type": "Table"
+   "type": "Table",
+   "verified": true
   },
   "DisabledBorderColor": {
    "type": "Color",

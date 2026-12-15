@@ -52,7 +52,8 @@
  "visual": "Inline Table() data draws one column per row and series; values are printed on the bars.",
  "notes": [
   "Columns are mapped with dotted keys next to Items, for example Items.Labels: =Month and Items.Series1: =Sales. Set NumberOfSeries to the number of SeriesN keys used.",
-  "The colors come from ItemColorSet, a table of colors, for example =[RGBA(230, 0, 0, 1), RGBA(25, 80, 220, 1)]."
+  "The colors come from ItemColorSet, a table of colors, for example =[RGBA(230, 0, 0, 1), RGBA(25, 80, 220, 1)].",
+  "ItemColorSet: =[RGBA(...), RGBA(...)] colors the series in order (2026-12-14)."
  ],
  "example": "- chtSales:\n    Control: BarChart@2.4.0\n    Properties:\n      X: =20\n      Y: =20\n      Width: =420\n      Height: =260\n      Items: |-\n        =Table({Month: \"Jan\", Sales: 120, Cost: 80}, {Month: \"Feb\", Sales: 150, Cost: 90}, {Month: \"Mar\", Sales: 90, Cost: 70})\n      Items.Labels: =Month\n      Items.Series1: =Sales\n      Items.Series2: =Cost\n      NumberOfSeries: =2",
  "properties": {
@@ -176,7 +177,8 @@
    "verified": true
   },
   "ItemColorSet": {
-   "type": "Table"
+   "type": "Table",
+   "verified": true
   },
   "Items": {
    "type": "Table",

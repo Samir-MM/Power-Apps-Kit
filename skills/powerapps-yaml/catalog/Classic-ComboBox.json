@@ -65,7 +65,10 @@
   "Y"
  ],
  "visual": "Fill, border and the chevron color render; the placeholder stays gray.",
- "notes": [],
+ "notes": [
+  "Items from records need DisplayFields: =[\"Name\"] and SearchFields: =[\"Name\"] (verified 2026-12-14).",
+  "Preselect with DefaultSelectedItems (a table of matching records); it renders. Default with a matching record pasted but selected nothing (2026-12-14)."
+ ],
  "example": null,
  "properties": {
   "AccessibleLabel": {
@@ -131,10 +134,12 @@
    "verified": true
   },
   "Default": {
-   "type": "Record"
+   "type": "Record",
+   "verified": true
   },
   "DefaultSelectedItems": {
-   "type": "Table"
+   "type": "Table",
+   "verified": true
   },
   "DisabledBorderColor": {
    "type": "Color",
@@ -149,7 +154,8 @@
    "verified": true
   },
   "DisplayFields": {
-   "type": "Table"
+   "type": "Table",
+   "verified": true
   },
   "DisplayMode": {
    "type": "enum:DisplayMode",
@@ -263,7 +269,8 @@
    "default": "=false"
   },
   "Items": {
-   "type": "Table"
+   "type": "Table",
+   "verified": true
   },
   "MultiValueDelimiter": {
    "type": "Text",
@@ -315,7 +322,8 @@
    "default": "=false"
   },
   "SearchFields": {
-   "type": "Table"
+   "type": "Table",
+   "verified": true
   },
   "SelectMultiple": {
    "type": "Boolean",

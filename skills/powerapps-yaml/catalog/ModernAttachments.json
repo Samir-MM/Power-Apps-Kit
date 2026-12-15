@@ -47,7 +47,8 @@
  ],
  "visual": "Fill and border render as set.",
  "notes": [
-  "AcceptedFileTypes takes a list of extensions, =[\".pdf\", \".png\"]. Items needs a table of attachments from a data source and is not verified."
+  "AcceptedFileTypes takes a list of extensions, =[\".pdf\", \".png\"]. Items needs a table of attachments from a data source and is not verified.",
+  "Items takes a table of {DisplayName, Value} records; each shows as an unsaved attachment (2026-12-14)."
  ],
  "example": null,
  "properties": {
@@ -180,7 +181,8 @@
    "verified": true
   },
   "Items": {
-   "type": "Table (Attachment)"
+   "type": "Table (Attachment)",
+   "verified": true
   },
   "MaxAttachmentSize": {
    "type": "Number",

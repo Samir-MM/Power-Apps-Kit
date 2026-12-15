@@ -40,7 +40,8 @@
  ],
  "visual": "Fill and border render; the player shows a play button over the default sample video.",
  "notes": [
-  "Media takes a URL or a media file; YouTube and Azure Media Services URLs are supported."
+  "Media takes a URL or a media file; YouTube and Azure Media Services URLs are supported.",
+  "Media takes a URL text (mp4); Image is the poster shown before play. ClosedCaptionsUrl takes a URL text; pasted, captions not checked (2026-12-14)."
  ],
  "example": null,
  "properties": {
@@ -80,7 +81,8 @@
    "verified": true
   },
   "ClosedCaptionsUrl": {
-   "type": "Hyperlink"
+   "type": "Hyperlink",
+   "verified": true
   },
   "ContentLanguage": {
    "type": "Text",
@@ -118,7 +120,8 @@
    "verified": true
   },
   "Image": {
-   "type": "Image"
+   "type": "Image",
+   "verified": true
   },
   "ImagePosition": {
    "type": "enum:ImagePosition",
@@ -145,7 +148,8 @@
    "default": "=false"
   },
   "Media": {
-   "type": "Media"
+   "type": "Media",
+   "verified": true
   },
   "OnEnd": {
    "type": "Event",

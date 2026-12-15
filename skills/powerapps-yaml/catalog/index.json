@@ -21,7 +21,7 @@
   "status": "verified",
   "insert": "Insert > Media > Audio",
   "properties": 28,
-  "verified": 26
+  "verified": 28
  },
  {
   "control": "BarChart",
@@ -29,7 +29,7 @@
   "status": "verified",
   "insert": "Insert > Charts > Column chart (inserts a Group of Label title + BarChart + Legend)",
   "properties": 35,
-  "verified": 34
+  "verified": 35
  },
  {
   "control": "Circle",
@@ -61,7 +61,7 @@
   "status": "verified",
   "insert": "Insert > Input > Combo box (modern controls toggle off)",
   "properties": 59,
-  "verified": 54
+  "verified": 59
  },
  {
   "control": "Classic/DatePicker",
@@ -69,7 +69,7 @@
   "status": "verified",
   "insert": "Insert > Input > Date picker (modern controls toggle off)",
   "properties": 42,
-  "verified": 41
+  "verified": 42
  },
  {
   "control": "Classic/DropDown",
@@ -77,7 +77,7 @@
   "status": "verified",
   "insert": "Insert > Input > Drop down (modern controls toggle off)",
   "properties": 50,
-  "verified": 49
+  "verified": 50
  },
  {
   "control": "Classic/Icon",
@@ -93,7 +93,7 @@
   "status": "verified",
   "insert": "Insert > Input > Radio (modern controls toggle off)",
   "properties": 46,
-  "verified": 45
+  "verified": 46
  },
  {
   "control": "Classic/Slider",
@@ -125,7 +125,7 @@
   "status": "verified",
   "insert": "Insert > Input > Export",
   "properties": 41,
-  "verified": 40
+  "verified": 41
  },
  {
   "control": "Form",
@@ -181,7 +181,7 @@
   "status": "verified",
   "insert": "Insert > Media > Image",
   "properties": 40,
-  "verified": 39
+  "verified": 40
  },
  {
   "control": "Import",
@@ -213,7 +213,7 @@
   "status": "verified",
   "insert": "Insert > Charts > Line chart",
   "properties": 32,
-  "verified": 31
+  "verified": 32
  },
  {
   "control": "ListBox",
@@ -229,7 +229,7 @@
   "status": "verified",
   "insert": "Insert > Input > Attachments",
   "properties": 37,
-  "verified": 36
+  "verified": 37
  },
  {
   "control": "ModernAvatar",
@@ -469,7 +469,7 @@
   "status": "preview",
   "insert": "Insert > Media > PDF viewer (experimental)",
   "properties": 29,
-  "verified": 28
+  "verified": 29
  },
  {
   "control": "PartialCircle",
@@ -581,6 +581,6 @@
   "status": "verified",
   "insert": "Insert > Media > Video",
   "properties": 29,
-  "verified": 26
+  "verified": 29
  }
 ]

@@ -42,7 +42,8 @@
  ],
  "visual": "Fill and border render; the default sample document shows.",
  "notes": [
-  "Document takes a URL or a file Blob; it is not set by the probe."
+  "Document takes a URL or a file Blob; it is not set by the probe.",
+  "Document takes a URL text. The server must send Access-Control-Allow-Origin, or the viewer shows \"No se pudo abrir el archivo PDF\" (w3.org failed, mozilla.github.io rendered, 2026-12-14)."
  ],
  "example": null,
  "properties": {
@@ -96,7 +97,8 @@
    ]
   },
   "Document": {
-   "type": "Blob"
+   "type": "Blob",
+   "verified": true
   },
   "Fill": {
    "type": "Color",

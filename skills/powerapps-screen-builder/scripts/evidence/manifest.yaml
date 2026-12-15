@@ -1,7 +1,7 @@
 # Per-control facts observed in Power Apps Studio. build_catalog.py merges these
 # with the probe evidence and the vendored appforge property list.
 # Batches of hand-written controls that pasted with zero formula errors.
-ok_batches: [d1, d2, d3, d4, d5, d6, d7, b1E, b2E, b3E, b4E, b5E, b6E, b7E, b8E, b9E]
+ok_batches: [d1, d2, d3, d4, d5, d6, d7, b1E, b2E, b3E, b4E, b5E, b6E, b7E, b8E, b9E, d8, d9]
 controls:
   ModernText:
     yaml: ModernText@1.0.2
@@ -232,6 +232,7 @@ controls:
     visual: Fill and border render as set.
     notes:
       - AcceptedFileTypes takes a list of extensions, =[".pdf", ".png"]. Items needs a table of attachments from a data source and is not verified.
+      - 'Items takes a table of {DisplayName, Value} records; each shows as an unsaved attachment (2026-12-14).'
   PenInput:
     yaml: PenInput@2.3.0
     family: classic
@@ -564,6 +565,7 @@ controls:
     visual: Fill and border render; without an Image value a gray placeholder picture shows.
     notes:
       - Image takes a URL text, a media file name or a data URI.
+      - 'Image takes SampleImage (the default placeholder, dropped on copy) or a URL text such as ="https://.../logo.png"; both render (2026-12-14).'
   Label:
     yaml: Label@2.5.1
     family: classic
@@ -597,11 +599,14 @@ controls:
     visual: Fill and border render; the player shows a play button over the default sample video.
     notes:
       - Media takes a URL or a media file; YouTube and Azure Media Services URLs are supported.
+      - 'Media takes a URL text (mp4); Image is the poster shown before play. ClosedCaptionsUrl takes a URL text; pasted, captions not checked (2026-12-14).'
   Audio:
     yaml: Audio@2.3.1
     family: classic
     insert: Insert > Media > Audio
     verified_at: 2026-12-14
+    notes:
+      - 'Media takes a URL text; Image sets the cover picture (2026-12-14).'
     visual: Fill and border render; the player bar keeps its own dark colors.
   Import:
     yaml: Import@2.1.0
@@ -617,6 +622,7 @@ controls:
     visual: Fill, Color and border render as set.
     notes:
       - Data (the collection to export) is a Table and is not set by the probe; Import and Export only work in the Power Apps mobile and Windows players.
+      - 'Data takes a table, for example =Table({Name: "Lamp"}) as a |- block (2026-12-14).'
   PDFViewer:
     yaml: PDFViewer@2.5.0
     status: preview
@@ -626,6 +632,7 @@ controls:
     visual: Fill and border render; the default sample document shows.
     notes:
       - Document takes a URL or a file Blob; it is not set by the probe.
+      - 'Document takes a URL text. The server must send Access-Control-Allow-Origin, or the viewer shows "No se pudo abrir el archivo PDF" (w3.org failed, mozilla.github.io rendered, 2026-12-14).'
   BarChart:
     yaml: BarChart@2.4.0
     family: classic
@@ -635,6 +642,7 @@ controls:
     notes:
       - 'Columns are mapped with dotted keys next to Items, for example Items.Labels: =Month and Items.Series1: =Sales. Set NumberOfSeries to the number of SeriesN keys used.'
       - The colors come from ItemColorSet, a table of colors, for example =[RGBA(230, 0, 0, 1), RGBA(25, 80, 220, 1)].
+      - 'ItemColorSet: =[RGBA(...), RGBA(...)] colors the series in order (2026-12-14).'
     example: |-
       - chtSales:
           Control: BarChart@2.4.0
@@ -676,6 +684,7 @@ controls:
     visual: Inline Table() data draws one line per series with point markers and a value axis.
     notes:
       - Same dotted keys as BarChart (Items.Labels, Items.Series1..9) plus NumberOfSeries.
+      - 'ItemColorSet: =[RGBA(...)] colors the line (2026-12-14).'
     example: |-
       - chtTrend:
           Control: LineChart@2.3.0
@@ -723,12 +732,17 @@ controls:
     family: classic
     insert: Insert > Input > Drop down (modern controls toggle off)
     verified_at: 2026-12-14
+    notes:
+      - 'Items: =["North", "South"] with Items.Value: =Value shows the first item (2026-12-14).'
     visual: Fill, Color, border and the chevron color render as set.
   Classic/ComboBox:
     yaml: Classic/ComboBox@2.4.0
     family: classic
     insert: Insert > Input > Combo box (modern controls toggle off)
     verified_at: 2026-12-14
+    notes:
+      - 'Items from records need DisplayFields: =["Name"] and SearchFields: =["Name"] (verified 2026-12-14).'
+      - 'Preselect with DefaultSelectedItems (a table of matching records); it renders. Default with a matching record pasted but selected nothing (2026-12-14).'
     visual: Fill, border and the chevron color render; the placeholder stays gray.
   Classic/DatePicker:
     yaml: Classic/DatePicker@2.6.0
@@ -738,6 +752,7 @@ controls:
     visual: Fill, Color and border render as set; the date shows in the app language.
     notes:
       - Language takes a language tag such as "en-US" or "es-ES"; any other text is a formula error.
+      - 'DefaultDate: =Date(2026, 12, 14) renders in the app locale (14 diciembre 2026 in es-ES).'
   Classic/CheckBox:
     yaml: Classic/CheckBox@2.1.0
     family: classic
@@ -749,6 +764,8 @@ controls:
     family: classic
     insert: Insert > Input > Radio (modern controls toggle off)
     verified_at: 2026-12-14
+    notes:
+      - 'Items: =["North", "South"] with Items.Value: =Value lists the options (2026-12-14).'
     visual: Fill, Color and RadioBackgroundFill render as set.
   Classic/Toggle:
     yaml: Classic/Toggle@2.1.0

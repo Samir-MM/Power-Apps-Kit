@@ -61,7 +61,9 @@
   "Y"
  ],
  "visual": "Fill, Color, border and the chevron color render as set.",
- "notes": [],
+ "notes": [
+  "Items: =[\"North\", \"South\"] with Items.Value: =Value shows the first item (2026-12-14)."
+ ],
  "example": null,
  "properties": {
   "AccessibleLabel": {
@@ -250,7 +252,8 @@
    "default": "=false"
   },
   "Items": {
-   "type": "Table"
+   "type": "Table",
+   "verified": true
   },
   "OnChange": {
    "type": "Event",

@@ -51,7 +51,8 @@
  ],
  "visual": "Fill, Color and border render as set; the date shows in the app language.",
  "notes": [
-  "Language takes a language tag such as \"en-US\" or \"es-ES\"; any other text is a formula error."
+  "Language takes a language tag such as \"en-US\" or \"es-ES\"; any other text is a formula error.",
+  "DefaultDate: =Date(2026, 12, 14) renders in the app locale (14 diciembre 2026 in es-ES)."
  ],
  "example": null,
  "properties": {
@@ -108,7 +109,8 @@
    "default": "=DateTimeZone.Local"
   },
   "DefaultDate": {
-   "type": "DateTime"
+   "type": "DateTime",
+   "verified": true
   },
   "DisabledBorderColor": {
    "type": "Color",
