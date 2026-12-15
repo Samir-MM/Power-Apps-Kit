@@ -19,6 +19,7 @@ Load when writing, reviewing or fixing Power Apps canvas YAML that a person past
 - Use modern controls unless the catalog's choice table says a classic one is needed (`references/catalog.md`).
 - Name every screen and control with a type prefix in camelCase, unique in the app (`references/yaml-format.md`).
 - Every `GroupContainer`: four `Radius*`, `DropShadow: =DropShadow.None`; inside an AutoLayout parent also `LayoutMinHeight: =0`, `LayoutMinWidth: =0`. Every `ModernText`: `AutoHeight: =true`, no `Height`.
+- `Form`/`FormViewer` `DataSource` and `Item` (and the form's data cards) are unverifiable without a connected data source: paste forms as empty shells and tell the user to connect the source in Studio (`references/catalog.md`).
 - Build screens only. The App node (`OnStart`, `Formulas`, `StartScreen`) cannot be pasted.
 - Run `python3 scripts/validate.py <file>` before handing YAML over. Zero errors is required; fix every warning or say why it stays.
 

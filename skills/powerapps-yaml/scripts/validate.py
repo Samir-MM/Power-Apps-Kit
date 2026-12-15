@@ -158,6 +158,9 @@ def check_control(name, key_node, node, parent_kind, parent_type, catalog, conte
             if prop not in props and not ("." in prop and base in props and props[base]["type"] in ("Table", "DataSource")):
                 rep.error(line_of(kn), f"'{name}': {ctype} has no property '{prop}' here (Studio: PA2108)")
                 continue
+            own = entry["properties"].get(prop)
+            if own is not None and not own.get("verified"):
+                rep.warn(line_of(kn), f"'{name}': {ctype}.{prop} is not verified in Studio (needs a connected data source); set it in Studio instead")
             check_value(prop, props.get(prop), vn, rep, name)
     check_house_rules(name, ctype, variant, set_props, parent_kind, fields, rep, key_node)
     kind = "auto" if variant in AUTOLAYOUT_VARIANTS else "grid" if variant in GRID_VARIANTS else None

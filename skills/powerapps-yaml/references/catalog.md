@@ -22,7 +22,14 @@
 | `properties.<Name>.verified` | `true`: the property was pasted and accepted by Studio |
 | `properties.<Name>.variants` | The property only exists in these variants |
 
-A property without `verified: true` was never pasted. Most are `Media`, `Document` or `Data` inputs that need a real file or data source. Use one only after verifying it (screen-builder flow B).
+A property without `verified: true` was never pasted, and `validate.py` warns when one is used. Only four remain, and they cannot be verified without a connected data source:
+
+| Control | Property | Why it is unverified | What to do |
+|---|---|---|---|
+| `Form`, `FormViewer` | `DataSource` | Needs a data source connected to the app (Excel, SharePoint, Dataverse); an inline `Table()` is not accepted as a form source | Leave it out of the YAML. Tell the user to connect the source and set it in Studio. |
+| `Form`, `FormViewer` | `Item` | Needs a record from that data source | Same. Typically `=galOrders.Selected` once the source is connected. |
+
+The form's fields (data cards) are also not in the catalog. Studio generates them when `DataSource` is set. Paste a form as an empty shell (`Variant`, `Layout`, size and style only) and list the manual steps in your answer. To build an editable form entirely in YAML, use input controls (`ModernTextInput`, `ModernDropdown`, ...) inside containers, plus a button whose `OnSelect` runs `Patch(...)`.
 
 `catalog/context.json` holds the screen properties and the parent-context properties (`AlignInContainer`, `FillPortions`, `LayoutMin*`/`Max*`, `LayoutGrid*Start`/`End`).
 

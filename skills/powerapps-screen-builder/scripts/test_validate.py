@@ -114,6 +114,20 @@ class FailingCases(unittest.TestCase):
             """, "has no property 'Visible'")
 
 
+class WarningCases(unittest.TestCase):
+    def test_unverified_form_datasource_warns(self):
+        code, out = run("""
+            - frmOrder:
+                Control: Form@2.4.4
+                Variant: Classic
+                Layout: Vertical
+                Properties:
+                  DataSource: =Orders
+            """)
+        self.assertEqual(code, 0, out)
+        self.assertIn("Form.DataSource is not verified", out)
+
+
 class PassingCases(unittest.TestCase):
     def test_verified_screens_pass(self):
         for name in ("s1", "r1", "d7"):
