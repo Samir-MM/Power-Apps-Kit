@@ -2,6 +2,8 @@
  "control": "HtmlViewer",
  "yaml": "HtmlViewer@2.1.0",
  "variants": [],
+ "node_keys": {},
+ "children": null,
  "family": "classic",
  "status": "verified",
  "insert": "Insert > Display > HTML text",

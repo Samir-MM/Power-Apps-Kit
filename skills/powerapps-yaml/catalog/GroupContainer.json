@@ -1,0 +1,337 @@
+{
+ "control": "GroupContainer",
+ "yaml": "GroupContainer@1.5.0",
+ "variants": [
+  "ManualLayout",
+  "AutoLayout",
+  "GridLayout"
+ ],
+ "node_keys": {},
+ "children": null,
+ "family": "modern",
+ "status": "verified",
+ "insert": "Insert > Layout > Container (ManualLayout), Horizontal container or Vertical container (AutoLayout), Grid container (GridLayout)",
+ "verified_at": "2026-12-14",
+ "parent_context": [
+  "grid_layout_child",
+  "vertical_horizontal_autolayout_child"
+ ],
+ "output_properties": [
+  "BorderColor",
+  "BorderStyle",
+  "BorderThickness",
+  "ChildTabPriority",
+  "ContentLanguage",
+  "DropShadow",
+  "EnableChildFocus",
+  "Fill",
+  "Height",
+  "LayoutGridColumnMinWidth",
+  "LayoutGridColumns",
+  "LayoutGridRowMinHeight",
+  "LayoutGridRows",
+  "PaddingBottom",
+  "PaddingLeft",
+  "PaddingRight",
+  "PaddingTop",
+  "RadiusBottomLeft",
+  "RadiusBottomRight",
+  "RadiusTopLeft",
+  "RadiusTopRight",
+  "Visible",
+  "Width",
+  "X",
+  "Y"
+ ],
+ "visual": "Fill, border and the four radii render in every variant.",
+ "notes": [
+  "AutoLayout lays children out in YAML order along LayoutDirection; LayoutGap, padding, LayoutAlignItems and LayoutJustifyContent apply.",
+  "Children of an AutoLayout container take FillPortions (share of the free space; 0 keeps the child's Width), AlignInContainer, LayoutMinWidth/MaxWidth and LayoutMinHeight/MaxHeight.",
+  "GridLayout children take LayoutGridColumnStart/End and LayoutGridRowStart/End; End is exclusive (columns 1 to 3 span two columns), like CSS grid lines.",
+  "Set LayoutMinHeight =0 and LayoutMinWidth =0 on nested containers, or they keep a minimum size and overflow the parent."
+ ],
+ "example": "- conToolbar:\n    Control: GroupContainer@1.5.0\n    Variant: AutoLayout\n    Properties:\n      LayoutDirection: =LayoutDirection.Horizontal\n      LayoutGap: =10\n      LayoutAlignItems: =LayoutAlignItems.Stretch\n      DropShadow: =DropShadow.None\n    Children:\n      - conToolbarMain:\n          Control: GroupContainer@1.5.0\n          Variant: ManualLayout\n          Properties:\n            FillPortions: =1\n            LayoutMinWidth: =0\n            LayoutMinHeight: =0\n            DropShadow: =DropShadow.None",
+ "properties": {
+  "BorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "BorderStyle": {
+   "type": "enum:BorderStyle",
+   "enum": "BorderStyle",
+   "values": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "default": "=BorderStyle.Solid"
+  },
+  "BorderThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "ChildTabPriority": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=true",
+   "variants": [
+    "GridLayout",
+    "ManualLayout"
+   ]
+  },
+  "ContentLanguage": {
+   "type": "Text",
+   "verified": true
+  },
+  "DropShadow": {
+   "type": "enum:DropShadow",
+   "enum": "DropShadow",
+   "values": [
+    "Bold",
+    "ExtraBold",
+    "Light",
+    "None",
+    "Regular",
+    "Semibold",
+    "Semilight"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Bold",
+    "ExtraBold",
+    "Light",
+    "None",
+    "Regular",
+    "Semibold",
+    "Semilight"
+   ]
+  },
+  "EnableChildFocus": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=true"
+  },
+  "Fill": {
+   "type": "Color",
+   "verified": true
+  },
+  "Height": {
+   "type": "Number",
+   "verified": true
+  },
+  "LayoutAlignItems": {
+   "type": "enum:LayoutAlignItems",
+   "enum": "LayoutAlignItems",
+   "values": [
+    "Center",
+    "End",
+    "Start",
+    "Stretch"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Center",
+    "End",
+    "Start",
+    "Stretch"
+   ],
+   "variants": [
+    "AutoLayout"
+   ]
+  },
+  "LayoutDirection": {
+   "type": "enum:LayoutDirection",
+   "enum": "LayoutDirection",
+   "values": [
+    "Horizontal",
+    "Vertical"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Horizontal",
+    "Vertical"
+   ],
+   "variants": [
+    "AutoLayout"
+   ]
+  },
+  "LayoutGap": {
+   "type": "Number",
+   "verified": true,
+   "variants": [
+    "AutoLayout",
+    "GridLayout"
+   ]
+  },
+  "LayoutGridColumnMinWidth": {
+   "type": "Number",
+   "verified": true,
+   "variants": [
+    "GridLayout"
+   ]
+  },
+  "LayoutGridColumns": {
+   "type": "Number",
+   "verified": true,
+   "variants": [
+    "GridLayout"
+   ]
+  },
+  "LayoutGridRowMinHeight": {
+   "type": "Number",
+   "verified": true,
+   "variants": [
+    "GridLayout"
+   ]
+  },
+  "LayoutGridRows": {
+   "type": "Number",
+   "verified": true,
+   "variants": [
+    "GridLayout"
+   ]
+  },
+  "LayoutJustifyContent": {
+   "type": "enum:LayoutJustifyContent",
+   "enum": "LayoutJustifyContent",
+   "values": [
+    "Center",
+    "End",
+    "SpaceBetween",
+    "Start"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Center",
+    "End",
+    "SpaceBetween",
+    "Start"
+   ],
+   "default": "=LayoutJustifyContent.Start",
+   "variants": [
+    "AutoLayout"
+   ]
+  },
+  "LayoutOverflowX": {
+   "type": "enum:LayoutOverflow",
+   "enum": "LayoutOverflow",
+   "values": [
+    "Hide",
+    "Scroll"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Hide",
+    "Scroll"
+   ],
+   "default": "=LayoutOverflow.Hide",
+   "variants": [
+    "AutoLayout",
+    "GridLayout"
+   ]
+  },
+  "LayoutOverflowY": {
+   "type": "enum:LayoutOverflow",
+   "enum": "LayoutOverflow",
+   "values": [
+    "Hide",
+    "Scroll"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Hide",
+    "Scroll"
+   ],
+   "default": "=LayoutOverflow.Hide",
+   "variants": [
+    "AutoLayout",
+    "GridLayout"
+   ]
+  },
+  "LayoutWrap": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false",
+   "variants": [
+    "AutoLayout"
+   ]
+  },
+  "PaddingBottom": {
+   "type": "Number",
+   "verified": true,
+   "variants": [
+    "AutoLayout",
+    "GridLayout",
+    "ManualLayout"
+   ]
+  },
+  "PaddingLeft": {
+   "type": "Number",
+   "verified": true,
+   "variants": [
+    "AutoLayout",
+    "GridLayout",
+    "ManualLayout"
+   ]
+  },
+  "PaddingRight": {
+   "type": "Number",
+   "verified": true,
+   "variants": [
+    "AutoLayout",
+    "GridLayout",
+    "ManualLayout"
+   ]
+  },
+  "PaddingTop": {
+   "type": "Number",
+   "verified": true,
+   "variants": [
+    "AutoLayout",
+    "GridLayout",
+    "ManualLayout"
+   ]
+  },
+  "RadiusBottomLeft": {
+   "type": "Number",
+   "verified": true
+  },
+  "RadiusBottomRight": {
+   "type": "Number",
+   "verified": true
+  },
+  "RadiusTopLeft": {
+   "type": "Number",
+   "verified": true
+  },
+  "RadiusTopRight": {
+   "type": "Number",
+   "verified": true
+  },
+  "Visible": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=true"
+  },
+  "Width": {
+   "type": "Number",
+   "verified": true
+  },
+  "X": {
+   "type": "Number",
+   "verified": true
+  },
+  "Y": {
+   "type": "Number",
+   "verified": true
+  }
+ }
+}

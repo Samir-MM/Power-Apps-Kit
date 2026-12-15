@@ -1,5 +1,37 @@
 [
  {
+  "control": "Form",
+  "yaml": "Form@2.4.4",
+  "status": "verified",
+  "insert": "Insert > Layout > Form (Modern); Insert > Edit form (Classic)",
+  "properties": 21,
+  "verified": 19
+ },
+ {
+  "control": "FormViewer",
+  "yaml": "FormViewer@2.3.4",
+  "status": "verified",
+  "insert": "Insert > Display form (Classic)",
+  "properties": 17,
+  "verified": 15
+ },
+ {
+  "control": "Gallery",
+  "yaml": "Gallery@2.15.0",
+  "status": "verified",
+  "insert": "Insert > Layout > Blank vertical / horizontal / flexible height gallery (Classic section)",
+  "properties": 29,
+  "verified": 29
+ },
+ {
+  "control": "GroupContainer",
+  "yaml": "GroupContainer@1.5.0",
+  "status": "verified",
+  "insert": "Insert > Layout > Container (ManualLayout), Horizontal container or Vertical container (AutoLayout), Grid container (GridLayout)",
+  "properties": 32,
+  "verified": 32
+ },
+ {
   "control": "Header",
   "yaml": "Header@0.0.44",
   "status": "preview",
@@ -80,6 +112,14 @@
   "verified": 29
  },
  {
+  "control": "ModernCardGallery",
+  "yaml": "ModernCardGallery@1.1.0",
+  "status": "preview",
+  "insert": "Insert > Layout > Card gallery",
+  "properties": 54,
+  "verified": 54
+ },
+ {
   "control": "ModernCheckbox",
   "yaml": "ModernCheckbox@1.0.2",
   "status": "verified",
@@ -94,6 +134,22 @@
   "insert": "Insert > Input > Combo box",
   "properties": 41,
   "verified": 41
+ },
+ {
+  "control": "ModernDataGrid",
+  "yaml": "ModernDataGrid@1.8.0",
+  "status": "verified",
+  "insert": "Insert > Layout > Data grid",
+  "properties": 39,
+  "verified": 39
+ },
+ {
+  "control": "ModernDataGridColumn",
+  "yaml": "ModernDataGridColumn@1.2.0",
+  "status": "verified",
+  "insert": "Data grid > Fields > Add field",
+  "properties": 5,
+  "verified": 5
  },
  {
   "control": "ModernDatePicker",
@@ -246,6 +302,22 @@
   "insert": "Insert > Input > Rich text editor",
   "properties": 14,
   "verified": 14
+ },
+ {
+  "control": "Table",
+  "yaml": "Table@1.0.278",
+  "status": "preview",
+  "insert": "Insert > Layout > Table",
+  "properties": 31,
+  "verified": 31
+ },
+ {
+  "control": "TableDataField",
+  "yaml": "TableDataField@1.5.0",
+  "status": "verified",
+  "insert": "Table > Fields > Add field",
+  "properties": 4,
+  "verified": 4
  },
  {
   "control": "Timer",

@@ -1,0 +1,167 @@
+- prbGroupContainerManualLayoutB:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      BorderColor: =RGBA(0, 128, 0, 1)
+      BorderThickness: =11
+      ChildTabPriority: =false
+      ContentLanguage: ="en-US"
+      DropShadow: =DropShadow.Semilight
+      EnableChildFocus: =false
+      Fill: =RGBA(0, 128, 0, 1)
+      Height: =150
+      PaddingBottom: =11
+      PaddingLeft: =11
+      PaddingRight: =11
+      PaddingTop: =11
+      RadiusBottomLeft: =11
+      RadiusBottomRight: =11
+      RadiusTopLeft: =11
+      RadiusTopRight: =11
+      Visible: =false
+      Width: =320
+      X: =40
+      Y: =40
+- prbGroupContainerAutoLayoutB:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      BorderColor: =RGBA(0, 128, 0, 1)
+      BorderThickness: =11
+      ContentLanguage: ="en-US"
+      DropShadow: =DropShadow.Semilight
+      EnableChildFocus: =false
+      Fill: =RGBA(0, 128, 0, 1)
+      Height: =150
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =11
+      LayoutOverflowX: =LayoutOverflow.Scroll
+      LayoutOverflowY: =LayoutOverflow.Scroll
+      PaddingBottom: =11
+      PaddingLeft: =11
+      PaddingRight: =11
+      PaddingTop: =11
+      RadiusBottomLeft: =11
+      RadiusBottomRight: =11
+      RadiusTopLeft: =11
+      RadiusTopRight: =11
+      Visible: =false
+      Width: =320
+      X: =380
+      Y: =40
+- prbGroupContainerGridLayoutB:
+    Control: GroupContainer@1.5.0
+    Variant: GridLayout
+    Properties:
+      BorderColor: =RGBA(0, 128, 0, 1)
+      BorderThickness: =11
+      ChildTabPriority: =false
+      ContentLanguage: ="en-US"
+      DropShadow: =DropShadow.Semilight
+      EnableChildFocus: =false
+      Fill: =RGBA(0, 128, 0, 1)
+      Height: =150
+      LayoutGap: =11
+      LayoutGridColumnMinWidth: =11
+      LayoutGridColumns: =11
+      LayoutGridRowMinHeight: =11
+      LayoutGridRows: =11
+      LayoutOverflowX: =LayoutOverflow.Scroll
+      LayoutOverflowY: =LayoutOverflow.Scroll
+      PaddingBottom: =11
+      PaddingLeft: =11
+      PaddingRight: =11
+      PaddingTop: =11
+      RadiusBottomLeft: =11
+      RadiusBottomRight: =11
+      RadiusTopLeft: =11
+      RadiusTopRight: =11
+      Visible: =false
+      Width: =320
+      X: =720
+      Y: =40
+- prbGalleryVerticalB:
+    Control: Gallery@2.15.0
+    Variant: Vertical
+    Properties:
+      AccessibleLabel: ="probe B"
+      BorderColor: =RGBA(0, 128, 0, 1)
+      BorderThickness: =11
+      ContentLanguage: ="en-US"
+      DelayItemLoading: =false
+      DisplayMode: =DisplayMode.View
+      Fill: =RGBA(0, 128, 0, 1)
+      FocusedBorderColor: =RGBA(0, 128, 0, 1)
+      FocusedBorderThickness: =11
+      Height: =150
+      LoadingSpinner: =LoadingSpinner.None
+      LoadingSpinnerColor: =RGBA(0, 128, 0, 1)
+      NavigationStep: =11
+      Selectable: =false
+      ShowScrollbar: =false
+      TabIndex: =11
+      TemplatePadding: =11
+      TemplateSize: =11
+      Transition: =Transition.Push
+      Visible: =false
+      Width: =320
+      WrapCount: =11
+      X: =1046
+      Y: =40
+- prbGalleryHorizontalB:
+    Control: Gallery@2.15.0
+    Variant: Horizontal
+    Properties:
+      AccessibleLabel: ="probe B"
+      BorderColor: =RGBA(0, 128, 0, 1)
+      BorderThickness: =11
+      ContentLanguage: ="en-US"
+      DelayItemLoading: =false
+      DisplayMode: =DisplayMode.View
+      Fill: =RGBA(0, 128, 0, 1)
+      FocusedBorderColor: =RGBA(0, 128, 0, 1)
+      FocusedBorderThickness: =11
+      Height: =150
+      LoadingSpinner: =LoadingSpinner.None
+      LoadingSpinnerColor: =RGBA(0, 128, 0, 1)
+      NavigationStep: =11
+      Selectable: =false
+      ShowScrollbar: =false
+      TabIndex: =11
+      TemplatePadding: =11
+      TemplateSize: =11
+      Transition: =Transition.Push
+      Visible: =false
+      Width: =320
+      WrapCount: =11
+      X: =40
+      Y: =210
+- prbGalleryVariableHeightB:
+    Control: Gallery@2.15.0
+    Variant: VariableHeight
+    Properties:
+      AccessibleLabel: ="probe B"
+      BorderColor: =RGBA(0, 128, 0, 1)
+      BorderThickness: =11
+      ContentLanguage: ="en-US"
+      DelayItemLoading: =false
+      DisplayMode: =DisplayMode.View
+      Fill: =RGBA(0, 128, 0, 1)
+      FocusedBorderColor: =RGBA(0, 128, 0, 1)
+      FocusedBorderThickness: =11
+      Height: =150
+      LoadingSpinner: =LoadingSpinner.None
+      LoadingSpinnerColor: =RGBA(0, 128, 0, 1)
+      MaxTemplateSize: =11
+      NavigationStep: =11
+      Selectable: =false
+      ShowScrollbar: =false
+      TabIndex: =11
+      TemplatePadding: =11
+      TemplateSize: =11
+      Transition: =Transition.Push
+      Visible: =false
+      Width: =320
+      X: =380
+      Y: =210

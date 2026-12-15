@@ -2,6 +2,8 @@
  "control": "ModernAvatarGroup",
  "yaml": "ModernAvatarGroup@1.3.1",
  "variants": [],
+ "node_keys": {},
+ "children": null,
  "family": "modern",
  "status": "verified",
  "insert": "Insert > Display > Avatar group",

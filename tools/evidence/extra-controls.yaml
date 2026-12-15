@@ -91,3 +91,21 @@ controls:
       Width: Number
       X: Number
       Y: Number
+  TableDataField:
+    # Column of the Table control. Properties from the Studio copy after adding fields in the Fields panel.
+    input_properties:
+      FieldDisplayName: Text
+      FieldName: Text
+      FieldType: "@text:s|n"
+      Order: Number
+  ModernDataGridColumn:
+    # Column of the modern Data grid. Variant Textual uses Text; variant Number uses Value.
+    input_properties:
+      FieldDisplayName: Text
+      FieldName: Text
+      FieldVariantName: "@text:textualColumn|numberColumn"
+    variant_input_properties:
+      Textual:
+        Text: Text
+      Number:
+        Value: Number

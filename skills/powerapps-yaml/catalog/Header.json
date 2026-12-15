@@ -2,6 +2,8 @@
  "control": "Header",
  "yaml": "Header@0.0.44",
  "variants": [],
+ "node_keys": {},
+ "children": null,
  "family": "modern",
  "status": "preview",
  "insert": "Insert > Layout > Header",
@@ -24,9 +26,7 @@
  "visual": "Fill, border and FontColor render as set. Shows the screen name as title and the signed-in user's photo.",
  "notes": [
   "Style is Text, not an enum.",
-  {
-   "Logo and UserImage take a RECORD with a Value field - ={Value": "<image>}. A record with any other field name pastes with no error and shows nothing."
-  }
+  "Logo and UserImage take a RECORD with a Value field - ={Value: <image>}. A record with any other field name pastes with no error and shows nothing."
  ],
  "example": "- hdrMain:\n    Control: Header@0.0.44\n    Properties:\n      Logo: |-\n        ={Value: \"data:image/svg+xml;utf8,\" & EncodeUrl(\"<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='#2e7d32'/></svg>\")}\n      Title: =\"Orders\"",
  "properties": {

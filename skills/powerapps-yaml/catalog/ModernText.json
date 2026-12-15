@@ -2,6 +2,8 @@
  "control": "ModernText",
  "yaml": "ModernText@1.0.2",
  "variants": [],
+ "node_keys": {},
+ "children": null,
  "family": "modern",
  "status": "verified",
  "insert": "Insert > Display > Text",

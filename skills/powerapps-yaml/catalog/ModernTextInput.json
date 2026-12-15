@@ -2,6 +2,8 @@
  "control": "ModernTextInput",
  "yaml": "ModernTextInput@1.1.4",
  "variants": [],
+ "node_keys": {},
+ "children": null,
  "family": "modern",
  "status": "verified",
  "insert": "Insert > Input > Text input",

@@ -1,0 +1,336 @@
+{
+ "control": "ModernCardGallery",
+ "yaml": "ModernCardGallery@1.1.0",
+ "variants": [],
+ "node_keys": {},
+ "children": null,
+ "family": "modern",
+ "status": "preview",
+ "insert": "Insert > Layout > Card gallery",
+ "verified_at": "2026-12-14",
+ "parent_context": [
+  "grid_layout_child",
+  "vertical_horizontal_autolayout_child"
+ ],
+ "output_properties": [
+  "AccessibleLabel",
+  "CardFill",
+  "ContentLanguage",
+  "DescriptionColor",
+  "DisplayMode",
+  "Fill",
+  "Height",
+  "IsLoading",
+  "PaddingBottom",
+  "PaddingLeft",
+  "PaddingRight",
+  "PaddingTop",
+  "Selected",
+  "SelectedCardBorderColor",
+  "SelectedCardFill",
+  "SelectedItems",
+  "SubtitleColor",
+  "TabIndex",
+  "TitleColor",
+  "Tooltip",
+  "Visible",
+  "Width",
+  "X",
+  "Y"
+ ],
+ "visual": "Fill, CardFill, TitleColor, SubtitleColor and DescriptionColor render as set.",
+ "notes": [
+  "Title, Subtitle, Description and Image are per-card formulas over ThisItem.",
+  "Subtitle, Description, Image and HeaderImage default to ThisItem columns that inline data does not have and show a formula error; set all four (=\"\" when unused) whenever Items lacks those columns.",
+  "Default takes a record literal that matches one row, for example ={Name: \"Lamp\"}; Self.Items is not valid inside Default."
+ ],
+ "example": "- cgProducts:\n    Control: ModernCardGallery@1.1.0\n    Properties:\n      Items: |-\n        =Table({Name: \"Desk\", Category: \"Office\", Note: \"Oak, 140 cm\"}, {Name: \"Lamp\", Category: \"Lighting\", Note: \"LED\"})\n      Title: =ThisItem.Name\n      Subtitle: =ThisItem.Category\n      Description: =ThisItem.Note\n      Image: =\"\"\n      HeaderImage: =\"\"",
+ "properties": {
+  "AccessibleLabel": {
+   "type": "Text",
+   "verified": true
+  },
+  "CardBorderRadius": {
+   "type": "Number",
+   "verified": true
+  },
+  "CardDropShadow": {
+   "type": "enum:DropShadow",
+   "enum": "DropShadow",
+   "values": [
+    "Bold",
+    "ExtraBold",
+    "Light",
+    "None",
+    "Regular",
+    "Semibold",
+    "Semilight"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Bold",
+    "ExtraBold",
+    "Light",
+    "None",
+    "Regular",
+    "Semibold",
+    "Semilight"
+   ]
+  },
+  "CardFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "CardHeight": {
+   "type": "Number",
+   "verified": true
+  },
+  "CardImagePlacement": {
+   "type": "enum:ImagePlacement",
+   "enum": "ImagePlacement",
+   "values": [
+    "AfterHeader",
+    "BeforeHeader"
+   ],
+   "verified": true,
+   "values_verified": [
+    "AfterHeader",
+    "BeforeHeader"
+   ],
+   "default": "=ImagePlacement.BeforeHeader"
+  },
+  "CardImagePosition": {
+   "type": "enum:ImagePosition",
+   "enum": "ImagePosition",
+   "values": [
+    "Center",
+    "Fill",
+    "Fit",
+    "Stretch",
+    "Tile"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Center",
+    "Fill",
+    "Fit",
+    "Stretch",
+    "Tile"
+   ]
+  },
+  "CardImageRatio": {
+   "type": "Number",
+   "verified": true
+  },
+  "CardLayoutDirection": {
+   "type": "enum:LayoutDirection",
+   "enum": "LayoutDirection",
+   "values": [
+    "Horizontal",
+    "Vertical"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Horizontal",
+    "Vertical"
+   ],
+   "default": "=LayoutDirection.Vertical"
+  },
+  "ContentLanguage": {
+   "type": "Text",
+   "verified": true
+  },
+  "Default": {
+   "type": "Record",
+   "verified": true
+  },
+  "Description": {
+   "type": "Text",
+   "verified": true
+  },
+  "DescriptionColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "DescriptionSize": {
+   "type": "Number",
+   "verified": true
+  },
+  "DisplayMode": {
+   "type": "enum:DisplayMode",
+   "enum": "DisplayMode",
+   "values": [
+    "Disabled",
+    "Edit",
+    "View"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Disabled",
+    "Edit",
+    "View"
+   ]
+  },
+  "EmptyStateText": {
+   "type": "Text",
+   "verified": true
+  },
+  "Fill": {
+   "type": "Color",
+   "verified": true
+  },
+  "Gap": {
+   "type": "Number",
+   "verified": true
+  },
+  "GroupBy": {
+   "type": "Text",
+   "verified": true
+  },
+  "HeaderImage": {
+   "type": "Image",
+   "verified": true
+  },
+  "HeaderImageAccessibleLabel": {
+   "type": "Text",
+   "verified": true
+  },
+  "Height": {
+   "type": "Number",
+   "verified": true
+  },
+  "Image": {
+   "type": "Image",
+   "verified": true
+  },
+  "ImageAccessibleLabel": {
+   "type": "Text",
+   "verified": true
+  },
+  "ItemAccessibleLabel": {
+   "type": "Text",
+   "verified": true
+  },
+  "Items": {
+   "type": "Table",
+   "verified": true
+  },
+  "LoadingStateText": {
+   "type": "Text",
+   "verified": true
+  },
+  "MaxColumns": {
+   "type": "Number",
+   "verified": true
+  },
+  "MinCardWidth": {
+   "type": "Number",
+   "verified": true
+  },
+  "OnChange": {
+   "type": "Event",
+   "verified": true
+  },
+  "OnSelect": {
+   "type": "Event",
+   "verified": true
+  },
+  "PaddingBottom": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingLeft": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingRight": {
+   "type": "Number",
+   "verified": true
+  },
+  "PaddingTop": {
+   "type": "Number",
+   "verified": true
+  },
+  "SelectMultiple": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "Selectable": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=true"
+  },
+  "SelectedCardBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "SelectedCardBorderThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "SelectedCardFill": {
+   "type": "Color",
+   "verified": true
+  },
+  "ShowScrollbar": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=true"
+  },
+  "ShowSelector": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=true"
+  },
+  "Subtitle": {
+   "type": "Text",
+   "verified": true
+  },
+  "SubtitleColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "SubtitleSize": {
+   "type": "Number",
+   "verified": true
+  },
+  "TabIndex": {
+   "type": "Number",
+   "verified": true
+  },
+  "Title": {
+   "type": "Text",
+   "verified": true
+  },
+  "TitleColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "TitleSize": {
+   "type": "Number",
+   "verified": true
+  },
+  "Tooltip": {
+   "type": "Text",
+   "verified": true
+  },
+  "Visible": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=true"
+  },
+  "Width": {
+   "type": "Number",
+   "verified": true
+  },
+  "X": {
+   "type": "Number",
+   "verified": true
+  },
+  "Y": {
+   "type": "Number",
+   "verified": true
+  }
+ }
+}

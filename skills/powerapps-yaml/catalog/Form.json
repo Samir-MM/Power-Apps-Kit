@@ -1,0 +1,162 @@
+{
+ "control": "Form",
+ "yaml": "Form@2.4.4",
+ "variants": [
+  "Modern",
+  "Classic"
+ ],
+ "node_keys": {
+  "Layout": "Vertical"
+ },
+ "children": null,
+ "family": "classic",
+ "status": "verified",
+ "insert": "Insert > Layout > Form (Modern); Insert > Edit form (Classic)",
+ "verified_at": "2026-12-14",
+ "parent_context": [
+  "grid_layout_child",
+  "vertical_horizontal_autolayout_child"
+ ],
+ "output_properties": [
+  "AcceptsFocus",
+  "BorderColor",
+  "BorderStyle",
+  "BorderThickness",
+  "ContentLanguage",
+  "DisplayMode",
+  "Error",
+  "ErrorKind",
+  "Fill",
+  "FocusedBorderColor",
+  "FocusedBorderThickness",
+  "Height",
+  "LastSubmit",
+  "Mode",
+  "Unsaved",
+  "Updates",
+  "Valid",
+  "Visible",
+  "Width",
+  "X",
+  "Y"
+ ],
+ "visual": "Fill and border render as set.",
+ "notes": [
+  "The node needs Layout next to Variant; without it Studio rejects the paste with PA1011.",
+  "DataSource and Item need a connected data source and are not verified with inline data."
+ ],
+ "example": null,
+ "properties": {
+  "AcceptsFocus": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=false"
+  },
+  "BorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "BorderStyle": {
+   "type": "enum:BorderStyle",
+   "enum": "BorderStyle",
+   "values": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Dashed",
+    "Dotted",
+    "None",
+    "Solid"
+   ],
+   "default": "=BorderStyle.Solid"
+  },
+  "BorderThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "ContentLanguage": {
+   "type": "Text",
+   "verified": true
+  },
+  "DataSource": {
+   "type": "Table"
+  },
+  "DefaultMode": {
+   "type": "enum:FormMode",
+   "enum": "FormMode",
+   "values": [
+    "Edit",
+    "New",
+    "View"
+   ],
+   "verified": true,
+   "values_verified": [
+    "Edit",
+    "New",
+    "View"
+   ],
+   "default": "=FormMode.Edit"
+  },
+  "Fill": {
+   "type": "Color",
+   "verified": true
+  },
+  "FocusedBorderColor": {
+   "type": "Color",
+   "verified": true
+  },
+  "FocusedBorderThickness": {
+   "type": "Number",
+   "verified": true
+  },
+  "Height": {
+   "type": "Number",
+   "verified": true
+  },
+  "Item": {
+   "type": "Record"
+  },
+  "NumberOfColumns": {
+   "type": "Number",
+   "verified": true
+  },
+  "OnFailure": {
+   "type": "Event",
+   "verified": true
+  },
+  "OnReset": {
+   "type": "Event",
+   "verified": true
+  },
+  "OnSuccess": {
+   "type": "Event",
+   "verified": true
+  },
+  "SnapToColumns": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=true"
+  },
+  "Visible": {
+   "type": "Boolean",
+   "verified": true,
+   "default": "=true"
+  },
+  "Width": {
+   "type": "Number",
+   "verified": true
+  },
+  "X": {
+   "type": "Number",
+   "verified": true
+  },
+  "Y": {
+   "type": "Number",
+   "verified": true
+  }
+ }
+}

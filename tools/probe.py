@@ -38,8 +38,17 @@ def load_catalog():
     return cat
 
 
+# Namespaces whose enums are only reachable by their full, quoted name in Power Fx.
+QUOTED_ENUM_NAMESPACES = {"PowerAppsOneGrid"}
+
+
 def fx_enum(name):
-    return name.split(".")[-1] if "." in name else name
+    """Power Fx spelling of a catalog enum name."""
+    if "." not in name:
+        return name
+    if name.split(".")[0] in QUOTED_ENUM_NAMESPACES:
+        return f"'{name}'"
+    return name.split(".")[-1]
 
 
 VISUAL_COLORS = {"Fill": "=RGBA(255, 235, 59, 1)", "Color": "=RGBA(25, 80, 220, 1)",
@@ -95,6 +104,17 @@ def probe_value(prop, ptype, mode, enums):
     return None
 
 
+# Controls whose node needs a `Layout` key next to `Variant` (Studio error PA1011 without it).
+NODE_LAYOUT = {"Form": "Vertical", "FormViewer": "Vertical"}
+
+
+def input_props(entry, variant):
+    """Base input properties plus those of the given variant."""
+    props = dict(entry.get("input_properties", {}))
+    props.update((entry.get("variant_input_properties") or {}).get(variant or "", {}))
+    return props
+
+
 def enum_formula(key, value):
     value = str(value)
     if not (value[0].isalpha() or value[0] == "_") or not value.replace("_", "").isalnum():
@@ -112,7 +132,7 @@ def gen_enums(args):
         if ":" in spec:
             spec, variant = spec.split(":", 1)
         ctype = spec.split("@")[0]
-        eprops = {p: t[len("@enum:"):] for p, t in controls[ctype]["input_properties"].items()
+        eprops = {p: t[len("@enum:"):] for p, t in input_props(controls[ctype], variant).items()
                   if t.startswith("@enum:") and enums.get(t[len("@enum:"):]) and p not in args.exclude}
         longest = max((len(enums[k]) for k in eprops.values()), default=0)
         for k in range(1, longest - 1):
@@ -124,8 +144,10 @@ def gen_enums(args):
             node = {"Control": spec}
             if variant:
                 node["Variant"] = variant
+            if ctype in NODE_LAYOUT:
+                node["Layout"] = NODE_LAYOUT[ctype]
             node["Properties"] = props
-            out.append({f"prb{ctype.replace('/', '')}E{k}": node})
+            out.append({f"prb{ctype.replace('/', '')}{variant or ''}E{k}": node})
     Path(args.out).write_text(yaml.safe_dump(out, sort_keys=False, allow_unicode=True, width=1000))
     print(f"wrote {len(out)} controls to {args.out}")
 
@@ -144,7 +166,7 @@ def gen(args):
             sys.exit(f"not in catalog: {ctype}")
         props = {"X": f"={40 + (i % 4) * 340}", "Y": f"={40 + (i // 4) * 170}",
                  "Width": "=320", "Height": "=150"}
-        for prop, ptype in sorted(entry.get("input_properties", {}).items()):
+        for prop, ptype in sorted(input_props(entry, variant).items()):
             if prop in SKIP_PROPS or prop in args.exclude:
                 continue
             value = probe_value(prop, ptype, args.mode, enums)
@@ -157,8 +179,10 @@ def gen(args):
         node = {"Control": spec}
         if variant:
             node["Variant"] = variant
+        if ctype in NODE_LAYOUT:
+            node["Layout"] = NODE_LAYOUT[ctype]
         node["Properties"] = props
-        out.append({f"prb{ctype.replace('/', '')}{args.mode}": node})
+        out.append({f"prb{ctype.replace('/', '')}{variant or ''}{args.mode}": node})
     Path(args.out).write_text(yaml.safe_dump(out, sort_keys=False, allow_unicode=True, width=1000))
     if skipped:
         Path(args.out + ".skipped.json").write_text(json.dumps(skipped, indent=1))

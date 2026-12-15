@@ -1,0 +1,30 @@
+- DataGrid1:
+    Control: ModernDataGrid@1.8.0
+    Properties:
+      X: =40
+      Y: =40
+- Table1:
+    Control: Table@1.0.278
+    Properties:
+      X: =60
+      Y: =60
+- Form1:
+    Control: Form@2.4.4
+    Variant: Modern
+    Layout: Vertical
+    Properties:
+      X: =80
+      Y: =80
+- Form2:
+    Control: Form@2.4.4
+    Variant: Classic
+    Layout: Vertical
+    Properties:
+      X: =100
+      Y: =100
+- FormViewer1:
+    Control: FormViewer@2.3.4
+    Layout: Vertical
+    Properties:
+      X: =120
+      Y: =120

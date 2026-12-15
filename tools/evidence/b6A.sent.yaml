@@ -1,0 +1,193 @@
+- prbModernDataGridA:
+    Control: ModernDataGrid@1.8.0
+    Properties:
+      X: =40
+      Y: =40
+      Width: =320
+      Height: =150
+      AccessibleLabel: ="probe A"
+      AllowExternalSelectedItems: =true
+      BasePaletteColor: =RGBA(255, 0, 0, 1)
+      BorderColor: =RGBA(255, 0, 0, 1)
+      BorderStyle: =BorderStyle.Dashed
+      BorderThickness: =7
+      Color: =RGBA(255, 0, 0, 1)
+      ContentLanguage: ="es-ES"
+      DelegateSearch: =true
+      DisplayMode: =DisplayMode.Disabled
+      DropShadow: =DropShadow.Bold
+      Fill: =RGBA(255, 0, 0, 1)
+      Font: =Font.Arial
+      OnChange: =Notify("probe")
+      PaddingBottom: =7
+      PaddingLeft: =7
+      PaddingRight: =7
+      PaddingTop: =7
+      PageSize: =7
+      Pagination: =Pagination.Auto
+      RadiusBottomLeft: =7
+      RadiusBottomRight: =7
+      RadiusTopLeft: =7
+      RadiusTopRight: =7
+      Required: =true
+      Searchable: =true
+      SelectMultiple: =true
+      ShowAIRowSummary: =true
+      ShowHeaders: =true
+      ShowSelector: =true
+      Size: =7
+      Sortable: =true
+      Visible: =true
+- prbTableA:
+    Control: Table@1.0.278
+    Properties:
+      X: =380
+      Y: =40
+      Width: =320
+      Height: =150
+      AccessibleLabel: ="probe A"
+      BasePaletteColor: =RGBA(255, 0, 0, 1)
+      ContentLanguage: ="es-ES"
+      DateOnlyFormat: ='PowerAppsOneGrid.DateOnlyFormat'.LongDate
+      DateTimeFormat: ='PowerAppsOneGrid.DateTimeFormat'.LongDate
+      DisplayMode: =DisplayMode.Disabled
+      EnableMultipleSelection: ='PowerAppsOneGrid.EnableMultipleSelection'.Disable
+      EnableRangeSelection: ='PowerAppsOneGrid.EnableRangeSelection'.Disable
+      EnableSorting: ='PowerAppsOneGrid.EnableSorting'.Disable
+      Font: =Font.Arial
+      FontColor: =RGBA(255, 0, 0, 1)
+      FontSize: =7
+      FontWeight: =FontWeight.Bold
+      HeaderFont: =Font.Arial
+      HeaderFontColor: =RGBA(255, 0, 0, 1)
+      HeaderFontSize: =7
+      HeaderFontWeight: =FontWeight.Bold
+      NoDataText: ="probe A"
+      OnSelect: =Notify("probe")
+      ParentId: ="probe A"
+      ReflowBehavior: ='PowerAppsOneGrid.ReflowBehavior'.GridOnly
+      ShowAvatar: ='PowerAppsOneGrid.ShowAvatar'.Disable
+      ShowColumnHeaders: ='PowerAppsOneGrid.ShowColumnHeaders'.Disable
+      ShowFooter: ='PowerAppsOneGrid.ShowFooter'.Disable
+      Tooltip: ="probe A"
+      Visible: =true
+- prbModernCardGalleryA:
+    Control: ModernCardGallery@1.1.0
+    Properties:
+      X: =720
+      Y: =40
+      Width: =320
+      Height: =150
+      AccessibleLabel: ="probe A"
+      CardBorderRadius: =7
+      CardDropShadow: =DropShadow.Bold
+      CardFill: =RGBA(255, 0, 0, 1)
+      CardHeight: =7
+      CardImagePlacement: =ImagePlacement.AfterHeader
+      CardImagePosition: =ImagePosition.Center
+      CardImageRatio: =7
+      CardLayoutDirection: =LayoutDirection.Horizontal
+      ContentLanguage: ="es-ES"
+      Description: ="probe A"
+      DescriptionColor: =RGBA(255, 0, 0, 1)
+      DescriptionSize: =7
+      DisplayMode: =DisplayMode.Disabled
+      EmptyStateText: ="probe A"
+      Fill: =RGBA(255, 0, 0, 1)
+      Gap: =7
+      GroupBy: ="probe A"
+      HeaderImageAccessibleLabel: ="probe A"
+      ImageAccessibleLabel: ="probe A"
+      ItemAccessibleLabel: ="probe A"
+      LoadingStateText: ="probe A"
+      MaxColumns: =7
+      MinCardWidth: =7
+      OnChange: =Notify("probe")
+      OnSelect: =Notify("probe")
+      PaddingBottom: =7
+      PaddingLeft: =7
+      PaddingRight: =7
+      PaddingTop: =7
+      SelectMultiple: =true
+      Selectable: =true
+      SelectedCardBorderColor: =RGBA(255, 0, 0, 1)
+      SelectedCardBorderThickness: =7
+      SelectedCardFill: =RGBA(255, 0, 0, 1)
+      ShowScrollbar: =true
+      ShowSelector: =true
+      Subtitle: ="probe A"
+      SubtitleColor: =RGBA(255, 0, 0, 1)
+      SubtitleSize: =7
+      TabIndex: =7
+      Title: ="probe A"
+      TitleColor: =RGBA(255, 0, 0, 1)
+      TitleSize: =7
+      Tooltip: ="probe A"
+      Visible: =true
+- prbFormModernA:
+    Control: Form@2.4.4
+    Variant: Modern
+    Layout: Vertical
+    Properties:
+      X: =1060
+      Y: =40
+      Width: =320
+      Height: =150
+      AcceptsFocus: =true
+      BorderColor: =RGBA(255, 0, 0, 1)
+      BorderStyle: =BorderStyle.Dashed
+      BorderThickness: =7
+      ContentLanguage: ="es-ES"
+      DefaultMode: =FormMode.Edit
+      Fill: =RGBA(255, 0, 0, 1)
+      FocusedBorderColor: =RGBA(255, 0, 0, 1)
+      FocusedBorderThickness: =7
+      NumberOfColumns: =7
+      OnFailure: =Notify("probe")
+      OnReset: =Notify("probe")
+      OnSuccess: =Notify("probe")
+      SnapToColumns: =true
+      Visible: =true
+- prbFormClassicA:
+    Control: Form@2.4.4
+    Variant: Classic
+    Layout: Vertical
+    Properties:
+      X: =40
+      Y: =210
+      Width: =320
+      Height: =150
+      AcceptsFocus: =true
+      BorderColor: =RGBA(255, 0, 0, 1)
+      BorderStyle: =BorderStyle.Dashed
+      BorderThickness: =7
+      ContentLanguage: ="es-ES"
+      DefaultMode: =FormMode.Edit
+      Fill: =RGBA(255, 0, 0, 1)
+      FocusedBorderColor: =RGBA(255, 0, 0, 1)
+      FocusedBorderThickness: =7
+      NumberOfColumns: =7
+      OnFailure: =Notify("probe")
+      OnReset: =Notify("probe")
+      OnSuccess: =Notify("probe")
+      SnapToColumns: =true
+      Visible: =true
+- prbFormViewerA:
+    Control: FormViewer@2.3.4
+    Layout: Vertical
+    Properties:
+      X: =380
+      Y: =210
+      Width: =320
+      Height: =150
+      AcceptsFocus: =true
+      BorderColor: =RGBA(255, 0, 0, 1)
+      BorderStyle: =BorderStyle.Dashed
+      BorderThickness: =7
+      ContentLanguage: ="es-ES"
+      Fill: =RGBA(255, 0, 0, 1)
+      FocusedBorderColor: =RGBA(255, 0, 0, 1)
+      FocusedBorderThickness: =7
+      NumberOfColumns: =7
+      SnapToColumns: =true
+      Visible: =true

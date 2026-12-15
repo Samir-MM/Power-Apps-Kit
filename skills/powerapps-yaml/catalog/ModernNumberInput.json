@@ -2,6 +2,8 @@
  "control": "ModernNumberInput",
  "yaml": "ModernNumberInput@1.1.3",
  "variants": [],
+ "node_keys": {},
+ "children": null,
  "family": "modern",
  "status": "verified",
  "insert": "Insert > Input > Number input",
@@ -51,9 +53,7 @@
  ],
  "visual": "Fill, Color, BorderColor and Radius* render as set.",
  "notes": [
-  {
-   "Precision values are digits, so quote them as identifiers": "=DecimalPrecision.'2'. =DecimalPrecision.2 is a formula error."
-  },
+  "Precision values are digits, so quote them as identifiers: =DecimalPrecision.'2'. =DecimalPrecision.2 is a formula error.",
   "The initial value is Default (a number). Value is output only."
  ],
  "example": null,

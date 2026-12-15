@@ -2,6 +2,8 @@
  "control": "ModernBadge",
  "yaml": "ModernBadge@1.0.0",
  "variants": [],
+ "node_keys": {},
+ "children": null,
  "family": "modern",
  "status": "verified",
  "insert": "Insert > Display > Badge",

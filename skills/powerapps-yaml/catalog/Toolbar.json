@@ -2,6 +2,8 @@
  "control": "Toolbar",
  "yaml": "Toolbar@2.0.5",
  "variants": [],
+ "node_keys": {},
+ "children": null,
  "family": "modern",
  "status": "verified",
  "insert": "Insert > Navigation > Toolbar",

@@ -2,6 +2,8 @@
  "control": "ModernBreadcrumb",
  "yaml": "ModernBreadcrumb@1.7.1",
  "variants": [],
+ "node_keys": {},
+ "children": null,
  "family": "modern",
  "status": "preview",
  "insert": "Insert > Navigation > Breadcrumb",

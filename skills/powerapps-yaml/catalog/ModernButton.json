@@ -2,6 +2,8 @@
  "control": "ModernButton",
  "yaml": "ModernButton@1.0.0",
  "variants": [],
+ "node_keys": {},
+ "children": null,
  "family": "modern",
  "status": "verified",
  "insert": "Insert > Input > Button",

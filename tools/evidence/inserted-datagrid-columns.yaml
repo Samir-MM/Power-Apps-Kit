@@ -1,0 +1,39 @@
+- dgOrders:
+    Control: ModernDataGrid@1.8.0
+    Properties:
+      DefaultSelectedItems: |-
+        =Table({Order: "1002", Customer: "Luis", Amount: 75})
+      Height: =200
+      Items: |-
+        =Table({Order: "1001", Customer: "Ana", Amount: 120}, {Order: "1002", Customer: "Luis", Amount: 75}, {Order: "1003", Customer: "Marta", Amount: 310})
+      Width: =460
+      X: =20
+      Y: =20
+    Children:
+      - Order_Columna1:
+          Control: ModernDataGridColumn@1.2.0
+          Variant: Textual
+          IsLocked: true
+          Properties:
+            FieldDisplayName: ="Order"
+            FieldName: ="Order"
+            FieldVariantName: ="textualColumn"
+            Text: =ThisItem.Order
+      - Customer_Columna1:
+          Control: ModernDataGridColumn@1.2.0
+          Variant: Textual
+          IsLocked: true
+          Properties:
+            FieldDisplayName: ="Customer"
+            FieldName: ="Customer"
+            FieldVariantName: ="textualColumn"
+            Text: =ThisItem.Customer
+      - Amount_Columna1:
+          Control: ModernDataGridColumn@1.2.0
+          Variant: Number
+          IsLocked: true
+          Properties:
+            FieldDisplayName: ="Amount"
+            FieldName: ="Amount"
+            FieldVariantName: ="numberColumn"
+            Value: =ThisItem.Amount

@@ -1,0 +1,55 @@
+{
+ "control": "ModernDataGridColumn",
+ "yaml": "ModernDataGridColumn@1.2.0",
+ "variants": [
+  "Textual",
+  "Number"
+ ],
+ "node_keys": {
+  "IsLocked": true
+ },
+ "children": null,
+ "family": "modern",
+ "status": "verified",
+ "insert": "Data grid > Fields > Add field",
+ "verified_at": "2026-12-14",
+ "parent_context": [],
+ "output_properties": [],
+ "visual": "Header shows FieldDisplayName; cells show Text (Textual) or Value (Number).",
+ "notes": [
+  "Only valid as a child of ModernDataGrid. Studio writes IsLocked true next to Variant."
+ ],
+ "example": null,
+ "properties": {
+  "FieldDisplayName": {
+   "type": "Text",
+   "verified": true
+  },
+  "FieldName": {
+   "type": "Text",
+   "verified": true
+  },
+  "FieldVariantName": {
+   "type": "Text",
+   "values": [
+    "textualColumn",
+    "numberColumn"
+   ],
+   "verified": true
+  },
+  "Text": {
+   "type": "Text",
+   "verified": true,
+   "variants": [
+    "Textual"
+   ]
+  },
+  "Value": {
+   "type": "Number",
+   "verified": true,
+   "variants": [
+    "Number"
+   ]
+  }
+ }
+}

@@ -14,6 +14,8 @@ from pathlib import Path
 
 import yaml
 
+from probe import fx_enum
+
 ROOT = Path(__file__).resolve().parent.parent
 EVIDENCE = ROOT / "tools/evidence"
 VENDOR = ROOT / "skills/powerapps-yaml/vendor/appforge/control-properties.yml"
@@ -21,21 +23,39 @@ OUT = ROOT / "skills/powerapps-yaml/catalog"
 PROBE_NAME = re.compile(r"^prb(?P<type>.+?)(?P<mode>[ABV]|E\d+)$")
 
 
+class UniqueKeyLoader(yaml.SafeLoader):
+    """SafeLoader that rejects duplicate mapping keys, as Studio does (PA1001)."""
+
+    def construct_mapping(self, node, deep=False):
+        seen = set()
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node, deep=deep)
+            if key in seen:
+                raise ValueError(f"duplicate key {key!r} at line {key_node.start_mark.line + 1}")
+            seen.add(key)
+        return super().construct_mapping(node, deep=deep)
+
+
 def load(path):
-    return yaml.safe_load(path.read_text()) or []
+    try:
+        return yaml.load(path.read_text(), Loader=UniqueKeyLoader) or []
+    except ValueError as err:
+        raise SystemExit(f"{path.name}: {err}")
 
 
-def nodes(doc):
+def nodes(doc, recursive=False):
     for item in doc:
         for name, node in item.items():
             yield name, node
+            if recursive:
+                yield from nodes(node.get("Children") or [], recursive=True)
 
 
 def collect_examples(ok_batches):
     """Properties used by non-probe controls in batches that pasted with no errors."""
     used = {}
     for batch in ok_batches:
-        for name, node in nodes(load(EVIDENCE / f"{batch}.sent.yaml")):
+        for name, node in nodes(load(EVIDENCE / f"{batch}.sent.yaml"), recursive=True):
             ctype = node["Control"].split("@")[0]
             used.setdefault(ctype, set()).update((node.get("Properties") or {}).keys())
     return used
@@ -61,7 +81,8 @@ def collect_probes(ok_batches):
             if not m:
                 continue
             ctype = node["Control"].split("@")[0]
-            result.setdefault(ctype, {})[m["mode"]] = (node.get("Properties") or {}, back.get(name))
+            key = f'{m["mode"][0]}|{node.get("Variant", "")}|{m["mode"]}'
+            result.setdefault(ctype, {})[key] = (node.get("Properties") or {}, back.get(name))
     return result
 
 
@@ -80,7 +101,13 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     index = []
     for ctype, facts in sorted(manifest["controls"].items()):
-        vprops = vcontrols.get(ctype, {}).get("input_properties", {})
+        ventry = vcontrols.get(ctype, {})
+        vprops = dict(ventry.get("input_properties", {}))
+        variant_only = {}
+        for variant, extra_props in (ventry.get("variant_input_properties") or {}).items():
+            for prop, ptype in extra_props.items():
+                vprops.setdefault(prop, ptype)
+                variant_only.setdefault(prop, []).append(variant)
         runs = probes.get(ctype, {})
         errors = facts.get("errors", {}) or {}
         props = {}
@@ -93,7 +120,7 @@ def main():
                          "verified": True, "verified_by": "insert"}
             if ptype.startswith("@enum:"):
                 key = ptype[len("@enum:"):]
-                entry["enum"] = key.split(".")[-1]
+                entry["enum"] = fx_enum(key)
                 entry["values"] = enums.get(key, [])
             pasted = [m for m, (sent, back) in runs.items() if prop in sent and back is not None]
             if pasted or prop in examples.get(ctype, ()):
@@ -102,10 +129,11 @@ def main():
                 tested = {sent[prop].split(".", 1)[1].strip("'") for sent, back in runs.values()
                           if back is not None and prop in sent}
                 entry["values_verified"] = [v for v in entry["values"] if str(v) in tested]
-            for mode in ("A", "B"):
-                sent, back = runs.get(mode, ({}, None))
-                if back is not None and prop in sent and prop not in back:
+            for key, (sent, back) in runs.items():
+                if key[0] in "AB" and back is not None and prop in sent and prop not in back:
                     entry["default"] = sent[prop]
+            if prop in variant_only and prop not in ventry.get("input_properties", {}):
+                entry["variants"] = sorted(variant_only[prop])
             if prop in errors:
                 entry["error"] = errors[prop]
             props[prop] = entry
@@ -115,6 +143,8 @@ def main():
             "control": ctype,
             "yaml": facts["yaml"],
             "variants": facts.get("variants", []),
+            "node_keys": facts.get("node_keys", {}),
+            "children": facts.get("children"),
             "family": facts.get("family", "modern"),
             "status": facts.get("status", "verified"),
             "insert": facts.get("insert"),

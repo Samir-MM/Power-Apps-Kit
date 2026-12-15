@@ -1,0 +1,99 @@
+- dgOrders:
+    Control: ModernDataGrid@1.8.0
+    Properties:
+      X: =20
+      Y: =20
+      Width: =460
+      Height: =200
+      Items: |-
+        =Table({Order: "1001", Customer: "Ana", Amount: 120}, {Order: "1002", Customer: "Luis", Amount: 75}, {Order: "1003", Customer: "Marta", Amount: 310})
+      Color: =RGBA(25, 80, 220, 1)
+      DefaultSelectedItems: |-
+        =Table({Order: "1002", Customer: "Luis", Amount: 75})
+    Children:
+      - colOrderNumber:
+          Control: ModernDataGridColumn@1.2.0
+          Variant: Textual
+          IsLocked: true
+          Properties:
+            FieldDisplayName: |-
+              ="Order #"
+            FieldName: ="Order"
+            FieldVariantName: ="textualColumn"
+            Text: =ThisItem.Order
+      - colOrderCustomer:
+          Control: ModernDataGridColumn@1.2.0
+          Variant: Textual
+          IsLocked: true
+          Properties:
+            FieldDisplayName: ="Customer"
+            FieldName: ="Customer"
+            FieldVariantName: ="textualColumn"
+            Text: =ThisItem.Customer
+      - colOrderAmount:
+          Control: ModernDataGridColumn@1.2.0
+          Variant: Number
+          IsLocked: true
+          Properties:
+            FieldDisplayName: ="Amount"
+            FieldName: ="Amount"
+            FieldVariantName: ="numberColumn"
+            Value: =ThisItem.Amount
+- tblOrders:
+    Control: Table@1.0.278
+    Properties:
+      X: =20
+      Y: =240
+      Width: =460
+      Height: =200
+      ReflowBehavior: ='PowerAppsOneGrid.ReflowBehavior'.GridOnly
+      FontColor: =RGBA(25, 80, 220, 1)
+      HeaderFontColor: =RGBA(230, 0, 0, 1)
+      Items: |-
+        =Table({Order: "1001", Customer: "Ana", Amount: 120}, {Order: "1002", Customer: "Luis", Amount: 75})
+    Children:
+      - fldOrderNumber:
+          Control: TableDataField@1.5.0
+          Variant: textualColumn
+          IsLocked: true
+          Properties:
+            FieldDisplayName: |-
+              ="Order #"
+            FieldName: ="Order"
+            FieldType: ="s"
+            Order: =1
+      - fldOrderCustomer:
+          Control: TableDataField@1.5.0
+          Variant: textualColumn
+          IsLocked: true
+          Properties:
+            FieldDisplayName: ="Customer"
+            FieldName: ="Customer"
+            FieldType: ="s"
+            Order: =2
+      - fldOrderAmount:
+          Control: TableDataField@1.5.0
+          Variant: textualColumn
+          IsLocked: true
+          Properties:
+            FieldDisplayName: ="Amount"
+            FieldName: ="Amount"
+            FieldType: ="n"
+            Order: =3
+- cgProducts:
+    Control: ModernCardGallery@1.1.0
+    Properties:
+      X: =500
+      Y: =20
+      Width: =560
+      Height: =420
+      Items: |-
+        =Table({Name: "Desk", Category: "Office", Note: "Oak, 140 cm"}, {Name: "Chair", Category: "Office", Note: "Mesh back"}, {Name: "Lamp", Category: "Lighting", Note: "LED"})
+      Title: =ThisItem.Name
+      Subtitle: =ThisItem.Category
+      Description: =ThisItem.Note
+      Image: =""
+      HeaderImage: =""
+      TitleColor: =RGBA(230, 0, 0, 1)
+      SubtitleColor: =RGBA(25, 80, 220, 1)
+      CardFill: =RGBA(255, 235, 59, 1)
