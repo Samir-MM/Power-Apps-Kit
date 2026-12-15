@@ -1,0 +1,37 @@
+Screens:
+  scrHome:
+    Properties:
+      BackgroundImage: =SampleImage
+      ContentLanguage: ="es-ES"
+      CopilotContext: |-
+        ={ScreenName: Self.Name, Topic: "Orders"}
+      CopilotPromptSuggestions: =["Show late orders", "Summarize this screen"]
+      Fill: =RGBA(255, 235, 59, 1)
+      ImagePosition: =ImagePosition.Fit
+      LoadingSpinner: =LoadingSpinner.Data
+      LoadingSpinnerColor: =RGBA(230, 0, 0, 1)
+      OnHidden: =Notify("Left screen A")
+      OnVisible: =Set(varVisits, varVisits + 1)
+    Children:
+      - btnGoB:
+          Control: Classic/Button@2.2.0
+          Properties:
+            X: =40
+            Y: =40
+            Width: =240
+            Text: ="Go to B (" & varVisits & ")"
+            OnSelect: =Navigate(scrDetail, ScreenTransition.Fade)
+  scrDetail:
+    Properties:
+      Fill: =RGBA(25, 80, 220, 1)
+      Height: =Max(App.Height, App.MinScreenHeight)
+      Width: =Max(App.Width, App.MinScreenWidth)
+    Children:
+      - btnBack:
+          Control: Classic/Button@2.2.0
+          Properties:
+            X: =40
+            Y: =40
+            Width: =240
+            Text: ="Back"
+            OnSelect: =Back(ScreenTransition.Cover)

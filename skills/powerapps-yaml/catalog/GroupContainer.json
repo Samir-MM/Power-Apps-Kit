@@ -45,6 +45,7 @@
  ],
  "visual": "Fill, border and the four radii render in every variant.",
  "notes": [
+  "Overlay (verified 2026-12-09): a ManualLayout container holding a background control and a content container, both at X: =0, Y: =0 with the parent size, shows the content on top. Later children draw on top.",
   "AutoLayout lays children out in YAML order along LayoutDirection; LayoutGap, padding, LayoutAlignItems and LayoutJustifyContent apply.",
   "Children of an AutoLayout container take FillPortions (share of the free space; 0 keeps the child's Width), AlignInContainer, LayoutMinWidth/MaxWidth and LayoutMinHeight/MaxHeight.",
   "GridLayout children take LayoutGridColumnStart/End and LayoutGridRowStart/End; End is exclusive (columns 1 to 3 span two columns), like CSS grid lines.",

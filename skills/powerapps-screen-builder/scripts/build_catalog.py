@@ -16,10 +16,10 @@ import yaml
 
 from probe import Yaml12Loader, fx_enum
 
-ROOT = Path(__file__).resolve().parent.parent
-EVIDENCE = ROOT / "tools/evidence"
-VENDOR = ROOT / "skills/powerapps-yaml/vendor/appforge/control-properties.yml"
-OUT = ROOT / "skills/powerapps-yaml/catalog"
+SKILLS = Path(__file__).resolve().parents[2]
+EVIDENCE = Path(__file__).resolve().parent / "evidence"
+VENDOR = SKILLS / "powerapps-yaml/vendor/appforge/control-properties.yml"
+OUT = SKILLS / "powerapps-yaml/catalog"
 PROBE_NAME = re.compile(r"^prb(?P<type>.+?)(?P<mode>[ABV]|E\d+)$")
 
 

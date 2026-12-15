@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Generate and compare Studio verification probes for Power Apps controls.
 
-gen:  python3 tools/probe.py gen --mode A --out probe.yaml Type@ver[:Variant] ...
+gen:  python3 scripts/probe.py gen --mode A --out probe.yaml Type@ver[:Variant] ...
       Writes one control per argument with every input property from the
       appforge catalog set to a probe value. Mode A and B use different values
       so a property dropped in both runs has no detectable non-default value.
-cmp:  python3 tools/probe.py cmp probe.yaml copied.yaml
+cmp:  python3 scripts/probe.py cmp probe.yaml copied.yaml
       Compares what was pasted with what Studio copied back. A property that
       Studio dropped holds its default value; one that it rewrote is listed.
 """
@@ -18,8 +18,8 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parent.parent
-CATALOG = ROOT / "skills/powerapps-yaml/vendor/appforge/control-properties.yml"
+SKILLS = Path(__file__).resolve().parents[2]
+CATALOG = SKILLS / "powerapps-yaml/vendor/appforge/control-properties.yml"
 
 SKIP_TYPES = {"Table", "Record", "Image", "Media", "Polymorphic", "OptionSetValue",
               "Date", "DateTime", "Time", "Hyperlink", "Currency"}

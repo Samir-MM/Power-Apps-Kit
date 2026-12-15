@@ -1,7 +1,7 @@
-"""Tests for skills/powerapps-yaml/scripts/validate.py.
+"""Tests for powerapps-yaml/scripts/validate.py.
 
 Each failing case is a mistake that Studio really rejected during verification.
-Run: python3 -m unittest tools/test_validate.py
+Run: python3 -m unittest scripts/test_validate.py
 """
 import subprocess
 import sys
@@ -10,9 +10,9 @@ import textwrap
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-VALIDATE = ROOT / "skills/powerapps-yaml/scripts/validate.py"
-EVIDENCE = ROOT / "tools/evidence"
+SKILLS = Path(__file__).resolve().parents[2]
+VALIDATE = SKILLS / "powerapps-yaml/scripts/validate.py"
+EVIDENCE = Path(__file__).resolve().parent / "evidence"
 
 
 def run(yaml_text):

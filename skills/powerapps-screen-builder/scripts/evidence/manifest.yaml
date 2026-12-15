@@ -219,6 +219,12 @@ controls:
     insert: Insert > Display > HTML text
     verified_at: 2026-12-14
     visual: Fill, border and Color render as set; HtmlText overrides Color for marked-up spans.
+    notes:
+      - 'Verified 2026-12-09: linear-gradient, radial-gradient, border-radius, box-shadow, opacity and absolute positioning inside a position:relative root render.'
+      - 'Size the HTML root in pixels from the control: "<div style=''position:relative;width:" & (Self.Width - 20) & "px;height:" & (Self.Height - 20) & "px;overflow:hidden''>". width:100%;height:100% renders nothing.'
+      - 'Content that fits exactly still shows a vertical scrollbar. Make the control 20 px larger than a clipped parent container (Width: =Parent.Width + 20, Height: =Parent.Height + 20) so the scrollbar falls outside.'
+      - Write CSS inline; default browser styles are removed for some elements.
+      - Use it for decorative backgrounds (gradients, circles) instead of stacking containers.
   ModernAttachments:
     yaml: ModernAttachments@1.5.0
     insert: Insert > Input > Attachments
@@ -320,6 +326,7 @@ controls:
     verified_at: 2026-12-14
     visual: Fill, border and the four radii render in every variant.
     notes:
+      - 'Overlay (verified 2026-12-09): a ManualLayout container holding a background control and a content container, both at X: =0, Y: =0 with the parent size, shows the content on top. Later children draw on top.'
       - AutoLayout lays children out in YAML order along LayoutDirection; LayoutGap, padding, LayoutAlignItems and LayoutJustifyContent apply.
       - Children of an AutoLayout container take FillPortions (share of the free space; 0 keeps the child's Width), AlignInContainer, LayoutMinWidth/MaxWidth and LayoutMinHeight/MaxHeight.
       - GridLayout children take LayoutGridColumnStart/End and LayoutGridRowStart/End; End is exclusive (columns 1 to 3 span two columns), like CSS grid lines.
