@@ -1,0 +1,121 @@
+---
+name: powerapps-yaml
+description: "Trigger: Power Apps YAML, pa.yaml, canvas screen, paste into Studio, control properties. Write Power Apps screen YAML from a Studio-verified control catalog."
+metadata:
+  author: "montalvansamir5"
+  version: "1.2"
+---
+
+## Activation Contract
+
+Load when writing, reviewing or fixing Power Apps canvas YAML that a person pastes into Power Apps Studio: screens, controls, containers, responsive layout, screen properties or navigation. Invoked manually.
+
+## Portable use
+
+Keep both skill directories side by side. Run the commands below from this directory with Python 3 and PyYAML. The bundled catalog, patterns, references and scripts are sufficient to generate and validate screens. Store generated files in the user's workspace outside the installed skills.
+
+## Conversation
+
+Always generate responsive layouts without asking for target devices or breakpoints. For a new reference image, offer HTML preview versus direct YAML once, following `../powerapps-screen-builder/SKILL.md`. Honor an explicit choice and skip mock approval in direct mode. Do not repeat this question during fixes.
+
+## Hard Rules
+
+**Catalog and format**
+
+- Use only controls in the `index` of `catalog/catalog.json`, with the exact `yaml` Type@version. A control or property not in the catalog is unverified: do not use it; run flow B of `powerapps-screen-builder` first.
+- Use only properties listed under `controls["<Type>"]` for that control and variant, plus the parent-context and screen properties under `context` in the same file. Never guess a property name from memory (for example `FontColor` does not exist on `ModernText`; it is `Color`).
+- Every value is a formula starting with `=`. Use a `|-` block when the formula contains `": "` or `" #"`.
+- Name every screen and control with a type prefix in camelCase, unique in the app, with the screen's subject in it (`lblProjectsTitle`, not `lblTitle`): Studio renames a pasted duplicate to `_1` and formulas then read the other screen's control (`references/yaml-format.md`). Never name a record column `Parent`, `Self`, `ThisItem` or `ThisRecord`: it clashes with the keyword (`references/powerfx.md`).
+- Build screens only. The App node (`OnStart`, `Formulas`, `StartScreen`) cannot be pasted.
+- Data entry is built from plain input controls saved with `Patch`, never a `Form`/`FormViewer`, unless the user explicitly asks for a Form control (`references/layout.md`, "Modals and forms"). A requested Form is pasted as an empty shell: its `DataSource` and `Item` need a connected source the user sets in Studio.
+
+**A replica must work, not only look right**
+
+- Classify every element with the table "Element role → control" in `references/catalog.md` before writing YAML. Anything a user clicks, types into, picks or checks is that real control (button, text input, date picker, check box, tab list, avatar), even with placeholder logic. `ModernText`, `Image` and `HtmlViewer` are only for static text, icons and decoration.
+- Rows or tiles that share a structure (people, info rows, checklists, stats, menu items, task lists) are one `Gallery` over `Table(...)` with the row drawn once. Fewer controls keep the screen fast (`references/layout.md`, "Performance").
+- Pop-ups (row actions, confirmations, create and edit forms) are modals: a full-screen `ManualLayout` layer placed after the root container, `Visible` from a variable, a scrim `Classic/Button` that closes it and a centered card (`references/layout.md`, "Modals and forms").
+- A dropdown menu anchored to a control (account menu under the avatar, "more" menu) is a popover with no dark overlay: the same full-screen layer with a fully transparent catcher button that closes it on an outside click, and the card placed under its anchor (`references/layout.md`, "Popover menus").
+- A theme choice is three icon buttons (System, Light, Dark), never a radio list. Dropdowns are `ModernDropdown` (one pick) or `ModernCombobox` (several or searchable), not `Classic/DropDown`, styled with `varTheme.Field.*` (their open list is always white: dark text in both modes, light box in dark mode); a horizontal classic radio is 44 px tall (`references/catalog.md`, "Modern or classic").
+- Choose modern or classic per control (`references/catalog.md`, "Modern or classic"): modern when the design is plain Fluent, classic when it is styled to a brand (forms, radios, toggles and dropdowns with exact colors).
+- A row with an icon, texts and an action: the transparent button is the last child, on top, with a translucent hover tint; each row or field is grouped in its own named container (`references/layout.md`, "Clickable rows and grouping").
+- An SVG that shows data (heatmap, gauge, legend) is a `With({...parameters with comments...}, ...)` formula over a documented collection or variable, so a person can point it at a real source (`references/layout.md`, "Data-driven SVG").
+- An app of several screens is one `Screens:` block; screens link with `Navigate`, share collections and variables, and each scopes its control names with its own subject (`references/layout.md`, "Apps with several screens").
+- A dense grid of cells (contribution heatmap, calendar month) is one `Image` with an SVG built by `Concat` over a collection, not a wrapped gallery: Studio kept `WrapCount: =29` and drew 11 columns.
+- Expand, collapse, selection and tabs run on global variables whose blank value is the design's first look (`references/layout.md`, "Collapsible navigation").
+- Build the app UI only: a photo, gradient or device frame around a mockup is presentation, not part of the screen.
+
+**Layout**
+
+- A fixed-height pill or badge in a horizontal row needs its own `AlignInContainer: =AlignInContainer.Center` and `FillPortions: =0`. Set the pill's `LayoutAlignItems` to Center separately for its contents. Use `pa_build.pill` for these containers.
+
+- Prefer horizontal and vertical `AutoLayout` for the screen, cards, fields, gallery rows and ordinary groups. Use `GridLayout` for aligned rows and columns or cells spanning tracks. Reserve `ManualLayout` for overlapping layers, exact X/Y positions or an empty end marker to measure a stack. Limit it to the smallest such group and keep the content inside in auto or grid layout. Review each manual container before handover.
+- For content-sized stacks, prefer an empty visible end marker with zero size on the measured axis. Read its Y for vertical height or X for horizontal width. Keep measured children independent of that dimension. Use explicit Start alignment on the measured stack. For wrapped galleries calculate rows with RoundUp, account for outer padding, guard empty data and keep one dimension independent. Follow `references/layout.md`, “Dynamic dimensions”, and `pa_build.measured_stack`, `gallery_extent`, `tile_width`.
+- For lists that grow to a row limit, derive both the card height and gallery viewport from the same filtered data count, capped at the requested limit. Keep every record in the gallery and show its scrollbar only above the cap. Test below, at and above the limit (see `references/layout.md`, “Capped lists”).
+
+- Every screen is responsive and uses the whole screen: a root `AutoLayout` container at `X: =0`, `Y: =0`, `Width: =Parent.Width`, `Height: =Parent.Height`, with rows and columns sized by `FillPortions`. Never paste a fixed-size frame centered on the screen.
+- Every `GroupContainer`: four `Radius*`, `DropShadow: =DropShadow.None`; inside an AutoLayout parent also `LayoutMinHeight: =0`, `LayoutMinWidth: =0`. Every `ModernText`: `AutoHeight: =true`, no `Height`.
+- Size each `AutoLayout` section independently of nested containers with dynamic height, conditional visibility or flexible sizing. Use a height per breakpoint or a share of a parent with known height. Keep page scrolling on the outer layout and capped list scrolling in the gallery (see `references/layout.md`, “Responsive”).
+- When an overlay or exact positioning requires a `ManualLayout` card, make it as tall as its content (Studio moves overflowing children inside, where they pile up); the root container scrolls.
+- Leave room for borders: a bordered container or classic control never touches its parent's edge (`references/layout.md`, "Borders at a container edge").
+- Measure a reference image per section before building (`powerapps-screen-builder`, flow A step 2): heights, backgrounds, icon colors and fonts come from it, scaled by width.
+
+**Default installation guide for new apps**
+
+- For a new app, emit one unbranded installation guide first, then the requested business screens. Use `pa_build.write_app(..., palette=app_palette)` and the bundled `installation_guide` template. Do not add a guide to a standalone screen, an explicit exact screen set or an existing app. A guide-only request produces just the guide. No invented brands, demo pages or extra HTML.
+- Build one shared initializer with `app_onstart` from the union of all screens’ theme tokens and SVG icons. Opt into `user=True` only for a shared user snapshot the app consumes. Keep screen state, sample data, navigation, network calls and writes out of the copied block. Never concatenate OnVisible formulas.
+- Map the app’s actual Canvas, Surface, Ink and Accent hex values into the guide at generation time, including the illustration and buttons. No fixed brand palette or startup dependency. Read `references/design-system.md` for the installation workflow and checks.
+
+**Design system**
+
+- Each app defines one shared design system (standalone screen in `OnVisible`, new app per `references/design-system.md`) with a Light and a Dark set of the same keys: `Set(varThemes, {Light: {...}, Dark: {...}})` then `Set(varTheme, If(varDarkMode, varThemes.Dark, varThemes.Light))`, and the same for the SVG icons (`varIconSets` → `varIcons`). Any theme button or theme choice in the design switches the mode for real. Controls reference tokens (`=varTheme.Text.Body.Size`, `=varIcons.Search`, each icon stored with its color), never repeated literals (`references/design-system.md`).
+- Tokens style controls; they never size what Studio lays out at paste time. When a screen is pasted `OnVisible` has not run yet, so a gallery `TemplateSize` or a template child's geometry that reads `varTheme` is 0 and Studio rewrites the children's `Y` to constants. Gallery geometry uses numbers (`references/design-system.md`, "Paste time").
+- Center with formulas, never computed numbers: `X: =(Parent.Width - Self.Width) / 2`, `Y: =(Parent.Height - Self.Height) / 2`.
+
+**Text, icons and color**
+
+- UI minimums (`references/layout.md`, "UI sizes"): text 12 px or larger (body 14), icons 16 px or larger, click targets 32 px or taller. Classic controls take `Size` in points (px × 0.75).
+- A fixed-width label is wide enough for its text in its font (0.6 em per glyph monospace, 0.55 proportional, +8 % bold, +8 px); stacked texts in one column start at least `Size + 10` px apart (`references/layout.md`, "Text width" and "Text spacing").
+- A standalone icon (not inside a button) is an `Image` with an SVG data URI from `scripts/svg_to_image.py`, never `Classic/Icon`. Use the SVG that matches the design and set its color with `--color` (`currentColor` renders black).
+- A gradient that fills a card is an `Image` with a stretched SVG gradient, never an `HtmlViewer` (it shows a scrollbar there). A real photo is an `Image` with a URL checked with `curl`.
+
+**Hand-over**
+
+- The flow is: design system, YAML, `validate.py`, hand the YAML over for the user to paste. The skill never depends on a browser: do not open one on your own initiative; the catalog notes and validator checks already carry what Studio proved. Only when the user explicitly asks you to test it in Studio, and a browser tool is available, paste it into a blank app, read the App checker and fix what it lists.
+- Run `python3 scripts/validate.py --strict <file>` before copying or handing YAML over. Resolve errors and warnings first. When a section depends on a nested height, change the sizing formula and rerun the check. It checks catalog names, house rules, containment, text width and spacing, borders at edges, repeated rows, `Select()` targets and reserved column names.
+
+## Decision Gates
+
+| Need | Read |
+|---|---|
+| Node format, screens, naming, clipboard | `references/yaml-format.md` |
+| Layout, CSS → containers, responsive, sizes, spacing, borders, performance | `references/layout.md` |
+| Which control for an element; a control's properties, enums, defaults, notes | `references/catalog.md`, `catalog/catalog.json` → `controls["<Type>"]` |
+| Formulas, navigation, delegation, reserved names | `references/powerfx.md` |
+| Theme tokens, icon set, centering, where the design system lives | `references/design-system.md` |
+| A starting point | `patterns/*.pa.yaml` (each pasted with zero errors) |
+| An icon or illustration from an SVG file | `python3 scripts/svg_to_image.py file.svg --name imgX` |
+| A screen with more than a few dozen controls | `scripts/pa_build.py` (helpers with the house rules; `write_screen` emits a `Screens:` block) |
+| A Studio error | `references/yaml-format.md` (Studio messages), then the Studio error details and the relevant control notes |
+
+## Execution Steps
+
+1. Pick the paste format: a control list (adds to an open screen) or a `Screens:` block (creates screens).
+2. Reuse an existing app’s global definitions when adding screens. For a new app write one design system first (`references/design-system.md`): text styles, colors, radii, spacing and the icon set, from the reference.
+3. Classify the elements (roles, repeated rows → galleries, interactive states → variables).
+4. Lay out with `GroupContainer` from `references/layout.md`; start from a pattern or a confirmed screen when one fits.
+5. For each control, look up its exact type in `catalog/catalog.json` under `controls`, read `notes`, and copy property names and enum members from it. For a long screen write a short script with `scripts/pa_build.py`.
+6. Write the file, run `python3 scripts/validate.py --strict <file>`, and fix until it reports zero errors and zero warnings.
+7. For responsive screens, tell the user to set Settings > Display > App layout = Adaptable.
+
+## Output Contract
+
+Return the `.pa.yaml` file path, the paste format and where to paste it, the validator result line, what is new and not yet seen in Studio, and any manual Studio step (Adaptable layout, data connection).
+
+## References
+
+- `catalog/catalog.json` — generated, Studio-verified control data (do not edit by hand)
+- `references/yaml-format.md`, `references/layout.md`, `references/catalog.md`, `references/powerfx.md`, `references/design-system.md`
+- `patterns/` — verified pieces: responsive shell, navigation, charts, SVG icons, gradient card
+- `scripts/validate.py` — offline paste validator
+- `scripts/pa_build.py` — Python helpers that emit valid YAML
+- `scripts/svg_to_image.py` — any SVG file → a pasteable `Image` control with an inline data URI

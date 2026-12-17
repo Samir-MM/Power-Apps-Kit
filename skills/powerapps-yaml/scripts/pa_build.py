@@ -1,0 +1,710 @@
+"""Build Power Apps screen YAML from Python, with the house rules built in.
+
+Each helper returns a node; `write_screen` emits a `Screens:` block that `validate.py` accepts.
+Every helper encodes something learned in Studio (see references/layout.md and references/catalog.md):
+
+- containers get the four radii and DropShadow.None; inside AutoLayout also FillPortions and LayoutMin* = 0
+- text is ModernText with AutoHeight and zero padding; `label_mid` centers one line vertically
+- classic controls take Size in points (px * 0.75)
+- gradients that fill a card are an Image with a stretched SVG (an HtmlViewer shows a scrollbar there)
+- photos are an Image with a URL and ImagePosition.Fill
+- gallery template children use the gallery's own Width, not Parent.TemplateWidth
+- a design system (references/design-system.md): `use_theme` emits Set(varTheme, {...}) for the screen's OnVisible;
+  `tok("Text.Body.Size")` is a number for layout math that writes itself as varTheme.Text.Body.Size, `tv("...")` a
+  formula for colors, fonts and weights; `icon_set` writes each SVG once with its color already in it, `icon` reads
+  it, and `svg_colored` builds an SVG whose color comes from data (ThisItem.Hex)
+
+Example:
+    from pa_build import *
+    card = manual("conCard", [text("lblTitle", "Hello", 24, 24, "Parent.Width - 48", 20, "#111827", "Semibold")],
+                  w=320, h=120, fp=0, fill="#FFFFFF", r=16)
+    page = auto("conPage", [card], "V", 16, x=0, y=0, w="Parent.Width", h="Parent.Height", align="Center",
+                extra={"LayoutOverflowY": "=LayoutOverflow.Scroll"})
+    write_screen("scrHello", [page], "screens/scrHello.pa.yaml")
+"""
+import math
+from pathlib import Path
+
+from svg_to_image import convert
+
+__all__ = ["rgba", "wl", "radius", "node", "free", "manual", "auto", "responsive_row", "text", "line", "label_mid",
+           "button", "image", "svg_img", "photo", "gradient", "rect", "chart", "gallery", "text_width", "next_y",
+           "write_screen", "set_breakpoint", "use_theme", "tok", "tv", "icon_set", "icon", "fx_record", "svg_colored",
+           "use_themes", "icon_sets", "apply_mode", "screen", "write_screens", "overlay_button",
+           "measured_stack", "gallery_extent", "tile_width", "pill", "write_app", "onstart_text", "installation_guide", "app_onstart"]
+
+LARGE = "scrMain.Size >= ScreenSize.Large"
+FONT = "=Font.Lato"
+THEME_VAR, THEME = "varTheme", {}
+ICONS_VAR = "varIcons"
+MODE, THEME_SETS, ICON_SETS = "varDarkMode", "varThemes", "varIconSets"
+_COLOR_SLOT = "ICONCOLORSLOT"
+
+
+class Tok(float):
+    """A design token: behaves as its number in layout math and writes itself as varTheme.<path> in YAML."""
+
+    def __new__(cls, path, value):
+        obj = super().__new__(cls, value)
+        obj.path = path
+        return obj
+
+    def __str__(self):
+        return f"{THEME_VAR}.{self.path}"
+
+    __format__ = lambda self, spec: str(self)
+
+
+def _leaf(path):
+    node = THEME
+    for part in path.split("."):
+        node = node[part]
+    return node
+
+
+def tok(path):
+    """A numeric token (sizes, radii, spacing). Raises KeyError for a path the theme does not define."""
+    return Tok(path, float(_leaf(path)))
+
+
+def tv(path):
+    """A token used as a whole formula (colors, fonts, weights): '=varTheme.<path>'."""
+    _leaf(path)
+    return f"={THEME_VAR}.{path}"
+
+
+def fx_record(record, indent=0):
+    """A Python dict as a Power Fx record literal, one field per line. Values are raw Power Fx (numbers or text)."""
+    pad, inner = " " * indent, " " * (indent + 4)
+    if record and all(not isinstance(v, dict) and not k.startswith("//") for k, v in record.items()):
+        flat = "{" + ", ".join(f"{k}: {v}" for k, v in record.items()) + "}"
+        if len(flat) <= 110 and "\n" not in flat:
+            return flat
+    fields = []
+    for key, value in record.items():
+        if key.startswith("//"):
+            fields.append(f"{inner}{key}")
+            continue
+        body = fx_record(value, indent + 4) if isinstance(value, dict) else str(value)
+        fields.append(f"{inner}{key}: {body}")
+    lines, out = [f for f in fields], []
+    for i, f in enumerate(lines):
+        last_field = all(l.strip().startswith("//") for l in lines[i + 1:])
+        out.append(f if f.strip().startswith("//") or last_field else f + ",")
+    return "{\n" + "\n".join(out) + f"\n{pad}}}"
+
+
+def use_theme(record, var="varTheme"):
+    """Register the screen's design system and return its Set(...) for OnVisible. Keys starting with '//' are comments."""
+    global THEME_VAR, THEME, FONT
+    THEME_VAR, THEME = var, {k: v for k, v in record.items() if not k.startswith("//")}
+    if "Font" in THEME:
+        FONT = f"={var}.Font"
+    return f"Set(\n    {var},\n    {fx_record(record, 4)}\n)"
+
+
+def _same_shape(a, b, path="varThemes"):
+    if isinstance(a, dict) != isinstance(b, dict):
+        raise ValueError(f"{path}: Light and Dark differ in shape")
+    if isinstance(a, dict):
+        if set(a) != set(b):
+            raise ValueError(f"{path}: keys differ between Light and Dark: {sorted(set(a) ^ set(b))}")
+        for k in a:
+            _same_shape(a[k], b[k], f"{path}.{k}")
+
+
+def use_themes(light, dark, var="varTheme", sets="varThemes", mode="varDarkMode"):
+    """Light and dark design systems with the same keys. Returns the OnVisible formula:
+    Set(varThemes, {Light: {...}, Dark: {...}}); Set(varTheme, If(varDarkMode, varThemes.Dark, varThemes.Light)).
+    Controls keep reading varTheme.<path>; switching the mode is apply_mode(), which sets varTheme again."""
+    global THEME_VAR, THEME, FONT, MODE, THEME_SETS
+    clean = lambda r: {k: v for k, v in r.items() if not k.startswith("//")}
+    _same_shape(clean(light), clean(dark))
+    THEME_VAR, THEME, MODE, THEME_SETS = var, clean(light), mode, sets
+    if "Font" in THEME:
+        FONT = f"={var}.Font"
+    body = fx_record({"Light": light, "Dark": dark}, 4)
+    return f"Set(\n    {sets},\n    {body}\n);\nSet({var}, If({mode}, {sets}.Dark, {sets}.Light))"
+
+
+def icon_sets(icons, light_hex, dark_hex, var="varIcons", sets="varIconSets"):
+    """Icons for both modes, each SVG stored with its color written in. icons maps a name to (svg, color) where color
+    is a literal "#hex" or a key of light_hex / dark_hex (the same palette name in each mode)."""
+    global ICONS_VAR, ICON_SETS
+    ICONS_VAR, ICON_SETS = var, sets
+
+    def build(palette):
+        return {n: convert(svg, palette.get(c, c))[1:] for n, (svg, c) in icons.items()}
+
+    body = fx_record({"Light": build(light_hex), "Dark": build(dark_hex)}, 4)
+    return f"Set(\n    {sets},\n    {body}\n);\nSet({var}, If({MODE}, {sets}.Dark, {sets}.Light))"
+
+
+def apply_mode(value=None):
+    """Behavior formula that switches light/dark: sets the mode (toggles it when value is None) and points varTheme
+    and varIcons at the matching set."""
+    set_mode = f"Set({MODE}, {value if value is not None else '!' + MODE})"
+    result = f"{set_mode}; Set({THEME_VAR}, If({MODE}, {THEME_SETS}.Dark, {THEME_SETS}.Light))"
+    if ICON_SETS:
+        result += f"; Set({ICONS_VAR}, If({MODE}, {ICON_SETS}.Dark, {ICON_SETS}.Light))"
+    return result
+
+
+def svg_colored(svg, color):
+    """An SVG data URI formula (no leading '=') with its color written in. color is a literal hex ("#1F5EFF") or a
+    formula (varTheme.Color.Icon.Hex, ThisItem.Hex) concatenated into the markup inside EncodeUrl. It replaces
+    currentColor, or becomes the root fill when the SVG has none."""
+    if str(color).startswith("#"):
+        return convert(svg, color)[1:]
+    return convert(svg, _COLOR_SLOT)[1:].replace(_COLOR_SLOT, f'" & {color} & "')
+
+
+def icon_set(icons, var="varIcons"):
+    """Set(varIcons, {Name: svg...}) for OnVisible. icons maps a name to (svg, color): each icon is stored with its
+    color already in it, so a control only reads it (Image: =varIcons.Name). Two colors of one icon are two entries
+    (Grid, GridActive); a color that comes from each row is built in place with svg_colored."""
+    global ICONS_VAR
+    ICONS_VAR = var
+    body = {name: svg_colored(svg, color) for name, (svg, color) in icons.items()}
+    return f"Set(\n    {var},\n    {fx_record(body, 4)}\n)"
+
+
+def icon(name):
+    """An Image value for an icon of the set."""
+    return f"={ICONS_VAR}.{name}"
+
+
+def set_breakpoint(screen_name, size="Large"):
+    """Condition used by `wl` and `responsive_row`: wide layout at or above this screen size."""
+    global LARGE
+    LARGE = f"{screen_name}.Size >= ScreenSize.{size}"
+
+
+def rgba(hex_color, alpha=1):
+    h = hex_color.lstrip("#")
+    return f"=RGBA({int(h[0:2], 16)}, {int(h[2:4], 16)}, {int(h[4:6], 16)}, {alpha})"
+
+
+def _color(c):
+    return c if str(c).startswith("=") else rgba(c)
+
+
+def _f(v):
+    return f"={v}"
+
+
+def _fx(formula):
+    """A behavior formula with its leading '=' (accepts it with or without)."""
+    return formula if str(formula).startswith("=") else f"={formula}"
+
+
+def wl(wide, narrow):
+    """A value for wide screens and another for narrow ones."""
+    return f"If({LARGE}, {wide}, {narrow})"
+
+
+def radius(r):
+    return {k: _f(r) for k in ("RadiusTopLeft", "RadiusTopRight", "RadiusBottomLeft", "RadiusBottomRight")}
+
+
+def node(name, control, props, children=None, variant=None):
+    return {"name": name, "control": control, "props": props, "children": children or [], "variant": variant}
+
+
+def _place(p, x, y, w, h):
+    for k, v in (("X", x), ("Y", y), ("Width", w), ("Height", h)):
+        if v is not None:
+            p[k] = _f(v)
+    return p
+
+
+def free(n):
+    """Drop X/Y for a child of an AutoLayout container."""
+    n["props"].pop("X", None)
+    n["props"].pop("Y", None)
+    return n
+
+
+def _container(p, fp, fill, r, border, extra):
+    if fp is not None:
+        p.update({"FillPortions": _f(fp), "LayoutMinHeight": "=0", "LayoutMinWidth": "=0"})
+    if fill:
+        p["Fill"] = _color(fill)
+    if border:
+        p.update({"BorderColor": _color(border), "BorderThickness": "=1", "BorderStyle": "=BorderStyle.Solid"})
+    p.update(radius(r))
+    p["DropShadow"] = "=DropShadow.None"
+    p.update(extra or {})
+    return p
+
+
+def manual(name, kids, x=None, y=None, w=None, h=None, fill=None, r=0, border=None, fp=None, extra=None):
+    """ManualLayout container. Its Height must cover every child's Y + Height (Studio moves overflowing children)."""
+    p = _container(_place({}, x, y, w, h), fp, fill, r, border, extra)
+    return node(name, "GroupContainer@1.5.0", p, kids, "ManualLayout")
+
+
+def auto(name, kids, direction, gap=0, x=None, y=None, w=None, h=None, fp=None, pad=(0, 0, 0, 0), align=None,
+         justify=None, fill=None, r=0, border=None, extra=None):
+    """AutoLayout container. direction: "H", "V" or a LayoutDirection formula. pad: (top, right, bottom, left)."""
+    p = _place({}, x, y, w, h)
+    if direction in ("H", "V"):
+        direction = "=LayoutDirection." + ("Horizontal" if direction == "H" else "Vertical")
+    p["LayoutDirection"] = direction
+    p["LayoutGap"] = _f(gap)
+    for k, v in zip(("PaddingTop", "PaddingRight", "PaddingBottom", "PaddingLeft"), pad):
+        if v:
+            p[k] = _f(v)
+    if align:
+        p["LayoutAlignItems"] = f"=LayoutAlignItems.{align}"
+    if justify:
+        p["LayoutJustifyContent"] = f"=LayoutJustifyContent.{justify}"
+    _container(p, fp, fill, r, border, extra)
+    return node(name, "GroupContainer@1.5.0", p, kids, "AutoLayout")
+
+
+def pill(name, kids, w, h, fill, r, gap=0):
+    """Fixed-size status badge in a horizontal AutoLayout row."""
+    return auto(name, kids, "H", gap=gap, w=w, h=h, fp=0, fill=fill, r=r,
+                align="Center", justify="Center",
+                extra={"AlignInContainer": "=AlignInContainer.Center"})
+
+
+def measured_stack(name, kids, direction, cross_size, gap=4):
+    """Content-sized child of AutoLayout. Includes the final gap before the marker."""
+    if direction not in ("H", "V"):
+        raise ValueError("measured_stack requires H or V")
+    vertical = direction == "V"
+    end = name + "End"
+    if any(k["name"] == end for k in kids):
+        raise ValueError(f"reserved marker name: {end}")
+    marker = manual(end, [], w=1 if vertical else 0, h=0 if vertical else 1, fp=0)
+    return auto(name, [*kids, marker], direction, gap, fp=0, align="Stretch", justify="Start",
+                w=cross_size if vertical else end + ".X", h=end + ".Y" if vertical else cross_size,
+                extra={"AlignInContainer": "=AlignInContainer.Start", "LayoutWrap": "=false"})
+
+
+def gallery_extent(count, template, *, wrap=1, padding="Self.TemplatePadding", limit=None):
+    """Power Fx body for gallery height (or width for horizontal templates), including outer gaps."""
+    rows = f"RoundUp(({count}) / Max(1, {wrap}), 0)"
+    if limit is not None:
+        rows = f"Min({limit}, {rows})"
+    return (f"With({{rowsN: {rows}}}, If(rowsN <= 0, 0, "
+            f"rowsN * ({template}) + (rowsN + 1) * ({padding})))")
+
+
+def tile_width(count, available="Self.Width", padding="Self.TemplatePadding"):
+    """Horizontal TemplateSize from an independent available width. Minimum size is one."""
+    return (f"With({{tilesN: {count}}}, If(tilesN > 0, "
+            f"Max(1, (({available}) - (tilesN + 1) * ({padding})) / tilesN), 1))")
+
+
+def responsive_row(name, kids, h_wide, gap=16):
+    """Cards side by side on wide screens, stacked on narrow ones; children should take fp=1."""
+    n = len(kids)
+    return auto(name, kids, f"=If({LARGE}, LayoutDirection.Horizontal, LayoutDirection.Vertical)", gap, fp=0,
+                h=wl(h_wide, n * h_wide + (n - 1) * gap), align="Stretch")
+
+
+def _q(s):
+    return s if s.startswith("=") else '="' + s.replace('"', '""') + '"'
+
+
+def _weight(w):
+    return w if str(w).startswith("=") else f"=FontWeight.{w}"
+
+
+def text(name, s, x=0, y=0, w=200, size=14, color="#374151", weight="Normal", align="Left", fill=None, r=0, pad=0,
+         font=None, extra=None):
+    """ModernText with AutoHeight. s is a literal, or a formula when it starts with '='.
+
+    A Size given as a token (tok(...)) is blank when the screen is pasted, so an AutoHeight text would be laid out
+    32 px tall and Studio would move it up onto the text above (2026-12-15). Such a text is one line with a fixed
+    Height of 1.5 x its size instead (a ModernText of Size 32 showed a scrollbar at Height 44 and none at 48)."""
+    p = _place({"Text": _q(s)}, x, y, w, None)
+    one_line = isinstance(size, Tok)
+    p.update({"AutoHeight": "=false" if one_line else "=true", "Size": _f(size), "Color": _color(color),
+              "Font": font or FONT, "FontWeight": _weight(weight), "Align": f"=Align.{align}"})
+    if one_line:
+        p["Height"] = f"={math.ceil(float(size) * 1.5) + 2 * pad}"
+    for k in ("PaddingTop", "PaddingBottom", "PaddingLeft", "PaddingRight"):
+        p[k] = _f(pad)
+    if fill:
+        p["Fill"] = _color(fill)
+        p.update(radius(r))
+    p.update(extra or {})
+    return node(name, "ModernText@1.0.2", p)
+
+
+def line(name, s, size, color="#374151", weight="Normal", align="Center", **kw):
+    """A text line for a vertical AutoLayout stack (the stack needs LayoutAlignItems Stretch)."""
+    n = text(name, s, size=size, color=color, weight=weight, align=align, **kw)
+    for k in ("X", "Y", "Width"):
+        n["props"].pop(k, None)
+    n["props"]["FillPortions"] = "=0"
+    return n
+
+
+def label_mid(name, s, x, y, w, h, size, color, weight="Normal", align="Left", fill=None, r=0, **kw):
+    """One line centered vertically in a fixed height (chips, brand names, labels beside icons)."""
+    n = text(name, s, x, y, w, size, color, weight, align, fill, r, **kw)
+    n["props"].update({"AutoHeight": "=false", "Height": _f(h), "VerticalAlign": "=VerticalAlign.Middle"})
+    return n
+
+
+def button(name, s, x, y, w, h, px, color, fill, onselect, r=None, border=None, hover=None, weight="Semibold",
+           align="Center", font=None):
+    """Classic/Button for an exact fill. px is the text size in px; Size is written in points."""
+    p = _place({"Text": _q(s)}, x, y, w, h)
+    p.update({"Fill": _color(fill), "HoverFill": _color(hover or fill), "PressedFill": _color(hover or fill),
+              "Color": _color(color), "HoverColor": _color(color),
+              "Size": f"={px} * 0.75" if isinstance(px, Tok) else _f(round(px * 0.75, 2)), "Font": font or FONT,
+              "FontWeight": _weight(weight), "Align": f"=Align.{align}", "FocusedBorderThickness": "=0",
+              "PaddingTop": "=0", "PaddingBottom": "=0", "PaddingLeft": "=0", "PaddingRight": "=0",
+              "OnSelect": _fx(onselect)})
+    if border:
+        p.update({"BorderColor": _color(border), "HoverBorderColor": _color(border), "BorderThickness": "=1"})
+    else:
+        p["BorderThickness"] = "=0"
+    p.update(radius(h / 2 if r is None and isinstance(h, (int, float)) and not isinstance(h, Tok) else (r or 0)))
+    return node(name, "Classic/Button@2.2.0", p)
+
+
+def overlay_button(name, x, y, w, h, onselect, hover, pressed=None, r=0, tip=None):
+    """A transparent Classic/Button placed LAST, on top of an icon and texts, so the whole row gets hover and click.
+    hover is a translucent tint (RGBA(11, 11, 35, 0.05)), never an opaque color: the button sits over the content
+    and an opaque hover would hide it."""
+    b = button(name, "", x, y, w, h, 14, "=RGBA(0, 0, 0, 0)", "=RGBA(0, 0, 0, 0)", onselect, r=r, hover=hover)
+    b["props"]["PressedFill"] = _color(pressed or hover)
+    if tip:
+        b["props"]["Tooltip"] = _q(tip)
+    return b
+
+
+def image(name, value, x, y, w, h, alt, r=0, position=None, onselect=None):
+    p = _place({"AccessibleLabel": _q(alt), "BorderThickness": "=0", "FocusedBorderThickness": "=0",
+                "Image": value}, x, y, w, h)
+    if position:
+        p["ImagePosition"] = f"=ImagePosition.{position}"
+    if r:
+        p.update(radius(r))
+    if onselect:
+        p["OnSelect"] = _fx(onselect)
+    return node(name, "Image@2.2.3", p)
+
+
+def svg_img(name, svg, x, y, w, h, alt, **kw):
+    """An inline SVG (icon, illustration, chart drawing) as an Image."""
+    return image(name, convert(svg), x, y, w, h, alt, **kw)
+
+
+def photo(name, url, x, y, w, h, alt, r=0):
+    """A photo by URL, cropped to fill. Check the URL answers 200 before using it."""
+    return image(name, _q(url), x, y, w, h, alt, r, "Fill")
+
+
+def _stops(spec):
+    return "".join(f'<stop offset="{o}" stop-color="{c}" stop-opacity="{a}"/>' for o, c, a in spec)
+
+
+def gradient(name, linear, radials=(), r=0):
+    """Full-size gradient background; place it first in a ManualLayout card.
+
+    linear: (x2, y2, [(offset, "#hex", opacity), ...]) from the top-left corner.
+    radials: [(cx, cy, r, stops), ...] in 0..1 units, drawn on top in order (glows, light spots).
+    """
+    x2, y2, lin = linear
+    defs = f'<linearGradient id="g0" x1="0" y1="0" x2="{x2}" y2="{y2}">{_stops(lin)}</linearGradient>'
+    rects = '<rect width="100" height="100" fill="url(#g0)"/>'
+    for i, (cx, cy, rr, spec) in enumerate(radials, 1):
+        defs += f'<radialGradient id="g{i}" cx="{cx}" cy="{cy}" r="{rr}">{_stops(spec)}</radialGradient>'
+        rects += f'<rect width="100" height="100" fill="url(#g{i})"/>'
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">'
+           f'<defs>{defs}</defs>{rects}</svg>')
+    return svg_img(name, svg, 0, 0, "Parent.Width", "Parent.Height", "Background", r=r, position="Stretch")
+
+
+def rect(name, x, y, w, h, color):
+    return node(name, "Rectangle@2.3.0", _place({"Fill": _color(color)}, x, y, w, h))
+
+
+def chart(name, kind, rows, color, x, y, w, h, size=12):
+    """LineChart ("line") or BarChart ("bar") over inline rows [(label, value), ...], no grid, one color."""
+    items = "=Table(" + ", ".join(f'{{Label: "{a}", Value: {b}}}' for a, b in rows) + ")"
+    p = _place({"Items": items, "Items.Labels": "=Label", "Items.Series1": "=Value", "NumberOfSeries": "=1",
+                "ItemColorSet": f"=[{rgba(color)[1:]}]", "GridStyle": "=GridStyle.None", "Markers": "=false",
+                "Size": _f(size), "Font": "=Font.Lato", "BorderThickness": "=0", "XLabelAngle": "=0"}, x, y, w, h)
+    return node(name, "LineChart@2.3.0" if kind == "line" else "BarChart@2.4.0", p)
+
+
+def gallery(name, items, template, x, y, w, h, kids, variant="Vertical"):
+    """Blank vertical gallery over Table(...). In template children use `<name>.Width`, not Parent.TemplateWidth,
+    and keep every child inside `template` (Y + Height <= template)."""
+    p = _place({"Items": items, "TemplateSize": _f(template), "TemplatePadding": "=0", "ShowScrollbar": "=false",
+                "ShowNavigation": "=false", "BorderThickness": "=0"}, x, y, w, h)
+    return node(name, "Gallery@2.15.0", p, kids, variant)
+
+
+def next_y(y, size, gap=10):
+    """Y of the next text stacked under a text of this Size: Size + 10 px (the spacing validate.py checks), and never
+    inside the 1.5 x Size box a token-sized text gets."""
+    return y + max(float(size) + gap, math.ceil(float(size) * 1.5))
+
+
+def text_width(s, size, font="", bold=False, pad=0):
+    """One-line width in px with a safety margin, the same estimate validate.py checks.
+
+    Monospace fonts (Courier New) take 0.6 em per glyph, proportional ones about 0.55 em; bold adds 8 %.
+    A label sized to the exact estimate wraps in Studio, so 8 px of slack are added.
+    """
+    per_char = 0.6 if "Courier" in font else 0.55
+    return math.ceil(len(s) * size * per_char * (1.08 if bold else 1) + 8) + pad
+
+
+def _value(v, indent):
+    if ": " in v or " #" in v or len(v) > 90 or "\n" in v:
+        return "|-\n" + "\n".join(" " * (indent + 2) + line for line in v.split("\n"))
+    return v
+
+
+def _emit(n, indent):
+    pad = " " * indent
+    out = [f"{pad}- {n['name']}:", f"{pad}    Control: {n['control']}"]
+    if n["variant"]:
+        out.append(f"{pad}    Variant: {n['variant']}")
+    out.append(f"{pad}    Properties:")
+    for k, v in n["props"].items():
+        out.append(f"{pad}      {k}: {_value(v, indent + 6)}")
+    if n["children"]:
+        out.append(f"{pad}    Children:")
+        for c in n["children"]:
+            out += _emit(c, indent + 6)
+    return out
+
+
+def scope_names(text, subject):
+    """Put the screen's subject after each control's type prefix (lblTitle -> lblProjectsTitle) in names and formulas.
+    Control names are unique across the app: Studio renames a pasted duplicate to name_1 and formulas that use the
+    name then read another screen's control."""
+    import re
+    names = set(re.findall(r"^\s*- ([a-z]+[A-Z]\w*):\s*$", text, re.M))
+    for name in sorted(names, key=len, reverse=True):
+        if subject in name:
+            continue
+        prefix, rest = re.match(r"([a-z]+)(\w*)", name).groups()
+        text = re.sub(rf"\b{name}\b", f"{prefix}{subject}{rest}", text)
+    return text
+
+
+def screen(screen_name, children, fill="#FFFFFF", on_visible=None, subject=None):
+    """One screen for write_screens."""
+    return {"name": screen_name, "children": children, "fill": fill, "on_visible": on_visible, "subject": subject}
+
+
+def write_screens(screens, path):
+    """Several screens in one `Screens:` block (an app that navigates between them). Each screen scopes its control
+    names with its own subject, so the same builder can draw a sidebar on every screen. Returns the control count."""
+    out, total = ["Screens:"], 0
+    for sc in screens:
+        lines = [f"  {sc['name']}:", "    Properties:", f"      Fill: {_color(sc['fill'])}"]
+        if sc["on_visible"]:
+            lines.append(f"      OnVisible: {_value('=' + sc['on_visible'], 6)}")
+        lines.append("    Children:")
+        for c in sc["children"]:
+            lines += _emit(c, 6)
+        block = "\n".join(lines)
+        out.append(scope_names(block, sc["subject"]) if sc["subject"] else block)
+        total += sum(line.strip().startswith("Control:") for line in lines)
+    Path(path).write_text("\n".join(out) + "\n", encoding="utf-8")
+    return total
+
+
+def write_screen(screen_name, children, path, fill="#FFFFFF", on_visible=None, subject=None):
+    """Write a `Screens:` block with one screen; returns the number of controls. on_visible is a formula without '='
+    (the design system, icons and collections, joined with ';'). subject ("Projects") scopes every control name."""
+    lines = ["Screens:", f"  {screen_name}:", "    Properties:", f"      Fill: {_color(fill)}"]
+    if on_visible:
+        lines.append(f"      OnVisible: {_value('=' + on_visible, 6)}")
+    lines.append("    Children:")
+    for c in children:
+        lines += _emit(c, 6)
+    out = "\n".join(lines) + "\n"
+    Path(path).write_text(scope_names(out, subject) if subject else out, encoding="utf-8")
+    return sum(line.strip().startswith("Control:") for line in lines)
+
+
+def onstart_text(formula, decimal_comma=True):
+    """Localize generated invariant Set records for the Studio formula bar, preserving literals and comments."""
+    import re
+    formula = formula.strip().removeprefix("=").rstrip(";")
+    if not decimal_comma:
+        return formula
+    tokens = r'''"(?:[^"]|"")*"|'(?:[^']|'')*'|//[^\n]*|/\*.*?\*/|(?<=\d)\.(?=\d)|[,;]'''
+    return re.sub(tokens, lambda m: {",": ";", ";": ";;", ".": ","}.get(m[0], m[0]), formula, flags=re.S)
+
+
+def app_onstart(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="var"):
+    """Generate the app-wide theme and icon records. No screen event formulas are inputs."""
+    global ICON_SETS
+    mode = prefix + "DarkMode"
+    parts = [f"Set({mode}, Coalesce({mode}, false))",
+             use_themes(light, dark, prefix + "Theme", prefix + "Themes", mode)]
+    if icons:
+        parts.append(icon_sets(icons, light_hex, dark_hex, prefix + "Icons", prefix + "IconSets"))
+    else:
+        ICON_SETS = None
+    if user:
+        parts.append(f"Set({prefix}User, User())")
+    return ";\n".join(parts)
+
+
+def _mix(a, b, fraction):
+    return "#" + "".join(f"{round(x + (y - x) * fraction):02X}"
+                          for x, y in zip(bytes.fromhex(a[1:]), bytes.fromhex(b[1:])))
+
+
+def _contrast_text(bg, preferred):
+    def luminance(color):
+        channels = [v / 255 for v in bytes.fromhex(color[1:])]
+        linear = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in channels]
+        return sum(x * weight for x, weight in zip(linear, (.2126, .7152, .0722))) + .05
+
+    light = luminance(bg)
+    other = luminance(preferred)
+    if max(light, other) / min(light, other) >= 4.5:
+        return preferred
+    return "#000000" if light / .05 >= 1.05 / light else "#FFFFFF"
+
+
+_SETUP_ART = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 170">
+<defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="{highlight}"/><stop offset="1" stop-color="{accent}"/></linearGradient></defs>
+<g stroke="{grid}" fill="none" stroke-dasharray="3 5">
+<path d="M0 118L220 10 M80 160L300 52 M0 52L220 160 M80 10L300 118"/></g>
+<g stroke-linejoin="round" stroke-width="2">
+<path d="M65 112L150 71L235 112L235 119L150 161L65 119Z" fill="{base}" stroke="{highlight}"/>
+<path d="M65 86L150 45L235 86L235 93L150 135L65 93Z" fill="{middle}" stroke="{highlight}"/>
+<path d="M65 58L150 17L235 58L235 65L150 107L65 65Z" fill="{accent}" stroke="{highlight}"/>
+<path d="M65 58L150 17L235 58L150 100Z" fill="url(#a)" stroke="{panel_text}"/>
+<path d="M132 50L116 58L132 66M168 50L184 58L168 66M157 44L143 72" stroke="{symbol}" stroke-width="5" stroke-linecap="round" fill="none"/></g>
+<path d="M42 25v14m-7-7h14M260 127v12m-6-6h12" stroke="{highlight}" stroke-width="2"/>
+<circle cx="252" cy="36" r="3" fill="{highlight}"/><circle cx="52" cy="132" r="3" fill="{highlight}"/></svg>'''
+
+
+def _hover(bg, text):
+    # Choose a tint or shade that preserves text contrast.
+    for end in ("#000000", "#FFFFFF"):
+        candidate = _mix(bg, end, .12)
+        if candidate != bg and _contrast_text(candidate, text) == text:
+            return candidate
+    return bg
+
+
+def installation_guide(payload, target=None, preview=None, *, palette):
+    """Self-contained Spanish guide. No dependency on theme tokens at paste time."""
+    import re
+    keys = ("Canvas", "Surface", "Ink", "Accent")
+    if not palette or any(not re.fullmatch(r"#[0-9a-fA-F]{6}", str(palette.get(k))) for k in keys):
+        raise ValueError("Map the app's Canvas, Surface, Ink and Accent to #RRGGBB for the guide")
+    canvas, surface, ink, accent = (palette[k] for k in keys)
+    ink = _contrast_text(surface, ink)
+    muted = _contrast_text(surface, _mix(ink, surface, .22))
+    panel_bg = _mix(ink, accent, .18)
+    panel_text = _contrast_text(panel_bg, surface)
+    highlight = _mix(accent, panel_text, .56)
+    badge = _mix(surface, accent, .12)
+    badge_text = _contrast_text(badge, accent)
+    button_text = _contrast_text(accent, surface)
+    copy_text = _contrast_text(highlight, panel_bg)
+    art = _SETUP_ART.format(accent=accent, highlight=highlight, panel_text=panel_text,
+                            symbol=_contrast_text(_mix(accent, highlight, .5), surface),
+                            grid=_mix(panel_bg, panel_text, .32), base=_mix(panel_bg, accent, .22),
+                            middle=_mix(panel_bg, accent, .58))
+    font = "=Font.'Segoe UI'"
+    name = target + "Setup" if target else "scrGuiaInstalacion"
+    wide = f"{name}.Width >= 840"
+    small = f"{name}.Width < 460"
+    centered = {"AlignInContainer": "=AlignInContainer.Center"}
+    card_height = f"If({wide}, 450, If({small}, 894, 798))"
+    card_width = f"Min(Parent.Width - 32, If({wide}, 928, 570))"
+    def item(n, flex=0):
+        n["props"].update(FillPortions=_f(flex), LayoutMinWidth="=0", LayoutMinHeight="=0")
+        return n
+
+    def title(name, value, size, color=ink, bold=False, align="Left"):
+        return item(line("lbl" + name, value, size, color, "Semibold" if bold else "Normal", align, font=font))
+
+    def action(name, caption, formula, bg, color, hover, width=None):
+        return item(button("btn" + name, caption, None, None, width, 48, 16, color, bg, formula,
+                           r=12, hover=hover, font=font))
+
+    literal = ' & Char(10) &\n'.join('"' + s.replace('"', '""') + '"' for s in payload.splitlines())
+    copy = ('IfError(Copy(\n' + literal + '\n),\n'
+            'Notify("No se pudo copiar. Usa el archivo .OnStart.txt.", NotificationType.Error),\n'
+            'Notify("Código copiado. Pégalo en App.OnStart.", NotificationType.Success))')
+    resources = "el tema y los iconos" if "IconSets" in payload else "el tema"
+    steps = [
+        ("Copia el código", "En vista previa, pulsa Copiar OnStart. Usa Esc para volver al editor."),
+        ("Pégalo en App.OnStart", "Selecciona App y elige OnStart. Añade el bloque una sola vez sin borrar tu código."),
+        ("Ejecuta OnStart", f"En el menú ⋯ de App, elige Ejecutar OnStart para cargar {resources}."),
+    ]
+    rows = []
+    for key, (head, body) in zip(("One", "Two", "Three"), steps):
+        number = item(label_mid("lblNumber" + key, str(len(rows)+1), None, None, 34, 34, 16, badge_text,
+                                "Semibold", "Center", badge, 17, font=font))
+        number["props"]["AlignInContainer"] = "=AlignInContainer.Start"
+        words = auto("conWords" + key, [title("Step"+key, head, 17, bold=True), title("Hint"+key, body, 15, muted)],
+                     "V", 4, fp=0, w="Parent.Width - 48", align="Stretch", h="Parent.Height")
+        rows.append(auto("conRow"+key, [number, words], "H", 14, fp=0, align="Start",
+                         h=f"If({small}, 124, 92)"))
+    instructions = auto("conInstructions", [title("Heading", "Configura tu app", 30, bold=True), *rows],
+                        "V", 14, fp=0, w=f"If({wide}, Parent.Width - 410, Parent.Width - 32)",
+                        h=f"If({small}, 474, 378)", align="Stretch", extra=centered)
+    panel = auto("conCode", [
+        title("File", "App.OnStart", 18, panel_text, True, "Center"),
+        item(svg_img("imgLayers", art, None, None, None, 156, "")),
+        title("Summary", "Configuración compartida por todas las pantallas.", 15, panel_text, False, "Center"),
+        action("Copy", "Copiar OnStart", copy, highlight, copy_text, _hover(highlight, copy_text))
+    ], "V", 14, w=f"If({wide}, 326, Parent.Width - 32)", h=f"If({wide}, 402, 356)",
+                 fp=0, align="Stretch", justify="Center", fill=panel_bg, r=20,
+                 pad=(12,18,12,18), extra=centered)
+    main = auto("conMain", [instructions, panel], f"=If({wide}, LayoutDirection.Horizontal, LayoutDirection.Vertical)",
+                f"If({wide}, 32, 16)", fp=0, w=card_width, h=card_height,
+                pad=(24,16,24,f"If({wide}, 36, 16)"), align="Center", fill=surface, r=24, extra=centered)
+    children = [main]
+    if target:
+        launch = action("Launch", "Abrir la app  →", f"Navigate({target}, ScreenTransition.Fade)",
+                        accent, button_text, _hover(accent, button_text), 164)
+        launch["props"].update(centered)
+        children.append(launch)
+    total = f"({card_height})" + (" + 66" if target else "")
+    root = auto("conSetup", children, "V", 18, x=0, y=0, w="Parent.Width", h="Parent.Height", align="Center",
+                pad=(f"Max(16, (Parent.Height - ({total})) / 2)",0,16,0),
+                extra={"LayoutOverflowY":"=LayoutOverflow.Scroll"})
+    return screen(name, [root], canvas, preview, name[3:])
+
+
+def write_app(screens, path, shared_init, setup=True, decimal_comma=True, *, palette=None):
+    """Write new business screens and a sibling OnStart file. First screen is the entry point."""
+    import re
+    pages = list(screens)
+    target = pages[0]["name"]
+    if not re.fullmatch(r"scr[A-Za-z]\w*", target):
+        raise ValueError("Use a simple entry name such as scrHome")
+    ready = "var" + target[3:] + "Ready"
+    init = onstart_text(shared_init, False) + f";\nSet({ready}, true)"
+    first = re.match(r"Set\(\s*(\w+)\s*,", init)
+    guard = f"!Coalesce({ready}, false)"
+    if first:
+        guard += f" && IsBlank({first[1]})"
+    preview = f"If({guard},\n{init}\n)"
+    payload = onstart_text(shared_init, decimal_comma)
+    if setup:
+        pages.insert(0, installation_guide(payload, target, preview, palette=palette))
+    else:
+        local = pages[0].get("on_visible")
+        pages[0] = dict(pages[0], on_visible=preview + (";\n" + local if local else ""))
+    if len({p["name"].lower() for p in pages}) != len(pages):
+        raise ValueError("Duplicate screen name")
+    count = write_screens(pages, path)
+    Path(path).with_suffix("").with_suffix(".OnStart.txt").write_text(payload, encoding="utf-8")
+    return count
