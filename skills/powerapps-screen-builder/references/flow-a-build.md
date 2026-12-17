@@ -31,19 +31,19 @@ Skip this entire step, including approval, on the direct YAML route.
 
 ## 4. Convert
 
-Start with the design system (`powerapps-yaml/references/design-system.md`): text styles, colors, radii, spacing and sizes measured from the reference go into a Light and a Dark set (`Set(varThemes, {Light, Dark})` then `Set(varTheme, If(varDarkMode, ...))`), the icons into `varIconSets` the same way, with one shared initialization block per app. Follow `../../powerapps-yaml/references/design-system.md` for the default installation guide with the app palette, App.OnStart and adding screens to an existing app. Choose the dark colors yourself when the reference shows one mode. Every control then reads tokens. With `pa_build`: `use_themes`, `icon_sets`, `tok`, `tv`, `icon`.
+Start with the design system (`../../powerapps-yaml/references/design-system.md`): text styles, colors, radii, spacing and sizes measured from the reference go into a Light and a Dark set (`Set(varThemes, {Light, Dark})` then `Set(varTheme, If(varDarkMode, ...))`), the icons into `varIconSets` the same way, with one shared initialization block per app. Follow `../../powerapps-yaml/references/design-system.md` for the default installation guide with the app palette, App.OnStart and adding screens to an existing app. Choose the dark colors yourself when the reference shows one mode. Every control then reads tokens. With `pa_build`: `use_themes`, `icon_sets`, `tok`, `tv`, `icon`.
 
 - One `.pa.yaml` per screen, as a `Screens:` block. For a new app, use `write_app(..., palette=app_palette)` with one shared `app_onstart` block. Include one unbranded guide first and only the requested business screens. Honor an explicit screen set or opt-out. Never duplicate a guide when extending an app.
-- Classify every control as modern or classic before writing (`catalog.md`, "Modern or classic"); make every visible theme control switch the mode.
-- Group each row or field in a named container; the transparent button of a clickable row goes last (`layout.md`, "Clickable rows and grouping").
+- Classify every control as modern or classic before writing (`../../powerapps-yaml/references/catalog.md`, "Modern or classic"); make every visible theme control switch the mode.
+- Group each row or field in a named container; the transparent button of a clickable row goes last (`../../powerapps-yaml/references/layout.md`, "Clickable rows and grouping").
 - For a screen with more than a few dozen controls, write a short Python script in the work folder that imports `../../powerapps-yaml/scripts/pa_build.py` (containers, text, buttons, SVG images, photos, gradients, charts, galleries, `write_screen`). Its helpers already apply the house rules, so the script only holds sizes, colors and texts, and a fix is one edit and a rerun.
 - Map each CSS box with the table in `../../powerapps-yaml/references/layout.md`.
 - Start from `../../powerapps-yaml/patterns/` when one fits (responsive shell, navigation, charts, SVG icons, gradient card).
 - Take every property name and enum member from `../../powerapps-yaml/catalog/catalog.json` under `controls["<Type>"]`.
 - Turn each standalone icon into an `Image` with `python3 ../../powerapps-yaml/scripts/svg_to_image.py icon.svg --name imgX --color '#RRGGBB' --width N --height N`. Inside an auto-layout container drop the `X` and `Y` lines (see `../../powerapps-yaml/patterns/svg-icons.pa.yaml`).
 - Build a gradient that fills a card as an `Image` with a stretched SVG gradient, copied from `../../powerapps-yaml/patterns/gradient-card.pa.yaml`.
-- Fill the whole screen: root `AutoLayout` container, columns sized by `FillPortions`, cards sized from their content and data, scroll on the root (`layout.md`, "Responsive" and "Containment").
-- Scale the layout up to the minimums in `layout.md`, "UI sizes" (text 12+, body 14, icons 16+, click targets 32+).
+- Fill the whole screen: root `AutoLayout` container, columns sized by `FillPortions`, cards sized from their content and data, scroll on the root (`../../powerapps-yaml/references/layout.md`, "Responsive" and "Containment").
+- Scale the layout up to the minimums in `../../powerapps-yaml/references/layout.md`, "UI sizes" (text 12+, body 14, icons 16+, click targets 32+).
 
 ## 5. Validate and copy
 
@@ -70,8 +70,8 @@ Go section by section through the enlarged crops and answer each line; fix befor
 - Every fixed-width label is wide enough for its text in its own font (big numbers in a monospace font especially).
 - Centered things are centered with a formula (`(Parent.Width - w) / 2`), not by eye.
 - Every group of rows with the same structure is one gallery.
-- No bordered card or button touches its container's edge (`layout.md`, "Borders at a container edge").
-- Every clickable element is a real control (`references/catalog.md`, "Element role → control").
+- No bordered card or button touches its container's edge (`../../powerapps-yaml/references/layout.md`, "Borders at a container edge").
+- Every clickable element is a real control (`../../powerapps-yaml/references/catalog.md`, "Element role → control").
 - Text 12 px or more, icons 16 px or more, click targets 32 px or more.
 - `validate.py` reports zero errors and zero warnings (it also catches children and text lines that pass a card's bottom, and gallery rows taller than the template).
 
