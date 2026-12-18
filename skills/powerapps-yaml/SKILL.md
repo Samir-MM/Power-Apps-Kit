@@ -32,6 +32,7 @@ Library before raw control. The component library (`scripts/shadcn.py`, referenc
 
 - Every screen is responsive from the start. Never ask which devices, screen sizes or breakpoints to target. Honor dimensions supplied by the user and check other widths too.
 - A new reference image triggers one choice in the user's language, unless the user already chose a route. In Spanish ask “¿Prefieres revisar una maqueta HTML primero o generar directamente el YAML?” Offer “Maqueta HTML” and “YAML directo”. Wait for the answer before generating either artifact. A screenshot reporting a defect is feedback, not a new route choice; do not repeat the question during fixes.
+- Default style: without a requested style or reference, every screen and mock uses the component library's shadcn/ui look (neutral palette, one accent, radius 8, 1px borders, subtle shadows, generous spacing), adapted to the user's colors. Details: `../powerapps-screen-builder/references/flow-a-build.md`, step 3.
 - Direct YAML skips the HTML file and its approval. Both routes measure the reference, build responsively, validate and compare against the reference. From scratch ask only for missing functional requirements and follow the requested output. Default to YAML from scratch. Create HTML only if requested or chosen. Respect the requested screen count and do not invent branding, logos or demo pages.
 
 ## Hard Rules

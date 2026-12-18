@@ -12,6 +12,7 @@ Excel: upload a workbook with named tables to OneDrive and add it with Excel Onl
 
 When the user gives a picture of the design, measure it before writing anything (a landing page built by eye had every card and section too short, white and gray backgrounds swapped, blue icons that were gray, and off-center prices):
 
+- Leave out a presentation backdrop around a mockup in the reference (device frame, gray canvas, shadow).
 - Build only what the reference shows. Do not add app chrome it does not have (a sidebar, a top bar, a menu, an account popover) (an invoice page once came back with a sidebar the reference never had). Add navigation only when the user asks for a whole app or names the extra piece.
 - Crop each section, enlarge it 3x and look at it. Note per section: its background (white, gray, gradient), each card's fill and border, icon colors, which numbers use a monospace font, what is centered.
 - Measure proportions, not pixels: scale = target width / reference content width (for example 1200 / 357). Every height is reference height × scale: sections, cards, photos, gaps. A card's height/width ratio must match the reference.
@@ -21,11 +22,25 @@ When the user gives a picture of the design, measure it before writing anything 
 
 Skip this entire step, including approval, on the direct YAML route.
 
-- Plain HTML and CSS, one file per app, screens as sections.
+- Plain HTML and CSS, one file per app.
+- **Compose the mock from the component library.** Draw every element as the `shadcn.py` component that will build it, with that component's shape: borders, radii, padding, badges, cards, tables, sidebar, menus, dialogs. Run `python3 ../../powerapps-yaml/scripts/shadcn.py` for the list and `--describe` for a template. Label each element with its component name (`data-component="Card"`). An element with no matching component is marked "raw control" or "not reproducible" and named to the user before approval.
+- **Default style** (when the user names no other style and gives no reference): the library's shadcn/ui look, at the quality level of Linear, Stripe Dashboard and Vercel. Neutral palette (ink `#0A0A0A`, surface `#FFFFFF`, edge `#E5E5E5`, soft `#F5F5F5`, muted `#737373`), one accent color, radius 8, 1px borders, subtle shadows only on raised layers, an 8px spacing grid, two or three clearly different text sizes, generous white space, status as badges. The user's brand or requested colors replace the accent and, if asked, the neutrals; everything else stays. A requested style or a reference image overrides the default.
 - Use only what the YAML can reproduce: flex and grid boxes, solid colors, borders, radii, the catalog's controls. A gradient that fills a card becomes an `Image` with an SVG gradient; any other decorative shape goes in an `HtmlViewer`. Mark each as such.
-- Draw standalone icons (not inside a button) as inline SVG from a real icon set that matches the design (Fluent, Material, Lucide, ...). Keep each icon's SVG: it becomes an `Image` control.
-- Use Studio's real defaults (catalog `default` values, `ModernButton` primary color `#316ab7`), not invented ones.
-- Mark every element with its role (button, input, date, check, avatar, static text, decoration) using the table "Element role → control" in `../../powerapps-yaml/references/catalog.md`. Leave out the presentation backdrop around a mockup.
+- Draw standalone icons (not inside a button) as inline SVG from a real icon set that matches the design (Lucide by default). Keep each icon's SVG: it becomes an `Image` control.
+- Mark every element with its role (button, input, date, check, avatar, static text, decoration) using the table "Element role → control" in `../../powerapps-yaml/references/catalog.md`.
+- **Buildability check before showing it.** List each visible block with its component (or raw control). Fix or mark every block without one. Do not show a mock with an unmarked element the library cannot build.
+
+### Presentation viewer
+
+The mock is shown in a viewer, not as a bare page:
+
+- A light gray backdrop (`#F4F4F5`). The active screen sits centered on it as a white frame at the target width, with a soft shadow and a radius. Show one screen at a time.
+- Floating pill groups over the backdrop, outside the frame:
+  - **Screens** (one pill per screen) switch the screen shown.
+  - **Roles** (one pill per role, only when the app has roles) show the screen as that role sees it: hidden buttons, read-only fields.
+  - **Controls** toggles an outline and a small label on every element with its component name.
+  - **Width** (narrow, medium, wide) resizes the frame to check the responsive layout.
+- The viewer is presentation only: the backdrop, frame, shadow and pills are never converted to YAML. Only the content inside the frame is.
 - Get the user's approval before converting.
 
 ## 4. Convert

@@ -24,7 +24,7 @@ Responsive by default, the HTML-or-YAML choice for a new reference image, and th
 - Never publish the app. Never save it unless the user asks.
 - Never hand-edit `../powerapps-yaml/catalog/catalog.json`. Maintainers regenerate it.
 - `ManualLayout` restrictions: `../powerapps-yaml/SKILL.md`, "Layout", and the opening of `../powerapps-yaml/references/layout.md`.
-- A mock (HTML) may only use what the catalog can reproduce; mark anything else before the user approves it.
+- A mock (HTML) is composed from the library components (`../powerapps-yaml/scripts/shadcn.py`) in the default shadcn/ui style unless the user asks for another style; it may only use what the library and catalog can reproduce; mark anything else before the user approves it. Show it in the presentation viewer (centered frame, pill groups for screens, roles, controls and width): `references/flow-a-build.md`, step 3.
 - Copy YAML on macOS with `LC_ALL=en_US.UTF-8 pbcopy < file`; check an accented word with `pbpaste`.
 - Record unresolved Studio issues in the work folder.
 - A control or property not in the catalog is not used. Report it so the maintainer verifies it in Studio and adds it to the catalog.
