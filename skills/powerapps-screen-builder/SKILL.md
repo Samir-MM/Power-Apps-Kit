@@ -3,7 +3,7 @@ name: powerapps-screen-builder
 description: "Trigger: build a Power Apps screen, dashboard, or mock to YAML. Run the screen build flow for Power Apps YAML."
 metadata:
   author: "montalvansamir5"
-  version: "1.0"
+  version: "2.0"
 ---
 
 ## Activation Contract

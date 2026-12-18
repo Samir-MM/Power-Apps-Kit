@@ -3,7 +3,7 @@ name: powerapps-yaml
 description: "Trigger: Power Apps YAML, pa.yaml, canvas screen, paste into Studio, control properties. Write Power Apps screen YAML from a Studio-verified control catalog. Reuse bundled shadcn/ui-style components for Power Apps."
 metadata:
   author: "montalvansamir5"
-  version: "1.1"
+  version: "2.0"
 ---
 
 ## Activation Contract
