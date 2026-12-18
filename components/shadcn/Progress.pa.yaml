@@ -1,0 +1,12 @@
+- prgSdProgressValue:
+    Control: ModernProgressBar@1.0.0
+    Properties:
+      Width: =Min(340, Parent.Width - 32)
+      Height: =20
+      Max: =100
+      Value: =65
+      FillColor: =RGBA(23, 23, 23, 1)
+      TrackColor: =RGBA(245, 245, 245, 1)
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+      AccessibleLabel: ="Progreso " & Text(Self.Value)

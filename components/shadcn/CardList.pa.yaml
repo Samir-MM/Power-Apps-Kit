@@ -1,0 +1,200 @@
+- conSdCardListFrame:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Width: =Min(410, Parent.Width - 32)
+      Height: =522
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =9
+      PaddingTop: =16
+      PaddingRight: =16
+      PaddingBottom: =16
+      PaddingLeft: =16
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+    Children:
+      - lblSdCardListTitle:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: ="Áreas"
+            AutoHeight: =true
+            Size: =16
+            Color: =RGBA(10, 10, 10, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Left
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: =Self.Text
+      - galSdCardListView:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: |-
+              =Table({Idx: 1,Title: "Inventario",Stage: "Activo",Total: "24"},{Idx: 2,Title: "Compras",Stage: "Revisión",Total: "12"},{Idx: 3,Title: "Logística",Stage: "Activo",Total: "18"},{Idx: 4,Title: "Proyectos",Stage: "Pausa",Total: "06"})
+            TemplateSize: =102
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            ShowNavigation: =false
+            BorderThickness: =0
+            Width: =320
+            Height: =408
+            AccessibleLabel: ="Opciones"
+            WrapCount: =1
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            FocusedBorderThickness: =0
+            TabIndex: =-1
+          Children:
+            - conSdCardListData:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =galSdCardListView.Width - 8
+                  Height: =94
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =3
+                  PaddingTop: =10
+                  PaddingRight: =10
+                  PaddingBottom: =10
+                  PaddingLeft: =10
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  Fill: =RGBA(255, 255, 255, 1)
+                  BorderColor: =RGBA(229, 229, 229, 1)
+                  BorderThickness: =1
+                  BorderStyle: =BorderStyle.Solid
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  DropShadow: =DropShadow.None
+                  X: =4
+                  Y: =3
+                Children:
+                  - lblSdCardListName:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: =ThisItem.Title
+                        AutoHeight: =true
+                        Size: =14
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - lblSdCardListStage:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: =ThisItem.Stage
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - lblSdCardListAmount:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: =ThisItem.Total & " elementos"
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+            - btnSdCardListRecord:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =conSdCardListData.X
+                  Y: =conSdCardListData.Y
+                  Width: =conSdCardListData.Width
+                  Height: =conSdCardListData.Height
+                  Fill: =If(varSdCardListRow=ThisItem.Idx, RGBA(70, 100, 160, 0.13), Color.Transparent)
+                  HoverFill: =RGBA(70, 100, 160, 0.10)
+                  PressedFill: =RGBA(70, 100, 160, 0.18)
+                  Color: =RGBA(0, 0, 0, 0)
+                  HoverColor: =RGBA(0, 0, 0, 0)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdCardListRow,If(varSdCardListRow=ThisItem.Idx,Blank(),ThisItem.Idx))
+                  BorderThickness: =0
+                  RadiusTopLeft: =conSdCardListData.RadiusTopLeft
+                  RadiusTopRight: =conSdCardListData.RadiusTopRight
+                  RadiusBottomLeft: =conSdCardListData.RadiusBottomLeft
+                  RadiusBottomRight: =conSdCardListData.RadiusBottomRight
+                  Tooltip: =ThisItem.Title
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+      - lblSdCardListDetail:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: |-
+              =If(IsBlank(varSdCardListRow),"Selecciona un área","Área · " & LookUp(Table({Idx: 1,Title: "Inventario",Stage: "Activo",Total: "24"},{Idx: 2,Title: "Compras",Stage: "Revisión",Total: "12"},{Idx: 3,Title: "Logística",Stage: "Activo",Total: "18"},{Idx: 4,Title: "Proyectos",Stage: "Pausa",Total: "06"}),Idx=varSdCardListRow,Title))
+            AutoHeight: =true
+            Size: =13
+            Color: =RGBA(115, 115, 115, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Normal
+            Align: =Align.Left
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: =Self.Text

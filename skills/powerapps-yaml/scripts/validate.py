@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Check Power Apps paste YAML against the verified catalog before pasting it in Studio.
 
-Usage: python3 validate.py FILE [FILE ...]
+Usage: python3 validate.py [--strict] FILE [FILE ...]
+Use --strict before copying to reject warnings as well as errors.
+Uses libyaml when PyYAML has it, which parses about six times faster.
 
 Accepts both paste formats: a list of controls, or a `Screens:` block.
 Prints `file:line: error|warning: message` and exits 1 when any error is found.
@@ -9,14 +11,19 @@ Errors are things Studio rejects or shows as a red X; warnings break house rules
 (layout rules, naming) that Studio accepts.
 Needs PyYAML (pip install pyyaml).
 """
+import argparse
+import ast
 import json
+import operator
 import re
 import sys
 from pathlib import Path
 
 import yaml
 
-CATALOG = Path(__file__).resolve().parent.parent / "catalog"
+CATALOG = Path(__file__).resolve().parent.parent / "catalog/catalog.json"
+# libyaml is about six times faster; both loaders give the same nodes and line marks.
+LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 # Identifiers that look valid but do not exist; each was a real mistake.
 KNOWN_BAD = {
@@ -33,6 +40,11 @@ GRID_VARIANTS = {"GridLayout"}
 class Report:
     def __init__(self, path):
         self.path, self.errors, self.warnings = path, 0, 0
+        # Design-system records set in a screen's OnVisible: {"varTheme": {"Text": {"Title": {"Size": "24"}}}}
+        self.tokens = {}
+
+    def number(self, value):
+        return _literal(value, self.tokens)
 
     def error(self, line, msg):
         self.errors += 1
@@ -44,14 +56,8 @@ class Report:
 
 
 def load_catalog():
-    controls = {}
-    for f in CATALOG.glob("*.json"):
-        if f.stem in ("index", "context"):
-            continue
-        doc = json.loads(f.read_text())
-        controls[doc["control"]] = doc
-    context = json.loads((CATALOG / "context.json").read_text())
-    return controls, context
+    catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    return catalog["controls"], catalog["context"]
 
 
 def line_of(node):
@@ -171,6 +177,42 @@ def check_control(name, key_node, node, parent_kind, parent_type, catalog, conte
         walk_list(children, kind, ctype, catalog, context, rep, names)
 
 
+def text_width(text, size, font="", bold=False):
+    """Rough one-line width in px. Monospace glyphs are 0.6 em; proportional ones average about 0.55 em."""
+    per_char = 0.6 if "Courier" in font else 0.55
+    return len(text) * size * per_char * (1.08 if bold else 1)
+
+
+RESERVED_NAMES = {"Parent", "Self", "ThisItem", "ThisRecord", "And", "Or", "Not", "In", "Exactin", "As"}
+
+
+def check_reserved_columns(name, props, rep, line):
+    """A record column named Parent, Self, ThisItem... clashes with the Power Fx keyword (menu gallery, 2026-12-15:
+    Filter(Table({..., Parent: ""}), Parent = "") compared the parent control with text and every row showed errors)."""
+    for prop, node in props.items():
+        formula = re.sub(r'"(?:[^"]|"")*"', '""', str(node.value))
+        for column in set(re.findall(r"[{,]\s*([A-Za-z_]\w*)\s*:", formula)) & RESERVED_NAMES:
+            rep.error(line, f"'{name}'.{prop}: a column named '{column}' clashes with the Power Fx keyword {column}; rename it (for example Section, Owner, Item)")
+
+
+def check_text_fits(name, ctype, props, rep, line):
+    """A fixed-width one-line text whose string is wider than its Width wraps onto a second line."""
+    if ctype != "ModernText":
+        return
+    raw = {k: str(props[k].value).strip() for k in ("Text", "Width", "Size") if k in props}
+    text = re.fullmatch(r'="((?:[^"]|"")*)"', raw.get("Text", ""))
+    width, size = rep.number(raw.get("Width")), rep.number(raw.get("Size"))
+    if not (text and width and size):
+        return
+    font = str(props["Font"].value) if "Font" in props else ""
+    bold = "Bold" in str(props["FontWeight"].value) if "FontWeight" in props else False
+    pads = sum(float(str(props[k].value).strip("= ")) for k in ("PaddingLeft", "PaddingRight")
+               if k in props and re.fullmatch(r"=\s*\d+(\.\d+)?\s*", str(props[k].value)))
+    need = text_width(text.group(1).replace('""', '"'), size, font, bold) + pads + 8
+    if need > width:
+        rep.warn(line, f"'{name}': \"{text.group(1)}\" at Size {size:g} needs about {need:.0f} px but Width is {width:g}; it wraps onto a second line (references/layout.md, Text width)")
+
+
 def check_house_rules(name, ctype, variant, props, parent_kind, fields, rep, key_node):
     line = line_of(key_node)
     if ctype == "GroupContainer":
@@ -179,8 +221,19 @@ def check_house_rules(name, ctype, variant, props, parent_kind, fields, rep, key
             rep.warn(line, f"'{name}': containers should set {', '.join(missing)} (Studio's defaults add rounding and a shadow)")
         if parent_kind == "auto" and not {"LayoutMinHeight", "LayoutMinWidth"} <= props.keys():
             rep.warn(line, f"'{name}': a container inside an auto-layout container needs LayoutMinHeight: =0 and LayoutMinWidth: =0")
+    image = props.get("Image")
+    if ctype == "Image" and image is not None and "data:image/svg+xml" in str(image.value) and "EncodeUrl(" not in str(image.value):
+        rep.warn(line, f"'{name}': an SVG data URI without EncodeUrl breaks at the first '#' (colors); use scripts/svg_to_image.py")
     if ctype == "ModernText" and "Height" in props and props.get("AutoHeight") is not None and props["AutoHeight"].value.strip() == "=true":
         rep.warn(line, f"'{name}': AutoHeight=true ignores Height; remove Height")
+    value = rep.number(props["Size"].value) if "Size" in props else None
+    if value is not None:
+        floor = 9 if ctype.startswith("Classic/") else 12
+        if value < floor:
+            unit = "pt (12 px)" if floor == 9 else "px"
+            rep.warn(line, f"'{name}': Size {value:g} is below the {floor} {unit} minimum for readable UI text (references/layout.md, UI sizes)")
+    check_text_fits(name, ctype, props, rep, line)
+    check_reserved_columns(name, props, rep, line)
     if parent_kind == "auto" and ctype == "GroupContainer" and "Width" in props and "FillPortions" not in props:
         rep.warn(line, f"'{name}': a container inside an auto-layout container defaults to FillPortions 1, which ignores Width; add FillPortions: =0")
 
@@ -222,16 +275,35 @@ def check_screens(node, catalog, context, rep, names):
             walk_list(fields["Children"][1], None, "Screen", catalog, context, rep, names)
 
 
-def validate(path, catalog, context):
-    rep = Report(path)
-    text = Path(path).read_text(encoding="utf-8")
-    check_raw_lines(text, rep)
+UNPARSED = object()
+
+
+def parse(text, rep):
+    """Compose the document once; every check reads this tree. Returns UNPARSED after reporting a parse error."""
     try:
-        root = yaml.compose(text, Loader=yaml.SafeLoader)
+        return yaml.compose(text, Loader=LOADER)
+    except yaml.YAMLError:
+        pass
+    try:  # the pure-Python parser words its errors the same way on every machine
+        return yaml.compose(text, Loader=yaml.SafeLoader)
     except yaml.YAMLError as err:
         mark = getattr(err, "problem_mark", None)
         rep.error(mark.line + 1 if mark else 0, f"YAML does not parse: {getattr(err, 'problem', err)}")
+    return UNPARSED
+
+
+def validate(path, catalog, context):
+    rep = Report(path)
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as err:
+        rep.error(0, f"cannot read file ({getattr(err, 'strerror', None) or err})")
         return rep
+    check_raw_lines(text, rep)
+    root = parse(text, rep)
+    if root is UNPARSED:
+        return rep
+    load_tokens(root, rep)
     names = {}
     if root is None:
         rep.error(1, "file is empty")
@@ -244,21 +316,607 @@ def validate(path, catalog, context):
                 check_screens(v, catalog, context, rep, names)
     else:
         walk_list(root, None, "Screen", catalog, context, rep, names)
+    check_nested_equals(root, rep)
+    types = control_types(root)
+    check_select_targets(text, types, catalog, rep)
+    check_containment(root, rep)
+    check_token_refs(text, rep)
+    check_app_names(path, text, rep)
+    check_studio_reads(text, types, rep)
+    check_forms_and_grids(text, rep)
+    check_theme_modes(text, rep)
     return rep
 
 
+NESTED_EQUALS = re.compile(r"[{,]\s*('(?:[^']|'')+'|[A-Za-z_]\w*)\s*:\s*=")
+
+
+def check_nested_equals(root, rep):
+    """Only the start of a formula takes '='. A record field written as `Color: =RGBA(...)` (a helper that returns a
+    whole property value, pasted inside a record) is a syntax error that breaks the whole formula; in OnVisible it
+    leaves the theme unset and every control shows a red X (scrInvoice, 2026-12-18)."""
+    pending = [(None, root)]
+    while pending:
+        key, node = pending.pop()
+        if isinstance(node, yaml.MappingNode):
+            pending.extend((k.value, v) for k, v in node.value)
+        elif isinstance(node, yaml.SequenceNode):
+            pending.extend((None, v) for v in node.value)
+        elif isinstance(node, yaml.ScalarNode) and key and node.value.startswith("=="):
+            rep.error(line_of(node), f"'{key}': starts with '=='; a formula takes one '=' (a helper that already "
+                                     "returns '=...' was prefixed again)")
+        elif isinstance(node, yaml.ScalarNode) and key and node.value.startswith("="):
+            formula = re.sub(r'"(?:[^"]|"")*"', '""', _strip_comments(node.value[1:]))
+            m = NESTED_EQUALS.search(formula)
+            if m:
+                rep.error(line_of(node), f"'{key}': '{m.group(1)}: =' inside the formula; only the formula itself "
+                                         f"starts with '=', write '{m.group(1)}: value'")
+
+
+def control_types(root):
+    """{control name: type without version} for every control in the tree, at any depth."""
+    screens = body_get(root, "Screens")
+    pending = [body_get(s, "Children") for _, s in screens.value] if isinstance(screens, yaml.MappingNode) else [root]
+    types = {}
+    while pending:
+        node = pending.pop()
+        if not isinstance(node, yaml.SequenceNode):
+            continue
+        for item in node.value:
+            if isinstance(item, yaml.MappingNode) and len(item.value) == 1:
+                key, body = item.value[0]
+                ctl = body_value(body, "Control")
+                if isinstance(key.value, str) and ctl:
+                    types[key.value] = ctl.partition("@")[0]
+                pending.append(body_get(body, "Children"))
+    return types
+
+
+def check_studio_reads(text, types, rep):
+    """Formulas Studio rejects or rewrites (seen 2026-12-15 pasting scrProjects into a clean app):
+    - ModernTextInput gives what the user typed as .Text; .Value is "El nombre no es válido".
+    - A Gallery's WrapCount and TemplateSize cannot be read in a formula; repeat the formula instead.
+    - A Gallery's TemplateSize must not read varTheme: when the screen is pasted, OnVisible has not run,
+      TemplateSize is 0 and Studio fits every template child inside it, rewriting their Y to a constant."""
+    lines = text.split("\n")
+    inputs = {name for name, ctype in types.items() if ctype == "ModernTextInput"}
+    current, control = None, None
+    for i, line in enumerate(lines, 1):
+        m = re.match(r"^\s*- (\w+):\s*$", line)
+        if m:
+            current = m.group(1)
+            continue
+        c = re.match(r"^\s*Control: (\S+)", line)
+        if c:
+            control = c.group(1)
+            continue
+        for name in inputs:
+            if re.search(rf"\b{name}\.Value\b", line):
+                rep.error(i, f"'{name}.Value': a ModernTextInput gives what was typed as '{name}.Text'")
+        if current in inputs and re.search(r"\bSelf\.Value\b", line):
+            rep.error(i, f"'Self.Value' in {current}: a ModernTextInput gives what was typed as 'Self.Text'")
+        for m2 in re.finditer(r"\b(\w+)\.(WrapCount|TemplateSize)\b", line):
+            rep.error(i, f"'{m2.group(0)}' cannot be read in a formula; write the {m2.group(2)} formula itself")
+        if (control or "").startswith("Gallery") and re.match(r"^\s*TemplateSize:", line) and "varTheme" in line:
+            rep.error(i, "Gallery TemplateSize reads varTheme: it is 0 when the screen is pasted and Studio rewrites "
+                         "every template child's Y to fit; use numbers for gallery geometry")
+
+
+def _shape_diff(a, b, path):
+    if not (isinstance(a, dict) and isinstance(b, dict)):
+        return []
+    out = [f"{path}.{k}" for k in sorted(set(a) ^ set(b))]
+    for k in set(a) & set(b):
+        out += _shape_diff(a[k], b[k], f"{path}.{k}")
+    return out
+
+
+def check_theme_modes(text, rep):
+    """Every design system has a Light and a Dark set with the same keys (user rule, 2026-12-15): the theme button
+    then switches with Set(varTheme, If(varDarkMode, varThemes.Dark, varThemes.Light)) and no control changes."""
+    for i, line in enumerate(text.split("\n"), 1):
+        if re.search(r"Set\(\s*varTheme\s*,\s*$", line) or re.search(r"Set\(\s*varTheme\s*,\s*\{", line):
+            rep.warn(i, "varTheme is one fixed record: write Set(varThemes, {Light: {...}, Dark: {...}}) and "
+                        "Set(varTheme, If(varDarkMode, varThemes.Dark, varThemes.Light)) (references/design-system.md)")
+    for var, rec in rep.tokens.items():
+        if isinstance(rec, dict) and "Light" in rec and "Dark" in rec:
+            for path in _shape_diff(rec["Light"], rec["Dark"], var):
+                rep.error(0, f"'{path}' exists in only one of Light and Dark: both modes need the same keys")
+
+
+def check_forms_and_grids(text, rep):
+    """House choices confirmed on the TalentSync replica (2026-12-15):
+    - Data entry is plain inputs + Patch; a Form/FormViewer only when the user asks for one by name.
+    - A wrapped gallery does not shrink tiles below a minimum width (WrapCount 29 drew 11 columns)."""
+    for i, line in enumerate(text.split("\n"), 1):
+        if re.match(r"^\s*Control: (Form|FormViewer)@", line):
+            rep.warn(i, "Form control: build data entry from inputs saved with Patch unless the user asked for a "
+                        "Form by name (references/layout.md, 'Modals and forms')")
+        if re.match(r"^\s*Control: Classic/DropDown@", line):
+            rep.warn(i, "Classic/DropDown: use ModernDropdown (one pick) or ModernCombobox (several) unless the user "
+                        "asked for the classic one; its open list has no border or shadow (references/catalog.md)")
+        m = re.match(r"^\s*WrapCount: =(\d+)\s*$", line)
+        if m and int(m.group(1)) > 10:
+            rep.warn(i, f"WrapCount {m.group(1)}: Studio draws fewer columns than asked when tiles get narrow "
+                        "(29 drew 11); draw a dense grid as one SVG Image built with Concat")
+
+
+def check_app_names(path, text, rep):
+    """Control names are unique across the whole app. Studio renames a pasted duplicate to name_1 and every formula
+    that says name then reads the other screen's control (2026-12-15: galProjects and txtSearch of scrProjects
+    pointed at scrProject and scrHuddly, the grid vanished). Other .pa.yaml files in the same folder stand in for
+    the rest of the app."""
+    mine = {m.group(1): text.count("\n", 0, m.start()) + 1 for m in APP_NAME.finditer(text)}
+    here = Path(path).resolve()
+    for other in sorted(here.parent.glob("*.pa.yaml")):
+        if other == here:
+            continue
+        for name in sorted(set(mine) & names_in(other)):
+            rep.warn(mine[name], f"'{name}' also exists in {other.name}; Studio renames the pasted one to {name}_1 and formulas that use '{name}' read the other screen's control. Include the screen's subject in the name (for example galProjectsGrid)")
+
+
+APP_NAME = re.compile(r"^\s*- ([A-Za-z_]\w*):\s*$", re.M)
+_NAMES = {}  # sibling file -> control names; each sibling is read once per run, however many files are checked
+
+
+def names_in(path):
+    if path not in _NAMES:
+        try:
+            _NAMES[path] = set(APP_NAME.findall(path.read_text(encoding="utf-8")))
+        except (OSError, UnicodeDecodeError):
+            _NAMES[path] = set()
+    return _NAMES[path]
+
+
+def _strip_comments(formula):
+    out, i, n = [], 0, len(formula)
+    while i < n:
+        if formula[i] == '"':
+            j = i + 1
+            while j < n and not (formula[j] == '"' and formula[j + 1:j + 2] != '"'):
+                j += 2 if formula[j] == '"' else 1
+            out.append(formula[i:j + 1])
+            i = j + 1
+        elif formula.startswith("//", i):
+            i = formula.find("\n", i) if "\n" in formula[i:] else n
+        elif formula.startswith("/*", i):
+            i = formula.find("*/", i) + 2 if "*/" in formula[i:] else n
+        else:
+            out.append(formula[i])
+            i += 1
+    return "".join(out)
+
+
+def parse_record(formula, i=0):
+    """Parse a Power Fx record literal starting at formula[i] == '{'. Leaves stay raw text; returns (dict, end)."""
+    record, i, depth_open = {}, i + 1, "([{"
+    while i < len(formula):
+        while i < len(formula) and formula[i] in " \t\r\n,":
+            i += 1
+        if i < len(formula) and formula[i] == "}":
+            return record, i + 1
+        m = re.match(r"('(?:[^']|'')+'|[A-Za-z_]\w*)\s*:\s*", formula[i:])
+        if not m:
+            return record, len(formula)
+        key, i = m.group(1).strip("'"), i + m.end()
+        if formula[i:i + 1] == "{":
+            record[key], i = parse_record(formula, i)
+            continue
+        start, depth = i, 0
+        while i < len(formula):
+            ch = formula[i]
+            if ch == '"':
+                i += 1
+                while i < len(formula) and not (formula[i] == '"' and formula[i + 1:i + 2] != '"'):
+                    i += 2 if formula[i] == '"' else 1
+            elif ch in depth_open:
+                depth += 1
+            elif ch in ")]}":
+                if depth == 0:
+                    break
+                depth -= 1
+            elif ch == "," and depth == 0:
+                break
+            i += 1
+        record[key] = formula[start:i].strip()
+    return record, i
+
+
+def load_tokens(root, rep):
+    """Collect Set(var, {record}) design systems from every screen's OnVisible (references/design-system.md).
+    Takes the composed tree, or the YAML text itself."""
+    if isinstance(root, str):
+        try:
+            root = yaml.compose(root, Loader=LOADER)
+        except yaml.YAMLError:
+            root = None
+    rep.tokens = tokens = {}
+    screens = body_get(root, "Screens")
+    owners = {}
+    for key, screen in (screens.value if isinstance(screens, yaml.MappingNode) else []):
+        name = key.value
+        formula = _strip_comments(body_value(body_get(screen, "Properties"), "OnVisible") or "")
+        for m in re.finditer(r"Set\(\s*([A-Za-z_]\w*)\s*,\s*(?=\{)", formula):
+            var = m.group(1)
+            record = tokens[var] = parse_record(formula, m.end())[0]
+            if re.fullmatch(r"var\w*(?:Themes?|Icons?|IconSets?)", var, re.I):
+                old_name, old_record = owners.setdefault(var.lower(), (name, record))
+                if old_name != name and record != old_record:
+                    rep.warn(1, f"{old_name} and {name} assign different {var} records in OnVisible. "
+                                "Merge shared definitions into one initializer or use distinct names.")
+        # Set(varTheme, If(varDarkMode, varThemes.Dark, varThemes.Light)): varTheme has the keys of each mode.
+        for m in re.finditer(r"Set\(\s*(\w+)\s*,\s*If\(\s*\w+\s*,\s*(\w+)\.(\w+)\s*,\s*\2\.(\w+)\s*\)\s*\)", formula):
+            source = tokens.get(m.group(2))
+            if isinstance(source, dict) and isinstance(source.get(m.group(4)), dict):
+                tokens[m.group(1)] = source[m.group(4)]
+
+
+def token_value(tokens, var, path):
+    node = tokens.get(var)
+    for part in path:
+        if not isinstance(node, dict) or part not in node:
+            return KeyError
+        node = node[part]
+    return node
+
+
+ARITHMETIC = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
+
+
+def _arithmetic(node):
+    """Evaluate numbers joined by + - * / and parentheses. Anything else, ** included, is not a size."""
+    if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+        return float(node.value)
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+        value = _arithmetic(node.operand)
+        return -value if isinstance(node.op, ast.USub) else value
+    if isinstance(node, ast.BinOp) and type(node.op) in ARITHMETIC:
+        return ARITHMETIC[type(node.op)](_arithmetic(node.left), _arithmetic(node.right))
+    raise ValueError("not plain arithmetic")
+
+
+def _literal(value, tokens):
+    """A number from '=14', or from design tokens and arithmetic ('=varTheme.Text.Body.Size * 0.75')."""
+    if value is None:
+        return None
+    expr = str(value).strip()
+    if not expr.startswith("=") or len(expr) > 200:
+        return None
+    expr = expr[1:]
+    for var in tokens:
+        def sub(m, var=var):
+            leaf = token_value(tokens, var, m.group(1).split("."))
+            return leaf if isinstance(leaf, str) and re.fullmatch(r"-?\d+(\.\d+)?", leaf) else "\x00"
+        expr = re.sub(rf"\b{var}\.([A-Za-z_][\w.]*)", sub, expr)
+    if not re.fullmatch(r"[\d.\s+\-*/()]+", expr):
+        return None
+    try:
+        return _arithmetic(ast.parse(expr.strip(), mode="eval").body)
+    except (SyntaxError, ValueError, ZeroDivisionError, OverflowError, RecursionError):
+        return None
+
+
+def check_token_refs(text, rep):
+    """A reference to a design token that the record does not define is a Studio error (typo in a token path)."""
+    lines = text.splitlines()
+    for var, record in rep.tokens.items():
+        for n, line in enumerate(lines, 1):
+            if line.lstrip().startswith("OnVisible"):
+                continue
+            for m in re.finditer(rf"\b{var}\.([A-Za-z_][\w.]*)", line):
+                path = m.group(1).rstrip(".").split(".")
+                node, walked = record, []
+                for part in path:
+                    if not isinstance(node, dict):
+                        break
+                    if part not in node:
+                        rep.error(n, f"'{var}.{'.'.join(walked + [part])}' is not defined in the {var} record set in OnVisible (keys here: {', '.join(node)})")
+                        break
+                    node, walked = node[part], walked + [part]
+
+
+def check_repeated_rows(seq, rep):
+    """Rows drawn one by one (lblTeamAndikaName, lblTeamSarahName, ... plus ...Role) belong in a Gallery.
+
+    A name like lblTeamAndikaName is split into words; when two different name patterns vary over the same
+    set of three or more words, those controls form repeated rows (project screen feedback, 2026-12-15).
+    """
+    names = [item.value[0][0] for item in seq.value if isinstance(item, yaml.MappingNode) and item.value]
+    patterns = {}
+    for key in names:
+        words = re.findall(r"[A-Z][a-z]*|\d+", re.sub(r"^[a-z]+", "", key.value))
+        for i in range(1, len(words)):
+            pattern = tuple(words[:i]) + ("*",) + tuple(words[i + 1:])
+            patterns.setdefault(pattern, {})[words[i]] = key
+    by_values = {}
+    for pattern, values in patterns.items():
+        if len(values) >= 3:
+            by_values.setdefault(frozenset(values), []).append(pattern)
+    reported = set()
+    for values, found in by_values.items():
+        keys = {patterns[f][v].value for f in found for v in values}
+        if len(found) >= 2 and len(keys & reported) * 2 < len(keys):
+            reported |= keys
+            first = min((patterns[found[0]][v] for v in values), key=lambda k: k.start_mark.line)
+            shown = ", ".join("".join(w if w != "*" else "<row>" for w in f) for f in found[:3])
+            rep.warn(first.start_mark.line + 1,
+                     f"{len(values)} rows repeat the same controls ({shown}); draw one row in a Gallery over Table(...) instead (references/catalog.md, Element role)")
+
+
+def check_text_spacing(seq, rep):
+    """Two stacked AutoHeight texts in one column need room for the first line (Team gallery, 2026-12-15:
+    a 14 px name at Y 6 and its role at Y 26 touched, while a 36 px number with its caption 48 px below looked
+    right in Huddly). The next text starts at least Size + 10 px below."""
+    lines = []
+    for item in seq.value:
+        if not isinstance(item, yaml.MappingNode) or not item.value:
+            continue
+        key, body = item.value[0]
+        control = body_value(body, "Control") or ""
+        props = body_get(body, "Properties")
+        values = {k.value: v.value for k, v in props.value if isinstance(v, yaml.ScalarNode)} \
+            if isinstance(props, yaml.MappingNode) else {}
+        x, y, size = rep.number(values.get("X")), rep.number(values.get("Y")), rep.number(values.get("Size"))
+        if control.startswith("ModernText@") and values.get("AutoHeight") == "=true" and None not in (x, y, size):
+            lines.append((y, x, size, key))
+    lines.sort(key=lambda line: line[0])
+    for i, (y1, x1, size1, key1) in enumerate(lines):
+        for y2, x2, _size2, key2 in lines[i + 1:]:
+            need = size1 + 10
+            if abs(x2 - x1) <= 4 and 0 < y2 - y1 < need:
+                rep.warn(key2.start_mark.line + 1,
+                         f"'{key2.value}' starts {y2 - y1:g} px below '{key1.value}' (Size {size1:g}); stacked texts need about {need:.0f} px or they touch (references/layout.md, Text spacing)")
+                break
+
+
+def check_hover_order(seq, rep):
+    """A transparent button that makes a row clickable must be the LAST sibling over that row: a control drawn after it
+    lies on top, takes the mouse, and the row loses its hover and click (account menu Language row, 2026-12-15)."""
+    items = []
+    for item in seq.value:
+        if not isinstance(item, yaml.MappingNode) or not item.value:
+            continue
+        key, body = item.value[0]
+        props = body_get(body, "Properties")
+        values = {k.value: v.value for k, v in props.value if isinstance(v, yaml.ScalarNode)} \
+            if isinstance(props, yaml.MappingNode) else {}
+        box = [rep.number(values.get(k)) for k in ("X", "Y", "Width", "Height")]
+        items.append((key, body_value(body, "Control") or "", values, box))
+    for i, (key, ctl, values, box) in enumerate(items):
+        fill = values.get("Fill") or ""
+        clear = "Transparent" in fill or re.search(r"RGBA\([^)]*,\s*0\s*\)", fill)
+        if not (ctl.startswith("Classic/Button@") and clear and values.get("OnSelect") and None not in box):
+            continue
+        bx, by, bw, bh = box
+        for later, _ctl, _values, (x, y, w, h) in items[i + 1:]:
+            if None in (x, y, w, h):
+                continue
+            if bx <= x and by <= y and x + w <= bx + bw and y + h <= by + bh:
+                rep.warn(later.start_mark.line + 1,
+                         f"'{later.value}' lies on top of the transparent button '{key.value}' and takes its hover and click; put '{key.value}' after it (references/layout.md, Clickable rows)")
+                break
+
+
+def body_get(mapping_node, key):
+    if isinstance(mapping_node, yaml.MappingNode):
+        for k, v in mapping_node.value:
+            if k.value == key:
+                return v
+    return None
+
+
+def body_value(mapping_node, key):
+    node = body_get(mapping_node, key)
+    return node.value if isinstance(node, yaml.ScalarNode) else None
+
+
+def check_auto_height_dependencies(name, body, rep):
+    """Flag Flowio-style sizing of an AutoLayout from its own dynamic containers."""
+    height = body_get(body_get(body, "Properties"), "Height")
+    if not isinstance(height, yaml.ScalarNode):
+        return
+    formula = re.sub(r'"(?:[^"]|"")*"', '""', _strip_comments(height.value))
+    refs = {m.group(1).casefold() for m in re.finditer(
+        r"(?<![\w.])'?([a-z_]\w*)'?\s*\.\s*Height\b", formula, re.I)}
+    refs.difference_update({"self", "parent"})
+    if not refs:
+        return
+
+    risky = []
+    pending = [body_get(body, "Children")]
+    while pending:
+        children = pending.pop()
+        if not isinstance(children, yaml.SequenceNode):
+            continue
+        for item in children.value:
+            if not isinstance(item, yaml.MappingNode) or not item.value:
+                continue
+            key, child = item.value[0]
+            pending.append(body_get(child, "Children"))
+            if not isinstance(key.value, str) or key.value.casefold() not in refs:
+                continue
+            if not (body_value(child, "Control") or "").startswith("GroupContainer@"):
+                continue
+            props = body_get(child, "Properties")
+            visible = body_value(props, "Visible") or "=true"
+            portions = body_value(props, "FillPortions") or "=0"
+            if (rep.number(body_value(props, "Height")) is None or rep.number(portions) != 0
+                    or visible.strip().lower() != "=true"):
+                risky.append(key.value + ".Height")
+    if risky:
+        rep.warn(line_of(height), f"'{name}': AutoLayout Height depends on nested containers "
+                 f"({', '.join(risky)}). The section may collapse. Choose an independent height "
+                 "per breakpoint and allow parent scrolling (references/layout.md, Responsive)")
+
+
+def check_row_pills(body, rep):
+    """A rounded badge can stretch to its row height even when the row centers its contents."""
+    props = body_get(body, "Properties")
+    if body_value(props, "LayoutDirection") != "=LayoutDirection.Horizontal":
+        return
+    children = body_get(body, "Children")
+    if not isinstance(children, yaml.SequenceNode):
+        return
+    height = rep.number(body_value(props, "Height"))
+    if height is not None:
+        height -= sum(rep.number(body_value(props, k)) or 0 for k in ("PaddingTop", "PaddingBottom"))
+    for item in children.value:
+        if not isinstance(item, yaml.MappingNode) or not item.value:
+            continue
+        key, child = item.value[0]
+        if not (body_value(child, "Control") or "").startswith("GroupContainer@"):
+            continue
+        badge = body_get(child, "Properties")
+        h = rep.number(body_value(badge, "Height"))
+        if not h or h <= 0 or (height is not None and height <= h):
+            continue
+        if not body_value(badge, "Fill") or body_value(badge, "Visible") == "=false":
+            continue
+        corners = ("TopLeft", "TopRight", "BottomLeft", "BottomRight")
+        if any((rep.number(body_value(badge, "Radius" + corner)) or 0) < h / 2 for corner in corners):
+            continue
+        alignment = body_value(badge, "AlignInContainer")
+        if alignment in (None, "=AlignInContainer.Stretch", "=AlignInContainer.SetByContainer"):
+            rep.warn(line_of(key), f"'{key.value}': a {h:g} px pill can stretch to the full row height. "
+                     "Set AlignInContainer: =AlignInContainer.Center on the pill itself "
+                     "(references/layout.md, Rules Studio enforces silently)")
+
+
+def check_paste_geometry(key, ctl, values, edge, rep):
+    """Geometry Studio gets wrong at paste time (scrInvoice, 2026-12-18, Spanish regional settings):
+    - Gallery TemplateSize is read with the user's list separator: If(x, 56, 178) failed with "Comma" where
+      "ParenClose" was expected, while the same commas worked in every other property. Comma-free formulas
+      (galStats.Width / 4) came back from Studio unchanged.
+    - A one-line ModernText shorter than 1.5 x its Size shows a small scrollbar (catalog note on ModernText).
+    - Width =Parent.Width inside a padded AutoLayout parent covers the padding: the selected menu row of the
+      sidebar touched its right edge."""
+    line = key.start_mark.line + 1
+    template = values.get("TemplateSize")
+    if (ctl.startswith("Gallery@") and template and "varTheme" not in template
+            and "," in re.sub(r'"(?:[^"]|"")*"', '""', template)):
+        rep.error(line, f"'{key.value}': TemplateSize must have no commas; Studio reads it with the user's list "
+                        f"separator when the screen is pasted, so {template.strip()} fails where ';' separates "
+                        "arguments. Use a number or comma-free arithmetic (galX.Width / 4); size a variable "
+                        "layout with Height or Visible")
+    if ctl.startswith("ModernText@") and (values.get("AutoHeight") or "").strip() != "=true":
+        height, size = rep.number(values.get("Height")), rep.number(values.get("Size"))
+        if height is not None and size is not None and height < 1.5 * size - 0.01:
+            rep.warn(line, f"'{key.value}': Height {height:g} is below 1.5 x Size {size:g} ({1.5 * size:g} px), "
+                           "so the text shows a scrollbar; make it taller or set AutoHeight")
+    if edge is not None and edge[0] == "AutoLayout":
+        _, pname, (top, right, bottom, left) = edge
+        for prop, whole, pad in (("Width", "=Parent.Width", right + left), ("Height", "=Parent.Height", top + bottom)):
+            if (values.get(prop) or "").replace(" ", "") == whole and pad > 0:
+                rep.warn(line, f"'{key.value}': {prop} {whole} ignores the {pad:g} px of padding of '{pname}' and "
+                               f"reaches its edge; subtract the padding ({prop}: =Parent.{prop} - {pad:g}). A gallery without "
+                               f"{prop} does not stretch to its parent (scrInvoice menu, 2026-12-18)")
+
+
+def check_containment(root, rep):
+    """Studio moves a child that passes its container's bottom back inside, so rows pile up (2026-12-15)."""
+
+    def get(mapping_node, key):
+        if isinstance(mapping_node, yaml.MappingNode):
+            for k, v in mapping_node.value:
+                if k.value == key:
+                    return v
+        return None
+
+    def scalar(node):
+        return node.value if isinstance(node, yaml.ScalarNode) else None
+
+    def walk(seq, parent, parent_edge=None):
+        if not isinstance(seq, yaml.SequenceNode):
+            return
+        check_repeated_rows(seq, rep)
+        check_text_spacing(seq, rep)
+        check_hover_order(seq, rep)
+        for item in seq.value:
+            if not isinstance(item, yaml.MappingNode) or not item.value:
+                continue
+            key, body = item.value[0]
+            props = get(body, "Properties")
+            values = {k.value: scalar(v) for k, v in props.value} if isinstance(props, yaml.MappingNode) else {}
+            edge = parent_edge
+            ctl = scalar(get(body, "Control")) or ""
+            check_paste_geometry(key, ctl, values, edge, rep)
+            # Containers and classic controls draw the border on their edge; modern controls draw it inside
+            # (txtSideSearch at 0,0 kept its whole border in Studio, 2026-12-15).
+            outer_border = ctl.startswith(("GroupContainer@", "Classic/"))
+            if edge is not None and outer_border and (rep.number(values.get("BorderThickness")) or 0) > 0:
+                kind, pname, pads = edge
+                if kind == "AutoLayout" and min(pads) == 0:
+                    rep.warn(key.start_mark.line + 1,
+                             f"'{key.value}': has a border and its auto-layout parent '{pname}' has no padding on every side; Studio cuts the border where it touches the parent's edge. Give '{pname}' 1-2 px of padding")
+                elif kind == "ManualLayout" and (rep.number(values.get("X")) == 0 or rep.number(values.get("Y")) == 0):
+                    rep.warn(key.start_mark.line + 1,
+                             f"'{key.value}': has a border at X 0 or Y 0 of '{pname}'; Studio cuts the border on that edge. Move it 1-2 px inside")
+            if parent is not None:
+                y, h = rep.number(values.get("Y")), rep.number(values.get("Height"))
+                if y is not None and h is not None and y + h > parent[1] + 0.5:
+                    rep.error(key.start_mark.line + 1,
+                              f"'{key.value}': Y {y:g} + Height {h:g} passes the bottom of '{parent[0]}' (Height {parent[1]:g}); Studio moves it back inside and it overlaps its siblings")
+                size = rep.number(values.get("Size"))
+                # At paste time OnVisible has not run, so a text sized by a token is blank and takes 32 px; Studio
+                # then moves it up to fit (lblJobSubtitle at Y 30 in a 52 px header came back at Y 20, 2026-12-15).
+                if (y is not None and h is None and values.get("AutoHeight") == "=true"
+                        and "varTheme" in str(values.get("Size")) and y + 32 > parent[1] + 0.5):
+                    rep.warn(key.start_mark.line + 1,
+                             f"'{key.value}': its Size is a token, blank when the screen is pasted, so Studio sizes it 32 px; Y {y:g} + 32 passes the bottom of '{parent[0]}' (Height {parent[1]:g}) and Studio moves it up onto the text above. Make '{parent[0]}' at least {y + 32:g} px tall (references/design-system.md, Paste time)")
+                if y is not None and h is None and values.get("AutoHeight") == "=true" and size is not None:
+                    pads = sum(rep.number(values.get(k)) or 0 for k in ("PaddingTop", "PaddingBottom"))
+                    estimate = size * 1.3 + pads
+                    if y + estimate > parent[1] + 0.5:
+                        rep.warn(key.start_mark.line + 1,
+                                 f"'{key.value}': one line of Size {size:g} at Y {y:g} needs about {estimate:.0f} px and passes the bottom of '{parent[0]}' (Height {parent[1]:g})")
+            variant = scalar(get(body, "Variant"))
+            if variant in AUTOLAYOUT_VARIANTS and ctl.startswith("GroupContainer@"):
+                check_auto_height_dependencies(key.value, body, rep)
+                check_row_pills(body, rep)
+            height = rep.number(values.get("Height"))
+            if (scalar(get(body, "Control")) or "").startswith("Gallery@"):
+                height = rep.number(values.get("TemplateSize"))
+                variant = "ManualLayout"
+            pads = [rep.number(values.get(k)) or 0 for k in ("PaddingTop", "PaddingRight", "PaddingBottom", "PaddingLeft")]
+            edge = (variant, key.value, pads) if variant in ("AutoLayout", "ManualLayout") else None
+            walk(get(body, "Children"), (key.value, height) if variant == "ManualLayout" and height is not None else None,
+                 edge)
+
+    screens = get(root, "Screens")
+    if isinstance(screens, yaml.MappingNode):
+        for _, screen in screens.value:
+            walk(get(screen, "Children"), None)
+    else:
+        walk(root, None)
+
+
+def check_select_targets(text, types, catalog, rep):
+    """Select(x) is a formula error when x has no OnSelect (seen in Studio 2026-12-15)."""
+    if "Select(" not in text:
+        return
+    for i, line in enumerate(text.splitlines(), 1):
+        for m in re.finditer(r"\bSelect\(\s*(\w+)\s*\)", line):
+            ctype = types.get(m.group(1))
+            entry = catalog.get(ctype) if ctype else None
+            if entry is not None and "OnSelect" not in entry["properties"]:
+                rep.error(i, f"Select({m.group(1)}): {ctype} has no OnSelect, so Studio shows a formula error")
+
+
 def main(argv):
-    if not argv:
-        print(__doc__.strip())
-        return 2
+    parser = argparse.ArgumentParser(
+        prog="validate.py", description=__doc__.strip().splitlines()[0],
+        epilog="Prints `file:line: error|warning: message`. Exits 1 when any error is found, 2 on bad arguments.")
+    parser.add_argument("--strict", action="store_true", help="also fail on warnings; use it before copying to Studio")
+    parser.add_argument("files", nargs="+", metavar="FILE", help="paste YAML: a list of controls or a Screens: block")
+    args = parser.parse_args(argv)
     catalog, context = load_catalog()
     errors = warnings = 0
-    for path in argv:
+    for path in args.files:
         rep = validate(path, catalog, context)
         errors += rep.errors
         warnings += rep.warnings
     print(f"{errors} error(s), {warnings} warning(s)")
-    return 1 if errors else 0
+    return 1 if errors or (args.strict and warnings) else 0
 
 
 if __name__ == "__main__":

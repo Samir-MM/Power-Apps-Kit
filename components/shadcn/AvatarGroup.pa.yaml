@@ -1,0 +1,57 @@
+- galSdAvatarGroupTeam:
+    Control: Gallery@2.15.0
+    Variant: Horizontal
+    Properties:
+      Items: |-
+        =Table({Idx: 1, Title: "AT"}, {Idx: 2, Title: "LR"}, {Idx: 3, Title: "CM"})
+      TemplateSize: =48
+      TemplatePadding: =0
+      ShowScrollbar: =false
+      ShowNavigation: =false
+      BorderThickness: =0
+      Width: =Min(144, Parent.Width - 32)
+      Height: =44
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+      AccessibleLabel: ="Equipo"
+      FocusedBorderThickness: =0
+      TabIndex: =-1
+    Children:
+      - conSdAvatarGroupPerson:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            X: =2
+            Y: =2
+            Width: =40
+            Height: =40
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =0
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            Fill: =RGBA(245, 245, 245, 1)
+            RadiusTopLeft: =20
+            RadiusTopRight: =20
+            RadiusBottomLeft: =20
+            RadiusBottomRight: =20
+            DropShadow: =DropShadow.None
+          Children:
+            - lblSdAvatarGroupInitials:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: =ThisItem.Title
+                  AutoHeight: =true
+                  Size: =13
+                  Color: =RGBA(10, 10, 10, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text

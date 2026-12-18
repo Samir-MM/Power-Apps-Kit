@@ -1,0 +1,256 @@
+- conSdStepperSteps:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Width: =Min(360, Parent.Width - 32)
+      Height: =174
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =8
+      PaddingTop: =14
+      PaddingRight: =14
+      PaddingBottom: =14
+      PaddingLeft: =14
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+    Children:
+      - lblSdStepperStep:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: =Switch(varSdStepperPage, 2, "2. Revisión", 3, "3. Confirmación", "1. Datos")
+            AutoHeight: =true
+            Size: =16
+            Color: =RGBA(10, 10, 10, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Left
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: =Self.Text
+      - prgSdStepperStep:
+          Control: ModernProgressBar@1.0.0
+          Properties:
+            Width: =340
+            Height: =18
+            Max: =3
+            Value: =Coalesce(varSdStepperPage, 1)
+            FillColor: =RGBA(23, 23, 23, 1)
+            TrackColor: =RGBA(229, 229, 229, 1)
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: ="Progreso " & Text(Self.Value)
+      - conSdStepperPagination:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =220
+            Height: =46
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =8
+            PaddingTop: =2
+            PaddingRight: =2
+            PaddingBottom: =2
+            PaddingLeft: =2
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Center
+          Children:
+            - conSdStepperPrev:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Width: =40
+                  Height: =40
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - imgSdStepperPrev:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =""
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: |-
+                          ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill='none' stroke='" & If(btnSdStepperPrev.DisplayMode = DisplayMode.Disabled, "#a3a3a3", "#171717") & "' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' d='M7.5 5 12.5 10 7.5 15' transform='rotate(180 10 10)'/></svg>")
+                        X: =(Parent.Width - Self.Width) / 2
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =20
+                        Height: =20
+                  - btnSdStepperPrev:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Anterior"
+                        Width: =36
+                        Height: =36
+                        Fill: =RGBA(0,0,0,0)
+                        HoverFill: =RGBA(0,0,0,0.045)
+                        PressedFill: =RGBA(0,0,0,0.08)
+                        Color: =RGBA(0,0,0,0)
+                        HoverColor: =RGBA(0,0,0,0)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdStepperPage, Max(1, Coalesce(varSdStepperPage, 1) - 1))
+                        BorderColor: =RGBA(229, 229, 229, 1)
+                        HoverBorderColor: =RGBA(229, 229, 229, 1)
+                        BorderThickness: =1
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =RGBA(0,0,0,0)
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        DisplayMode: =If(Coalesce(varSdStepperPage, 1) = 1, DisplayMode.Disabled, DisplayMode.Edit)
+                        Tooltip: ="Anterior"
+                        DisabledColor: =RGBA(0,0,0,0)
+                        X: =2
+                        Y: =2
+                        DisabledFill: =RGBA(0,0,0,0.025)
+                        DisabledBorderColor: =RGBA(229, 229, 229, 1)
+            - conSdStepperCount:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =86
+                  Height: =40
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =8
+                  PaddingTop: =2
+                  PaddingRight: =2
+                  PaddingBottom: =2
+                  PaddingLeft: =2
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - lblSdStepperPage:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: =Text(Coalesce(varSdStepperPage, 1)) & " / 3"
+                        AutoHeight: =true
+                        Size: =14
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Center
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+            - conSdStepperNext:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Width: =40
+                  Height: =40
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - imgSdStepperNext:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =""
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: |-
+                          ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill='none' stroke='" & If(btnSdStepperNext.DisplayMode = DisplayMode.Disabled, "#a3a3a3", "#171717") & "' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' d='M7.5 5 12.5 10 7.5 15' transform='rotate(0 10 10)'/></svg>")
+                        X: =(Parent.Width - Self.Width) / 2
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =20
+                        Height: =20
+                  - btnSdStepperNext:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Siguiente"
+                        Width: =36
+                        Height: =36
+                        Fill: =RGBA(0,0,0,0)
+                        HoverFill: =RGBA(0,0,0,0.045)
+                        PressedFill: =RGBA(0,0,0,0.08)
+                        Color: =RGBA(0,0,0,0)
+                        HoverColor: =RGBA(0,0,0,0)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdStepperPage, Min(3, Coalesce(varSdStepperPage, 1) + 1))
+                        BorderColor: =RGBA(229, 229, 229, 1)
+                        HoverBorderColor: =RGBA(229, 229, 229, 1)
+                        BorderThickness: =1
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =RGBA(0,0,0,0)
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        DisplayMode: =If(varSdStepperPage = 3, DisplayMode.Disabled, DisplayMode.Edit)
+                        Tooltip: ="Siguiente"
+                        DisabledColor: =RGBA(0,0,0,0)
+                        X: =2
+                        Y: =2
+                        DisabledFill: =RGBA(0,0,0,0.025)
+                        DisabledBorderColor: =RGBA(229, 229, 229, 1)

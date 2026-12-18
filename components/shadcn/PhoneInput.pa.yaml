@@ -1,0 +1,143 @@
+- conSdPhoneInputPhone:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Width: =Min(360, Parent.Width - 32)
+      Height: =148
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =9
+      PaddingTop: =16
+      PaddingRight: =16
+      PaddingBottom: =16
+      PaddingLeft: =16
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+    Children:
+      - lblSdPhoneInputTitle:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: ="Teléfono"
+            AutoHeight: =true
+            Size: =16
+            Color: =RGBA(10, 10, 10, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Left
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: =Self.Text
+      - conSdPhoneInputNumber:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =360
+            Height: =46
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =8
+            PaddingTop: =2
+            PaddingRight: =2
+            PaddingBottom: =2
+            PaddingLeft: =2
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+          Children:
+            - drpSdPhoneInputPrefix:
+                Control: ModernDropdown@1.0.4
+                Properties:
+                  Width: =88
+                  Height: =40
+                  Color: =RGBA(10, 10, 10, 1)
+                  Fill: =RGBA(255, 255, 255, 1)
+                  BorderThickness: =1
+                  BorderColor: =RGBA(229, 229, 229, 1)
+                  BorderStyle: =BorderStyle.Solid
+                  BasePaletteColor: =RGBA(23, 23, 23, 1)
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  Items: =["+51", "+52", "+34", "+57", "+56", "+1"]
+                  ItemDisplayText: =ThisItem.Value
+                  Default: |-
+                    ={Value: "+51"}
+                  AccessibleLabel: ="Prefijo"
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+            - txtSdPhoneInputPhone:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Width: =340
+                  Height: =40
+                  Default: =""
+                  HintText: ="Número local"
+                  AccessibleLabel: ="Número local"
+                  Mode: =TextMode.SingleLine
+                  Size: =10.5
+                  Font: =Font.Lato
+                  Color: =RGBA(10, 10, 10, 1)
+                  Fill: =RGBA(255, 255, 255, 1)
+                  BorderThickness: =1
+                  BorderColor: =RGBA(229, 229, 229, 1)
+                  HoverBorderColor: =RGBA(115, 115, 115, 1)
+                  HoverFill: =RGBA(255, 255, 255, 1)
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(23, 23, 23, 1)
+                  FocusedBorderThickness: =2
+                  PaddingLeft: =12
+                  PaddingRight: =10
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  FillPortions: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+      - lblSdPhoneInputDetail:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: |-
+              =If(IsBlank(txtSdPhoneInputPhone.Text),"Solo dígitos",IsMatch(txtSdPhoneInputPhone.Text,"[0-9]{7,12}"),drpSdPhoneInputPrefix.Selected.Value & " " & txtSdPhoneInputPhone.Text,"Revisa el número")
+            AutoHeight: =true
+            Size: =13
+            Color: =RGBA(115, 115, 115, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Normal
+            Align: =Align.Left
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: =Self.Text

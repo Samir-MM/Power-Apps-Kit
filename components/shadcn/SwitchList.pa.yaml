@@ -1,0 +1,113 @@
+- conSdSwitchListSettings:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Width: =Min(360, Parent.Width - 32)
+      Height: =216
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =9
+      PaddingTop: =16
+      PaddingRight: =16
+      PaddingBottom: =16
+      PaddingLeft: =16
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+    Children:
+      - lblSdSwitchListTitle:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: ="Canales"
+            AutoHeight: =true
+            Size: =16
+            Color: =RGBA(10, 10, 10, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Left
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: =Self.Text
+      - galSdSwitchListChannels:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: |-
+              =Table({Idx: 1, Title: "Correo"}, {Idx: 2, Title: "Aplicación"}, {Idx: 3, Title: "Mensajes"})
+            TemplateSize: =44
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            ShowNavigation: =false
+            BorderThickness: =0
+            Width: =320
+            Height: =132
+            AccessibleLabel: ="Opciones"
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            FocusedBorderThickness: =0
+            TabIndex: =-1
+          Children:
+            - btnSdSwitchListMark:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =ThisItem.Title
+                  Width: =galSdSwitchListChannels.Width - 4
+                  Height: =36
+                  Fill: |-
+                    =If(ThisItem.Idx in colSdSwitchListChecked.RowId,RGBA(10, 10, 10, 1),RGBA(245, 245, 245, 1))
+                  HoverFill: =If(ThisItem.Idx in colSdSwitchListChecked.RowId,RGBA(45,45,45,1),RGBA(232,232,232,1))
+                  PressedFill: =Self.HoverFill
+                  Color: |-
+                    =If(ThisItem.Idx in colSdSwitchListChecked.RowId,RGBA(255, 255, 255, 1),RGBA(10, 10, 10, 1))
+                  HoverColor: =Self.Color
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =If(ThisItem.Idx in colSdSwitchListChecked.RowId,36,12)
+                  PaddingRight: =0
+                  OnSelect: |-
+                    =If(ThisItem.Idx in colSdSwitchListChecked.RowId,RemoveIf(colSdSwitchListChecked,RowId=ThisItem.Idx),Collect(colSdSwitchListChecked,{RowId: ThisItem.Idx}))
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =Self.Color
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  X: =2
+                  Y: =3
+            - imgSdSwitchListSelected:
+                Control: Image@2.2.3
+                Properties:
+                  AccessibleLabel: =""
+                  BorderThickness: =0
+                  FocusedBorderThickness: =0
+                  Image: |-
+                    ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 12l4 4L19 6' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                  X: =12
+                  Y: =btnSdSwitchListMark.Y + (btnSdSwitchListMark.Height - Self.Height) / 2
+                  Width: =18
+                  Height: =18
+                  Visible: =ThisItem.Idx in colSdSwitchListChecked.RowId
+                  OnSelect: =Select(btnSdSwitchListMark)

@@ -1,0 +1,370 @@
+- conSdDataTableTable:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Width: =Min(520, Parent.Width - 32)
+      Height: =324
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =8
+      PaddingTop: =12
+      PaddingRight: =12
+      PaddingBottom: =12
+      PaddingLeft: =12
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+    Children:
+      - conSdDataTableTools:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =360
+            Height: =52
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =8
+            PaddingTop: =2
+            PaddingRight: =2
+            PaddingBottom: =2
+            PaddingLeft: =2
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+          Children:
+            - txtSdDataTableFind:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Width: =340
+                  Height: =40
+                  Default: =""
+                  HintText: ="Buscar proyecto"
+                  AccessibleLabel: ="Buscar proyecto"
+                  Mode: =TextMode.SingleLine
+                  Size: =10.5
+                  Font: =Font.Lato
+                  Color: =RGBA(10, 10, 10, 1)
+                  Fill: =RGBA(255, 255, 255, 1)
+                  BorderThickness: =1
+                  BorderColor: =RGBA(229, 229, 229, 1)
+                  HoverBorderColor: =RGBA(115, 115, 115, 1)
+                  HoverFill: =RGBA(255, 255, 255, 1)
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(23, 23, 23, 1)
+                  FocusedBorderThickness: =2
+                  PaddingLeft: =12
+                  PaddingRight: =10
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  FillPortions: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+            - conSdDataTableSortIcon:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  Width: =80
+                  Height: =36
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - btnSdDataTableSort:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =If(varSdDataTableDesc, "Z–A", "A–Z")
+                        Fill: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(245, 245, 245, 1)
+                        PressedFill: =RGBA(245, 245, 245, 1)
+                        Color: =RGBA(10, 10, 10, 1)
+                        HoverColor: =RGBA(10, 10, 10, 1)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =18
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdDataTableDesc, !Coalesce(varSdDataTableDesc, false))
+                        BorderColor: =RGBA(229, 229, 229, 1)
+                        HoverBorderColor: =RGBA(229, 229, 229, 1)
+                        BorderThickness: =1
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =RGBA(10, 10, 10, 1)
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        X: =1
+                        Y: =1
+                        Width: =Parent.Width - 2
+                        Height: =Parent.Height - 2
+                  - imgSdDataTableSortMark:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =""
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: |-
+                          =If(varSdDataTableDesc,"data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 4v16M5 13l7 7 7-7' fill='none' stroke='#171717' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"),"data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 20V4M5 11l7-7 7 7' fill='none' stroke='#171717' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
+                        X: =10
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =15
+                        Height: =15
+                        OnSelect: =Select(btnSdDataTableSort)
+                        TabIndex: =-1
+                        DisplayMode: =btnSdDataTableSort.DisplayMode
+      - conSdDataTableHeader:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =360
+            Height: =38
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =8
+            PaddingTop: =6
+            PaddingRight: =6
+            PaddingBottom: =6
+            PaddingLeft: =6
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+          Children:
+            - conSdDataTableNames:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =360
+                  Height: =32
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =8
+                  PaddingTop: =2
+                  PaddingRight: =2
+                  PaddingBottom: =2
+                  PaddingLeft: =2
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                Children:
+                  - lblSdDataTableNames:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Proyecto"
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+            - conSdDataTableStates:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =112
+                  Height: =32
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =8
+                  PaddingTop: =2
+                  PaddingRight: =2
+                  PaddingBottom: =2
+                  PaddingLeft: =2
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                Children:
+                  - lblSdDataTableStates:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Estado"
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Right
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+      - lblSdDataTableNone:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: ="Sin resultados"
+            AutoHeight: =true
+            Size: =14
+            Color: =RGBA(115, 115, 115, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Normal
+            Align: =Align.Center
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            Visible: |-
+              =IsEmpty(Filter(Table({Title: "Sitio web", Stage: "En curso"}, {Title: "Inventario", Stage: "Pendiente"}, {Title: "Informe", Stage: "Completado"}), IsBlank(txtSdDataTableFind.Text) || Lower(txtSdDataTableFind.Text) in Lower(Title)))
+            AccessibleLabel: =Self.Text
+      - galSdDataTableRows:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: |-
+              =SortByColumns(Filter(Table({Title: "Sitio web", Stage: "En curso"}, {Title: "Inventario", Stage: "Pendiente"}, {Title: "Informe", Stage: "Completado"}), IsBlank(txtSdDataTableFind.Text) || Lower(txtSdDataTableFind.Text) in Lower(Title)), "Title", If(varSdDataTableDesc, SortOrder.Descending, SortOrder.Ascending))
+            TemplateSize: =44
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            ShowNavigation: =false
+            BorderThickness: =0
+            Width: =400
+            Height: =132
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: ="Proyectos"
+            FocusedBorderThickness: =0
+            TabIndex: =-1
+          Children:
+            - lblSdDataTableName:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: =ThisItem.Title
+                  X: =8
+                  Y: =10
+                  Width: =galSdDataTableRows.Width - 130
+                  AutoHeight: =true
+                  Size: =14
+                  Color: =RGBA(10, 10, 10, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  AccessibleLabel: =Self.Text
+            - lblSdDataTableStage:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: =ThisItem.Stage
+                  X: =galSdDataTableRows.Width - 120
+                  Y: =10
+                  Width: =112
+                  AutoHeight: =true
+                  Size: =14
+                  Color: =RGBA(115, 115, 115, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Normal
+                  Align: =Align.Right
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  AccessibleLabel: =Self.Text
+            - recSdDataTableRule:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =RGBA(229, 229, 229, 1)
+                  X: =0
+                  Y: =43
+                  Width: =galSdDataTableRows.Width
+                  Height: =1
+            - btnSdDataTableRow:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =1
+                  Y: =1
+                  Width: =galSdDataTableRows.Width - 2
+                  Height: =41
+                  Fill: =If(varSdDataTableSelected = ThisItem.Title, RGBA(70, 100, 160, 0.13), Color.Transparent)
+                  HoverFill: =RGBA(70, 100, 160, 0.10)
+                  PressedFill: =RGBA(70, 100, 160, 0.18)
+                  Color: =RGBA(0, 0, 0, 0)
+                  HoverColor: =RGBA(0, 0, 0, 0)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: |-
+                    =Set(varSdDataTableSelected, If(varSdDataTableSelected = ThisItem.Title, Blank(), ThisItem.Title))
+                  BorderThickness: =0
+                  RadiusTopLeft: =5
+                  RadiusTopRight: =5
+                  RadiusBottomLeft: =5
+                  RadiusBottomRight: =5
+                  Tooltip: =ThisItem.Title
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)

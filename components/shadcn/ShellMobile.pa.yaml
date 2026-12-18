@@ -1,0 +1,406 @@
+- conSdShellMobileShell:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      X: =0
+      Y: =0
+      Width: =Parent.Width
+      Height: =Parent.Height
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =0
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      Fill: =RGBA(255, 255, 255, 1)
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      DropShadow: =DropShadow.None
+    Children:
+      - conSdShellMobileHeader:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =360
+            Height: =60
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =8
+            PaddingTop: =10
+            PaddingRight: =10
+            PaddingBottom: =10
+            PaddingLeft: =10
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+          Children:
+            - conSdShellMobileBrand:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =360
+                  Height: =44
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =8
+                  PaddingTop: =2
+                  PaddingRight: =2
+                  PaddingBottom: =2
+                  PaddingLeft: =2
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - lblSdShellMobileTitle:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Espacio de trabajo"
+                        AutoHeight: =true
+                        Size: =16
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+            - avaSdShellMobileUser:
+                Control: ModernAvatar@1.1.2
+                Properties:
+                  Width: =36
+                  Height: =36
+                  Name: =User().FullName
+                  Fill: =RGBA(245, 245, 245, 1)
+                  Color: =RGBA(10, 10, 10, 1)
+                  Badge: =PresenceBadge.None
+                  RadiusTopLeft: =22
+                  RadiusTopRight: =22
+                  RadiusBottomLeft: =22
+                  RadiusBottomRight: =22
+                  AccessibleLabel: =User().FullName
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+      - conSdShellMobileContent:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =14
+            PaddingTop: =20
+            PaddingRight: =20
+            PaddingBottom: =20
+            PaddingLeft: =20
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            Fill: =RGBA(245, 245, 245, 1)
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            FillPortions: =1
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+          Children:
+            - lblSdShellMobilePage:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: =Switch(Coalesce(varSdShellMobilePage,0),0,"Inicio",1,"Proyectos","Equipo")
+                  AutoHeight: =true
+                  Size: =24
+                  Color: =RGBA(10, 10, 10, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - lblSdShellMobileDetail:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: |-
+                    =Switch(Switch(Coalesce(varSdShellMobilePage,0),0,"Inicio",1,"Proyectos","Equipo"),"Inicio","Consulta el estado de tus solicitudes.","Servicios","Busca un servicio o elige una opción.","Nuevo proyecto","Define el alcance del proyecto.","Miembros","Gestiona a los responsables.","Recientes","Revisa las entregas pendientes.","Espacio de trabajo · " & Switch(Coalesce(varSdShellMobilePage,0),0,"Inicio",1,"Proyectos","Equipo"))
+                  AutoHeight: =true
+                  Size: =13
+                  Color: =RGBA(115, 115, 115, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Normal
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - conSdShellMobileSummary:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =360
+                  Height: =If(varSdShellMobileShow,190,146)
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =9
+                  PaddingTop: =16
+                  PaddingRight: =16
+                  PaddingBottom: =16
+                  PaddingLeft: =16
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  Fill: =RGBA(255, 255, 255, 1)
+                  BorderColor: =RGBA(229, 229, 229, 1)
+                  BorderThickness: =1
+                  BorderStyle: =BorderStyle.Solid
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                Children:
+                  - lblSdShellMobileRecent:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Actividad reciente"
+                        AutoHeight: =true
+                        Size: =16
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - lblSdShellMobileActivity:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          =Switch(Switch(Coalesce(varSdShellMobilePage,0),0,"Inicio",1,"Proyectos","Equipo"),"Inventario","Revisión de existencias","Compras","Solicitud de presupuesto","Logística","Asignación de rutas","Inicio","Solicitud de presupuesto","Última actualización · " & Switch(Coalesce(varSdShellMobilePage,0),0,"Inicio",1,"Proyectos","Equipo"))
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - btnSdShellMobileInspect:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =If(varSdShellMobileShow,"Ocultar detalle","Ver detalle")
+                        Width: =120
+                        Height: =36
+                        Fill: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(245, 245, 245, 1)
+                        PressedFill: =RGBA(245, 245, 245, 1)
+                        Color: =RGBA(10, 10, 10, 1)
+                        HoverColor: =RGBA(10, 10, 10, 1)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellMobileShow,!varSdShellMobileShow)
+                        BorderColor: =RGBA(229, 229, 229, 1)
+                        HoverBorderColor: =RGBA(229, 229, 229, 1)
+                        BorderThickness: =1
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =RGBA(10, 10, 10, 1)
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - lblSdShellMobileOwner:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Responsable · " & User().FullName
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Visible: =varSdShellMobileShow
+                        AccessibleLabel: =Self.Text
+      - conSdShellMobileTabs:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =360
+            Height: =50
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =8
+            PaddingTop: =5
+            PaddingRight: =5
+            PaddingBottom: =5
+            PaddingLeft: =5
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+          Children:
+            - btnSdShellMobileChoice0:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Inicio"
+                  Width: =100
+                  Height: =36
+                  Fill: =If(Coalesce(varSdShellMobilePage,0)=0,RGBA(10, 10, 10, 1),RGBA(245, 245, 245, 1))
+                  HoverFill: =RGBA(245, 245, 245, 1)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =If(Coalesce(varSdShellMobilePage,0)=0,RGBA(255, 255, 255, 1),RGBA(10, 10, 10, 1))
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdShellMobilePage,0)
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FillPortions: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+            - btnSdShellMobileChoice1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Proyectos"
+                  Width: =100
+                  Height: =36
+                  Fill: =If(Coalesce(varSdShellMobilePage,0)=1,RGBA(10, 10, 10, 1),RGBA(245, 245, 245, 1))
+                  HoverFill: =RGBA(245, 245, 245, 1)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =If(Coalesce(varSdShellMobilePage,0)=1,RGBA(255, 255, 255, 1),RGBA(10, 10, 10, 1))
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdShellMobilePage,1)
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FillPortions: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+            - btnSdShellMobileChoice2:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Equipo"
+                  Width: =100
+                  Height: =36
+                  Fill: =If(Coalesce(varSdShellMobilePage,0)=2,RGBA(10, 10, 10, 1),RGBA(245, 245, 245, 1))
+                  HoverFill: =RGBA(245, 245, 245, 1)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =If(Coalesce(varSdShellMobilePage,0)=2,RGBA(255, 255, 255, 1),RGBA(10, 10, 10, 1))
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdShellMobilePage,2)
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FillPortions: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center

@@ -1,0 +1,62 @@
+- conSdAttachmentAttachment:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Width: =Min(390, Parent.Width - 32)
+      Height: =178
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =8
+      PaddingTop: =6
+      PaddingRight: =6
+      PaddingBottom: =6
+      PaddingLeft: =6
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+    Children:
+      - lblSdAttachmentTitle:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: ="Documento de respaldo"
+            AutoHeight: =true
+            Size: =14
+            Color: =RGBA(10, 10, 10, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Left
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: =Self.Text
+      - attSdAttachmentFiles:
+          Control: ModernAttachments@1.5.0
+          Properties:
+            Width: =410
+            Height: =126
+            MaxAttachments: =1
+            DropZoneText: ="Adjunta un archivo"
+            NoAttachmentsText: ="Selecciona un documento"
+            BorderColor: =RGBA(229, 229, 229, 1)
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            BasePaletteColor: =RGBA(23, 23, 23, 1)
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: ="Adjuntar archivos"

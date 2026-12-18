@@ -1,0 +1,77 @@
+- conSdTabsTabs:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Width: =Min(410, Parent.Width - 32)
+      Height: =124
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =8
+      PaddingTop: =2
+      PaddingRight: =2
+      PaddingBottom: =2
+      PaddingLeft: =2
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+    Children:
+      - tabSdTabsSections:
+          Control: ModernTabList@1.0.2
+          Properties:
+            Width: =380
+            Height: =48
+            Items: =["Resumen", "Tareas", "Archivos"]
+            Default: |-
+              ={Value: "Resumen"}
+            ItemDisplayText: =ThisItem.Value
+            Appearance: =TabListAppearance.Transparent
+            Color: =RGBA(10, 10, 10, 1)
+            BasePaletteColor: =RGBA(23, 23, 23, 1)
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: ="Secciones"
+      - conSdTabsLine:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =320
+            Height: =1
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =0
+            Fill: =RGBA(229, 229, 229, 1)
+            RadiusTopLeft: =4
+            RadiusTopRight: =4
+            RadiusBottomLeft: =4
+            RadiusBottomRight: =4
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+      - lblSdTabsPanel:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: |-
+              =Switch(tabSdTabsSections.Selected.Value, "Tareas", "3 tareas pendientes", "Archivos", "2 documentos", "Proyecto en curso")
+            AutoHeight: =true
+            Size: =14
+            Color: =RGBA(10, 10, 10, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Normal
+            Align: =Align.Left
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: =Self.Text

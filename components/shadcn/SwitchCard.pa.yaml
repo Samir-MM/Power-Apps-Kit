@@ -1,0 +1,106 @@
+- conSdSwitchCardSetting:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Width: =Min(360, Parent.Width - 32)
+      Height: =104
+      LayoutDirection: =LayoutDirection.Horizontal
+      LayoutGap: =8
+      PaddingTop: =12
+      PaddingRight: =12
+      PaddingBottom: =12
+      PaddingLeft: =12
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+    Children:
+      - conSdSwitchCardCopy:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =360
+            Height: =70
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =8
+            PaddingTop: =2
+            PaddingRight: =2
+            PaddingBottom: =2
+            PaddingLeft: =2
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            FillPortions: =1
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Center
+          Children:
+            - lblSdSwitchCardTitle:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: ="Notificaciones"
+                  AutoHeight: =true
+                  Size: =14
+                  Color: =RGBA(10, 10, 10, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - lblSdSwitchCardHelp:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: ="Recibir avisos por correo"
+                  AutoHeight: =true
+                  Size: =13
+                  Color: =RGBA(115, 115, 115, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Normal
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+      - tglSdSwitchCardOpt:
+          Control: Classic/Toggle@2.1.0
+          Properties:
+            Width: =54
+            Height: =32
+            ShowLabel: =false
+            TrueFill: =RGBA(23, 23, 23, 1)
+            FalseFill: =RGBA(229, 229, 229, 1)
+            HandleFill: =RGBA(255, 255, 255, 1)
+            TrueHoverFill: =RGBA(48, 48, 48, 1)
+            FocusedBorderColor: =RGBA(115, 115, 115, 1)
+            FocusedBorderThickness: =1
+            FalseHoverFill: =RGBA(115, 115, 115, 1)
+            AccessibleLabel: ="Notificaciones"
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Center

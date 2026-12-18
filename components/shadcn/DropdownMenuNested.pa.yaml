@@ -1,0 +1,229 @@
+- conSdDropdownMenuNestedNested:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Width: =Min(360, Parent.Width - 32)
+      Height: =If(varSdDropdownMenuNestedOpen,248,112)
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =9
+      PaddingTop: =16
+      PaddingRight: =16
+      PaddingBottom: =16
+      PaddingLeft: =16
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+    Children:
+      - conSdDropdownMenuNestedParentIcon:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            Width: =120
+            Height: =36
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+          Children:
+            - btnSdDropdownMenuNestedParent:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =If(varSdDropdownMenuNestedOpen,"Volver","Exportar")
+                  Fill: =RGBA(255, 255, 255, 1)
+                  HoverFill: =RGBA(245, 245, 245, 1)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =RGBA(10, 10, 10, 1)
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdDropdownMenuNestedOpen,!varSdDropdownMenuNestedOpen)
+                  BorderColor: =RGBA(229, 229, 229, 1)
+                  HoverBorderColor: =RGBA(229, 229, 229, 1)
+                  BorderThickness: =1
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  X: =1
+                  Y: =1
+                  Width: =Parent.Width - 2
+                  Height: =Parent.Height - 2
+            - imgSdDropdownMenuNestedParentMark:
+                Control: Image@2.2.3
+                Properties:
+                  AccessibleLabel: =""
+                  BorderThickness: =0
+                  FocusedBorderThickness: =0
+                  Image: |-
+                    =If(varSdDropdownMenuNestedOpen,"data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M15 5l-7 7 7 7' fill='none' stroke='#171717' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"),"data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 5l7 7-7 7' fill='none' stroke='#171717' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
+                  X: =If(varSdDropdownMenuNestedOpen,12,Parent.Width - 28)
+                  Y: =(Parent.Height - Self.Height) / 2
+                  Width: =16
+                  Height: =16
+                  OnSelect: =Select(btnSdDropdownMenuNestedParent)
+                  TabIndex: =-1
+                  DisplayMode: =btnSdDropdownMenuNestedParent.DisplayMode
+      - conSdDropdownMenuNestedFormats:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =360
+            Height: =128
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =4
+            PaddingTop: =2
+            PaddingRight: =2
+            PaddingBottom: =2
+            PaddingLeft: =2
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            Visible: =varSdDropdownMenuNestedOpen
+          Children:
+            - btnSdDropdownMenuNestedOption0:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="PDF"
+                  Width: =120
+                  Height: =36
+                  Fill: =RGBA(0,0,0,0)
+                  HoverFill: =RGBA(245, 245, 245, 1)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =RGBA(10, 10, 10, 1)
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdDropdownMenuNestedChoice,"PDF"); Set(varSdDropdownMenuNestedOpen,false)
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+            - btnSdDropdownMenuNestedOption1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Excel"
+                  Width: =120
+                  Height: =36
+                  Fill: =RGBA(0,0,0,0)
+                  HoverFill: =RGBA(245, 245, 245, 1)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =RGBA(10, 10, 10, 1)
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdDropdownMenuNestedChoice,"Excel"); Set(varSdDropdownMenuNestedOpen,false)
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+            - btnSdDropdownMenuNestedOption2:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="CSV"
+                  Width: =120
+                  Height: =36
+                  Fill: =RGBA(0,0,0,0)
+                  HoverFill: =RGBA(245, 245, 245, 1)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =RGBA(10, 10, 10, 1)
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdDropdownMenuNestedChoice,"CSV"); Set(varSdDropdownMenuNestedOpen,false)
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+      - lblSdDropdownMenuNestedResult:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: =Coalesce(varSdDropdownMenuNestedChoice,"Selecciona una acción")
+            AutoHeight: =true
+            Size: =13
+            Color: =RGBA(115, 115, 115, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Normal
+            Align: =Align.Left
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: =Self.Text

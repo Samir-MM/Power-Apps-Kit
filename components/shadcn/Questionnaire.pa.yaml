@@ -1,0 +1,125 @@
+- conSdQuestionnaireSurvey:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Width: =Min(360, Parent.Width - 32)
+      Height: =292
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =8
+      PaddingTop: =16
+      PaddingRight: =16
+      PaddingBottom: =16
+      PaddingLeft: =16
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+    Children:
+      - lblSdQuestionnaireTitle:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: ="¿Cómo fue tu experiencia?"
+            AutoHeight: =true
+            Size: =16
+            Color: =RGBA(10, 10, 10, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Left
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: =Self.Text
+      - radSdQuestionnairePriority:
+          Control: Classic/Radio@2.3.0
+          Properties:
+            Width: =308
+            Height: =94
+            Items: =["Excelente","Buena","Regular"]
+            Layout: =Layout.Vertical
+            Size: =10.5
+            Color: =RGBA(10, 10, 10, 1)
+            RadioSize: =22
+            BorderThickness: =0
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =2
+            PaddingRight: =2
+            HoverColor: =RGBA(23, 23, 23, 1)
+            HoverFill: =RGBA(245, 245, 245, 1)
+            FocusedBorderColor: =RGBA(115, 115, 115, 1)
+            FocusedBorderThickness: =1
+            RadioBorderColor: =RGBA(115, 115, 115, 1)
+            RadioSelectionFill: =RGBA(23, 23, 23, 1)
+            Items.Value: =Value
+            AccessibleLabel: ="Valoración"
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+      - btnSdQuestionnaireSubmit:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Enviar respuesta"
+            Width: =178
+            Height: =36
+            Fill: =RGBA(23, 23, 23, 1)
+            HoverFill: =RGBA(48, 48, 48, 1)
+            PressedFill: =RGBA(48, 48, 48, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            Size: =10.5
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            FocusedBorderThickness: =1
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            OnSelect: |-
+              =With({answer: radSdQuestionnairePriority.Selected.Value}, If(IsBlank(answer), Notify("Elige una opción", NotificationType.Warning), Set(varSdQuestionnaireAnswer, answer)))
+            BorderThickness: =0
+            RadiusTopLeft: =7
+            RadiusTopRight: =7
+            RadiusBottomLeft: =7
+            RadiusBottomRight: =7
+            PressedColor: =RGBA(255, 255, 255, 1)
+            FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+      - lblSdQuestionnaireResult:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: |-
+              =If(IsBlank(varSdQuestionnaireAnswer), "Sin enviar", "Respuesta: " & varSdQuestionnaireAnswer)
+            AutoHeight: =true
+            Size: =13
+            Color: =RGBA(115, 115, 115, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Normal
+            Align: =Align.Left
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: =Self.Text

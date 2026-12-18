@@ -1,0 +1,15 @@
+- tabSdTabsSegmentedSections:
+    Control: ModernTabList@1.0.2
+    Properties:
+      Width: =Min(380, Parent.Width - 32)
+      Height: =48
+      Items: =["Día", "Semana", "Mes"]
+      Default: |-
+        ={Value: "Día"}
+      ItemDisplayText: =ThisItem.Value
+      Appearance: =TabListAppearance.Transparent
+      Color: =RGBA(10, 10, 10, 1)
+      BasePaletteColor: =RGBA(23, 23, 23, 1)
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+      AccessibleLabel: ="Secciones"

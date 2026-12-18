@@ -1,0 +1,108 @@
+- conSdImageUploadUpload:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Width: =Min(340, Parent.Width - 32)
+      Height: =244
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =8
+      PaddingTop: =14
+      PaddingRight: =14
+      PaddingBottom: =14
+      PaddingLeft: =14
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+    Children:
+      - imgSdImageUploadPreview:
+          Control: Image@2.2.3
+          Properties:
+            AccessibleLabel: ="Vista previa"
+            BorderThickness: =0
+            FocusedBorderThickness: =0
+            Image: =addSdImageUploadPicture.Media
+            Width: =280
+            Height: =144
+            ImagePosition: =ImagePosition.Fit
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+      - conSdImageUploadPicker:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Width: =Min(184, Parent.Width - 28)
+            Height: =36
+            Fill: =RGBA(23, 23, 23, 1)
+            RadiusTopLeft: =7
+            RadiusTopRight: =7
+            RadiusBottomLeft: =7
+            RadiusBottomRight: =7
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Center
+          Children:
+            - imgSdImageUploadUploadIcon:
+                Control: Image@2.2.3
+                Properties:
+                  AccessibleLabel: =""
+                  BorderThickness: =0
+                  FocusedBorderThickness: =0
+                  Image: |-
+                    ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5'/></svg>")
+                  X: =If(IsBlank(addSdImageUploadPicture.Media), 16, 26)
+                  Y: =10
+                  Width: =16
+                  Height: =16
+            - lblSdImageUploadUploadCaption:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: =If(IsBlank(addSdImageUploadPicture.Media), "Seleccionar imagen", "Cambiar imagen")
+                  X: =imgSdImageUploadUploadIcon.X + 24
+                  Y: =(Parent.Height - Self.Height) / 2
+                  Width: =Parent.Width - Self.X - 4
+                  AutoHeight: =true
+                  Size: =14
+                  Color: =RGBA(255, 255, 255, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  AccessibleLabel: =Self.Text
+            - addSdImageUploadPicture:
+                Control: AddMedia@2.2.1
+                Properties:
+                  Width: =Parent.Width
+                  Height: =Parent.Height
+                  X: =0
+                  Y: =0
+                  Text: ="Seleccionar imagen"
+                  ChangePictureText: ="Cambiar imagen"
+                  AccessibleLabel: =If(IsBlank(addSdImageUploadPicture.Media), "Seleccionar imagen", "Cambiar imagen")
+                  Color: =RGBA(0,0,0,0)
+                  HoverColor: =RGBA(0,0,0,0)
+                  PressedColor: =RGBA(0,0,0,0)
+                  Fill: =RGBA(0,0,0,0)
+                  HoverFill: =RGBA(255,255,255,0.1)
+                  PressedFill: =RGBA(255,255,255,0.18)
+                  Padding: =0
+                  Size: =12
+                  BorderThickness: =0
+                  FocusedBorderColor: =RGBA(115, 115, 115, 1)
+                  FocusedBorderThickness: =2

@@ -1,0 +1,458 @@
+- btnSdDrawerBottomLaunch:
+    Control: Classic/Button@2.2.0
+    Properties:
+      Text: ="Drawer inferior"
+      Width: =Min(174, Parent.Width - 32)
+      Height: =36
+      Fill: =RGBA(255, 255, 255, 1)
+      HoverFill: =RGBA(245, 245, 245, 1)
+      PressedFill: =RGBA(245, 245, 245, 1)
+      Color: =RGBA(10, 10, 10, 1)
+      HoverColor: =RGBA(10, 10, 10, 1)
+      Size: =10.5
+      Font: =Font.Lato
+      FontWeight: =FontWeight.Semibold
+      Align: =Align.Center
+      FocusedBorderThickness: =1
+      PaddingTop: =0
+      PaddingBottom: =0
+      PaddingLeft: =0
+      PaddingRight: =0
+      OnSelect: |-
+        =Set(varSdDrawerBottomDraft, Coalesce(varSdDrawerBottomGoal, 350)); Set(varSdDrawerBottomOpen, true)
+      BorderColor: =RGBA(229, 229, 229, 1)
+      HoverBorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      RadiusTopLeft: =7
+      RadiusTopRight: =7
+      RadiusBottomLeft: =7
+      RadiusBottomRight: =7
+      PressedColor: =RGBA(10, 10, 10, 1)
+      FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+- conSdDrawerBottomOverlay:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      X: =0
+      Y: =0
+      Width: =Parent.Width
+      Height: =Parent.Height
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      DropShadow: =DropShadow.None
+      Visible: =varSdDrawerBottomOpen
+    Children:
+      - btnSdDrawerBottomOutside:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            Fill: =RGBA(0, 0, 0, 0.5)
+            HoverFill: =RGBA(0, 0, 0, 0.5)
+            PressedFill: =RGBA(0, 0, 0, 0.5)
+            Color: =RGBA(255, 255, 255, 1)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            Size: =10.5
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            FocusedBorderThickness: =1
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            OnSelect: =Set(varSdDrawerBottomOpen, false)
+            BorderThickness: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            Tooltip: ="Cerrar sin guardar"
+            DisabledFill: =RGBA(0, 0, 0, 0.5)
+            FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+      - conSdDrawerBottomSheet:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            X: =0
+            Y: =Parent.Height - Self.Height
+            Width: =Parent.Width
+            Height: =Min(416, Parent.Height - 12)
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =0
+            LayoutAlignItems: =LayoutAlignItems.Center
+            Fill: =RGBA(255, 255, 255, 1)
+            RadiusTopLeft: =14
+            RadiusTopRight: =14
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            LayoutOverflowY: =LayoutOverflow.Scroll
+          Children:
+            - conSdDrawerBottomContent:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =Min(384, Parent.Width - 16)
+                  Height: =416
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =10
+                  PaddingTop: =14
+                  PaddingRight: =16
+                  PaddingBottom: =20
+                  PaddingLeft: =16
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  FillPortions: =0
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - conSdDrawerBottomHandle:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Width: =92
+                        Height: =6
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =0
+                        FillPortions: =0
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Fill: =RGBA(229, 229, 229, 1)
+                        RadiusTopLeft: =3
+                        RadiusTopRight: =3
+                        RadiusBottomLeft: =3
+                        RadiusBottomRight: =3
+                        DropShadow: =DropShadow.None
+                        AlignInContainer: =AlignInContainer.Center
+                  - lblSdDrawerBottomHeading:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Editar meta"
+                        AutoHeight: =true
+                        Size: =18
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        FillPortions: =0
+                        AccessibleLabel: =Self.Text
+                  - lblSdDrawerBottomHelp:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Ajusta tu meta diaria de actividad."
+                        AutoHeight: =true
+                        Size: =14
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Center
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        FillPortions: =0
+                        AccessibleLabel: =Self.Text
+                  - conSdDrawerBottomStepper:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Height: =96
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =0
+                        PaddingTop: =2
+                        PaddingRight: =4
+                        PaddingBottom: =2
+                        PaddingLeft: =4
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        FillPortions: =0
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        DropShadow: =DropShadow.None
+                      Children:
+                        - conSdDrawerBottomMinusIcon:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              DropShadow: =DropShadow.None
+                              Width: =40
+                              Height: =40
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Center
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                            Children:
+                              - btnSdDrawerBottomMinus:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    Text: ="Restar 10 kcal"
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    HoverFill: =RGBA(245, 245, 245, 1)
+                                    PressedFill: =RGBA(245, 245, 245, 1)
+                                    Color: =RGBA(0,0,0,0)
+                                    HoverColor: =RGBA(0,0,0,0)
+                                    Size: =15.0
+                                    Font: =Font.Lato
+                                    FontWeight: =FontWeight.Semibold
+                                    Align: =Align.Center
+                                    FocusedBorderThickness: =1
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    OnSelect: =Set(varSdDrawerBottomDraft, Max(200, varSdDrawerBottomDraft - 10))
+                                    BorderColor: =RGBA(229, 229, 229, 1)
+                                    HoverBorderColor: =RGBA(229, 229, 229, 1)
+                                    BorderThickness: =1
+                                    RadiusTopLeft: =20
+                                    RadiusTopRight: =20
+                                    RadiusBottomLeft: =20
+                                    RadiusBottomRight: =20
+                                    PressedColor: =RGBA(0,0,0,0)
+                                    FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                                    Tooltip: ="Restar 10 kcal"
+                                    DisplayMode: =If(varSdDrawerBottomDraft <= 200, DisplayMode.Disabled, DisplayMode.Edit)
+                                    X: =1
+                                    Y: =1
+                                    Width: =Parent.Width - 2
+                                    Height: =Parent.Height - 2
+                                    DisabledColor: =RGBA(0,0,0,0)
+                              - imgSdDrawerBottomMinusMark:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    AccessibleLabel: =""
+                                    BorderThickness: =0
+                                    FocusedBorderThickness: =0
+                                    Image: |-
+                                      ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 12h14' fill='none' stroke='#171717' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                                    X: =(Parent.Width - Self.Width) / 2
+                                    Y: =(Parent.Height - Self.Height) / 2
+                                    Width: =20
+                                    Height: =20
+                                    OnSelect: =Select(btnSdDrawerBottomMinus)
+                                    TabIndex: =-1
+                                    DisplayMode: =btnSdDrawerBottomMinus.DisplayMode
+                        - conSdDrawerBottomNumber:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              Height: =94
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =0
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutJustifyContent: =LayoutJustifyContent.Center
+                              FillPortions: =1
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              DropShadow: =DropShadow.None
+                            Children:
+                              - lblSdDrawerBottomValue:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    Text: =Text(varSdDrawerBottomDraft)
+                                    AutoHeight: =true
+                                    Size: =48
+                                    Color: =RGBA(10, 10, 10, 1)
+                                    Font: =Font.Lato
+                                    FontWeight: =FontWeight.Semibold
+                                    Align: =Align.Center
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    FillPortions: =0
+                                    AccessibleLabel: =Self.Text
+                              - lblSdDrawerBottomUnit:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    Text: ="KCAL / DÍA"
+                                    AutoHeight: =true
+                                    Size: =12
+                                    Color: =RGBA(115, 115, 115, 1)
+                                    Font: =Font.Lato
+                                    FontWeight: =FontWeight.Normal
+                                    Align: =Align.Center
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    FillPortions: =0
+                                    AccessibleLabel: =Self.Text
+                        - conSdDrawerBottomPlusIcon:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              DropShadow: =DropShadow.None
+                              Width: =40
+                              Height: =40
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Center
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                            Children:
+                              - btnSdDrawerBottomPlus:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    Text: ="Sumar 10 kcal"
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    HoverFill: =RGBA(245, 245, 245, 1)
+                                    PressedFill: =RGBA(245, 245, 245, 1)
+                                    Color: =RGBA(0,0,0,0)
+                                    HoverColor: =RGBA(0,0,0,0)
+                                    Size: =15.0
+                                    Font: =Font.Lato
+                                    FontWeight: =FontWeight.Semibold
+                                    Align: =Align.Center
+                                    FocusedBorderThickness: =1
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    OnSelect: =Set(varSdDrawerBottomDraft, Min(400, varSdDrawerBottomDraft + 10))
+                                    BorderColor: =RGBA(229, 229, 229, 1)
+                                    HoverBorderColor: =RGBA(229, 229, 229, 1)
+                                    BorderThickness: =1
+                                    RadiusTopLeft: =20
+                                    RadiusTopRight: =20
+                                    RadiusBottomLeft: =20
+                                    RadiusBottomRight: =20
+                                    PressedColor: =RGBA(0,0,0,0)
+                                    FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                                    Tooltip: ="Sumar 10 kcal"
+                                    DisplayMode: =If(varSdDrawerBottomDraft >= 400, DisplayMode.Disabled, DisplayMode.Edit)
+                                    X: =1
+                                    Y: =1
+                                    Width: =Parent.Width - 2
+                                    Height: =Parent.Height - 2
+                                    DisabledColor: =RGBA(0,0,0,0)
+                              - imgSdDrawerBottomPlusMark:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    AccessibleLabel: =""
+                                    BorderThickness: =0
+                                    FocusedBorderThickness: =0
+                                    Image: |-
+                                      ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 12h14M12 5v14' fill='none' stroke='#171717' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                                    X: =(Parent.Width - Self.Width) / 2
+                                    Y: =(Parent.Height - Self.Height) / 2
+                                    Width: =20
+                                    Height: =20
+                                    OnSelect: =Select(btnSdDrawerBottomPlus)
+                                    TabIndex: =-1
+                                    DisplayMode: =btnSdDrawerBottomPlus.DisplayMode
+                  - imgSdDrawerBottomHistory:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: ="Historial de ejemplo. La última barra representa la meta elegida."
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: |-
+                          =With({points: Table({Kcal: 160},{Kcal: 240},{Kcal: 200},{Kcal: 300},{Kcal: 180},{Kcal: 210},{Kcal: 290},{Kcal: 380},{Kcal: 270},{Kcal: 210},{Kcal: 320},{Kcal: 260},{Kcal: varSdDrawerBottomDraft}), ink: "#0A0A0A"}, "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 100' preserveAspectRatio='none'><g fill='" & ink & "'>" & Concat(Sequence(CountRows(points)) As idx, With({bar: Round(Index(points, idx.Value).Kcal / 4, 0)}, "<rect x='" & Text((idx.Value - 1) * 20 + 2) & "' y='" & Text(100 - bar) & "' width='16' height='" & Text(bar) & "'/>")) & "</g></svg>"))
+                        Height: =82
+                        ImagePosition: =ImagePosition.Stretch
+                        FillPortions: =0
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                  - btnSdDrawerBottomSave:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Guardar"
+                        Height: =36
+                        Fill: =RGBA(23, 23, 23, 1)
+                        HoverFill: =RGBA(48, 48, 48, 1)
+                        PressedFill: =RGBA(48, 48, 48, 1)
+                        Color: =RGBA(255, 255, 255, 1)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: |-
+                          =Set(varSdDrawerBottomGoal, varSdDrawerBottomDraft); Set(varSdDrawerBottomOpen, false); Notify("Meta guardada: " & Text(varSdDrawerBottomGoal) & " kcal", NotificationType.Success)
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                  - btnSdDrawerBottomCancel:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Cancelar"
+                        Height: =36
+                        Fill: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(245, 245, 245, 1)
+                        PressedFill: =RGBA(245, 245, 245, 1)
+                        Color: =RGBA(10, 10, 10, 1)
+                        HoverColor: =RGBA(10, 10, 10, 1)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdDrawerBottomOpen, false)
+                        BorderColor: =RGBA(229, 229, 229, 1)
+                        HoverBorderColor: =RGBA(229, 229, 229, 1)
+                        BorderThickness: =1
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =RGBA(10, 10, 10, 1)
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0

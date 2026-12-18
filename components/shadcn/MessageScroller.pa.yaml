@@ -1,0 +1,179 @@
+- conSdMessageScrollerChat:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Width: =Min(360, Parent.Width - 32)
+      Height: =314
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =8
+      PaddingTop: =14
+      PaddingRight: =14
+      PaddingBottom: =14
+      PaddingLeft: =14
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+    Children:
+      - lblSdMessageScrollerTitle:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: ="Soporte de pedidos"
+            AutoHeight: =true
+            Size: =16
+            Color: =RGBA(10, 10, 10, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Left
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: =Self.Text
+      - galSdMessageScrollerHistory:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: |-
+              =With({thread: Table({Idx: 1, Title: "Hola, ¿tienen el pedido 120?"}, {Idx: 2, Title: "Sí, ya está preparado."}, {Idx: 3, Title: "¿Puedo pasar por la tarde?"}, {Idx: 4, Title: "Atendemos hasta las seis."}, {Idx: 5, Title: "¿Necesito llevar el recibo?"}, {Idx: 6, Title: "Basta con el número de pedido."}, {Idx: 7, Title: "Perfecto, gracias."}, {Idx: 8, Title: "Te esperamos."})}, If(varSdMessageScrollerHistory, thread, LastN(thread, 4)))
+            TemplateSize: =46
+            TemplatePadding: =0
+            ShowScrollbar: =true
+            ShowNavigation: =false
+            BorderThickness: =0
+            Width: =320
+            Height: =184
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: ="Historial de mensajes"
+            FocusedBorderThickness: =0
+            TabIndex: =-1
+          Children:
+            - lblSdMessageScrollerBody:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: =ThisItem.Title
+                  X: =If(Mod(ThisItem.Idx, 2) = 1, Parent.TemplateWidth - Self.Width - 22, 2)
+                  Y: =2
+                  Width: =Min(246, Parent.TemplateWidth - 26)
+                  AutoHeight: =true
+                  Size: =14
+                  Color: =If(Mod(ThisItem.Idx, 2) = 1, RGBA(255, 255, 255, 1), RGBA(10, 10, 10, 1))
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Normal
+                  Align: =Align.Left
+                  PaddingTop: =8
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  Fill: =If(Mod(ThisItem.Idx, 2) = 1, RGBA(23, 23, 23, 1), RGBA(245, 245, 245, 1))
+                  RadiusTopLeft: =10
+                  RadiusTopRight: =10
+                  RadiusBottomLeft: =10
+                  RadiusBottomRight: =10
+                  AccessibleLabel: =Self.Text
+      - conSdMessageScrollerActions:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =360
+            Height: =46
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =8
+            PaddingTop: =2
+            PaddingRight: =2
+            PaddingBottom: =2
+            PaddingLeft: =2
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+          Children:
+            - btnSdMessageScrollerHistory:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Ver historial"
+                  Width: =130
+                  Height: =36
+                  Fill: =RGBA(0,0,0,0)
+                  HoverFill: =RGBA(245, 245, 245, 1)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =RGBA(10, 10, 10, 1)
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdMessageScrollerHistory, true); Reset(galSdMessageScrollerHistory)
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FillPortions: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+            - btnSdMessageScrollerRecent:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Ir al final"
+                  Width: =110
+                  Height: =36
+                  Fill: =RGBA(255, 255, 255, 1)
+                  HoverFill: =RGBA(245, 245, 245, 1)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =RGBA(10, 10, 10, 1)
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdMessageScrollerHistory, false); Reset(galSdMessageScrollerHistory)
+                  BorderColor: =RGBA(229, 229, 229, 1)
+                  HoverBorderColor: =RGBA(229, 229, 229, 1)
+                  BorderThickness: =1
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FillPortions: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center

@@ -1,0 +1,92 @@
+- conSdAlertNotice:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Height: =84
+      LayoutDirection: =LayoutDirection.Horizontal
+      LayoutGap: =12
+      PaddingTop: =6
+      PaddingRight: =16
+      PaddingBottom: =6
+      PaddingLeft: =16
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =10
+      RadiusTopRight: =10
+      RadiusBottomLeft: =10
+      RadiusBottomRight: =10
+      DropShadow: =DropShadow.None
+      Width: =Min(480, Parent.Width - 32)
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(12, (Parent.Height - 224) / 2) + 70
+    Children:
+      - imgSdAlertInfo:
+          Control: Image@2.2.3
+          Properties:
+            AccessibleLabel: ="Información"
+            BorderThickness: =0
+            FocusedBorderThickness: =0
+            Image: |-
+              ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='#171717' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='10'/><path d='M12 16v-4M12 8h.01'/></svg>")
+            Width: =18
+            Height: =18
+            AlignInContainer: =AlignInContainer.Center
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+      - conSdAlertMessage:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =3
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            FillPortions: =1
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+          Children:
+            - lblSdAlertNotice:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: ="Meta de actividad"
+                  AutoHeight: =true
+                  Size: =14
+                  Color: =RGBA(10, 10, 10, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  FillPortions: =0
+                  AccessibleLabel: =Self.Text
+            - lblSdAlertDetail:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: ="Tu meta diaria es de 350 kcal."
+                  AutoHeight: =true
+                  Size: =14
+                  Color: =RGBA(115, 115, 115, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Normal
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  FillPortions: =0
+                  AccessibleLabel: =Self.Text

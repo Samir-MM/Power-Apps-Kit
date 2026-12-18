@@ -1,0 +1,252 @@
+- btnSdDrawerActionsLaunch:
+    Control: Classic/Button@2.2.0
+    Properties:
+      Text: ="Acciones"
+      Width: =Min(184, Parent.Width - 32)
+      Height: =36
+      Fill: =RGBA(255, 255, 255, 1)
+      HoverFill: =RGBA(245, 245, 245, 1)
+      PressedFill: =RGBA(245, 245, 245, 1)
+      Color: =RGBA(10, 10, 10, 1)
+      HoverColor: =RGBA(10, 10, 10, 1)
+      Size: =10.5
+      Font: =Font.Lato
+      FontWeight: =FontWeight.Semibold
+      Align: =Align.Center
+      FocusedBorderThickness: =1
+      PaddingTop: =0
+      PaddingBottom: =0
+      PaddingLeft: =0
+      PaddingRight: =0
+      OnSelect: =Set(varSdDrawerActionsOpen, true)
+      BorderColor: =RGBA(229, 229, 229, 1)
+      HoverBorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      RadiusTopLeft: =7
+      RadiusTopRight: =7
+      RadiusBottomLeft: =7
+      RadiusBottomRight: =7
+      PressedColor: =RGBA(10, 10, 10, 1)
+      FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+- conSdDrawerActionsOverlay:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      X: =0
+      Y: =0
+      Width: =Parent.Width
+      Height: =Parent.Height
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      DropShadow: =DropShadow.None
+      Visible: =varSdDrawerActionsOpen
+    Children:
+      - btnSdDrawerActionsOutside:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            Fill: =RGBA(0, 0, 0, 0.45)
+            HoverFill: =RGBA(0, 0, 0, 0.45)
+            PressedFill: =RGBA(0, 0, 0, 0.45)
+            Color: =RGBA(255, 255, 255, 1)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            Size: =10.5
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            FocusedBorderThickness: =1
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            OnSelect: =Set(varSdDrawerActionsOpen, false)
+            BorderThickness: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            Tooltip: ="Cerrar"
+            FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+      - conSdDrawerActionsPanel:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =Min(384, Parent.Width - 32)
+            Height: |-
+              =Min(Self.PaddingTop + lblSdDrawerActionsTitle.Height + btnSdDrawerActionsOption0.Height + btnSdDrawerActionsOption1.Height + btnSdDrawerActionsOption2.Height + btnSdDrawerActionsCancel.Height + 4 * Self.LayoutGap + Self.PaddingBottom, Parent.Height - 24)
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =12
+            PaddingTop: =20
+            PaddingRight: =20
+            PaddingBottom: =20
+            PaddingLeft: =20
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Start
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderColor: =RGBA(229, 229, 229, 1)
+            BorderThickness: =1
+            BorderStyle: =BorderStyle.Solid
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            DropShadow: =DropShadow.None
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =Parent.Height - Self.Height - 8
+          Children:
+            - lblSdDrawerActionsTitle:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: ="Acciones rápidas"
+                  AutoHeight: =true
+                  Size: =16
+                  Color: =RGBA(10, 10, 10, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - btnSdDrawerActionsOption0:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Duplicar"
+                  Width: =120
+                  Height: =36
+                  Fill: =RGBA(0,0,0,0)
+                  HoverFill: =RGBA(245, 245, 245, 1)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =RGBA(10, 10, 10, 1)
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdDrawerActionsChoice,"Duplicar"); Set(varSdDrawerActionsOpen,false)
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+            - btnSdDrawerActionsOption1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Mover"
+                  Width: =120
+                  Height: =36
+                  Fill: =RGBA(0,0,0,0)
+                  HoverFill: =RGBA(245, 245, 245, 1)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =RGBA(10, 10, 10, 1)
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdDrawerActionsChoice,"Mover"); Set(varSdDrawerActionsOpen,false)
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+            - btnSdDrawerActionsOption2:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Archivar"
+                  Width: =120
+                  Height: =36
+                  Fill: =RGBA(0,0,0,0)
+                  HoverFill: =RGBA(245, 245, 245, 1)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =RGBA(10, 10, 10, 1)
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdDrawerActionsChoice,"Archivar"); Set(varSdDrawerActionsOpen,false)
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+            - btnSdDrawerActionsCancel:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Cancelar"
+                  Width: =120
+                  Height: =36
+                  Fill: =RGBA(0,0,0,0)
+                  HoverFill: =RGBA(245, 245, 245, 1)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =RGBA(10, 10, 10, 1)
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdDrawerActionsOpen,false)
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch

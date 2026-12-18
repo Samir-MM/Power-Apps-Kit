@@ -1,0 +1,63 @@
+# Standalone SVG icons: four Image controls with inline SVG data URIs in an auto-layout row.
+# Made with scripts/svg_to_image.py; the first two keep currentColor (renders black), the last two use --color.
+# Pasted in Studio with zero errors (2026-12-15).
+- conSvgTest:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      X: =40
+      Y: =40
+      Width: =680
+      Height: =200
+      Fill: =RGBA(243, 242, 241, 1)
+      LayoutDirection: =LayoutDirection.Horizontal
+      LayoutAlignItems: =LayoutAlignItems.Center
+      LayoutGap: =24
+      PaddingLeft: =24
+      PaddingRight: =24
+      DropShadow: =DropShadow.None
+      RadiusTopLeft: =8
+      RadiusTopRight: =8
+      RadiusBottomLeft: =8
+      RadiusBottomRight: =8
+    Children:
+      - imgBowlAsIs:
+          Control: Image@2.2.3
+          Properties:
+            AccessibleLabel: ="Bowl"
+            BorderThickness: =0
+            FocusedBorderThickness: =0
+            Height: =128
+            Image: |-
+              ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='128' height='128'><path fill='currentColor' d='M18 6h-5.87c.51-1.86 2.44-1.99 2.88-2V2c-1.58 0-4.42.87-4.92 4H6c-2.21 0-4 1.79-4 4c0 .55.45 1 1 1h18c.55 0 1-.45 1-1c0-2.21-1.79-4-4-4M7.42 19.83l3.68 1.84c.28.14.59.21.89.21s.61-.07.89-.21l3.68-1.84c2.63-1.31 4.28-3.91 4.4-6.83H3.02c.12 2.92 1.77 5.51 4.4 6.83'/></svg>")
+            Width: =128
+      - imgHeaterAsIs:
+          Control: Image@2.2.3
+          Properties:
+            AccessibleLabel: ="Heater"
+            BorderThickness: =0
+            FocusedBorderThickness: =0
+            Height: =128
+            Image: |-
+              ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='128' height='128'><path fill='currentColor' d='M10.5 22h2c0-.21.04-.26.26-.52c.29-.34.74-.86.74-1.82s-.45-1.47-.74-1.82c-.22-.25-.26-.31-.26-.52s.04-.26.26-.51c.29-.34.74-.86.74-1.82h-2c0 .21-.04.26-.26.51c-.29.34-.74.86-.74 1.82s.45 1.47.74 1.82c.22.25.26.31.26.52s-.04.26-.26.52c-.29.34-.74.86-.74 1.82m4 0h2c0-.21.04-.26.26-.52c.29-.34.74-.86.74-1.82s-.45-1.47-.74-1.82c-.22-.25-.26-.31-.26-.52s.04-.26.26-.51c.29-.34.74-.86.74-1.82h-2c0 .21-.04.26-.26.51c-.29.34-.74.86-.74 1.82s.45 1.47.74 1.82c.22.25.26.31.26.52s-.04.26-.26.52c-.29.34-.74.86-.74 1.82m-8 0h2c0-.21.04-.26.26-.52c.29-.34.74-.86.74-1.82s-.45-1.47-.74-1.82c-.22-.25-.26-.31-.26-.52s.04-.26.26-.51c.29-.34.74-.86.74-1.82h-2c0 .21-.04.26-.26.51c-.29.34-.74.86-.74 1.82s.45 1.47.74 1.82c.22.25.26.31.26.52s-.04.26-.26.52c-.29.34-.74.86-.74 1.82M20 2H4c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2m-2 8H6V9h12zm-.5-3c-.28 0-.5-.22-.5-.5s.22-.5.5-.5s.5.22.5.5s-.22.5-.5.5'/></svg>")
+            Width: =128
+      - imgBowlBlue:
+          Control: Image@2.2.3
+          Properties:
+            AccessibleLabel: ="Bowl"
+            BorderThickness: =0
+            FocusedBorderThickness: =0
+            Height: =128
+            Image: |-
+              ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='128' height='128'><path fill='#0F6CBD' d='M18 6h-5.87c.51-1.86 2.44-1.99 2.88-2V2c-1.58 0-4.42.87-4.92 4H6c-2.21 0-4 1.79-4 4c0 .55.45 1 1 1h18c.55 0 1-.45 1-1c0-2.21-1.79-4-4-4M7.42 19.83l3.68 1.84c.28.14.59.21.89.21s.61-.07.89-.21l3.68-1.84c2.63-1.31 4.28-3.91 4.4-6.83H3.02c.12 2.92 1.77 5.51 4.4 6.83'/></svg>")
+            Width: =128
+      - imgHeaterRed:
+          Control: Image@2.2.3
+          Properties:
+            AccessibleLabel: ="Heater"
+            BorderThickness: =0
+            FocusedBorderThickness: =0
+            Height: =128
+            Image: |-
+              ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='128' height='128'><path fill='#E81123' d='M10.5 22h2c0-.21.04-.26.26-.52c.29-.34.74-.86.74-1.82s-.45-1.47-.74-1.82c-.22-.25-.26-.31-.26-.52s.04-.26.26-.51c.29-.34.74-.86.74-1.82h-2c0 .21-.04.26-.26.51c-.29.34-.74.86-.74 1.82s.45 1.47.74 1.82c.22.25.26.31.26.52s-.04.26-.26.52c-.29.34-.74.86-.74 1.82m4 0h2c0-.21.04-.26.26-.52c.29-.34.74-.86.74-1.82s-.45-1.47-.74-1.82c-.22-.25-.26-.31-.26-.52s.04-.26.26-.51c.29-.34.74-.86.74-1.82h-2c0 .21-.04.26-.26.51c-.29.34-.74.86-.74 1.82s.45 1.47.74 1.82c.22.25.26.31.26.52s-.04.26-.26.52c-.29.34-.74.86-.74 1.82m-8 0h2c0-.21.04-.26.26-.52c.29-.34.74-.86.74-1.82s-.45-1.47-.74-1.82c-.22-.25-.26-.31-.26-.52s.04-.26.26-.51c.29-.34.74-.86.74-1.82h-2c0 .21-.04.26-.26.51c-.29.34-.74.86-.74 1.82s.45 1.47.74 1.82c.22.25.26.31.26.52s-.04.26-.26.52c-.29.34-.74.86-.74 1.82M20 2H4c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2m-2 8H6V9h12zm-.5-3c-.28 0-.5-.22-.5-.5s.22-.5.5-.5s.5.22.5.5s-.22.5-.5.5'/></svg>")
+            Width: =128

@@ -1,0 +1,892 @@
+- conSdShellTopNavShell:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      X: =0
+      Y: =0
+      Width: =Parent.Width
+      Height: =Parent.Height
+      Fill: =RGBA(255, 255, 255, 1)
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      DropShadow: =DropShadow.None
+    Children:
+      - conSdShellTopNavContent:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =14
+            PaddingTop: =20
+            PaddingRight: =20
+            PaddingBottom: =20
+            PaddingLeft: =20
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            Fill: =RGBA(245, 245, 245, 1)
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            X: =0
+            Y: =conSdShellTopNavHeader.Height + 1
+            Width: =Max(1,Parent.Width - Self.X)
+            Height: =Max(1,Parent.Height - Self.Y)
+          Children:
+            - lblSdShellTopNavPage:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: =Coalesce(varSdShellTopNavDestination,"Inicio")
+                  AutoHeight: =true
+                  Size: =24
+                  Color: =RGBA(10, 10, 10, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - lblSdShellTopNavDetail:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: |-
+                    =Switch(Coalesce(varSdShellTopNavDestination,"Inicio"),"Inicio","Consulta el estado de tus solicitudes.","Servicios","Busca un servicio o elige una opción.","Nuevo proyecto","Define el alcance del proyecto.","Miembros","Gestiona a los responsables.","Recientes","Revisa las entregas pendientes.","Espacio de trabajo · " & Coalesce(varSdShellTopNavDestination,"Inicio"))
+                  AutoHeight: =true
+                  Size: =13
+                  Color: =RGBA(115, 115, 115, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Normal
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - conSdShellTopNavSummary:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =360
+                  Height: =If(varSdShellTopNavShow,190,146)
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =9
+                  PaddingTop: =16
+                  PaddingRight: =16
+                  PaddingBottom: =16
+                  PaddingLeft: =16
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  Fill: =RGBA(255, 255, 255, 1)
+                  BorderColor: =RGBA(229, 229, 229, 1)
+                  BorderThickness: =1
+                  BorderStyle: =BorderStyle.Solid
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                Children:
+                  - lblSdShellTopNavRecent:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Actividad reciente"
+                        AutoHeight: =true
+                        Size: =16
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - lblSdShellTopNavActivity:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          =Switch(Coalesce(varSdShellTopNavDestination,"Inicio"),"Inventario","Revisión de existencias","Compras","Solicitud de presupuesto","Logística","Asignación de rutas","Inicio","Solicitud de presupuesto","Última actualización · " & Coalesce(varSdShellTopNavDestination,"Inicio"))
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - btnSdShellTopNavInspect:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =If(varSdShellTopNavShow,"Ocultar detalle","Ver detalle")
+                        Width: =120
+                        Height: =36
+                        Fill: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(245, 245, 245, 1)
+                        PressedFill: =RGBA(245, 245, 245, 1)
+                        Color: =RGBA(10, 10, 10, 1)
+                        HoverColor: =RGBA(10, 10, 10, 1)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellTopNavShow,!varSdShellTopNavShow)
+                        BorderColor: =RGBA(229, 229, 229, 1)
+                        HoverBorderColor: =RGBA(229, 229, 229, 1)
+                        BorderThickness: =1
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =RGBA(10, 10, 10, 1)
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - lblSdShellTopNavOwner:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Responsable · " & User().FullName
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Visible: =varSdShellTopNavShow
+                        AccessibleLabel: =Self.Text
+      - conSdShellTopNavHeader:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            X: =1
+            Y: =1
+            Width: =Parent.Width - 2
+            Height: =68
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =4
+            PaddingTop: =8
+            PaddingRight: =14
+            PaddingBottom: =8
+            PaddingLeft: =14
+            LayoutAlignItems: =LayoutAlignItems.Center
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderColor: =RGBA(229, 229, 229, 1)
+            BorderThickness: =1
+            BorderStyle: =BorderStyle.Solid
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+          Children:
+            - conSdShellTopNavBrand:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Width: =If(conSdShellTopNavHeader.Width < 820, 48, 146)
+                  Height: =46
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - conSdShellTopNavBrandIcon:
+                      Control: GroupContainer@1.5.0
+                      Variant: ManualLayout
+                      Properties:
+                        X: =8
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =32
+                        Height: =32
+                        Fill: =RGBA(23, 23, 23, 1)
+                        RadiusTopLeft: =9
+                        RadiusTopRight: =9
+                        RadiusBottomLeft: =9
+                        RadiusBottomRight: =9
+                        DropShadow: =DropShadow.None
+                      Children:
+                        - imgSdShellTopNavBrandIcon:
+                            Control: Image@2.2.3
+                            Properties:
+                              AccessibleLabel: =""
+                              BorderThickness: =0
+                              FocusedBorderThickness: =0
+                              Image: |-
+                                ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 7l9-5 9 5-9 5z M3 12l9 5 9-5 M3 17l9 5 9-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                              X: =6
+                              Y: =(Parent.Height - Self.Height) / 2
+                              Width: =20
+                              Height: =20
+                  - lblSdShellTopNavBrand:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Acme Inc"
+                        X: =50
+                        Y: =12
+                        Width: =100
+                        AutoHeight: =true
+                        Size: =16
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        Visible: =Parent.Width > 90
+                        AccessibleLabel: =Self.Text
+                  - btnSdShellTopNavBrand:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Inicio"
+                        X: =2
+                        Y: =2
+                        Width: =Parent.Width - 4
+                        Height: =Parent.Height - 4
+                        Fill: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(100,100,100,0.09)
+                        PressedFill: =RGBA(100,100,100,0.16)
+                        Color: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(0, 0, 0, 0)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellTopNavMenu, Blank()); Set(varSdShellTopNavDestination, "Inicio")
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        Tooltip: ="Inicio"
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =RGBA(0,0,0,0)
+            - conSdShellTopNavMobile:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Width: =40
+                  Height: =40
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                  Visible: =conSdShellTopNavHeader.Width < 820
+                Children:
+                  - imgSdShellTopNavMobile:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =""
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: |-
+                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 6h18 M3 12h18 M3 18h18' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                        X: =(Parent.Width - Self.Width) / 2
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =20
+                        Height: =20
+                  - btnSdShellTopNavMobile:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Menú"
+                        X: =2
+                        Y: =2
+                        Width: =Parent.Width - 4
+                        Height: =Parent.Height - 4
+                        Fill: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(100,100,100,0.09)
+                        PressedFill: =RGBA(100,100,100,0.16)
+                        Color: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(0, 0, 0, 0)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellTopNavMenu, If(varSdShellTopNavMenu = "Menú", Blank(), "Menú"))
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        Tooltip: ="Menú"
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =RGBA(0,0,0,0)
+            - conSdShellTopNavHome:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Width: =72
+                  Height: =40
+                  Fill: |-
+                    =If(varSdShellTopNavMenu = "Inicio" || varSdShellTopNavDestination = "Inicio", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  DropShadow: =DropShadow.None
+                  Visible: =! (conSdShellTopNavHeader.Width < 820)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - lblSdShellTopNavHome:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Inicio"
+                        X: =10
+                        Y: =10
+                        Width: =58
+                        AutoHeight: =true
+                        Size: =14
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        AccessibleLabel: =Self.Text
+                  - btnSdShellTopNavHome:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Inicio"
+                        X: =2
+                        Y: =2
+                        Width: =Parent.Width - 4
+                        Height: =Parent.Height - 4
+                        Fill: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(100,100,100,0.09)
+                        PressedFill: =RGBA(100,100,100,0.16)
+                        Color: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(0, 0, 0, 0)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellTopNavMenu, Blank()); Set(varSdShellTopNavDestination, "Inicio")
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        Tooltip: ="Inicio"
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =RGBA(0,0,0,0)
+            - conSdShellTopNavProjects:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Width: =120
+                  Height: =40
+                  Fill: |-
+                    =If(varSdShellTopNavMenu = "Proyectos" || varSdShellTopNavDestination = "Proyectos", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  DropShadow: =DropShadow.None
+                  Visible: =! (conSdShellTopNavHeader.Width < 820)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - lblSdShellTopNavProjects:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Proyectos"
+                        X: =10
+                        Y: =10
+                        Width: =106
+                        AutoHeight: =true
+                        Size: =14
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        AccessibleLabel: =Self.Text
+                  - imgSdShellTopNavProjects:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =""
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: |-
+                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                        X: =Parent.Width - 26
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =15
+                        Height: =15
+                  - btnSdShellTopNavProjects:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Proyectos"
+                        X: =2
+                        Y: =2
+                        Width: =Parent.Width - 4
+                        Height: =Parent.Height - 4
+                        Fill: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(100,100,100,0.09)
+                        PressedFill: =RGBA(100,100,100,0.16)
+                        Color: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(0, 0, 0, 0)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellTopNavMenu, If(varSdShellTopNavMenu = "Proyectos", Blank(), "Proyectos"))
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        Tooltip: ="Proyectos"
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =RGBA(0,0,0,0)
+            - conSdShellTopNavTeam:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Width: =94
+                  Height: =40
+                  Fill: |-
+                    =If(varSdShellTopNavMenu = "Equipo" || varSdShellTopNavDestination = "Equipo", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  DropShadow: =DropShadow.None
+                  Visible: =! (conSdShellTopNavHeader.Width < 820)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - lblSdShellTopNavTeam:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Equipo"
+                        X: =10
+                        Y: =10
+                        Width: =80
+                        AutoHeight: =true
+                        Size: =14
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        AccessibleLabel: =Self.Text
+                  - imgSdShellTopNavTeam:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =""
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: |-
+                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                        X: =Parent.Width - 26
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =15
+                        Height: =15
+                  - btnSdShellTopNavTeam:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Equipo"
+                        X: =2
+                        Y: =2
+                        Width: =Parent.Width - 4
+                        Height: =Parent.Height - 4
+                        Fill: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(100,100,100,0.09)
+                        PressedFill: =RGBA(100,100,100,0.16)
+                        Color: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(0, 0, 0, 0)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellTopNavMenu, If(varSdShellTopNavMenu = "Equipo", Blank(), "Equipo"))
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        Tooltip: ="Equipo"
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =RGBA(0,0,0,0)
+            - conSdShellTopNavDocs:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Width: =138
+                  Height: =40
+                  Fill: |-
+                    =If(varSdShellTopNavMenu = "Documentación" || varSdShellTopNavDestination = "Documentación", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  DropShadow: =DropShadow.None
+                  Visible: =! (conSdShellTopNavHeader.Width < 820)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - lblSdShellTopNavDocs:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Documentación"
+                        X: =10
+                        Y: =10
+                        Width: =124
+                        AutoHeight: =true
+                        Size: =14
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        AccessibleLabel: =Self.Text
+                  - btnSdShellTopNavDocs:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Documentación"
+                        X: =2
+                        Y: =2
+                        Width: =Parent.Width - 4
+                        Height: =Parent.Height - 4
+                        Fill: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(100,100,100,0.09)
+                        PressedFill: =RGBA(100,100,100,0.16)
+                        Color: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(0, 0, 0, 0)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellTopNavMenu, Blank()); Set(varSdShellTopNavDestination, "Documentación")
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        Tooltip: ="Documentación"
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =RGBA(0,0,0,0)
+            - conSdShellTopNavSpace:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =4
+                  Height: =1
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =0
+                  Fill: =RGBA(0,0,0,0)
+                  RadiusTopLeft: =4
+                  RadiusTopRight: =4
+                  RadiusBottomLeft: =4
+                  RadiusBottomRight: =4
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+            - conSdShellTopNavBell:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Width: =40
+                  Height: =40
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - imgSdShellTopNavBell:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =""
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: |-
+                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 10a7 7 0 0 1 14 0q0 5 2 7H3q2-2 2-7 M10 20q2 3 4 0' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                        X: =(Parent.Width - Self.Width) / 2
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =20
+                        Height: =20
+                  - btnSdShellTopNavBell:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Notificaciones"
+                        X: =2
+                        Y: =2
+                        Width: =Parent.Width - 4
+                        Height: =Parent.Height - 4
+                        Fill: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(100,100,100,0.09)
+                        PressedFill: =RGBA(100,100,100,0.16)
+                        Color: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(0, 0, 0, 0)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellTopNavMenu, If(varSdShellTopNavMenu = "Avisos", Blank(), "Avisos"))
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        Tooltip: ="Notificaciones"
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =RGBA(0,0,0,0)
+            - btnSdShellTopNavCreate:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =If(conSdShellTopNavHeader.Width < 420, "Crear", "Nuevo proyecto")
+                  Width: =If(conSdShellTopNavHeader.Width < 420, 70, 144)
+                  Height: =36
+                  Fill: =RGBA(23, 23, 23, 1)
+                  HoverFill: =RGBA(48, 48, 48, 1)
+                  PressedFill: =RGBA(48, 48, 48, 1)
+                  Color: =RGBA(255, 255, 255, 1)
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdShellTopNavMenu, Blank()); Set(varSdShellTopNavDestination, "Nuevo proyecto")
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(255, 255, 255, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+      - btnSdShellTopNavOutside:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =conSdShellTopNavHeader.X
+            Y: =conSdShellTopNavHeader.Y + conSdShellTopNavHeader.Height
+            Width: =conSdShellTopNavHeader.Width
+            Height: =Max(0, Parent.Height - Self.Y)
+            Fill: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0,0,0,0)
+            PressedFill: =RGBA(0,0,0,0)
+            Color: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(0, 0, 0, 0)
+            Size: =10.5
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            FocusedBorderThickness: =1
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            OnSelect: =Set(varSdShellTopNavMenu, Blank())
+            BorderThickness: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            Tooltip: ="Cerrar menú"
+            Visible: =!IsBlank(varSdShellTopNavMenu)
+            FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+      - conSdShellTopNavOptions:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =248
+            Height: =If(varSdShellTopNavMenu = "Menú", 192, 148)
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =8
+            PaddingTop: =8
+            PaddingRight: =8
+            PaddingBottom: =8
+            PaddingLeft: =8
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderColor: =RGBA(229, 229, 229, 1)
+            BorderThickness: =1
+            BorderStyle: =BorderStyle.Solid
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            DropShadow: =DropShadow.Regular
+            X: |-
+              =Max(4, Min(Parent.Width - Self.Width - 4, conSdShellTopNavHeader.X + If(conSdShellTopNavHeader.Width < 820, 12, Switch(varSdShellTopNavMenu, "Proyectos", conSdShellTopNavProjects.X, "Equipo", conSdShellTopNavTeam.X, conSdShellTopNavBell.X + 40 - Self.Width))))
+            Y: =conSdShellTopNavHeader.Y + conSdShellTopNavHeader.Height + 4
+            Visible: =!IsBlank(varSdShellTopNavMenu)
+          Children:
+            - galSdShellTopNavMenu:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  Items: |-
+                    =Switch(varSdShellTopNavMenu, "Proyectos", Table({Idx: 1, Title: "Recientes"}, {Idx: 2, Title: "Favoritos"}, {Idx: 3, Title: "Archivados"}), "Equipo", Table({Idx: 1, Title: "Miembros"}, {Idx: 2, Title: "Invitaciones"}, {Idx: 3, Title: "Permisos"}), "Avisos", Table({Idx: 1, Title: "Nuevo comentario"}, {Idx: 2, Title: "Informe disponible"}, {Idx: 3, Title: "Invitación recibida"}), "Menú", Table({Idx: 1, Title: "Inicio"}, {Idx: 2, Title: "Proyectos"}, {Idx: 3, Title: "Equipo"}, {Idx: 4, Title: "Documentación"}))
+                  TemplateSize: =44
+                  TemplatePadding: =0
+                  ShowScrollbar: =false
+                  ShowNavigation: =false
+                  BorderThickness: =0
+                  Width: =320
+                  Height: =If(varSdShellTopNavMenu = "Menú", 176, 132)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: ="Opciones"
+                  FocusedBorderThickness: =0
+                  TabIndex: =-1
+                Children:
+                  - btnSdShellTopNavItem:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =ThisItem.Title
+                        Width: =Parent.TemplateWidth - 8
+                        Height: =36
+                        Fill: =RGBA(0,0,0,0)
+                        HoverFill: =RGBA(245, 245, 245, 1)
+                        PressedFill: =RGBA(245, 245, 245, 1)
+                        Color: =RGBA(10, 10, 10, 1)
+                        HoverColor: =RGBA(10, 10, 10, 1)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =12
+                        PaddingRight: =0
+                        OnSelect: |-
+                          =If(varSdShellTopNavMenu = "Menú" && (ThisItem.Title = "Proyectos" || ThisItem.Title = "Equipo"), Set(varSdShellTopNavMenu, ThisItem.Title), Set(varSdShellTopNavDestination, ThisItem.Title); Set(varSdShellTopNavMenu, Blank()))
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =RGBA(10, 10, 10, 1)
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        X: =4
+                        Y: =4

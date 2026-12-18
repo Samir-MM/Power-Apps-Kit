@@ -1,3 +1,11 @@
 .DS_Store
 .impeccable/
 .atl/
+
+__pycache__/
+*.py[cod]
+
+# The maintainer's own environment: generated screens, maintenance scripts, Studio evidence and tests.
+# Only the skills and the component library are shared.
+screens/
+development/

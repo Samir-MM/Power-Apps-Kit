@@ -1,0 +1,200 @@
+- conSdTableGridFrame:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Width: =Min(410, Parent.Width - 32)
+      Height: =If(Self.Width >= 322,374,634)
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =9
+      PaddingTop: =16
+      PaddingRight: =16
+      PaddingBottom: =16
+      PaddingLeft: =16
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+    Children:
+      - lblSdTableGridTitle:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: ="Áreas"
+            AutoHeight: =true
+            Size: =16
+            Color: =RGBA(10, 10, 10, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Left
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: =Self.Text
+      - galSdTableGridView:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: |-
+              =Table({Idx: 1,Title: "Inventario",Stage: "Activo",Total: "24"},{Idx: 2,Title: "Compras",Stage: "Revisión",Total: "12"},{Idx: 3,Title: "Logística",Stage: "Activo",Total: "18"},{Idx: 4,Title: "Proyectos",Stage: "Pausa",Total: "06"})
+            TemplateSize: =130
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            ShowNavigation: =false
+            BorderThickness: =0
+            Width: =320
+            Height: =If(Self.Width >= 290,260,520)
+            AccessibleLabel: ="Opciones"
+            WrapCount: =If(Self.Width >= 290,2,1)
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            FocusedBorderThickness: =0
+            TabIndex: =-1
+          Children:
+            - conSdTableGridData:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =RoundDown(galSdTableGridView.Width / If(galSdTableGridView.Width >= 290,2,1),0) - 8
+                  Height: =122
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =3
+                  PaddingTop: =10
+                  PaddingRight: =10
+                  PaddingBottom: =10
+                  PaddingLeft: =10
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  Fill: =RGBA(255, 255, 255, 1)
+                  BorderColor: =RGBA(229, 229, 229, 1)
+                  BorderThickness: =1
+                  BorderStyle: =BorderStyle.Solid
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  DropShadow: =DropShadow.None
+                  X: =4
+                  Y: =3
+                Children:
+                  - lblSdTableGridName:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: =ThisItem.Title
+                        AutoHeight: =true
+                        Size: =14
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - lblSdTableGridStage:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: =ThisItem.Stage
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - lblSdTableGridAmount:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: =ThisItem.Total & " elementos"
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+            - btnSdTableGridRecord:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =conSdTableGridData.X
+                  Y: =conSdTableGridData.Y
+                  Width: =conSdTableGridData.Width
+                  Height: =conSdTableGridData.Height
+                  Fill: =If(varSdTableGridRow=ThisItem.Idx, RGBA(70, 100, 160, 0.13), Color.Transparent)
+                  HoverFill: =RGBA(70, 100, 160, 0.10)
+                  PressedFill: =RGBA(70, 100, 160, 0.18)
+                  Color: =RGBA(0, 0, 0, 0)
+                  HoverColor: =RGBA(0, 0, 0, 0)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdTableGridRow,If(varSdTableGridRow=ThisItem.Idx,Blank(),ThisItem.Idx))
+                  BorderThickness: =0
+                  RadiusTopLeft: =conSdTableGridData.RadiusTopLeft
+                  RadiusTopRight: =conSdTableGridData.RadiusTopRight
+                  RadiusBottomLeft: =conSdTableGridData.RadiusBottomLeft
+                  RadiusBottomRight: =conSdTableGridData.RadiusBottomRight
+                  Tooltip: =ThisItem.Title
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+      - lblSdTableGridDetail:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: |-
+              =If(IsBlank(varSdTableGridRow),"Selecciona un área","Área · " & LookUp(Table({Idx: 1,Title: "Inventario",Stage: "Activo",Total: "24"},{Idx: 2,Title: "Compras",Stage: "Revisión",Total: "12"},{Idx: 3,Title: "Logística",Stage: "Activo",Total: "18"},{Idx: 4,Title: "Proyectos",Stage: "Pausa",Total: "06"}),Idx=varSdTableGridRow,Title))
+            AutoHeight: =true
+            Size: =13
+            Color: =RGBA(115, 115, 115, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Normal
+            Align: =Align.Left
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: =Self.Text

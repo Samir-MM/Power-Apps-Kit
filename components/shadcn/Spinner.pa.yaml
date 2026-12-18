@@ -1,0 +1,12 @@
+- spnSdSpinnerWait:
+    Control: ModernSpinner@1.1.0
+    Properties:
+      Width: =Min(200, Parent.Width - 32)
+      Height: =50
+      Label: ="Cargando…"
+      SpinnerColor: =RGBA(23, 23, 23, 1)
+      TrackColor: =RGBA(229, 229, 229, 1)
+      Color: =RGBA(10, 10, 10, 1)
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+      AccessibleLabel: ="Cargando"

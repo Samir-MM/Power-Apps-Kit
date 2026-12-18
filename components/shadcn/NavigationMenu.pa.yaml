@@ -1,0 +1,697 @@
+- conSdNavigationMenuHeader:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      X: =0
+      Y: =0
+      Width: =Parent.Width
+      Height: =68
+      LayoutDirection: =LayoutDirection.Horizontal
+      LayoutGap: =4
+      PaddingTop: =8
+      PaddingRight: =14
+      PaddingBottom: =8
+      PaddingLeft: =14
+      LayoutAlignItems: =LayoutAlignItems.Center
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      DropShadow: =DropShadow.None
+    Children:
+      - conSdNavigationMenuBrand:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Width: =If(conSdNavigationMenuHeader.Width < 820, 48, 146)
+            Height: =46
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Center
+          Children:
+            - conSdNavigationMenuBrandIcon:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  X: =8
+                  Y: =(Parent.Height - Self.Height) / 2
+                  Width: =32
+                  Height: =32
+                  Fill: =RGBA(23, 23, 23, 1)
+                  RadiusTopLeft: =9
+                  RadiusTopRight: =9
+                  RadiusBottomLeft: =9
+                  RadiusBottomRight: =9
+                  DropShadow: =DropShadow.None
+                Children:
+                  - imgSdNavigationMenuBrandIcon:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =""
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: |-
+                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 7l9-5 9 5-9 5z M3 12l9 5 9-5 M3 17l9 5 9-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                        X: =6
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =20
+                        Height: =20
+            - lblSdNavigationMenuBrand:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: ="Acme Inc"
+                  X: =50
+                  Y: =12
+                  Width: =100
+                  AutoHeight: =true
+                  Size: =16
+                  Color: =RGBA(10, 10, 10, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  Visible: =Parent.Width > 90
+                  AccessibleLabel: =Self.Text
+            - btnSdNavigationMenuBrand:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Inicio"
+                  X: =2
+                  Y: =2
+                  Width: =Parent.Width - 4
+                  Height: =Parent.Height - 4
+                  Fill: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(100,100,100,0.09)
+                  PressedFill: =RGBA(100,100,100,0.16)
+                  Color: =RGBA(0, 0, 0, 0)
+                  HoverColor: =RGBA(0, 0, 0, 0)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdNavigationMenuMenu, Blank()); Set(varSdNavigationMenuDestination, "Inicio")
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  Tooltip: ="Inicio"
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  PressedColor: =RGBA(0,0,0,0)
+      - conSdNavigationMenuMobile:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Width: =40
+            Height: =40
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Center
+            Visible: =conSdNavigationMenuHeader.Width < 820
+          Children:
+            - imgSdNavigationMenuMobile:
+                Control: Image@2.2.3
+                Properties:
+                  AccessibleLabel: =""
+                  BorderThickness: =0
+                  FocusedBorderThickness: =0
+                  Image: |-
+                    ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 6h18 M3 12h18 M3 18h18' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                  X: =(Parent.Width - Self.Width) / 2
+                  Y: =(Parent.Height - Self.Height) / 2
+                  Width: =20
+                  Height: =20
+            - btnSdNavigationMenuMobile:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Menú"
+                  X: =2
+                  Y: =2
+                  Width: =Parent.Width - 4
+                  Height: =Parent.Height - 4
+                  Fill: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(100,100,100,0.09)
+                  PressedFill: =RGBA(100,100,100,0.16)
+                  Color: =RGBA(0, 0, 0, 0)
+                  HoverColor: =RGBA(0, 0, 0, 0)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdNavigationMenuMenu, If(varSdNavigationMenuMenu = "Menú", Blank(), "Menú"))
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  Tooltip: ="Menú"
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  PressedColor: =RGBA(0,0,0,0)
+      - conSdNavigationMenuHome:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Width: =72
+            Height: =40
+            Fill: |-
+              =If(varSdNavigationMenuMenu = "Inicio" || varSdNavigationMenuDestination = "Inicio", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+            RadiusTopLeft: =7
+            RadiusTopRight: =7
+            RadiusBottomLeft: =7
+            RadiusBottomRight: =7
+            DropShadow: =DropShadow.None
+            Visible: =! (conSdNavigationMenuHeader.Width < 820)
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Center
+          Children:
+            - lblSdNavigationMenuHome:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: ="Inicio"
+                  X: =10
+                  Y: =10
+                  Width: =58
+                  AutoHeight: =true
+                  Size: =14
+                  Color: =RGBA(10, 10, 10, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  AccessibleLabel: =Self.Text
+            - btnSdNavigationMenuHome:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Inicio"
+                  X: =2
+                  Y: =2
+                  Width: =Parent.Width - 4
+                  Height: =Parent.Height - 4
+                  Fill: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(100,100,100,0.09)
+                  PressedFill: =RGBA(100,100,100,0.16)
+                  Color: =RGBA(0, 0, 0, 0)
+                  HoverColor: =RGBA(0, 0, 0, 0)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdNavigationMenuMenu, Blank()); Set(varSdNavigationMenuDestination, "Inicio")
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  Tooltip: ="Inicio"
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  PressedColor: =RGBA(0,0,0,0)
+      - conSdNavigationMenuProjects:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Width: =120
+            Height: =40
+            Fill: |-
+              =If(varSdNavigationMenuMenu = "Proyectos" || varSdNavigationMenuDestination = "Proyectos", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+            RadiusTopLeft: =7
+            RadiusTopRight: =7
+            RadiusBottomLeft: =7
+            RadiusBottomRight: =7
+            DropShadow: =DropShadow.None
+            Visible: =! (conSdNavigationMenuHeader.Width < 820)
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Center
+          Children:
+            - lblSdNavigationMenuProjects:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: ="Proyectos"
+                  X: =10
+                  Y: =10
+                  Width: =106
+                  AutoHeight: =true
+                  Size: =14
+                  Color: =RGBA(10, 10, 10, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  AccessibleLabel: =Self.Text
+            - imgSdNavigationMenuProjects:
+                Control: Image@2.2.3
+                Properties:
+                  AccessibleLabel: =""
+                  BorderThickness: =0
+                  FocusedBorderThickness: =0
+                  Image: |-
+                    ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                  X: =Parent.Width - 26
+                  Y: =(Parent.Height - Self.Height) / 2
+                  Width: =15
+                  Height: =15
+            - btnSdNavigationMenuProjects:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Proyectos"
+                  X: =2
+                  Y: =2
+                  Width: =Parent.Width - 4
+                  Height: =Parent.Height - 4
+                  Fill: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(100,100,100,0.09)
+                  PressedFill: =RGBA(100,100,100,0.16)
+                  Color: =RGBA(0, 0, 0, 0)
+                  HoverColor: =RGBA(0, 0, 0, 0)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: |-
+                    =Set(varSdNavigationMenuMenu, If(varSdNavigationMenuMenu = "Proyectos", Blank(), "Proyectos"))
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  Tooltip: ="Proyectos"
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  PressedColor: =RGBA(0,0,0,0)
+      - conSdNavigationMenuTeam:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Width: =94
+            Height: =40
+            Fill: |-
+              =If(varSdNavigationMenuMenu = "Equipo" || varSdNavigationMenuDestination = "Equipo", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+            RadiusTopLeft: =7
+            RadiusTopRight: =7
+            RadiusBottomLeft: =7
+            RadiusBottomRight: =7
+            DropShadow: =DropShadow.None
+            Visible: =! (conSdNavigationMenuHeader.Width < 820)
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Center
+          Children:
+            - lblSdNavigationMenuTeam:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: ="Equipo"
+                  X: =10
+                  Y: =10
+                  Width: =80
+                  AutoHeight: =true
+                  Size: =14
+                  Color: =RGBA(10, 10, 10, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  AccessibleLabel: =Self.Text
+            - imgSdNavigationMenuTeam:
+                Control: Image@2.2.3
+                Properties:
+                  AccessibleLabel: =""
+                  BorderThickness: =0
+                  FocusedBorderThickness: =0
+                  Image: |-
+                    ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                  X: =Parent.Width - 26
+                  Y: =(Parent.Height - Self.Height) / 2
+                  Width: =15
+                  Height: =15
+            - btnSdNavigationMenuTeam:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Equipo"
+                  X: =2
+                  Y: =2
+                  Width: =Parent.Width - 4
+                  Height: =Parent.Height - 4
+                  Fill: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(100,100,100,0.09)
+                  PressedFill: =RGBA(100,100,100,0.16)
+                  Color: =RGBA(0, 0, 0, 0)
+                  HoverColor: =RGBA(0, 0, 0, 0)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdNavigationMenuMenu, If(varSdNavigationMenuMenu = "Equipo", Blank(), "Equipo"))
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  Tooltip: ="Equipo"
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  PressedColor: =RGBA(0,0,0,0)
+      - conSdNavigationMenuDocs:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Width: =138
+            Height: =40
+            Fill: |-
+              =If(varSdNavigationMenuMenu = "Documentación" || varSdNavigationMenuDestination = "Documentación", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+            RadiusTopLeft: =7
+            RadiusTopRight: =7
+            RadiusBottomLeft: =7
+            RadiusBottomRight: =7
+            DropShadow: =DropShadow.None
+            Visible: =! (conSdNavigationMenuHeader.Width < 820)
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Center
+          Children:
+            - lblSdNavigationMenuDocs:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: ="Documentación"
+                  X: =10
+                  Y: =10
+                  Width: =124
+                  AutoHeight: =true
+                  Size: =14
+                  Color: =RGBA(10, 10, 10, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  AccessibleLabel: =Self.Text
+            - btnSdNavigationMenuDocs:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Documentación"
+                  X: =2
+                  Y: =2
+                  Width: =Parent.Width - 4
+                  Height: =Parent.Height - 4
+                  Fill: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(100,100,100,0.09)
+                  PressedFill: =RGBA(100,100,100,0.16)
+                  Color: =RGBA(0, 0, 0, 0)
+                  HoverColor: =RGBA(0, 0, 0, 0)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: |-
+                    =Set(varSdNavigationMenuMenu, Blank()); Set(varSdNavigationMenuDestination, "Documentación")
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  Tooltip: ="Documentación"
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  PressedColor: =RGBA(0,0,0,0)
+      - conSdNavigationMenuSpace:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =4
+            Height: =1
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =0
+            Fill: =RGBA(0,0,0,0)
+            RadiusTopLeft: =4
+            RadiusTopRight: =4
+            RadiusBottomLeft: =4
+            RadiusBottomRight: =4
+            DropShadow: =DropShadow.None
+            FillPortions: =1
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Center
+      - conSdNavigationMenuBell:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Width: =40
+            Height: =40
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Center
+          Children:
+            - imgSdNavigationMenuBell:
+                Control: Image@2.2.3
+                Properties:
+                  AccessibleLabel: =""
+                  BorderThickness: =0
+                  FocusedBorderThickness: =0
+                  Image: |-
+                    ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 10a7 7 0 0 1 14 0q0 5 2 7H3q2-2 2-7 M10 20q2 3 4 0' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                  X: =(Parent.Width - Self.Width) / 2
+                  Y: =(Parent.Height - Self.Height) / 2
+                  Width: =20
+                  Height: =20
+            - btnSdNavigationMenuBell:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Notificaciones"
+                  X: =2
+                  Y: =2
+                  Width: =Parent.Width - 4
+                  Height: =Parent.Height - 4
+                  Fill: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(100,100,100,0.09)
+                  PressedFill: =RGBA(100,100,100,0.16)
+                  Color: =RGBA(0, 0, 0, 0)
+                  HoverColor: =RGBA(0, 0, 0, 0)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdNavigationMenuMenu, If(varSdNavigationMenuMenu = "Avisos", Blank(), "Avisos"))
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  Tooltip: ="Notificaciones"
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  PressedColor: =RGBA(0,0,0,0)
+      - btnSdNavigationMenuCreate:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =If(conSdNavigationMenuHeader.Width < 420, "Crear", "Nuevo proyecto")
+            Width: =If(conSdNavigationMenuHeader.Width < 420, 70, 144)
+            Height: =36
+            Fill: =RGBA(23, 23, 23, 1)
+            HoverFill: =RGBA(48, 48, 48, 1)
+            PressedFill: =RGBA(48, 48, 48, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            Size: =10.5
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            FocusedBorderThickness: =1
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            OnSelect: |-
+              =Set(varSdNavigationMenuMenu, Blank()); Set(varSdNavigationMenuDestination, "Nuevo proyecto")
+            BorderThickness: =0
+            RadiusTopLeft: =7
+            RadiusTopRight: =7
+            RadiusBottomLeft: =7
+            RadiusBottomRight: =7
+            PressedColor: =RGBA(255, 255, 255, 1)
+            FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Center
+- btnSdNavigationMenuOutside:
+    Control: Classic/Button@2.2.0
+    Properties:
+      Text: =""
+      X: =conSdNavigationMenuHeader.X
+      Y: =conSdNavigationMenuHeader.Y + conSdNavigationMenuHeader.Height
+      Width: =conSdNavigationMenuHeader.Width
+      Height: =Max(0, Parent.Height - Self.Y)
+      Fill: =RGBA(0, 0, 0, 0)
+      HoverFill: =RGBA(0,0,0,0)
+      PressedFill: =RGBA(0,0,0,0)
+      Color: =RGBA(0, 0, 0, 0)
+      HoverColor: =RGBA(0, 0, 0, 0)
+      Size: =10.5
+      Font: =Font.Lato
+      FontWeight: =FontWeight.Semibold
+      Align: =Align.Center
+      FocusedBorderThickness: =1
+      PaddingTop: =0
+      PaddingBottom: =0
+      PaddingLeft: =0
+      PaddingRight: =0
+      OnSelect: =Set(varSdNavigationMenuMenu, Blank())
+      BorderThickness: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      Tooltip: ="Cerrar menú"
+      Visible: =!IsBlank(varSdNavigationMenuMenu)
+      FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+- conSdNavigationMenuOptions:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Width: =248
+      Height: =If(varSdNavigationMenuMenu = "Menú", 192, 148)
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =8
+      PaddingTop: =8
+      PaddingRight: =8
+      PaddingBottom: =8
+      PaddingLeft: =8
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      DropShadow: =DropShadow.Regular
+      X: |-
+        =Max(4, Min(Parent.Width - Self.Width - 4, conSdNavigationMenuHeader.X + If(conSdNavigationMenuHeader.Width < 820, 12, Switch(varSdNavigationMenuMenu, "Proyectos", conSdNavigationMenuProjects.X, "Equipo", conSdNavigationMenuTeam.X, conSdNavigationMenuBell.X + 40 - Self.Width))))
+      Y: =conSdNavigationMenuHeader.Y + conSdNavigationMenuHeader.Height + 4
+      Visible: =!IsBlank(varSdNavigationMenuMenu)
+    Children:
+      - galSdNavigationMenuMenu:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: |-
+              =Switch(varSdNavigationMenuMenu, "Proyectos", Table({Idx: 1, Title: "Recientes"}, {Idx: 2, Title: "Favoritos"}, {Idx: 3, Title: "Archivados"}), "Equipo", Table({Idx: 1, Title: "Miembros"}, {Idx: 2, Title: "Invitaciones"}, {Idx: 3, Title: "Permisos"}), "Avisos", Table({Idx: 1, Title: "Nuevo comentario"}, {Idx: 2, Title: "Informe disponible"}, {Idx: 3, Title: "Invitación recibida"}), "Menú", Table({Idx: 1, Title: "Inicio"}, {Idx: 2, Title: "Proyectos"}, {Idx: 3, Title: "Equipo"}, {Idx: 4, Title: "Documentación"}))
+            TemplateSize: =44
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            ShowNavigation: =false
+            BorderThickness: =0
+            Width: =320
+            Height: =If(varSdNavigationMenuMenu = "Menú", 176, 132)
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: ="Opciones"
+            FocusedBorderThickness: =0
+            TabIndex: =-1
+          Children:
+            - btnSdNavigationMenuItem:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =ThisItem.Title
+                  Width: =Parent.TemplateWidth - 8
+                  Height: =36
+                  Fill: =RGBA(0,0,0,0)
+                  HoverFill: =RGBA(245, 245, 245, 1)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =RGBA(10, 10, 10, 1)
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =12
+                  PaddingRight: =0
+                  OnSelect: |-
+                    =If(varSdNavigationMenuMenu = "Menú" && (ThisItem.Title = "Proyectos" || ThisItem.Title = "Equipo"), Set(varSdNavigationMenuMenu, ThisItem.Title), Set(varSdNavigationMenuDestination, ThisItem.Title); Set(varSdNavigationMenuMenu, Blank()))
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  X: =4
+                  Y: =4

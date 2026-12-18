@@ -1,0 +1,60 @@
+- conSdSliderBubbleBubble:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      Width: =Min(340, Parent.Width - 32)
+      Height: =76
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+    Children:
+      - lblSdSliderBubbleBubble:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: =sldSdSliderBubbleValue.Value & "%"
+            X: =Round((Parent.Width - 56) * sldSdSliderBubbleValue.Value/100,0)
+            Y: =2
+            Width: =56
+            AutoHeight: =true
+            Size: =12
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            PaddingTop: =4
+            PaddingBottom: =4
+            PaddingLeft: =4
+            PaddingRight: =4
+            Fill: =RGBA(10, 10, 10, 1)
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            AccessibleLabel: =Self.Text
+      - sldSdSliderBubbleValue:
+          Control: Classic/Slider@2.1.0
+          Properties:
+            Width: =Parent.Width
+            Height: =40
+            Min: =0
+            Max: =100
+            Default: =45
+            HandleFill: =RGBA(23, 23, 23, 1)
+            HandleSize: =18
+            RailThickness: =6
+            FocusedBorderColor: =RGBA(115, 115, 115, 1)
+            FocusedBorderThickness: =1
+            HandleActiveFill: =RGBA(23, 23, 23, 1)
+            HandleHoverFill: =RGBA(48, 48, 48, 1)
+            ValueHoverFill: =RGBA(48, 48, 48, 1)
+            RailHoverFill: =RGBA(229, 229, 229, 1)
+            ValueFill: =RGBA(23, 23, 23, 1)
+            RailFill: =RGBA(229, 229, 229, 1)
+            ShowValue: =false
+            X: =0
+            Y: =32
+            AccessibleLabel: ="Valor de 0 a 100"

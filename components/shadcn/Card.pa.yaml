@@ -1,0 +1,80 @@
+- conSdCardCard:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+      Width: =Min(384, Parent.Width - 32)
+      Height: =160
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =8
+      PaddingTop: =22
+      PaddingRight: =24
+      PaddingBottom: =22
+      PaddingLeft: =24
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =14
+      RadiusTopRight: =14
+      RadiusBottomLeft: =14
+      RadiusBottomRight: =14
+      DropShadow: =DropShadow.None
+    Children:
+      - lblSdCardTitle:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: ="Meta diaria"
+            AutoHeight: =true
+            Size: =18
+            Color: =RGBA(10, 10, 10, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Left
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            FillPortions: =0
+            AccessibleLabel: =Self.Text
+      - lblSdCardDesc:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: ="Calorías activas por día"
+            AutoHeight: =true
+            Size: =14
+            Color: =RGBA(115, 115, 115, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Normal
+            Align: =Align.Left
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            FillPortions: =0
+            AccessibleLabel: =Self.Text
+      - lblSdCardAmount:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: ="350 kcal"
+            AutoHeight: =true
+            Size: =32
+            Color: =RGBA(10, 10, 10, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Left
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            FillPortions: =0
+            AccessibleLabel: =Self.Text

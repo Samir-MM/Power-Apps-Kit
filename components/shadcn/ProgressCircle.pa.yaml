@@ -1,0 +1,84 @@
+- conSdProgressCircleCircle:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Width: =Min(360, Parent.Width - 32)
+      Height: =236
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =9
+      PaddingTop: =16
+      PaddingRight: =16
+      PaddingBottom: =16
+      PaddingLeft: =16
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+    Children:
+      - lblSdProgressCircleTitle:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: ="Capacidad"
+            AutoHeight: =true
+            Size: =16
+            Color: =RGBA(10, 10, 10, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Left
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: =Self.Text
+      - imgSdProgressCircleRing:
+          Control: Image@2.2.3
+          Properties:
+            AccessibleLabel: =sldSdProgressCircleValue.Value & "%"
+            BorderThickness: =0
+            FocusedBorderThickness: =0
+            Image: |-
+              =With({pct: sldSdProgressCircleValue.Value}, "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 112'><circle cx='56' cy='56' r='46' fill='none' stroke='#eeeeee' stroke-width='9'/><circle cx='56' cy='56' r='46' fill='none' stroke='#171717' stroke-width='9' transform='rotate(-90 56 56)' stroke-linecap='round' stroke-dasharray='" & Text(pct * 2.890265,"0.00","en-US") & " 290'/><text x='56' y='63' text-anchor='middle' font-family='Arial' font-size='21' fill='#171717'>" & pct & "%</text></svg>"))
+            Width: =112
+            Height: =112
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Center
+      - sldSdProgressCircleValue:
+          Control: Classic/Slider@2.1.0
+          Properties:
+            Width: =340
+            Height: =40
+            Min: =0
+            Max: =100
+            Default: =45
+            HandleFill: =RGBA(23, 23, 23, 1)
+            HandleSize: =18
+            RailThickness: =6
+            FocusedBorderColor: =RGBA(115, 115, 115, 1)
+            FocusedBorderThickness: =1
+            HandleActiveFill: =RGBA(23, 23, 23, 1)
+            HandleHoverFill: =RGBA(48, 48, 48, 1)
+            ValueHoverFill: =RGBA(48, 48, 48, 1)
+            RailHoverFill: =RGBA(229, 229, 229, 1)
+            ValueFill: =RGBA(23, 23, 23, 1)
+            RailFill: =RGBA(229, 229, 229, 1)
+            ShowValue: =true
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+            AccessibleLabel: ="Valor de 0 a 100"

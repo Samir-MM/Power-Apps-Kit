@@ -1,0 +1,23 @@
+- sldSdSliderValue:
+    Control: Classic/Slider@2.1.0
+    Properties:
+      Width: =Min(340, Parent.Width - 32)
+      Height: =40
+      Min: =0
+      Max: =100
+      Default: =45
+      HandleFill: =RGBA(23, 23, 23, 1)
+      HandleSize: =18
+      RailThickness: =6
+      FocusedBorderColor: =RGBA(115, 115, 115, 1)
+      FocusedBorderThickness: =1
+      HandleActiveFill: =RGBA(23, 23, 23, 1)
+      HandleHoverFill: =RGBA(48, 48, 48, 1)
+      ValueHoverFill: =RGBA(48, 48, 48, 1)
+      RailHoverFill: =RGBA(229, 229, 229, 1)
+      ValueFill: =RGBA(23, 23, 23, 1)
+      RailFill: =RGBA(229, 229, 229, 1)
+      ShowValue: =true
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+      AccessibleLabel: ="Valor de 0 a 100"

@@ -1,0 +1,16 @@
+- conSdSeparatorDivider:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Width: =Min(360, Parent.Width - 32)
+      Height: =1
+      LayoutDirection: =LayoutDirection.Horizontal
+      LayoutGap: =0
+      Fill: =RGBA(229, 229, 229, 1)
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)

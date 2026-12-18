@@ -1,0 +1,161 @@
+- conSdCheckboxCardSetting:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Width: =Min(360, Parent.Width - 32)
+      Height: =104
+      LayoutDirection: =LayoutDirection.Horizontal
+      LayoutGap: =8
+      PaddingTop: =12
+      PaddingRight: =12
+      PaddingBottom: =12
+      PaddingLeft: =12
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+    Children:
+      - conSdCheckboxCardCopy:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =360
+            Height: =70
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =8
+            PaddingTop: =2
+            PaddingRight: =2
+            PaddingBottom: =2
+            PaddingLeft: =2
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            FillPortions: =1
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Center
+          Children:
+            - lblSdCheckboxCardTitle:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: ="Notificaciones"
+                  AutoHeight: =true
+                  Size: =14
+                  Color: =RGBA(10, 10, 10, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - lblSdCheckboxCardHelp:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: ="Recibir avisos por correo"
+                  AutoHeight: =true
+                  Size: =13
+                  Color: =RGBA(115, 115, 115, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Normal
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+      - conSdCheckboxCardCheck:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Width: =32
+            Height: =40
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Center
+          Children:
+            - conSdCheckboxCardTick:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  X: =5
+                  Y: =(Parent.Height - Self.Height) / 2
+                  Width: =18
+                  Height: =18
+                  Fill: =If(chkSdCheckboxCardOpt.Value, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
+                  BorderColor: =If(chkSdCheckboxCardOpt.Value, RGBA(23, 23, 23, 1), RGBA(229, 229, 229, 1))
+                  BorderThickness: =1
+                  BorderStyle: =BorderStyle.Solid
+                  RadiusTopLeft: =4
+                  RadiusTopRight: =4
+                  RadiusBottomLeft: =4
+                  RadiusBottomRight: =4
+                  DropShadow: =DropShadow.None
+                Children:
+                  - imgSdCheckboxCardTickOpt:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =""
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: |-
+                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 12l4.5 4.5L19 7' fill='none' stroke='#FFFFFF' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                        X: =(Parent.Width - Self.Width) / 2
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =12
+                        Height: =12
+                        Visible: =chkSdCheckboxCardOpt.Value
+            - chkSdCheckboxCardOpt:
+                Control: Classic/CheckBox@2.1.0
+                Properties:
+                  Width: =Parent.Width
+                  Height: =Parent.Height
+                  X: =0
+                  Y: =0
+                  Text: =""
+                  CheckboxSize: =28
+                  Color: =RGBA(10, 10, 10, 1)
+                  Size: =10.5
+                  PaddingLeft: =0
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  CheckboxBorderColor: =RGBA(0,0,0,0)
+                  CheckboxBackgroundFill: =RGBA(0,0,0,0)
+                  Fill: =RGBA(0,0,0,0)
+                  CheckmarkFill: =RGBA(0,0,0,0)
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  HoverFill: =RGBA(0,0,0,0.035)
+                  PressedFill: =RGBA(0,0,0,0.07)
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(115, 115, 115, 1)
+                  FocusedBorderThickness: =1
+                  BorderThickness: =0
+                  Tooltip: ="Notificaciones"

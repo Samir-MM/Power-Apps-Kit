@@ -1,0 +1,852 @@
+- btnSdToastToast:
+    Control: Classic/Button@2.2.0
+    Properties:
+      Text: ="Mostrar toast"
+      Width: =Min(180, Parent.Width - 32)
+      Height: =36
+      Fill: =RGBA(255, 255, 255, 1)
+      HoverFill: =RGBA(245, 245, 245, 1)
+      PressedFill: =RGBA(245, 245, 245, 1)
+      Color: =RGBA(10, 10, 10, 1)
+      HoverColor: =RGBA(10, 10, 10, 1)
+      Size: =10.5
+      Font: =Font.Lato
+      FontWeight: =FontWeight.Semibold
+      Align: =Align.Center
+      FocusedBorderThickness: =1
+      PaddingTop: =0
+      PaddingBottom: =0
+      PaddingLeft: =0
+      PaddingRight: =0
+      OnSelect: |-
+        =With({token: GUID(), created: Now()}, RemoveIf(colSdToastQueue, ExpiresAt <= Now()); Collect(colSdToastEvents, {EventId: token, Title: "Reunión de equipo"}); Collect(colSdToastQueue, {Ticket: token, Heading: "Evento creado", Detail: "Reunión de equipo · 9:00", StartedAt: created, OutlineColor: RGBA(229, 229, 229, 1), Glyph: "", CanUndo: true, ExpiresAt: DateAdd(created, 5, TimeUnit.Seconds)}); If(CountRows(colSdToastQueue) > 3, Remove(colSdToastQueue, First(colSdToastQueue))))
+      BorderColor: =RGBA(229, 229, 229, 1)
+      HoverBorderColor: =RGBA(229, 229, 229, 1)
+      BorderThickness: =1
+      RadiusTopLeft: =7
+      RadiusTopRight: =7
+      RadiusBottomLeft: =7
+      RadiusBottomRight: =7
+      PressedColor: =RGBA(10, 10, 10, 1)
+      FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+- tmrSdToastExpiry:
+    Control: Timer@2.1.1
+    Properties:
+      Width: =1
+      Height: =1
+      X: =0
+      Y: =0
+      Visible: =false
+      Duration: =100
+      Repeat: =true
+      AutoStart: =false
+      AutoPause: =true
+      Start: =!IsEmpty(colSdToastQueue)
+      OnTimerEnd: =Set(varSdToastTick, Now()); RemoveIf(colSdToastQueue, ExpiresAt <= varSdToastTick)
+      TabIndex: =-1
+- conSdToastNotice3:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      X: =Parent.Width - Self.Width - 12
+      Y: =Max(4, Parent.Height - 16 - Self.Height - 2 * (Self.Height + 8))
+      Width: =Min(416, Parent.Width - 24)
+      Height: =If(Parent.Width < 380, 108, 88)
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =6
+      PaddingTop: =12
+      PaddingRight: =12
+      PaddingBottom: =12
+      PaddingLeft: =12
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: |-
+        =If(CountRows(colSdToastQueue) >= 3, Index(colSdToastQueue, CountRows(colSdToastQueue) - 2).OutlineColor)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      DropShadow: =DropShadow.Regular
+      Visible: =CountRows(colSdToastQueue) >= 3
+    Children:
+      - conSdToastBody3:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =360
+            Height: =56
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =9
+            PaddingTop: =1
+            PaddingRight: =1
+            PaddingBottom: =1
+            PaddingLeft: =1
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            FillPortions: =1
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+          Children:
+            - imgSdToastStatus3:
+                Control: Image@2.2.3
+                Properties:
+                  AccessibleLabel: =""
+                  BorderThickness: =0
+                  FocusedBorderThickness: =0
+                  Image: |-
+                    =If(CountRows(colSdToastQueue) >= 3, Index(colSdToastQueue, CountRows(colSdToastQueue) - 2).Glyph)
+                  Width: =21
+                  Height: =21
+                  Visible: |-
+                    =If(CountRows(colSdToastQueue) >= 3, !IsBlank(Index(colSdToastQueue, CountRows(colSdToastQueue) - 2).Glyph), false)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+            - conSdToastCopy3:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =360
+                  Height: =Parent.Height - 2
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =3
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - lblSdToastHeading3:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          =If(CountRows(colSdToastQueue) >= 3, Index(colSdToastQueue, CountRows(colSdToastQueue) - 2).Heading)
+                        AutoHeight: =true
+                        Size: =14
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - lblSdToastDetail3:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          =If(CountRows(colSdToastQueue) >= 3, Index(colSdToastQueue, CountRows(colSdToastQueue) - 2).Detail)
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+            - btnSdToastUndo3:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Deshacer"
+                  Width: =80
+                  Height: =30
+                  Fill: =RGBA(255, 255, 255, 1)
+                  HoverFill: =RGBA(245, 245, 245, 1)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =RGBA(10, 10, 10, 1)
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Size: =9.75
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: |-
+                    =If(CountRows(colSdToastQueue) >= 3, With({notice: Index(colSdToastQueue, CountRows(colSdToastQueue) - 2)}, RemoveIf(colSdToastEvents, EventId = notice.Ticket); Remove(colSdToastQueue, notice)))
+                  BorderColor: =RGBA(229, 229, 229, 1)
+                  HoverBorderColor: =RGBA(229, 229, 229, 1)
+                  BorderThickness: =1
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  Visible: |-
+                    =If(CountRows(colSdToastQueue) >= 3, Index(colSdToastQueue, CountRows(colSdToastQueue) - 2).CanUndo)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+            - conSdToastDismiss3Icon:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  Width: =28
+                  Height: =28
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - btnSdToastDismiss3:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Cerrar aviso"
+                        Fill: =RGBA(0,0,0,0)
+                        HoverFill: =RGBA(245, 245, 245, 1)
+                        PressedFill: =RGBA(245, 245, 245, 1)
+                        Color: =RGBA(0,0,0,0)
+                        HoverColor: =RGBA(0,0,0,0)
+                        Size: =14
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: |-
+                          =If(CountRows(colSdToastQueue) >= 3, Remove(colSdToastQueue, Index(colSdToastQueue, CountRows(colSdToastQueue) - 2)))
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =RGBA(0,0,0,0)
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        Tooltip: ="Cerrar aviso"
+                        X: =1
+                        Y: =1
+                        Width: =Parent.Width - 2
+                        Height: =Parent.Height - 2
+                        DisabledColor: =RGBA(0,0,0,0)
+                  - imgSdToastDismiss3Mark:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =""
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: |-
+                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 6l12 12M18 6L6 18' fill='none' stroke='#737373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                        X: =(Parent.Width - Self.Width) / 2
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =16
+                        Height: =16
+                        OnSelect: =Select(btnSdToastDismiss3)
+                        TabIndex: =-1
+                        DisplayMode: =btnSdToastDismiss3.DisplayMode
+      - conSdToastTrack3:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Height: =3
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =0
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutJustifyContent: =LayoutJustifyContent.Start
+            Fill: =RGBA(229, 229, 229, 1)
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+          Children:
+            - conSdToastProgress3:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: |-
+                    =If(CountRows(colSdToastQueue) >= 3, With({notice: Index(colSdToastQueue, CountRows(colSdToastQueue) - 2)}, Parent.Width * Max(0, Min(1, DateDiff(notice.StartedAt, Coalesce(varSdToastTick, notice.StartedAt), TimeUnit.Milliseconds) / Max(1, DateDiff(notice.StartedAt, notice.ExpiresAt, TimeUnit.Milliseconds))))), 0)
+                  Height: =3
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =0
+                  Fill: =RGBA(23, 23, 23, 1)
+                  RadiusTopLeft: =2
+                  RadiusTopRight: =2
+                  RadiusBottomLeft: =2
+                  RadiusBottomRight: =2
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+- conSdToastNotice2:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      X: =Parent.Width - Self.Width - 12
+      Y: =Max(4, Parent.Height - 16 - Self.Height - 1 * (Self.Height + 8))
+      Width: =Min(416, Parent.Width - 24)
+      Height: =If(Parent.Width < 380, 108, 88)
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =6
+      PaddingTop: =12
+      PaddingRight: =12
+      PaddingBottom: =12
+      PaddingLeft: =12
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: |-
+        =If(CountRows(colSdToastQueue) >= 2, Index(colSdToastQueue, CountRows(colSdToastQueue) - 1).OutlineColor)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      DropShadow: =DropShadow.Regular
+      Visible: =CountRows(colSdToastQueue) >= 2
+    Children:
+      - conSdToastBody2:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =360
+            Height: =56
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =9
+            PaddingTop: =1
+            PaddingRight: =1
+            PaddingBottom: =1
+            PaddingLeft: =1
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            FillPortions: =1
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+          Children:
+            - imgSdToastStatus2:
+                Control: Image@2.2.3
+                Properties:
+                  AccessibleLabel: =""
+                  BorderThickness: =0
+                  FocusedBorderThickness: =0
+                  Image: |-
+                    =If(CountRows(colSdToastQueue) >= 2, Index(colSdToastQueue, CountRows(colSdToastQueue) - 1).Glyph)
+                  Width: =21
+                  Height: =21
+                  Visible: |-
+                    =If(CountRows(colSdToastQueue) >= 2, !IsBlank(Index(colSdToastQueue, CountRows(colSdToastQueue) - 1).Glyph), false)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+            - conSdToastCopy2:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =360
+                  Height: =Parent.Height - 2
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =3
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - lblSdToastHeading2:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          =If(CountRows(colSdToastQueue) >= 2, Index(colSdToastQueue, CountRows(colSdToastQueue) - 1).Heading)
+                        AutoHeight: =true
+                        Size: =14
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - lblSdToastDetail2:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          =If(CountRows(colSdToastQueue) >= 2, Index(colSdToastQueue, CountRows(colSdToastQueue) - 1).Detail)
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+            - btnSdToastUndo2:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Deshacer"
+                  Width: =80
+                  Height: =30
+                  Fill: =RGBA(255, 255, 255, 1)
+                  HoverFill: =RGBA(245, 245, 245, 1)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =RGBA(10, 10, 10, 1)
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Size: =9.75
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: |-
+                    =If(CountRows(colSdToastQueue) >= 2, With({notice: Index(colSdToastQueue, CountRows(colSdToastQueue) - 1)}, RemoveIf(colSdToastEvents, EventId = notice.Ticket); Remove(colSdToastQueue, notice)))
+                  BorderColor: =RGBA(229, 229, 229, 1)
+                  HoverBorderColor: =RGBA(229, 229, 229, 1)
+                  BorderThickness: =1
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  Visible: |-
+                    =If(CountRows(colSdToastQueue) >= 2, Index(colSdToastQueue, CountRows(colSdToastQueue) - 1).CanUndo)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+            - conSdToastDismiss2Icon:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  Width: =28
+                  Height: =28
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - btnSdToastDismiss2:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Cerrar aviso"
+                        Fill: =RGBA(0,0,0,0)
+                        HoverFill: =RGBA(245, 245, 245, 1)
+                        PressedFill: =RGBA(245, 245, 245, 1)
+                        Color: =RGBA(0,0,0,0)
+                        HoverColor: =RGBA(0,0,0,0)
+                        Size: =14
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: |-
+                          =If(CountRows(colSdToastQueue) >= 2, Remove(colSdToastQueue, Index(colSdToastQueue, CountRows(colSdToastQueue) - 1)))
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =RGBA(0,0,0,0)
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        Tooltip: ="Cerrar aviso"
+                        X: =1
+                        Y: =1
+                        Width: =Parent.Width - 2
+                        Height: =Parent.Height - 2
+                        DisabledColor: =RGBA(0,0,0,0)
+                  - imgSdToastDismiss2Mark:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =""
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: |-
+                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 6l12 12M18 6L6 18' fill='none' stroke='#737373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                        X: =(Parent.Width - Self.Width) / 2
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =16
+                        Height: =16
+                        OnSelect: =Select(btnSdToastDismiss2)
+                        TabIndex: =-1
+                        DisplayMode: =btnSdToastDismiss2.DisplayMode
+      - conSdToastTrack2:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Height: =3
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =0
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutJustifyContent: =LayoutJustifyContent.Start
+            Fill: =RGBA(229, 229, 229, 1)
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+          Children:
+            - conSdToastProgress2:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: |-
+                    =If(CountRows(colSdToastQueue) >= 2, With({notice: Index(colSdToastQueue, CountRows(colSdToastQueue) - 1)}, Parent.Width * Max(0, Min(1, DateDiff(notice.StartedAt, Coalesce(varSdToastTick, notice.StartedAt), TimeUnit.Milliseconds) / Max(1, DateDiff(notice.StartedAt, notice.ExpiresAt, TimeUnit.Milliseconds))))), 0)
+                  Height: =3
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =0
+                  Fill: =RGBA(23, 23, 23, 1)
+                  RadiusTopLeft: =2
+                  RadiusTopRight: =2
+                  RadiusBottomLeft: =2
+                  RadiusBottomRight: =2
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+- conSdToastNotice1:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      X: =Parent.Width - Self.Width - 12
+      Y: =Max(4, Parent.Height - 16 - Self.Height - 0 * (Self.Height + 8))
+      Width: =Min(416, Parent.Width - 24)
+      Height: =If(Parent.Width < 380, 108, 88)
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =6
+      PaddingTop: =12
+      PaddingRight: =12
+      PaddingBottom: =12
+      PaddingLeft: =12
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderColor: |-
+        =If(CountRows(colSdToastQueue) >= 1, Index(colSdToastQueue, CountRows(colSdToastQueue) - 0).OutlineColor)
+      BorderThickness: =1
+      BorderStyle: =BorderStyle.Solid
+      RadiusTopLeft: =12
+      RadiusTopRight: =12
+      RadiusBottomLeft: =12
+      RadiusBottomRight: =12
+      DropShadow: =DropShadow.Regular
+      Visible: =CountRows(colSdToastQueue) >= 1
+    Children:
+      - conSdToastBody1:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =360
+            Height: =56
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =9
+            PaddingTop: =1
+            PaddingRight: =1
+            PaddingBottom: =1
+            PaddingLeft: =1
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            FillPortions: =1
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+          Children:
+            - imgSdToastStatus1:
+                Control: Image@2.2.3
+                Properties:
+                  AccessibleLabel: =""
+                  BorderThickness: =0
+                  FocusedBorderThickness: =0
+                  Image: |-
+                    =If(CountRows(colSdToastQueue) >= 1, Index(colSdToastQueue, CountRows(colSdToastQueue) - 0).Glyph)
+                  Width: =21
+                  Height: =21
+                  Visible: |-
+                    =If(CountRows(colSdToastQueue) >= 1, !IsBlank(Index(colSdToastQueue, CountRows(colSdToastQueue) - 0).Glyph), false)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+            - conSdToastCopy1:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =360
+                  Height: =Parent.Height - 2
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =3
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - lblSdToastHeading1:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          =If(CountRows(colSdToastQueue) >= 1, Index(colSdToastQueue, CountRows(colSdToastQueue) - 0).Heading)
+                        AutoHeight: =true
+                        Size: =14
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - lblSdToastDetail1:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          =If(CountRows(colSdToastQueue) >= 1, Index(colSdToastQueue, CountRows(colSdToastQueue) - 0).Detail)
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+            - btnSdToastUndo1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Deshacer"
+                  Width: =80
+                  Height: =30
+                  Fill: =RGBA(255, 255, 255, 1)
+                  HoverFill: =RGBA(245, 245, 245, 1)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =RGBA(10, 10, 10, 1)
+                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Size: =9.75
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: |-
+                    =If(CountRows(colSdToastQueue) >= 1, With({notice: Index(colSdToastQueue, CountRows(colSdToastQueue) - 0)}, RemoveIf(colSdToastEvents, EventId = notice.Ticket); Remove(colSdToastQueue, notice)))
+                  BorderColor: =RGBA(229, 229, 229, 1)
+                  HoverBorderColor: =RGBA(229, 229, 229, 1)
+                  BorderThickness: =1
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  Visible: |-
+                    =If(CountRows(colSdToastQueue) >= 1, Index(colSdToastQueue, CountRows(colSdToastQueue) - 0).CanUndo)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+            - conSdToastDismiss1Icon:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  Width: =28
+                  Height: =28
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - btnSdToastDismiss1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Cerrar aviso"
+                        Fill: =RGBA(0,0,0,0)
+                        HoverFill: =RGBA(245, 245, 245, 1)
+                        PressedFill: =RGBA(245, 245, 245, 1)
+                        Color: =RGBA(0,0,0,0)
+                        HoverColor: =RGBA(0,0,0,0)
+                        Size: =14
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: |-
+                          =If(CountRows(colSdToastQueue) >= 1, Remove(colSdToastQueue, Index(colSdToastQueue, CountRows(colSdToastQueue) - 0)))
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =RGBA(0,0,0,0)
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        Tooltip: ="Cerrar aviso"
+                        X: =1
+                        Y: =1
+                        Width: =Parent.Width - 2
+                        Height: =Parent.Height - 2
+                        DisabledColor: =RGBA(0,0,0,0)
+                  - imgSdToastDismiss1Mark:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =""
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: |-
+                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 6l12 12M18 6L6 18' fill='none' stroke='#737373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                        X: =(Parent.Width - Self.Width) / 2
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =16
+                        Height: =16
+                        OnSelect: =Select(btnSdToastDismiss1)
+                        TabIndex: =-1
+                        DisplayMode: =btnSdToastDismiss1.DisplayMode
+      - conSdToastTrack1:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Height: =3
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =0
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutJustifyContent: =LayoutJustifyContent.Start
+            Fill: =RGBA(229, 229, 229, 1)
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Stretch
+          Children:
+            - conSdToastProgress1:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: |-
+                    =If(CountRows(colSdToastQueue) >= 1, With({notice: Index(colSdToastQueue, CountRows(colSdToastQueue) - 0)}, Parent.Width * Max(0, Min(1, DateDiff(notice.StartedAt, Coalesce(varSdToastTick, notice.StartedAt), TimeUnit.Milliseconds) / Max(1, DateDiff(notice.StartedAt, notice.ExpiresAt, TimeUnit.Milliseconds))))), 0)
+                  Height: =3
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =0
+                  Fill: =RGBA(23, 23, 23, 1)
+                  RadiusTopLeft: =2
+                  RadiusTopRight: =2
+                  RadiusBottomLeft: =2
+                  RadiusBottomRight: =2
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center

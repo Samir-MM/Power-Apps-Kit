@@ -1,0 +1,16 @@
+- avaSdAvatarUser:
+    Control: ModernAvatar@1.1.2
+    Properties:
+      Width: =Min(44, Parent.Width - 32)
+      Height: =44
+      Name: =User().FullName
+      Fill: =RGBA(245, 245, 245, 1)
+      Color: =RGBA(10, 10, 10, 1)
+      Badge: =PresenceBadge.None
+      RadiusTopLeft: =22
+      RadiusTopRight: =22
+      RadiusBottomLeft: =22
+      RadiusBottomRight: =22
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+      AccessibleLabel: =User().FullName

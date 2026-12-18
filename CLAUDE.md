@@ -8,7 +8,7 @@ This folder holds two skills for building Power Apps canvas screens as YAML that
 | `skills/powerapps-screen-builder/` | Flow A: build a screen. Flow B: verify or add a control to the catalog |
 
 - Studio is the only proof. Never use a control or property that is not in the catalog. Verify it first with flow B.
-- Run `skills/powerapps-yaml/scripts/validate.py` before handing YAML over.
-- Keep everything in `skills/`. New facts become catalog notes, reference rules or validator checks.
+- Run `skills/powerapps-yaml/scripts/validate.py --strict <file>` before handing YAML over.
+- Share only `skills/`. Keep generated work in `screens/` and maintenance files in `development/`. Regenerate the catalog with `python3 development/scripts/build_catalog.py`. Regenerate the Studio test app with `python3 development/studio-app/build_app.py`. New facts become catalog notes, reference rules or validator checks.
 - Git is local only. Never publish the Studio test app.
 - Files, YAML and comments are in English. Replies are in the user's language.

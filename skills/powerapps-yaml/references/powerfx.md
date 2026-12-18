@@ -31,6 +31,8 @@ Each fact is tagged with its source. **[Studio]**: seen in Power Apps Studio on 
 | Preselect a gallery row | `Default: ={Name: "Lamp"}` (a record with the matching columns) | [Studio] |
 | Number as money | `=Text(1234, "$#,##0")` shows the app locale's currency (€ in es-ES) | [Studio] |
 
+Never name a record column after a keyword: `Parent`, `Self`, `ThisItem`, `ThisRecord`, `And`, `Or`, `Not`, `In`, `As`. `Filter(Table({Key: "Home", Parent: ""}), Parent = "")` reads `Parent` as the parent control, so the filter fails and every gallery row shows an error (2026-12-15). Use `Section`, `Owner`, `Item`; `validate.py` reports it as an error. [Studio]
+
 Names that do not exist and fail: `App.ActiveScreenSize` (use the screen's `Size`), `Self.Selected` inside a breadcrumb's `OnSelect`. [Studio]
 
 ## Delegation

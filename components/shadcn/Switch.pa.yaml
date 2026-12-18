@@ -1,0 +1,16 @@
+- tglSdSwitchOpt:
+    Control: Classic/Toggle@2.1.0
+    Properties:
+      Width: =Min(54, Parent.Width - 32)
+      Height: =32
+      ShowLabel: =false
+      TrueFill: =RGBA(23, 23, 23, 1)
+      FalseFill: =RGBA(229, 229, 229, 1)
+      HandleFill: =RGBA(255, 255, 255, 1)
+      TrueHoverFill: =RGBA(48, 48, 48, 1)
+      FocusedBorderColor: =RGBA(115, 115, 115, 1)
+      FocusedBorderThickness: =1
+      FalseHoverFill: =RGBA(115, 115, 115, 1)
+      AccessibleLabel: ="Notificaciones"
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)

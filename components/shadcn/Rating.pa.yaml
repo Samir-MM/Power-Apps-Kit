@@ -1,0 +1,11 @@
+- rtgSdRatingValue:
+    Control: ModernRating@1.1.0
+    Properties:
+      Width: =Min(200, Parent.Width - 32)
+      Height: =44
+      Default: =3
+      Max: =5
+      Color: =RGBA(23, 23, 23, 1)
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+      AccessibleLabel: ="Calificación de una a cinco estrellas"

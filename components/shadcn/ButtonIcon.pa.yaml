@@ -1,0 +1,61 @@
+- conSdButtonIconPlusIcon:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+      Width: =Min(36, Parent.Width - 32)
+      Height: =36
+    Children:
+      - btnSdButtonIconPlus:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Agregar"
+            Fill: =RGBA(23, 23, 23, 1)
+            HoverFill: =RGBA(48, 48, 48, 1)
+            PressedFill: =RGBA(48, 48, 48, 1)
+            Color: =RGBA(0,0,0,0)
+            HoverColor: =RGBA(0,0,0,0)
+            Size: =16
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            FocusedBorderThickness: =1
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            OnSelect: =Notify("Agregar")
+            BorderThickness: =0
+            RadiusTopLeft: =7
+            RadiusTopRight: =7
+            RadiusBottomLeft: =7
+            RadiusBottomRight: =7
+            PressedColor: =RGBA(0,0,0,0)
+            FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+            Tooltip: ="Agregar"
+            X: =1
+            Y: =1
+            Width: =Parent.Width - 2
+            Height: =Parent.Height - 2
+            DisabledColor: =RGBA(0,0,0,0)
+      - imgSdButtonIconPlusMark:
+          Control: Image@2.2.3
+          Properties:
+            AccessibleLabel: =""
+            BorderThickness: =0
+            FocusedBorderThickness: =0
+            Image: |-
+              ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 12h14M12 5v14' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =(Parent.Height - Self.Height) / 2
+            Width: =20
+            Height: =20
+            OnSelect: =Select(btnSdButtonIconPlus)
+            TabIndex: =-1
+            DisplayMode: =btnSdButtonIconPlus.DisplayMode

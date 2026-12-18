@@ -1,0 +1,58 @@
+- conSdStatusBadge:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Width: =Min(94, Parent.Width - 32)
+      Height: =26
+      LayoutDirection: =LayoutDirection.Horizontal
+      LayoutGap: =0
+      PaddingRight: =10
+      PaddingLeft: =10
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Center
+      Fill: =RGBA(220, 252, 231, 1)
+      RadiusTopLeft: =13
+      RadiusTopRight: =13
+      RadiusBottomLeft: =13
+      RadiusBottomRight: =13
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - Self.Height) / 2)
+    Children:
+      - conSdStatusStatusDot:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =7
+            Height: =7
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =0
+            Fill: =RGBA(22, 101, 52, 1)
+            RadiusTopLeft: =4
+            RadiusTopRight: =4
+            RadiusBottomLeft: =4
+            RadiusBottomRight: =4
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Center
+      - lblSdStatusState:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: ="En línea"
+            AutoHeight: =true
+            Size: =12
+            Color: =RGBA(22, 101, 52, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            FillPortions: =1
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.Center
+            AccessibleLabel: =Self.Text

@@ -1,8 +1,0 @@
-- pdfCors:
-    Control: PDFViewer@2.5.0
-    Properties:
-      Document: ="https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf"
-      X: =1040
-      Y: =20
-      Width: =300
-      Height: =400

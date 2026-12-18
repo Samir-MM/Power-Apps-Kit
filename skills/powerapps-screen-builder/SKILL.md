@@ -1,7 +1,6 @@
 ---
 name: powerapps-screen-builder
-description: "Trigger: build a Power Apps screen, dashboard, mock to YAML, verify or add a control to the catalog. Run the build and verify flows for Power Apps YAML."
-license: MIT
+description: "Trigger: build a Power Apps screen, dashboard, or mock to YAML. Run the screen build flow for Power Apps YAML."
 metadata:
   author: "montalvansamir5"
   version: "1.0"
@@ -9,47 +8,50 @@ metadata:
 
 ## Activation Contract
 
-Load when the user asks to build a Power Apps canvas screen (flow A) or to verify, add or update a control in the `powerapps-yaml` catalog (flow B). Invoked manually. Always load `../powerapps-yaml/SKILL.md` too: it holds the rules this skill applies.
+Load when the user asks to build a Power Apps canvas screen (flow A). Invoked manually. Always load `../powerapps-yaml/SKILL.md` too: it holds the rules this skill applies.
+
+## Portable use
+
+Install both folders side by side; this skill links to `../powerapps-yaml/`. Use Python 3 with PyYAML. Paths in this file are relative to this skill unless noted.
+
+## Conversation defaults
+
+Responsive by default, the HTML-or-YAML choice for a new reference image, and the direct YAML route are defined once in `../powerapps-yaml/SKILL.md`, "Conversation".
 
 ## Hard Rules
 
-- Studio is the only proof. Never call a screen or a control done before Studio accepted the paste with zero errors and the user (flow A) or a copy-back (flow B) confirmed it.
+- Studio is the only proof. Never call a screen done before Studio accepted the paste with zero errors and the user confirmed it.
 - Never publish the app. Never save it unless the user asks.
-- Never edit `catalog/*.json` by hand: change `scripts/evidence/manifest.yaml` or the evidence files, then run `scripts/build_catalog.py`.
+- Never hand-edit `../powerapps-yaml/catalog/catalog.json`. Maintainers regenerate it.
+- `ManualLayout` restrictions: `../powerapps-yaml/SKILL.md`, "Layout", and the opening of `../powerapps-yaml/references/layout.md`.
 - A mock (HTML) may only use what the catalog can reproduce; mark anything else before the user approves it.
 - Copy YAML on macOS with `LC_ALL=en_US.UTF-8 pbcopy < file`; check an accented word with `pbpaste`.
-- A new problem goes to `../powerapps-yaml/gotchas.md` only until its fix is verified; then it becomes a rule and the entry is deleted.
+- Record unresolved Studio issues in the work folder.
+- A control or property not in the catalog is not used. Report it so the maintainer verifies it in Studio and adds it to the catalog.
 
 ## Decision Gates
 
-| Request | Flow |
+| Request | Action |
 |---|---|
-| "Build / design a screen, dashboard, form" | A |
-| A control, property or version is missing or wrong in the catalog | B, then continue A |
-| Studio rejected a paste | Fix it; if no rule covered it, add one (B step 6) |
+| "Build / design a screen, dashboard, form" | Build a screen |
+| A control, property or version is missing or wrong in the catalog | Do not use it; report it to the maintainer, then continue with verified controls |
+| Studio rejected a paste | Fix it and report the case to the maintainer |
 
 ## Execution Steps
 
-Flow A — build a screen (`references/flow-a-build.md`):
-1. Agree on purpose, screens, data and breakpoints in a few questions.
-2. Write an HTML mock in the work folder using only catalog-reproducible elements; get approval.
-3. Convert it with `powerapps-yaml` (layout table, catalog, patterns); one `.pa.yaml` per screen.
-4. Run `../powerapps-yaml/scripts/validate.py` until zero errors; copy to the clipboard.
-5. The user pastes; compare their screenshot with the mock, list every difference, fix, repeat.
-
-Flow B — verify a control (`references/flow-b-verify.md`):
-1. Insert the control in Studio, copy it, record Type@version and the insert path.
-2. `scripts/probe.py gen --mode A` and `--mode B`; paste each, copy back, `probe.py cmp`.
-3. `probe.py enums`; paste, check zero errors.
-4. `probe.py gen --mode V`; paste and screenshot to record what renders.
-5. Add the control and batch to `scripts/evidence/manifest.yaml`; run `build_catalog.py`.
-6. Turn each new finding into a catalog note, reference rule or validator check; add a test to `scripts/test_validate.py` for each new validator check and run it.
+Build a screen (`references/flow-a-build.md`):
+1. Infer purpose, screens, data and UI language. Ask only for consequential missing details.
+2. Apply the conversation defaults. Measure any reference. Only the mock route needs HTML and approval.
+3. Convert it with `powerapps-yaml`, in this order: reference → design tokens (`varTheme`, `varIcons`) → library components → `pa_build` for layout and structure → `validate.py --strict`. Build from library components first (`shadcn.component(...)`, themed with the screen tokens, see `../powerapps-yaml/references/shadcn.md`) and fall back to raw catalog controls only when no component fits. Then use the layout table, catalog, patterns and `../powerapps-yaml/scripts/pa_build.py` (shadcn builds on it) for the rest; one `.pa.yaml` per app. Share the design system across screens.
+4. Run `../powerapps-yaml/scripts/validate.py --strict <file>` and copy to the clipboard only after zero errors and zero warnings.
+5. Check every section against the enlarged reference with the checklist in `references/flow-a-build.md` step 6.
+6. The user pastes; compare their screenshot with the reference, approved mock or stated requirements, list every difference, fix, repeat.
 
 ## Output Contract
 
-Flow A: the screen files, validator result, paste instructions and the remaining differences (none when done). Flow B: controls verified, properties dropped or rejected, new rules, and the commit.
+The screen files, validator result, paste instructions, the remaining differences (none when done) and any control reported to the maintainer.
 
 ## References
 
-- `references/flow-a-build.md`, `references/flow-b-verify.md`
-- `scripts/probe.py`, `scripts/build_catalog.py`, `scripts/test_validate.py`, `scripts/evidence/`
+- `references/flow-a-build.md`
+- `../powerapps-yaml/references/shadcn.md` — the component library (`references/flow-a-build.md` step 4)

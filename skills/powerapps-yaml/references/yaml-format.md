@@ -1,6 +1,6 @@
 # Paste YAML format
 
-Everything here was seen in Power Apps Studio on 2026-12-14 (es-ES UI, tenant control versions in `catalog/index.json`).
+Everything here was seen in Power Apps Studio on 2026-12-14 (es-ES UI, tenant control versions in the `index` section of `catalog/catalog.json`).
 
 ## Two paste formats
 
@@ -40,11 +40,11 @@ Screens:
       - conRoot: ...
 ```
 
-The screen properties are in `catalog/context.json` under `screen`. The App node (`OnStart`, `Formulas`, `StartScreen`) cannot be pasted and is out of scope.
+The screen properties are in `catalog/catalog.json` under `context.screen`. The App node (`OnStart`, `Formulas`, `StartScreen`) cannot be pasted and is out of scope.
 
 ## Naming
 
-Use a lowercase type prefix plus a PascalCase name, in English, unique across the app. `validate.py` warns when a name breaks this rule.
+Use a lowercase type prefix plus a PascalCase name, in English, unique across the app, with the screen's subject after the prefix (`galProjectsGrid`, `txtProjectsSearch`). Pasting a screen whose control name already exists elsewhere makes Studio rename the new one to `name_1`; every formula that says `name` keeps reading the other screen's control (2026-12-15: the projects grid vanished because `galProjects` and `txtSearch` already existed). `validate.py` warns when a name breaks the prefix rule or also appears in another `.pa.yaml` of the same folder; `pa_build.write_screen(..., subject="Projects")` scopes every name.
 
 | Prefix | Controls |
 |---|---|

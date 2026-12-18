@@ -1,0 +1,1170 @@
+- conSdShellSplitShell:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      X: =0
+      Y: =0
+      Width: =Parent.Width
+      Height: =Parent.Height
+      Fill: =RGBA(255, 255, 255, 1)
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      DropShadow: =DropShadow.None
+    Children:
+      - conSdShellSplitContent:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =14
+            PaddingTop: =20
+            PaddingRight: =20
+            PaddingBottom: =20
+            PaddingLeft: =20
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            Fill: =RGBA(245, 245, 245, 1)
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            X: =If(conSdShellSplitRecords.Visible,conSdShellSplitRecords.Width,0)
+            Y: =conSdShellSplitHeader.Height + 1
+            Width: =Max(1,Parent.Width - Self.X)
+            Height: =Max(1,Parent.Height - Self.Y)
+          Children:
+            - lblSdShellSplitPath:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: =Coalesce(varSdShellSplitDestination,"Inicio") & "  /  Registros"
+                  AutoHeight: =true
+                  Size: =13
+                  Color: =RGBA(115, 115, 115, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Normal
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - conSdShellSplitTabs:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =360
+                  Height: =50
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  PaddingTop: =5
+                  PaddingRight: =5
+                  PaddingBottom: =5
+                  PaddingLeft: =5
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Visible: =!conSdShellSplitRecords.Visible
+                Children:
+                  - btnSdShellSplitChoice0:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Inventario"
+                        Width: =100
+                        Height: =36
+                        Fill: =If(Coalesce(varSdShellSplitPage,0)=0,RGBA(10, 10, 10, 1),RGBA(245, 245, 245, 1))
+                        HoverFill: =RGBA(245, 245, 245, 1)
+                        PressedFill: =RGBA(245, 245, 245, 1)
+                        Color: =If(Coalesce(varSdShellSplitPage,0)=0,RGBA(255, 255, 255, 1),RGBA(10, 10, 10, 1))
+                        HoverColor: =RGBA(10, 10, 10, 1)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellSplitPage,0)
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =RGBA(10, 10, 10, 1)
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FillPortions: =1
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Center
+                  - btnSdShellSplitChoice1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Compras"
+                        Width: =100
+                        Height: =36
+                        Fill: =If(Coalesce(varSdShellSplitPage,0)=1,RGBA(10, 10, 10, 1),RGBA(245, 245, 245, 1))
+                        HoverFill: =RGBA(245, 245, 245, 1)
+                        PressedFill: =RGBA(245, 245, 245, 1)
+                        Color: =If(Coalesce(varSdShellSplitPage,0)=1,RGBA(255, 255, 255, 1),RGBA(10, 10, 10, 1))
+                        HoverColor: =RGBA(10, 10, 10, 1)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellSplitPage,1)
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =RGBA(10, 10, 10, 1)
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FillPortions: =1
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Center
+                  - btnSdShellSplitChoice2:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Logística"
+                        Width: =100
+                        Height: =36
+                        Fill: =If(Coalesce(varSdShellSplitPage,0)=2,RGBA(10, 10, 10, 1),RGBA(245, 245, 245, 1))
+                        HoverFill: =RGBA(245, 245, 245, 1)
+                        PressedFill: =RGBA(245, 245, 245, 1)
+                        Color: =If(Coalesce(varSdShellSplitPage,0)=2,RGBA(255, 255, 255, 1),RGBA(10, 10, 10, 1))
+                        HoverColor: =RGBA(10, 10, 10, 1)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellSplitPage,2)
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =RGBA(10, 10, 10, 1)
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FillPortions: =1
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Center
+            - lblSdShellSplitPage:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: =Switch(Coalesce(varSdShellSplitPage,0),0,"Inventario",1,"Compras","Logística")
+                  AutoHeight: =true
+                  Size: =24
+                  Color: =RGBA(10, 10, 10, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - lblSdShellSplitDetail:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: |-
+                    =Switch(Coalesce(varSdShellSplitPage,0),0,"24 elementos · Activo",1,"12 elementos · En revisión","18 elementos · Activo")
+                  AutoHeight: =true
+                  Size: =13
+                  Color: =RGBA(115, 115, 115, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Normal
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - conSdShellSplitSummary:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =360
+                  Height: =If(varSdShellSplitShow,190,146)
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =9
+                  PaddingTop: =16
+                  PaddingRight: =16
+                  PaddingBottom: =16
+                  PaddingLeft: =16
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  Fill: =RGBA(255, 255, 255, 1)
+                  BorderColor: =RGBA(229, 229, 229, 1)
+                  BorderThickness: =1
+                  BorderStyle: =BorderStyle.Solid
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                Children:
+                  - lblSdShellSplitRecent:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Actividad reciente"
+                        AutoHeight: =true
+                        Size: =16
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - lblSdShellSplitActivity:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          =Switch(Switch(Coalesce(varSdShellSplitPage,0),0,"Inventario",1,"Compras","Logística"),"Inventario","Revisión de existencias","Compras","Solicitud de presupuesto","Logística","Asignación de rutas","Inicio","Solicitud de presupuesto","Última actualización · " & Switch(Coalesce(varSdShellSplitPage,0),0,"Inventario",1,"Compras","Logística"))
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - btnSdShellSplitInspect:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =If(varSdShellSplitShow,"Ocultar detalle","Ver detalle")
+                        Width: =120
+                        Height: =36
+                        Fill: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(245, 245, 245, 1)
+                        PressedFill: =RGBA(245, 245, 245, 1)
+                        Color: =RGBA(10, 10, 10, 1)
+                        HoverColor: =RGBA(10, 10, 10, 1)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellSplitShow,!varSdShellSplitShow)
+                        BorderColor: =RGBA(229, 229, 229, 1)
+                        HoverBorderColor: =RGBA(229, 229, 229, 1)
+                        BorderThickness: =1
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =RGBA(10, 10, 10, 1)
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - lblSdShellSplitOwner:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Responsable · " & User().FullName
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Visible: =varSdShellSplitShow
+                        AccessibleLabel: =Self.Text
+      - conSdShellSplitRecords:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            X: =0
+            Y: =conSdShellSplitHeader.Height + 1
+            Width: =224
+            Height: =Parent.Height - Self.Y
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =6
+            PaddingTop: =20
+            PaddingRight: =12
+            PaddingBottom: =20
+            PaddingLeft: =12
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            Fill: =RGBA(255, 255, 255, 1)
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+            Visible: =Parent.Width >= 944
+          Children:
+            - lblSdShellSplitSection:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: ="REGISTROS"
+                  AutoHeight: =true
+                  Size: =13
+                  Color: =RGBA(115, 115, 115, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Normal
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - btnSdShellSplitRecord0:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Inventario"
+                  Width: =100
+                  Height: =36
+                  Fill: =If(Coalesce(varSdShellSplitPage,0)=0,RGBA(10, 10, 10, 1),RGBA(245, 245, 245, 1))
+                  HoverFill: =ColorFade(Self.Fill,-0.08)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =If(Coalesce(varSdShellSplitPage,0)=0,RGBA(255, 255, 255, 1),RGBA(10, 10, 10, 1))
+                  HoverColor: =Self.Color
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =14
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdShellSplitPage,0)
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+            - btnSdShellSplitRecord1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Compras"
+                  Width: =100
+                  Height: =36
+                  Fill: =If(Coalesce(varSdShellSplitPage,0)=1,RGBA(10, 10, 10, 1),RGBA(245, 245, 245, 1))
+                  HoverFill: =ColorFade(Self.Fill,-0.08)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =If(Coalesce(varSdShellSplitPage,0)=1,RGBA(255, 255, 255, 1),RGBA(10, 10, 10, 1))
+                  HoverColor: =Self.Color
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =14
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdShellSplitPage,1)
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+            - btnSdShellSplitRecord2:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Logística"
+                  Width: =100
+                  Height: =36
+                  Fill: =If(Coalesce(varSdShellSplitPage,0)=2,RGBA(10, 10, 10, 1),RGBA(245, 245, 245, 1))
+                  HoverFill: =ColorFade(Self.Fill,-0.08)
+                  PressedFill: =RGBA(245, 245, 245, 1)
+                  Color: =If(Coalesce(varSdShellSplitPage,0)=2,RGBA(255, 255, 255, 1),RGBA(10, 10, 10, 1))
+                  HoverColor: =Self.Color
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =14
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdShellSplitPage,2)
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(10, 10, 10, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+      - conSdShellSplitHeader:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            X: =1
+            Y: =1
+            Width: =Parent.Width - 2
+            Height: =68
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =4
+            PaddingTop: =8
+            PaddingRight: =14
+            PaddingBottom: =8
+            PaddingLeft: =14
+            LayoutAlignItems: =LayoutAlignItems.Center
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderColor: =RGBA(229, 229, 229, 1)
+            BorderThickness: =1
+            BorderStyle: =BorderStyle.Solid
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DropShadow: =DropShadow.None
+          Children:
+            - conSdShellSplitBrand:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Width: =If(conSdShellSplitHeader.Width < 820, 48, 146)
+                  Height: =46
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - conSdShellSplitBrandIcon:
+                      Control: GroupContainer@1.5.0
+                      Variant: ManualLayout
+                      Properties:
+                        X: =8
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =32
+                        Height: =32
+                        Fill: =RGBA(23, 23, 23, 1)
+                        RadiusTopLeft: =9
+                        RadiusTopRight: =9
+                        RadiusBottomLeft: =9
+                        RadiusBottomRight: =9
+                        DropShadow: =DropShadow.None
+                      Children:
+                        - imgSdShellSplitBrandIcon:
+                            Control: Image@2.2.3
+                            Properties:
+                              AccessibleLabel: =""
+                              BorderThickness: =0
+                              FocusedBorderThickness: =0
+                              Image: |-
+                                ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 7l9-5 9 5-9 5z M3 12l9 5 9-5 M3 17l9 5 9-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                              X: =6
+                              Y: =(Parent.Height - Self.Height) / 2
+                              Width: =20
+                              Height: =20
+                  - lblSdShellSplitBrand:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Acme Inc"
+                        X: =50
+                        Y: =12
+                        Width: =100
+                        AutoHeight: =true
+                        Size: =16
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        Visible: =Parent.Width > 90
+                        AccessibleLabel: =Self.Text
+                  - btnSdShellSplitBrand:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Inicio"
+                        X: =2
+                        Y: =2
+                        Width: =Parent.Width - 4
+                        Height: =Parent.Height - 4
+                        Fill: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(100,100,100,0.09)
+                        PressedFill: =RGBA(100,100,100,0.16)
+                        Color: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(0, 0, 0, 0)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellSplitMenu, Blank()); Set(varSdShellSplitDestination, "Inicio")
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        Tooltip: ="Inicio"
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =RGBA(0,0,0,0)
+            - conSdShellSplitMobile:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Width: =40
+                  Height: =40
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                  Visible: =conSdShellSplitHeader.Width < 820
+                Children:
+                  - imgSdShellSplitMobile:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =""
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: |-
+                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 6h18 M3 12h18 M3 18h18' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                        X: =(Parent.Width - Self.Width) / 2
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =20
+                        Height: =20
+                  - btnSdShellSplitMobile:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Menú"
+                        X: =2
+                        Y: =2
+                        Width: =Parent.Width - 4
+                        Height: =Parent.Height - 4
+                        Fill: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(100,100,100,0.09)
+                        PressedFill: =RGBA(100,100,100,0.16)
+                        Color: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(0, 0, 0, 0)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellSplitMenu, If(varSdShellSplitMenu = "Menú", Blank(), "Menú"))
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        Tooltip: ="Menú"
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =RGBA(0,0,0,0)
+            - conSdShellSplitHome:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Width: =72
+                  Height: =40
+                  Fill: |-
+                    =If(varSdShellSplitMenu = "Inicio" || varSdShellSplitDestination = "Inicio", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  DropShadow: =DropShadow.None
+                  Visible: =! (conSdShellSplitHeader.Width < 820)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - lblSdShellSplitHome:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Inicio"
+                        X: =10
+                        Y: =10
+                        Width: =58
+                        AutoHeight: =true
+                        Size: =14
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        AccessibleLabel: =Self.Text
+                  - btnSdShellSplitHome:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Inicio"
+                        X: =2
+                        Y: =2
+                        Width: =Parent.Width - 4
+                        Height: =Parent.Height - 4
+                        Fill: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(100,100,100,0.09)
+                        PressedFill: =RGBA(100,100,100,0.16)
+                        Color: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(0, 0, 0, 0)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellSplitMenu, Blank()); Set(varSdShellSplitDestination, "Inicio")
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        Tooltip: ="Inicio"
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =RGBA(0,0,0,0)
+            - conSdShellSplitProjects:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Width: =120
+                  Height: =40
+                  Fill: |-
+                    =If(varSdShellSplitMenu = "Proyectos" || varSdShellSplitDestination = "Proyectos", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  DropShadow: =DropShadow.None
+                  Visible: =! (conSdShellSplitHeader.Width < 820)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - lblSdShellSplitProjects:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Proyectos"
+                        X: =10
+                        Y: =10
+                        Width: =106
+                        AutoHeight: =true
+                        Size: =14
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        AccessibleLabel: =Self.Text
+                  - imgSdShellSplitProjects:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =""
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: |-
+                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                        X: =Parent.Width - 26
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =15
+                        Height: =15
+                  - btnSdShellSplitProjects:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Proyectos"
+                        X: =2
+                        Y: =2
+                        Width: =Parent.Width - 4
+                        Height: =Parent.Height - 4
+                        Fill: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(100,100,100,0.09)
+                        PressedFill: =RGBA(100,100,100,0.16)
+                        Color: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(0, 0, 0, 0)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellSplitMenu, If(varSdShellSplitMenu = "Proyectos", Blank(), "Proyectos"))
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        Tooltip: ="Proyectos"
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =RGBA(0,0,0,0)
+            - conSdShellSplitTeam:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Width: =94
+                  Height: =40
+                  Fill: |-
+                    =If(varSdShellSplitMenu = "Equipo" || varSdShellSplitDestination = "Equipo", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  DropShadow: =DropShadow.None
+                  Visible: =! (conSdShellSplitHeader.Width < 820)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - lblSdShellSplitTeam:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Equipo"
+                        X: =10
+                        Y: =10
+                        Width: =80
+                        AutoHeight: =true
+                        Size: =14
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        AccessibleLabel: =Self.Text
+                  - imgSdShellSplitTeam:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =""
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: |-
+                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                        X: =Parent.Width - 26
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =15
+                        Height: =15
+                  - btnSdShellSplitTeam:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Equipo"
+                        X: =2
+                        Y: =2
+                        Width: =Parent.Width - 4
+                        Height: =Parent.Height - 4
+                        Fill: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(100,100,100,0.09)
+                        PressedFill: =RGBA(100,100,100,0.16)
+                        Color: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(0, 0, 0, 0)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellSplitMenu, If(varSdShellSplitMenu = "Equipo", Blank(), "Equipo"))
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        Tooltip: ="Equipo"
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =RGBA(0,0,0,0)
+            - conSdShellSplitDocs:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Width: =138
+                  Height: =40
+                  Fill: |-
+                    =If(varSdShellSplitMenu = "Documentación" || varSdShellSplitDestination = "Documentación", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  DropShadow: =DropShadow.None
+                  Visible: =! (conSdShellSplitHeader.Width < 820)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - lblSdShellSplitDocs:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Documentación"
+                        X: =10
+                        Y: =10
+                        Width: =124
+                        AutoHeight: =true
+                        Size: =14
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        AccessibleLabel: =Self.Text
+                  - btnSdShellSplitDocs:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Documentación"
+                        X: =2
+                        Y: =2
+                        Width: =Parent.Width - 4
+                        Height: =Parent.Height - 4
+                        Fill: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(100,100,100,0.09)
+                        PressedFill: =RGBA(100,100,100,0.16)
+                        Color: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(0, 0, 0, 0)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellSplitMenu, Blank()); Set(varSdShellSplitDestination, "Documentación")
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        Tooltip: ="Documentación"
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =RGBA(0,0,0,0)
+            - conSdShellSplitSpace:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =4
+                  Height: =1
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =0
+                  Fill: =RGBA(0,0,0,0)
+                  RadiusTopLeft: =4
+                  RadiusTopRight: =4
+                  RadiusBottomLeft: =4
+                  RadiusBottomRight: =4
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+            - conSdShellSplitBell:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Width: =40
+                  Height: =40
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                Children:
+                  - imgSdShellSplitBell:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =""
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: |-
+                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 10a7 7 0 0 1 14 0q0 5 2 7H3q2-2 2-7 M10 20q2 3 4 0' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                        X: =(Parent.Width - Self.Width) / 2
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =20
+                        Height: =20
+                  - btnSdShellSplitBell:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Notificaciones"
+                        X: =2
+                        Y: =2
+                        Width: =Parent.Width - 4
+                        Height: =Parent.Height - 4
+                        Fill: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(100,100,100,0.09)
+                        PressedFill: =RGBA(100,100,100,0.16)
+                        Color: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(0, 0, 0, 0)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellSplitMenu, If(varSdShellSplitMenu = "Avisos", Blank(), "Avisos"))
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        Tooltip: ="Notificaciones"
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =RGBA(0,0,0,0)
+            - btnSdShellSplitCreate:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =If(conSdShellSplitHeader.Width < 420, "Crear", "Nuevo proyecto")
+                  Width: =If(conSdShellSplitHeader.Width < 420, 70, 144)
+                  Height: =36
+                  Fill: =RGBA(23, 23, 23, 1)
+                  HoverFill: =RGBA(48, 48, 48, 1)
+                  PressedFill: =RGBA(48, 48, 48, 1)
+                  Color: =RGBA(255, 255, 255, 1)
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdShellSplitMenu, Blank()); Set(varSdShellSplitDestination, "Nuevo proyecto")
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =RGBA(255, 255, 255, 1)
+                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+      - btnSdShellSplitOutside:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =conSdShellSplitHeader.X
+            Y: =conSdShellSplitHeader.Y + conSdShellSplitHeader.Height
+            Width: =conSdShellSplitHeader.Width
+            Height: =Max(0, Parent.Height - Self.Y)
+            Fill: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0,0,0,0)
+            PressedFill: =RGBA(0,0,0,0)
+            Color: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(0, 0, 0, 0)
+            Size: =10.5
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            FocusedBorderThickness: =1
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            OnSelect: =Set(varSdShellSplitMenu, Blank())
+            BorderThickness: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            Tooltip: ="Cerrar menú"
+            Visible: =!IsBlank(varSdShellSplitMenu)
+            FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+      - conSdShellSplitOptions:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =248
+            Height: =If(varSdShellSplitMenu = "Menú", 192, 148)
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =8
+            PaddingTop: =8
+            PaddingRight: =8
+            PaddingBottom: =8
+            PaddingLeft: =8
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderColor: =RGBA(229, 229, 229, 1)
+            BorderThickness: =1
+            BorderStyle: =BorderStyle.Solid
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            DropShadow: =DropShadow.Regular
+            X: |-
+              =Max(4, Min(Parent.Width - Self.Width - 4, conSdShellSplitHeader.X + If(conSdShellSplitHeader.Width < 820, 12, Switch(varSdShellSplitMenu, "Proyectos", conSdShellSplitProjects.X, "Equipo", conSdShellSplitTeam.X, conSdShellSplitBell.X + 40 - Self.Width))))
+            Y: =conSdShellSplitHeader.Y + conSdShellSplitHeader.Height + 4
+            Visible: =!IsBlank(varSdShellSplitMenu)
+          Children:
+            - galSdShellSplitMenu:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  Items: |-
+                    =Switch(varSdShellSplitMenu, "Proyectos", Table({Idx: 1, Title: "Recientes"}, {Idx: 2, Title: "Favoritos"}, {Idx: 3, Title: "Archivados"}), "Equipo", Table({Idx: 1, Title: "Miembros"}, {Idx: 2, Title: "Invitaciones"}, {Idx: 3, Title: "Permisos"}), "Avisos", Table({Idx: 1, Title: "Nuevo comentario"}, {Idx: 2, Title: "Informe disponible"}, {Idx: 3, Title: "Invitación recibida"}), "Menú", Table({Idx: 1, Title: "Inicio"}, {Idx: 2, Title: "Proyectos"}, {Idx: 3, Title: "Equipo"}, {Idx: 4, Title: "Documentación"}))
+                  TemplateSize: =44
+                  TemplatePadding: =0
+                  ShowScrollbar: =false
+                  ShowNavigation: =false
+                  BorderThickness: =0
+                  Width: =320
+                  Height: =If(varSdShellSplitMenu = "Menú", 176, 132)
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: ="Opciones"
+                  FocusedBorderThickness: =0
+                  TabIndex: =-1
+                Children:
+                  - btnSdShellSplitItem:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =ThisItem.Title
+                        Width: =Parent.TemplateWidth - 8
+                        Height: =36
+                        Fill: =RGBA(0,0,0,0)
+                        HoverFill: =RGBA(245, 245, 245, 1)
+                        PressedFill: =RGBA(245, 245, 245, 1)
+                        Color: =RGBA(10, 10, 10, 1)
+                        HoverColor: =RGBA(10, 10, 10, 1)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =12
+                        PaddingRight: =0
+                        OnSelect: |-
+                          =If(varSdShellSplitMenu = "Menú" && (ThisItem.Title = "Proyectos" || ThisItem.Title = "Equipo"), Set(varSdShellSplitMenu, ThisItem.Title), Set(varSdShellSplitDestination, ThisItem.Title); Set(varSdShellSplitMenu, Blank()))
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =RGBA(10, 10, 10, 1)
+                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        X: =4
+                        Y: =4
