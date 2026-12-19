@@ -874,7 +874,7 @@ def register(u):
         ),
         AutoHeight="=true",
     )
-    slider = edit(u.sample("Slider"), X="=0", Y="=32", Width="=Parent.Width", ShowValue="=false")
+    slider = edit(u.sample("Slider"), X="=2", Y="=32", Width="=Parent.Width - 4", ShowValue="=false")
     add(
         "SliderBubble",
         "El valor sigue al control deslizante.",
@@ -1242,8 +1242,10 @@ def register(u):
             "secondary",
         )
         body["children"][1] = shown(detail, "varSdSection=ThisItem.Idx")
-        edit(body, Height="=If(varSdSection=ThisItem.Idx,86,45)")
-        edit(group, Height="=182")
+        # 2 px of padding keeps the option button's focus ring whole at the body edges.
+        edit(body, Height="=If(varSdSection=ThisItem.Idx,90,49)", PaddingTop="=2", PaddingBottom="=2",
+             PaddingLeft="=2", PaddingRight="=2")
+        edit(group, Height="=194")
         add(
             name,
             "Expande cada grupo para "

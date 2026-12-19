@@ -584,7 +584,8 @@ def checkbox(key, text, width=256):
         PressedFill="=RGBA(0,0,0,0.07)",
         PressedColor=INK,
         FocusedBorderColor=MUTED,
-        FocusedBorderThickness="=1",
+        # The checkbox covers its whole row: a focus ring would be cut at the row edges; the hover tint shows focus.
+        FocusedBorderThickness="=0",
         BorderThickness="=0",
     )
     return p.manual("conSdCheck", [face, check], w=width, h=40)
@@ -822,7 +823,10 @@ def interaction_style(node):
     if kind == "Gallery":
         props.update(FocusedBorderThickness="=0", TabIndex="=-1")
     elif kind == "Classic/Button":
-        props.update(FocusedBorderThickness="=1", FocusedBorderColor="=RGBA(110, 128, 160, 0.65)")
+        clear = props.get("Text", '=""') in ('=""', "")
+        # A button without text is a hit target over a whole row, card or screen (or the scrim behind a dialog): a
+        # focus ring on it is always cut at the container edges (2026-12-18). Its hover and pressed tint show focus.
+        props.update(FocusedBorderThickness="=0" if clear else "=1", FocusedBorderColor="=RGBA(110, 128, 160, 0.65)")
     return node
 
 
@@ -1225,7 +1229,8 @@ def side_link(key, title, subitems=()):
             rows.append(child(b))
         height = 36 * len(rows)
         line = child(strip("Rail" + key, 1, height, EDGE, 0))
-        branch = child(box("Branch" + key, rows, height, pad=0, gap=4), flex=1)
+        # 2 px of padding keeps each button's focus ring whole (Studio cuts it at the container edge).
+        branch = child(box("Branch" + key, rows, height, pad=2, gap=2), flex=1)
         sub = row(
             "Children" + key,
             [line, branch],
@@ -2903,7 +2908,7 @@ def whats_new():
         '{Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", '
         'Cambios: "Primera versión" & Char(10) & "Búsqueda por nombre"}), Fecha, SortOrder.Descending)'
     )
-    row_h = 144
+    row_h = 152
     g = "galSdVersions"
     num = p.text("lblSdVersion", '="Versión " & ThisItem.Version', 0, 0, g + ".Width - 100", 14, INK, "Semibold")
     date = p.text("lblSdDate", '=Text(ThisItem.Fecha, "d mmm yyyy")', 0, 26, g + ".Width - 100", 12, MUTED)
@@ -2912,9 +2917,10 @@ def whats_new():
     changes = p.text("lblSdChanges", '="• " & Substitute(Trim(ThisItem.Cambios), Char(10), Char(10) & "• ")', 0, 50,
                      g + ".Width", 13, INK)
     changes["props"].update(AutoHeight="=false", Height="=78", Wrap="=true", VerticalAlign="=VerticalAlign.Top")
-    rule = p.rect("rctSdVersionRule", 0, row_h - 1, g + ".Width", 1, EDGE)
+    # The rule sits between two versions: 10 px under the changes, 14 px above the next version.
+    rule = p.rect("rctSdVersionRule", 0, row_h - 15, g + ".Width", 1, EDGE)
     rule["props"]["Visible"] = f"=ThisItem.Version <> Last({versions}).Version"
-    gal = p.gallery(g, "=" + versions, row_h, None, None, None, f"CountRows({versions}) * {row_h} - 8",
+    gal = p.gallery(g, "=" + versions, row_h, None, None, None, f"CountRows({versions}) * {row_h} - 14",
                     [num, date, tag, changes, rule])
     gal["props"]["Selectable"] = "=false"
     return [

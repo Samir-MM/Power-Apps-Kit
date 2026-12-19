@@ -91,7 +91,7 @@
             Font: =Font.Lato
             FontWeight: =FontWeight.Semibold
             Align: =Align.Center
-            FocusedBorderThickness: =1
+            FocusedBorderThickness: =0
             PaddingTop: =0
             PaddingBottom: =0
             PaddingLeft: =0
@@ -176,13 +176,13 @@
                 Properties:
                   Items: |-
                     =Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión" & Char(10) & "Búsqueda por nombre"}), Fecha, SortOrder.Descending)
-                  TemplateSize: =144
+                  TemplateSize: =152
                   TemplatePadding: =0
                   ShowScrollbar: =false
                   ShowNavigation: =false
                   BorderThickness: =0
                   Height: |-
-                    =CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión" & Char(10) & "Búsqueda por nombre"}), Fecha, SortOrder.Descending)) * 144 - 8
+                    =CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión" & Char(10) & "Búsqueda por nombre"}), Fecha, SortOrder.Descending)) * 152 - 14
                   Selectable: =false
                   FillPortions: =0
                   LayoutMinWidth: =0
@@ -293,7 +293,7 @@
                       Properties:
                         Fill: =RGBA(229, 229, 229, 1)
                         X: =0
-                        Y: =143
+                        Y: =137
                         Width: =galSdWhatsNewVersions.Width
                         Height: =1
                         Visible: |-

@@ -806,7 +806,7 @@
             Font: =Font.Lato
             FontWeight: =FontWeight.Semibold
             Align: =Align.Center
-            FocusedBorderThickness: =1
+            FocusedBorderThickness: =0
             PaddingTop: =0
             PaddingBottom: =0
             PaddingLeft: =0

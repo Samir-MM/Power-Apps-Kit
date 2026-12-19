@@ -131,7 +131,7 @@
                         PressedFill: =RGBA(0,0,0,0.07)
                         PressedColor: =RGBA(10, 10, 10, 1)
                         FocusedBorderColor: =RGBA(115, 115, 115, 1)
-                        FocusedBorderThickness: =1
+                        FocusedBorderThickness: =0
                         BorderThickness: =0
       - btnSdQuestionnaireMultipleSubmit:
           Control: Classic/Button@2.2.0

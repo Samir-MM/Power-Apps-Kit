@@ -38,7 +38,7 @@
       - sldSdSliderBubbleValue:
           Control: Classic/Slider@2.1.0
           Properties:
-            Width: =Parent.Width
+            Width: =Parent.Width - 4
             Height: =40
             Min: =0
             Max: =100
@@ -55,6 +55,6 @@
             ValueFill: =RGBA(23, 23, 23, 1)
             RailFill: =RGBA(229, 229, 229, 1)
             ShowValue: =false
-            X: =0
+            X: =2
             Y: =32
             AccessibleLabel: ="Valor de 0 a 100"

@@ -10,7 +10,7 @@
       ShowNavigation: =false
       BorderThickness: =0
       Width: =Min(384, Parent.Width - 32)
-      Height: =182
+      Height: =194
       X: =(Parent.Width - Self.Width) / 2
       Y: =Max(8, (Parent.Height - Self.Height) / 2)
       AccessibleLabel: ="Opciones"
@@ -24,7 +24,7 @@
             X: =0
             Y: =0
             Width: =galSdAccordionStepsFaq.Width
-            Height: =If(varSdAccordionStepsSection=ThisItem.Idx,86,45)
+            Height: =If(varSdAccordionStepsSection=ThisItem.Idx,90,49)
             LayoutDirection: =LayoutDirection.Vertical
             LayoutGap: =0
             LayoutAlignItems: =LayoutAlignItems.Stretch
@@ -34,6 +34,10 @@
             RadiusBottomLeft: =0
             RadiusBottomRight: =0
             DropShadow: =DropShadow.None
+            PaddingTop: =2
+            PaddingBottom: =2
+            PaddingLeft: =2
+            PaddingRight: =2
           Children:
             - conSdAccordionStepsHead:
                 Control: GroupContainer@1.5.0
