@@ -86,7 +86,10 @@ The library (`scripts/shadcn.py`, reference `references/shadcn.md`) is Studio-te
 - Stacked sections take their height from `fit_expr`, never from a hand-written sum; drawings from data are galleries and containers, not formula-built SVG (`references/layout.md`).
 - A row never gets less height than its tallest child; a page that fills the screen and scrolls keeps `PaddingBottom` at 2 or less and ends with `pa_build.scroll_end`; a formula is never cut or unbalanced. `validate.py` errors or warns on each (`references/layout.md`).
 - Nothing touches the bottom edge: no auto-layout with space at the top and 2 px or less at the bottom, unless it is a scrolling page that ends with `scroll_end`. Borders that appear when selected or focused need room like any border; text-less hit targets draw no focus ring.
-- `pa_build.write_app` numbers the business screens in flow order (`scr1Welcome`, `scr2Catalog`): Studio lists pasted screens by name. Name screens without a number; the build adds it.
+- `pa_build.write_app` numbers the screens in flow order: the setup guide first (`scr0WelcomeSetup`), then `scr1Welcome`, `scr2Catalog`… Studio lists pasted screens by name. Name screens without a number; the build adds it. The guide is built from library components too.
+- `write_app` stamps a build number (`varAppBuild`) in the OnStart. The entry screen reloads the theme and icons when App.OnStart is missing or older, so icons added later show without copying OnStart again.
+- Every literal SVG must be well-formed XML and every `varIcons.Key` a control reads must exist in the icon sets: `validate.py` errors on both (an empty image in Studio).
+- A child aligned Start, Center or End needs its own size on the cross axis (Width in a column). Form fields take no own alignment, so they stretch to the column like their siblings.
 - Measure a reference image per section before building (`powerapps-screen-builder`, flow A step 2): heights, backgrounds, icon colors and fonts come from it, scaled by width.
 
 **Default entry flow for new apps**

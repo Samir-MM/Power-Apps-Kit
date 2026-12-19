@@ -258,6 +258,10 @@ Studio cuts the side of a border that touches its parent's edge (2026-12-15: the
 
 `validate.py` warns on all of these.
 
+## Widths in a form column
+
+A child with `AlignInContainer` Start, Center or End is not stretched: in a vertical `AutoLayout` it needs its own `Width`, or Studio gives it a default width and it does not line up with its siblings (2026-12-19: the name field of Nueva iniciativa was narrower than the dropdown row under it). A form field takes no alignment of its own: it stretches to the column, and in a row of fields the row's `LayoutAlignItems` decides. `validate.py` warns.
+
 ## Heights of stacked sections
 
 A container that holds sections takes its height from them with `fit_expr` (padding, every visible child and the gaps between them), never from a hand-written sum. A hand sum in catalogo-iniciativas (2026-12-18) forgot the padding and one 16 px gap: 18 px short, so the last list was cut and the page lost its bottom padding. When a formula must pick one of several panels (`Switch` on the selected tab), write the fixed part from the same terms the container uses: padding, each fixed child, each gap.
