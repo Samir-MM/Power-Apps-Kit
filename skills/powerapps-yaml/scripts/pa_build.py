@@ -380,8 +380,9 @@ def overlay_button(name, x, y, w, h, onselect, hover, pressed=None, r=0, tip=Non
     b = button(name, "", x, y, w, h, 14, "=RGBA(0, 0, 0, 0)", "=RGBA(0, 0, 0, 0)", onselect, r=r, hover=hover)
     b["props"]["PressedFill"] = _color(pressed or hover)
     # A disabled overlay keeps Studio's grey DisabledFill unless it is cleared, and that grey box hides the content.
+    # No focus ring: the target covers the whole row or card, so the ring would be cut at the container edges.
     b["props"].update({"DisabledFill": "=RGBA(0, 0, 0, 0)", "DisabledBorderColor": "=RGBA(0, 0, 0, 0)",
-                       "DisabledColor": "=RGBA(0, 0, 0, 0)"})
+                       "DisabledColor": "=RGBA(0, 0, 0, 0)", "FocusedBorderThickness": "=0"})
     if tip:
         b["props"]["Tooltip"] = _q(tip)
     return b
@@ -739,8 +740,11 @@ def installation_guide(payload, target=None, preview=None, *, palette):
     return screen(name, [root], canvas, preview, name[3:])
 
 
-def write_app(screens, path, shared_init, setup=True, decimal_comma=True, *, palette=None):
-    """Write new business screens and a sibling OnStart file. First screen is the entry point."""
+def write_app(screens, path, shared_init, setup=True, decimal_comma=True, *, palette=None, order=True):
+    """Write new business screens and a sibling OnStart file. First screen is the entry point.
+    order numbers the business screens in the order given (scrWelcome -> scr1Welcome): Studio lists pasted screens
+    by name, so without the number the entry screen landed after the others (2026-12-19). The setup guide keeps its
+    name and sorts last. Control names are not renamed."""
     import re
     pages = list(screens)
     target = pages[0]["name"]
@@ -762,5 +766,15 @@ def write_app(screens, path, shared_init, setup=True, decimal_comma=True, *, pal
     if len({p["name"].lower() for p in pages}) != len(pages):
         raise ValueError("Duplicate screen name")
     count = write_screens(pages, path)
-    Path(path).with_suffix("").with_suffix(".OnStart.txt").write_text(payload, encoding="utf-8")
+    onstart = Path(path).with_suffix("").with_suffix(".OnStart.txt")
+    onstart.write_text(payload, encoding="utf-8")
+    if order:
+        business = [p["name"] for p in screens]
+        digits = len(str(len(business)))
+        names = {old: f"scr{str(i).zfill(digits)}{old[3:]}" for i, old in enumerate(business, 1)}
+        for f in (Path(path), onstart):
+            text = f.read_text(encoding="utf-8")
+            for old, new in names.items():
+                text = re.sub(rf"\b{old}\b", new, text)
+            f.write_text(text, encoding="utf-8")
     return count

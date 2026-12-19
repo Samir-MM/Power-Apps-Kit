@@ -376,6 +376,7 @@ def validate(path, catalog, context, require_components=False):
     check_containment(root, rep)
     check_children_fit(root, rep)
     check_scroll_end(root, rep)
+    check_bottom_space(root, rep)
     check_token_refs(text, rep)
     check_app_names(path, text, rep)
     check_studio_reads(text, types, rep)
@@ -906,6 +907,26 @@ def check_scroll_end(root, rep):
                            "that height")
 
 
+def check_bottom_space(root, rep):
+    """Nothing touches the bottom edge: an auto-layout with space at the top (8 px or more) and 2 px or less at the
+    bottom leaves its last child (or a stretched background) on the bottom edge (the welcome hero, 2026-12-18). A scrolling page may
+    keep PaddingBottom at 2 or less when it ends with an always-visible pa_build.scroll_end spacer."""
+    index = _control_index(root)
+    for name, (values, variant, kids, line) in index.items():
+        if variant not in AUTOLAYOUT_VARIANTS or not kids:
+            continue
+        top, bottom = rep.number(values.get("PaddingTop", "=0")), rep.number(values.get("PaddingBottom", "=0"))
+        if top is None or bottom is None or top < 8 or bottom > 2:
+            continue
+        last = index.get(kids[-1], ({}, None, [], 0))[0]
+        spacer = last.get("Fill", "").replace(" ", "") == "=RGBA(0,0,0,0)" and last.get("Visible", "=true") == "=true"
+        if values.get("LayoutOverflowY") == "=LayoutOverflow.Scroll" and spacer:
+            continue
+        rep.warn(line, f"'{name}': PaddingBottom {bottom:g} with PaddingTop {top:g}; its last child touches "
+                       "the bottom edge. Give the bottom the same space as the top, or end a scrolling page with an "
+                       "always-visible pa_build.scroll_end spacer")
+
+
 def check_auto_height_dependencies(name, body, rep):
     """Flag Flowio-style sizing of an AutoLayout from its own dynamic containers."""
     height = body_get(body_get(body, "Properties"), "Height")
@@ -1039,7 +1060,11 @@ def check_containment(root, rep):
             # Every bordered control loses the side that touches its parent's edge: containers and classic controls,
             # and modern ones too (catalogo-iniciativas, 2026-12-18: a ModernDropdown lost its bottom border in a
             # 40 px row, and 1 px of padding still cut the right side of text inputs). Leave 2 px.
-            bordered = (rep.number(values.get("BorderThickness")) or 0) > 0 or (
+            def may_draw(key):
+                # A literal above 0, or a formula (a border that appears when selected: If(on, 1, 0)).
+                v = values.get(key)
+                return v is not None and ((rep.number(v) or 0) > 0 or (rep.number(v) is None and v.strip() != "="))
+            bordered = may_draw("BorderThickness") or may_draw("FocusedBorderThickness") or (
                 ctl.startswith(("ModernDropdown@", "ModernCombobox@", "ModernDatePicker@", "ModernTextInput@"))
                 and values.get("BorderThickness") is None)
             if edge is not None and bordered:
