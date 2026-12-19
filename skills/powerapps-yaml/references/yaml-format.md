@@ -14,18 +14,33 @@ Copying a control in Studio (cmd/ctrl+C) gives the first format. Copying a scree
 ## Control node
 
 ```yaml
-- btnSave:                       # unique name in the whole app
-    Control: Classic/Button@2.2.0  # Type@version, exactly as in the catalog `yaml` field
-    Variant: AutoLayout          # only when the catalog lists variants
-    Layout: Vertical             # node key; required for Form and FormViewer
+# Unique name in the whole app, with the screen's subject in it
+- conOrdersActions:
+    # Type@version, exactly as in the catalog `yaml` field
+    Control: GroupContainer@1.5.0
+    # Only when the catalog lists variants
+    Variant: AutoLayout
     Properties:
-      Text: ="Save"              # every value is a formula starting with =
-    Children:                    # containers, galleries and forms only
-      - lblHint:
-          Control: ModernText@1.0.2
+      # Every value is a formula starting with =
+      LayoutDirection: =LayoutDirection.Horizontal
+      Width: =320
+      Height: =40
+      DropShadow: =DropShadow.None
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+    # Containers, galleries and forms only
+    Children:
+      - btnOrdersSave:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Save"
+            OnSelect: =Set(varOrderSaved, true)
 ```
 
-- Node keys besides `Control`, `Variant`, `Properties` and `Children` come from the catalog `node_keys` field (`Layout` for Form and FormViewer, `IsLocked` for ModernDataGridColumn).
+- Node keys besides `Control`, `Variant`, `Properties` and `Children` come from the catalog `node_keys` field (`Layout` for Form and FormViewer, `IsLocked` for ModernDataGridColumn). A Form or FormViewer writes `Layout: Vertical` next to `Control`.
+- Comments go on their own line: after a one-line formula, ` #` cuts the formula (`references/powerfx.md`). This example passes `validate.py --strict`.
 - A Studio insert can add `Group: <name>` to group controls (charts, Add picture). Leave it out to keep the controls independent.
 
 ## Screen node
