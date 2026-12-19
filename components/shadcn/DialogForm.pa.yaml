@@ -151,6 +151,7 @@
                   HintText: ="Nombre del proyecto"
                   AccessibleLabel: ="Nombre del proyecto"
                   Mode: =TextMode.SingleLine
+                  DelayOutput: =true
                   Size: =10.5
                   Font: =Font.Lato
                   Color: =RGBA(10, 10, 10, 1)
@@ -243,6 +244,7 @@
                   HintText: ="Notas opcionales"
                   AccessibleLabel: ="Notas opcionales"
                   Mode: =TextMode.MultiLine
+                  DelayOutput: =true
                   Size: =10.5
                   Font: =Font.Lato
                   Color: =RGBA(10, 10, 10, 1)

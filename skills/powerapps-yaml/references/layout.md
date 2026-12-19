@@ -315,12 +315,19 @@ Each row says whether Microsoft documents it as a hard limit, as guidance, or wh
 - Repeated buttons or rows are one gallery; layered images are one `Image` whose formula picks the picture.
 - Store `galX.Selected` in a variable when other screens need it, use `galX.AllItemsCount` instead of `CountRows(galX.AllItems)`, and never `Patch` the gallery's own source from an `OnChange` inside it.
 - `Collect(colY, ForAll(colX, ...))` and `Patch(source, ForAll(...))`, not `ForAll(colX, Collect(colY, ...))`; `Concurrent` only for independent calls.
+- No call per row: a `LookUp`, `Filter` or `First` against a data source inside a gallery template runs once per row (50 rows, 51 calls). Load the lookup table once into a collection, or use a server view ([top performance issues](https://learn.microsoft.com/en-us/power-platform/architecture/key-concepts/performance/top-issues)).
+- No reads across screens: pass data with the context record of `Navigate` or a global variable, never by reading a control on another screen (App Checker reports it as inefficient delay loading).
+- Images in a gallery are small: Dataverse thumbnails (about 1 KB), never a full SharePoint image per row; the full image only on the detail screen ([efficient calculations](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/efficient-calculations)).
+- Once real sources are connected: independent loads go inside one `Concurrent` (the wait is the slowest load, not the sum), `ShowColumns` brings only the columns the app uses, and no collection is filled through Power Automate ([Concurrent](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-concurrent)).
+
+`validate.py` checks most of these: errors for a third gallery level, `TemplateSize: =0` and `Navigate` in the app's `.OnStart.txt`; warnings for more than 300 controls on a screen, `DelayItemLoading: =false`, a text input that filters without delayed output, `ForAll` that writes per row, `CountRows(gal.AllItems)`, a source call or remote image inside a gallery, a read of another screen's control, a flow that loads data, a formula over 100,000 characters and data loads in OnStart; a note above 500 controls in an app.
 
 ### Before handing over
 
 - App Checker (stethoscope), Performance section: no warnings left, or each one explained.
 - Monitor while clicking through the main task: no call that repeats per row, no flow that fills a collection.
 - Settings > General > Data row limit = 1 while testing: every query that does not delegate then shows one row. Set it back afterwards.
+- Settings > "Preload app for enhanced performance" on, unless the app holds sensitive media: preloaded resources sit on an endpoint without authentication.
 - Judge speed in Play mode or the published app.
 
 ## Responsive

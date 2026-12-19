@@ -54,6 +54,10 @@ class Report:
         self.warnings += 1
         print(f"{self.path}:{line}: warning: {msg}")
 
+    def note(self, line, msg):
+        """Information that never fails a check, even with --strict."""
+        print(f"{self.path}:{line}: note: {msg}")
+
 
 def load_catalog():
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
@@ -384,42 +388,136 @@ def validate(path, catalog, context, require_components=False):
     check_studio_reads(text, types, rep)
     check_forms_and_grids(text, rep)
     check_theme_modes(text, rep)
-    check_performance(root, rep)
+    check_performance(root, rep, path)
     whole_app = isinstance(root, yaml.MappingNode) and body_get(root, "Screens") is not None
     check_components(path, types, rep, require_components or whole_app)
     return rep
 
 
 MAX_SCREEN_CONTROLS = 300  # App Checker's performance tip; Microsoft calls it guidance, not a hard limit
+MAX_APP_CONTROLS = 500  # community figure only: reported as a note
+MAX_FORMULA = 100_000  # house threshold; Microsoft says almost every app with a slow Studio has a formula over 256,000
+WRITES = ("Collect(", "ClearCollect(", "Patch(", "Remove(")
+LOCAL_SOURCE = re.compile(r"(col|var|loc)[A-Z]|Table\(|Sequence\(|ThisItem|ThisRecord|Self\b|Parent\b|\[")
+PER_ROW_CALL = re.compile(r"\b(LookUp|Filter|First|CountIf|Sum)\(\s*([^,()]+)")
+SEARCH_INPUTS = {"Classic/TextInput": ("DelayOutput", "=true"), "ModernCombobox": ("DelayOutput", "=true"),
+                 "ModernTextInput": ("TriggerOutput", "=TriggerOutput.Delayed")}
 
 
-def check_performance(root, rep):
-    """Controls per screen (warning above 300) and galleries nested three deep (Studio allows two levels)."""
+def _calls_inside(formula, fname):
+    """Bodies of every fname( ... ) call, with balanced parentheses."""
+    out, i = [], 0
+    while (i := formula.find(fname + "(", i)) >= 0:
+        depth, j = 0, i + len(fname)
+        while j < len(formula):
+            depth += formula[j] == "("
+            depth -= formula[j] == ")"
+            if depth == 0:
+                break
+            j += 1
+        out.append(formula[i + len(fname) + 1:j])
+        i = j
+    return out
+
+
+def _controls(children, screen, in_gallery=False):
+    """(screen, name, type, {prop: (line, formula)}, inside a gallery, gallery depth, key node) for each control."""
+    pending = [(children, in_gallery, 0)]
+    while pending:
+        node, gal, depth = pending.pop()
+        if not isinstance(node, yaml.SequenceNode):
+            continue
+        for item in node.value:
+            if not (isinstance(item, yaml.MappingNode) and len(item.value) == 1):
+                continue
+            key, body = item.value[0]
+            ctype = (body_value(body, "Control") or "").partition("@")[0]
+            props = {}
+            pn = body_get(body, "Properties")
+            if isinstance(pn, yaml.MappingNode):
+                props = {k.value: (line_of(k), v.value) for k, v in pn.value if isinstance(v, yaml.ScalarNode)}
+            level = depth + (ctype == "Gallery")
+            yield screen, key.value, ctype, props, gal, level, key
+            pending.append((body_get(body, "Children"), gal or ctype == "Gallery", level))
+
+
+def check_performance(root, rep, path=None):
+    """Microsoft's canvas performance guidance (references/layout.md, Performance)."""
     screens = body_get(root, "Screens")
     if isinstance(screens, yaml.MappingNode):
-        groups = [(k.value, line_of(k), body_get(s, "Children")) for k, s in screens.value]
+        groups = [(k.value, line_of(k), body_get(s, "Children"), s) for k, s in screens.value]
     else:
-        groups = [("this snippet", 1, root)]
-    for sname, sline, children in groups:
-        count, pending = 0, [(children, 0)]
-        while pending:
-            node, depth = pending.pop()
-            if not isinstance(node, yaml.SequenceNode):
-                continue
-            for item in node.value:
-                if not (isinstance(item, yaml.MappingNode) and len(item.value) == 1):
-                    continue
-                key, body = item.value[0]
-                ctl = body_value(body, "Control") or ""
-                count += 1
-                level = depth + (ctl.partition("@")[0] == "Gallery")
-                if ctl.startswith("Gallery@") and level > 2:
-                    rep.error(line_of(key), f"'{key.value}': a gallery nested {level} levels deep; Power Apps allows two levels "
-                              "(references/layout.md, Performance)")
-                pending.append((body_get(body, "Children"), level))
-        if count > MAX_SCREEN_CONTROLS:
-            rep.warn(sline, f"{sname}: {count} controls; Microsoft's guidance is about {MAX_SCREEN_CONTROLS} per screen for load time. "
+        groups = [("this snippet", 1, root, None)]
+    owner, all_controls, total = {}, [], 0
+    for sname, sline, children, snode in groups:
+        ctls = list(_controls(children, sname))
+        all_controls += ctls
+        total += len(ctls)
+        for c in ctls:
+            owner[c[1]] = sname
+        if len(ctls) > MAX_SCREEN_CONTROLS:
+            rep.warn(sline, f"{sname}: {len(ctls)} controls; Microsoft's guidance is about {MAX_SCREEN_CONTROLS} per screen for load time. "
                      "Turn repeated rows into a gallery or split the screen (references/layout.md, Performance)")
+        if snode is not None:
+            sp = body_get(snode, "Properties")
+            if isinstance(sp, yaml.MappingNode):
+                for k, v in sp.value:
+                    if isinstance(v, yaml.ScalarNode):
+                        all_controls.append((sname, sname, "Screen", {k.value: (line_of(k), v.value)}, False, 0, k))
+    if total > MAX_APP_CONTROLS and len(groups) > 1:
+        rep.note(1, f"{total} controls in the app; community articles suggest about {MAX_APP_CONTROLS} (no Microsoft source)")
+    formulas = [(s, n, ct, prop, line, f, gal) for s, n, ct, props, gal, _, _ in all_controls for prop, (line, f) in props.items()]
+    every = "\n".join(f for *_, f, _ in formulas)
+    for s, n, ct, props, gal, level, key in all_controls:
+        if ct == "Gallery" and level > 2:
+            rep.error(line_of(key), f"'{n}': a gallery nested {level} levels deep; Power Apps allows two levels (references/layout.md, Performance)")
+        if ct == "Gallery":
+            size = props.get("TemplateSize", (None, ""))[1].replace(" ", "")
+            if re.fullmatch(r"=0(\.0+)?", size):
+                rep.error(props["TemplateSize"][0], f"'{n}': TemplateSize 0 makes the gallery draw every row; give it the row height")
+            if props.get("DelayItemLoading", (None, ""))[1].replace(" ", "").lower() == "=false":
+                rep.warn(props["DelayItemLoading"][0], f"'{n}': DelayItemLoading off loads every row before the screen shows; keep the default true")
+        if ct in SEARCH_INPUTS:
+            want_prop, want = SEARCH_INPUTS[ct]
+            if props.get(want_prop, (None, ""))[1].replace(" ", "") != want.replace(" ", ""):
+                reads = re.findall(rf"\b{re.escape(n)}\.(?:Text|SearchText|Value)\b", every)
+                filters = re.search(rf"(Filter|Search|LookUp|StartsWith)\([^\n]*\b{re.escape(n)}\.(?:Text|SearchText|Value)\b", every)
+                if filters or len(reads) >= 20:
+                    rep.warn(line_of(key), f"'{n}': its text filters data on every key press; set {want_prop}: {want} (references/layout.md, Performance)")
+        if ct == "Image" and gal:
+            img = props.get("Image", (None, ""))[1]
+            if re.match(r'\s*="https?://', img) or re.search(r"ThisItem\.\w*(Image|Photo|Picture|Foto|Imagen)\b", img):
+                rep.warn(props["Image"][0], f"'{n}': a remote or source image in every gallery row; use thumbnails (references/layout.md, Performance)")
+    for s, n, ct, prop, line, f, gal in formulas:
+        if len(f) > MAX_FORMULA:
+            rep.warn(line, f"'{n}'.{prop}: a formula of {len(f):,} characters; split it (Microsoft finds formulas near 256,000 characters in almost every app with a slow Studio)")
+        for body in _calls_inside(f, "ForAll"):
+            if any(w in body for w in WRITES):
+                rep.warn(line, f"'{n}'.{prop}: ForAll writes once per row; use Collect(colY, ForAll(...)) or Patch(source, ForAll(...))")
+                break
+        if re.search(r"CountRows\(\s*\w+\.AllItems\s*\)", f):
+            rep.warn(line, f"'{n}'.{prop}: CountRows(gallery.AllItems) loads every row; use gallery.AllItemsCount")
+        if gal:
+            for m in PER_ROW_CALL.finditer(f):
+                if not LOCAL_SOURCE.match(m.group(2).strip()):
+                    rep.warn(line, f"'{n}'.{prop}: {m.group(1)} on {m.group(2).strip()} inside a gallery runs once per row; load it once into a collection")
+                    break
+        if (prop == "OnVisible" or prop == "Items" or "ForAll(" in f) and re.search(r"\b\w+\.Run\(", f):
+            rep.warn(line, f"'{n}'.{prop}: a Power Automate flow that loads data costs about 0.6 s per call; read the source directly")
+        if isinstance(screens, yaml.MappingNode):
+            for m in re.finditer(r"\b([a-z]{2,4}[A-Z]\w*)\.", f):
+                other = owner.get(m.group(1))
+                if other and other != s:
+                    rep.warn(line, f"'{n}'.{prop} reads '{m.group(1)}' on {other}; pass the value with Navigate's context record or a global variable")
+                    break
+    if path:
+        onstart = Path(path).with_suffix("").with_suffix(".OnStart.txt")
+        if onstart.exists():
+            text = onstart.read_text(encoding="utf-8", errors="replace")
+            if re.search(r"\bNavigate\s*\(", text):
+                rep.error(1, f"{onstart.name}: Navigate in OnStart; set App.StartScreen instead")
+            if re.search(r"\b(ClearCollect|Collect)\s*\(|\b\w+\.Run\(", text):
+                rep.warn(1, f"{onstart.name}: data loads in OnStart slow the app's start; load data in the screens that use it")
 
 
 NESTED_EQUALS = re.compile(r"[{,]\s*('(?:[^']|'')+'|[A-Za-z_]\w*)\s*:\s*=")

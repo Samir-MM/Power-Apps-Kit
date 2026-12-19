@@ -163,6 +163,7 @@
                   HintText: ="Comentario opcional"
                   AccessibleLabel: ="Comentario opcional"
                   Mode: =TextMode.SingleLine
+                  DelayOutput: =true
                   Size: =10.5
                   Font: =Font.Lato
                   Color: =RGBA(10, 10, 10, 1)

@@ -57,6 +57,7 @@
                   HintText: ="Buscar proyecto"
                   AccessibleLabel: ="Buscar proyecto"
                   Mode: =TextMode.SingleLine
+                  DelayOutput: =true
                   Size: =10.5
                   Font: =Font.Lato
                   Color: =RGBA(10, 10, 10, 1)

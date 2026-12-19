@@ -100,6 +100,7 @@
                   HintText: ="Número local"
                   AccessibleLabel: ="Número local"
                   Mode: =TextMode.SingleLine
+                  DelayOutput: =true
                   Size: =10.5
                   Font: =Font.Lato
                   Color: =RGBA(10, 10, 10, 1)

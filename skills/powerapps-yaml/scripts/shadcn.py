@@ -94,6 +94,7 @@ def field(key="Input", hint="Escribe aquí", mode="SingleLine", h=40):
         HintText='="' + hint + '"',
         AccessibleLabel='="' + hint + '"',
         Mode="=TextMode." + mode,
+        DelayOutput="=true",
         Size="=10.5",
         Font="=Font.Lato",
         Color=INK,

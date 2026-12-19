@@ -12,7 +12,7 @@ Read the project README first. Load only the files needed for the current step. 
 | docs/interview.md | Summarized questions, answers, delegated decisions and unresolved dependencies. |
 | docs/requirements.md | Agreed tasks, screens, states, permissions and acceptance criteria. |
 | docs/data-model.md | Sources, fields, relationships and sample vs connected data. |
-| docs/connect-sharepoint.md | The later switch from sample collections to real lists: loads to replace and the writes, by control name. |
+| docs/connect-sharepoint.md | The later switch from sample collections to real lists, with the expected rows per list (a list over 500 rows is read through a delegable gallery `Items`, not a collection): loads to replace and the writes, by control name. |
 | docs/decisions.md | Choices and rationale, changes, explicit approvals and milestones. Never infer approval from a generated file. |
 | design/variations.html, design/proposal.html | Keep the original pair when building the proposal. Rebuild only the requested stage. |
 | design/design-system.json | Shared color, type and spacing tokens used by both generators when needed. |
