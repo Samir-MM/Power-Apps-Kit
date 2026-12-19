@@ -54,6 +54,10 @@ class Report:
         self.warnings += 1
         print(f"{self.path}:{line}: warning: {msg}")
 
+    def note(self, line, msg):
+        """Information that never fails a check, even with --strict."""
+        print(f"{self.path}:{line}: note: {msg}")
+
 
 def load_catalog():
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
@@ -346,7 +350,7 @@ def check_components(path, types, rep, required):
         print(f"{rep.path}:0: note: custom control '{name}' ({ctype}): {reason}")
 
 
-def validate(path, catalog, context, require_components=False):
+def validate(path, catalog, context, require_components=False, sharepoint=None):
     rep = Report(path)
     try:
         text = Path(path).read_text(encoding="utf-8")
@@ -384,9 +388,209 @@ def validate(path, catalog, context, require_components=False):
     check_studio_reads(text, types, rep)
     check_forms_and_grids(text, rep)
     check_theme_modes(text, rep)
+    check_performance(root, rep, path, sharepoint)
     whole_app = isinstance(root, yaml.MappingNode) and body_get(root, "Screens") is not None
     check_components(path, types, rep, require_components or whole_app)
     return rep
+
+
+MAX_SCREEN_CONTROLS = 300  # App Checker's performance tip; Microsoft calls it guidance, not a hard limit
+MAX_APP_CONTROLS = 500  # community figure only: reported as a note
+MAX_FORMULA = 100_000  # house threshold; Microsoft says almost every app with a slow Studio has a formula over 256,000
+WRITES = ("Collect(", "ClearCollect(", "Remove(")  # Patch( is checked apart: its record form writes nothing
+RECORD_PATCH = re.compile(r"(ThisItem|ThisRecord|Self|Parent|(var|loc)[A-Z]\w*)\b|[{(]|\w+\(")
+LOCAL_SOURCE = re.compile(r"(col|var|loc)[A-Z]|Table\(|Sequence\(|ThisItem|ThisRecord|Self\b|Parent\b|\[")
+LOCAL_WRAPPERS = {"Table", "Sequence"}
+# The first argument, with any wrapping calls: Filter(Sort(Tareas, ...)) gives wrappers ['Sort'] and source 'Tareas'
+PER_ROW_CALL = re.compile(r"\b(LookUp|Filter|First|CountIf|Sum)\(\s*((?:\w+\(\s*)*)([^,()]*)")
+SEARCH_INPUTS = {"Classic/TextInput": ("DelayOutput", "=true"), "ModernCombobox": ("DelayOutput", "=true"),
+                 "ModernTextInput": ("TriggerOutput", "=TriggerOutput.Delayed")}
+
+
+def _writes_per_row(body):
+    """True when a ForAll body writes to a source: Collect, Remove or Patch on a source.
+    Patch(Index(rows, Value), {N: Value}) or Patch(ThisRecord, {...}) only merges records."""
+    if any(w in body for w in WRITES):
+        return True
+    for m in re.finditer(r"\bPatch\(\s*", body):
+        if not RECORD_PATCH.match(body, m.end()):
+            return True
+    return False
+
+
+def _per_row_source(m):
+    """(source, is_local) of a PER_ROW_CALL match, looking through wrapping calls."""
+    wrappers = re.findall(r"\w+", m.group(2))
+    source = m.group(3).strip() or (wrappers[-1] if wrappers else "")
+    local = any(w in LOCAL_WRAPPERS for w in wrappers) or bool(LOCAL_SOURCE.match(source))
+    return source, local
+
+
+def _calls_inside(formula, fname):
+    """Bodies of every fname( ... ) call, with balanced parentheses."""
+    out, i = [], 0
+    while (i := formula.find(fname + "(", i)) >= 0:
+        depth, j = 0, i + len(fname)
+        while j < len(formula):
+            depth += formula[j] == "("
+            depth -= formula[j] == ")"
+            if depth == 0:
+                break
+            j += 1
+        out.append(formula[i + len(fname) + 1:j])
+        i = j
+    return out
+
+
+def _controls(children, screen, in_gallery=None):
+    """(screen, name, type, {prop: (line, formula)}, nearest gallery name or None, gallery depth, key node)."""
+    pending = [(children, in_gallery, 0)]
+    while pending:
+        node, gal, depth = pending.pop()
+        if not isinstance(node, yaml.SequenceNode):
+            continue
+        for item in node.value:
+            if not (isinstance(item, yaml.MappingNode) and len(item.value) == 1):
+                continue
+            key, body = item.value[0]
+            ctype = (body_value(body, "Control") or "").partition("@")[0]
+            props = {}
+            pn = body_get(body, "Properties")
+            if isinstance(pn, yaml.MappingNode):
+                props = {k.value: (line_of(k), v.value) for k, v in pn.value if isinstance(v, yaml.ScalarNode)}
+            level = depth + (ctype == "Gallery")
+            yield screen, key.value, ctype, props, gal, level, key
+            pending.append((body_get(body, "Children"), key.value if ctype == "Gallery" else gal, level))
+
+
+def check_performance(root, rep, path=None, sharepoint=None):
+    """Microsoft's canvas performance guidance (references/layout.md, Performance)."""
+    screens = body_get(root, "Screens")
+    if isinstance(screens, yaml.MappingNode):
+        groups = [(k.value, line_of(k), body_get(s, "Children"), s) for k, s in screens.value]
+    else:
+        groups = [("this snippet", 1, root, None)]
+    owner, all_controls, total = {}, [], 0
+    for sname, sline, children, snode in groups:
+        ctls = list(_controls(children, sname))
+        all_controls += ctls
+        total += len(ctls)
+        for c in ctls:
+            owner[c[1]] = sname
+        if len(ctls) > MAX_SCREEN_CONTROLS:
+            rep.warn(sline, f"{sname}: {len(ctls)} controls; Microsoft's guidance is about {MAX_SCREEN_CONTROLS} per screen for load time. "
+                     "Turn repeated rows into a gallery or split the screen (references/layout.md, Performance)")
+        if snode is not None:
+            sp = body_get(snode, "Properties")
+            if isinstance(sp, yaml.MappingNode):
+                for k, v in sp.value:
+                    if isinstance(v, yaml.ScalarNode):
+                        all_controls.append((sname, sname, "Screen", {k.value: (line_of(k), v.value)}, None, 0, k))
+    if total > MAX_APP_CONTROLS and len(groups) > 1:
+        rep.note(1, f"{total} controls in the app; community articles suggest about {MAX_APP_CONTROLS} (no Microsoft source)")
+    formulas = [(s, n, ct, prop, line, f, gal) for s, n, ct, props, gal, _, _ in all_controls for prop, (line, f) in props.items()]
+    every = "\n".join(f for *_, f, _ in formulas)
+    for s, n, ct, props, gal, level, key in all_controls:
+        if ct == "Gallery" and level > 2:
+            rep.error(line_of(key), f"'{n}': a gallery nested {level} levels deep; Power Apps allows two levels (references/layout.md, Performance)")
+        if ct == "Gallery":
+            size = props.get("TemplateSize", (None, ""))[1].replace(" ", "")
+            if re.fullmatch(r"=0(\.0+)?", size):
+                rep.error(props["TemplateSize"][0], f"'{n}': TemplateSize 0 makes the gallery draw every row; give it the row height")
+            if props.get("DelayItemLoading", (None, ""))[1].replace(" ", "").lower() == "=false":
+                rep.warn(props["DelayItemLoading"][0], f"'{n}': DelayItemLoading off loads every row before the screen shows; keep the default true")
+        if ct in SEARCH_INPUTS:
+            want_prop, want = SEARCH_INPUTS[ct]
+            if props.get(want_prop, (None, ""))[1].replace(" ", "") != want.replace(" ", ""):
+                reads = re.findall(rf"\b{re.escape(n)}\.(?:Text|SearchText|Value)\b", every)
+                filters = re.search(rf"(Filter|Search|LookUp|StartsWith)\([^\n]*\b{re.escape(n)}\.(?:Text|SearchText|Value)\b", every)
+                if filters or len(reads) >= 20:
+                    rep.warn(line_of(key), f"'{n}': its text filters data on every key press; set {want_prop}: {want} (references/layout.md, Performance)")
+        if ct == "Image" and gal:
+            img = props.get("Image", (None, ""))[1]
+            if re.match(r'\s*="https?://', img) or re.search(r"ThisItem\.\w*(Image|Photo|Picture|Foto|Imagen)\b", img):
+                rep.warn(props["Image"][0], f"'{n}': a remote or source image in every gallery row; use thumbnails (references/layout.md, Performance)")
+    for s, n, ct, prop, line, f, gal in formulas:
+        if len(f) > MAX_FORMULA:
+            rep.warn(line, f"'{n}'.{prop}: a formula of {len(f):,} characters; split it (Microsoft finds formulas near 256,000 characters in almost every app with a slow Studio)")
+        for body in _calls_inside(f, "ForAll"):
+            if _writes_per_row(body):
+                rep.warn(line, f"'{n}'.{prop}: ForAll writes once per row; use Collect(colY, ForAll(...)) or Patch(source, ForAll(...))")
+                break
+        if re.search(r"CountRows\(\s*\w+\.AllItems\s*\)", f):
+            rep.warn(line, f"'{n}'.{prop}: CountRows(gallery.AllItems) loads every row; use gallery.AllItemsCount")
+        if gal:
+            for m in PER_ROW_CALL.finditer(f):
+                source, local = _per_row_source(m)
+                if not local:
+                    rep.warn(line, f"'{n}'.{prop}: {m.group(1)} on {source} inside a gallery runs once per row; load it once into a collection")
+                    break
+        if (prop == "OnVisible" or prop == "Items" or "ForAll(" in f) and re.search(r"\b\w+\.Run\(", f):
+            rep.warn(line, f"'{n}'.{prop}: a Power Automate flow that loads data costs about 0.6 s per call; read the source directly")
+        if isinstance(screens, yaml.MappingNode):
+            for m in re.finditer(r"\b([a-z]{2,4}[A-Z]\w*)\.", f):
+                other = owner.get(m.group(1))
+                if other and other != s:
+                    rep.warn(line, f"'{n}'.{prop} reads '{m.group(1)}' on {other}; pass the value with Navigate's context record or a global variable")
+                    break
+    sources = {n: _source_of(props.get("Items", (None, ""))[1]) for _, n, ct, props, *_ in all_controls if ct == "Gallery"}
+    for s, n, ct, prop, line, f, gal in formulas:
+        if gal and prop == "OnChange" and sources.get(gal):
+            src = sources[gal]
+            if re.search(rf"\b(Patch|Collect|Remove|ClearCollect)\(\s*{re.escape(src)}\b", f):
+                rep.warn(line, f"'{n}'.OnChange writes to {src}, the source of {gal}: every change reloads the gallery and can loop; "
+                         "save from a button or after the row loses focus")
+    if sharepoint is not None:
+        check_sharepoint(formulas, sharepoint, rep)
+    if path:
+        onstart = Path(path).with_suffix("").with_suffix(".OnStart.txt")
+        if onstart.exists():
+            text = onstart.read_text(encoding="utf-8", errors="replace")
+            if re.search(r"\bNavigate\s*\(", text):
+                rep.error(1, f"{onstart.name}: Navigate in OnStart; set App.StartScreen instead")
+            if re.search(r"\b(ClearCollect|Collect)\s*\(|\b\w+\.Run\(", text):
+                rep.warn(1, f"{onstart.name}: data loads in OnStart slow the app's start; load data in the screens that use it")
+
+
+def _source_of(items):
+    """The collection or list a gallery's Items reads first: =colX, =Filter(colX, ...), =Sort(colX, ...)."""
+    m = re.match(r"\s*=\s*(?:(?:Filter|Sort|SortByColumns|Search|FirstN|ShowColumns|AddColumns)\(\s*)*([A-Za-z_]\w*)", items or "")
+    return m.group(1) if m and m.group(1) not in ("Table", "Sequence", "ForAll") else None
+
+
+SP_NOT_DELEGABLE = [
+    (re.compile(r"\bEndsWith\("), "EndsWith"),
+    (re.compile(r"\s+in\s+|\bexactin\b", re.I), "in"),
+    (re.compile(r"\bNot\(|!\s*[A-Za-z(]"), "Not"),
+    (re.compile(r"\bIsBlank\("), "IsBlank (write col = Blank())"),
+    (re.compile(r"\bID\s*(<>|<=|>=|<|>)"), "ID with a comparison other than ="),
+    (re.compile(r"\bStartsWith\(\s*[\w.]*\.Value\b"), "StartsWith on a Choice or Lookup subfield"),
+]
+
+
+def check_sharepoint(formulas, lists, rep):
+    """--sharepoint: formulas that stop delegating once these collections become SharePoint lists."""
+    def is_list(name):
+        return name in lists if lists else re.match(r"col[A-Z]", name or "") is not None
+    for s, n, ct, prop, line, f, gal in formulas:
+        for m in re.finditer(r"\bSearch\(\s*([A-Za-z_]\w*)", f):
+            if is_list(m.group(1)):
+                rep.warn(line, f"'{n}'.{prop}: Search on {m.group(1)} does not delegate to SharePoint; use StartsWith in a Filter")
+        for fname in ("Filter", "LookUp", "CountIf", "RemoveIf"):
+            for body in _calls_inside(f, fname):
+                src = re.match(r"\s*([A-Za-z_]\w*)", body)
+                if not (src and is_list(src.group(1))):
+                    continue
+                for pattern, what in SP_NOT_DELEGABLE:
+                    if pattern.search(body):
+                        rep.warn(line, f"'{n}'.{prop}: {fname} on {src.group(1)} with {what} does not delegate to SharePoint "
+                                 "(references/powerfx.md, Delegation)")
+                        break
+        for m in re.finditer(r"\bClearCollect\(\s*(\w+)\s*,\s*([A-Za-z_]\w*)\s*\)", f):
+            if LOCAL_SOURCE.match(m.group(2)):
+                continue
+            rep.warn(line, f"'{n}'.{prop}: ClearCollect({m.group(1)}, {m.group(2)}) loads only the first 500 rows (the data row limit) "
+                     "of a SharePoint list; read a large list through a delegable gallery Items")
 
 
 NESTED_EQUALS = re.compile(r"[{,]\s*('(?:[^']|'')+'|[A-Za-z_]\w*)\s*:\s*=")
@@ -1199,12 +1403,17 @@ def main(argv):
     parser.add_argument("--strict", action="store_true", help="also fail on warnings; use it before copying to Studio")
     parser.add_argument("--require-components", action="store_true",
                         help="also require the components manifest for a list-of-controls snippet (a Screens: app always needs it)")
+    parser.add_argument("--sharepoint", action="store_true",
+                        help="warn on formulas that stop delegating once collections become SharePoint lists")
+    parser.add_argument("--lists", default="", metavar="COLS",
+                        help="with --sharepoint: comma-separated collections that become lists (default: every col* collection)")
     parser.add_argument("files", nargs="+", metavar="FILE", help="paste YAML: a list of controls or a Screens: block")
     args = parser.parse_args(argv)
     catalog, context = load_catalog()
     errors = warnings = 0
     for path in args.files:
-        rep = validate(path, catalog, context, args.require_components)
+        lists = [c.strip() for c in args.lists.split(",") if c.strip()] if args.sharepoint else None
+        rep = validate(path, catalog, context, args.require_components, lists)
         errors += rep.errors
         warnings += rep.warnings
     print(f"{errors} error(s), {warnings} warning(s)")

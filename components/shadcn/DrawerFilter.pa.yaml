@@ -173,6 +173,7 @@
                   HintText: ="Buscar por nombre"
                   AccessibleLabel: ="Buscar por nombre"
                   Mode: =TextMode.SingleLine
+                  DelayOutput: =true
                   Size: =10.5
                   Font: =Font.Lato
                   Color: =RGBA(10, 10, 10, 1)

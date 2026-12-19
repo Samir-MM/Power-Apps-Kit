@@ -76,6 +76,7 @@
             HintText: ="Asunto"
             AccessibleLabel: ="Asunto"
             Mode: =TextMode.SingleLine
+            DelayOutput: =true
             Size: =10.5
             Font: =Font.Lato
             Color: =RGBA(10, 10, 10, 1)
@@ -106,6 +107,7 @@
             HintText: ="Sistema de destino"
             AccessibleLabel: ="Sistema de destino"
             Mode: =TextMode.SingleLine
+            DelayOutput: =true
             Size: =10.5
             Font: =Font.Lato
             Color: =RGBA(10, 10, 10, 1)
@@ -137,6 +139,7 @@
             HintText: ="Importe estimado"
             AccessibleLabel: ="Importe estimado"
             Mode: =TextMode.SingleLine
+            DelayOutput: =true
             Size: =10.5
             Font: =Font.Lato
             Color: =RGBA(10, 10, 10, 1)

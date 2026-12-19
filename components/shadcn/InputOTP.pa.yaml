@@ -48,6 +48,7 @@
             HintText: ="000000"
             AccessibleLabel: ="000000"
             Mode: =TextMode.SingleLine
+            DelayOutput: =true
             Size: =16
             Font: =Font.Lato
             Color: =RGBA(10, 10, 10, 1)
