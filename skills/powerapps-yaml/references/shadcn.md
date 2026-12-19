@@ -99,7 +99,7 @@ nodes = ui("Button", "ScrOrdersSave", text="Save", action="Set(varOrderSaved, tr
 
 `shadcn.component` marks every node it returns with its library name. `pa_build.write_screens` and `write_app` write `<app>.components.json` next to the YAML: `{control name: {"lib": "Button"} | {"custom": "reason"}, "control": "Type@version"}`, with the screen-scoped names. Mark a control the library does not cover with `pa_build.custom(node, "why no component fits")`. `validate.py` requires the manifest for a whole app (`Screens:`; `--require-components` also requires it for a snippet). An interactive control (button, input, select, date picker, toggle, check box, radio, tab list, avatar) missing from it is an error. The report lists every custom control; a custom control of a type the library covers needs a reason that names the components tried (`tried:`), or it is an error.
 
-App adapters keep their own names: build the component, rename its root and internal references (`lib(...)` in `screens/catalogo-iniciativas/src/app/kit.py` is the reference), then set only text, data, actions, sizes and theme colors.
+App adapters keep their own names: build the component, rename its root and internal references, then set only text, data, actions, sizes and theme colors. They live in `scripts/app_kit.py` (`references/app-kit.md`); an app imports them.
 
 ## Command line
 

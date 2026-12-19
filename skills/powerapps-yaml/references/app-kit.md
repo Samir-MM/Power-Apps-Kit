@@ -1,0 +1,68 @@
+# App kit
+
+`scripts/app_kit.py` holds the building blocks every app shares: the theme structure, the Lucide icons, the layout primitives and one adapter per library component. Each piece carries a fix Studio taught. Import it; never copy it into an app or rewrite it.
+
+```python
+import sys
+sys.path.insert(0, "<path>/powerapps-yaml/scripts")
+import pa_build as pb
+from app_kit import *                       # T, P, V, H, child, fit, button, field, dialog_card, ...
+from app_kit import LIGHT_PALETTE, DARK_PALETTE, LIGHT_HEX, DARK_HEX, ICONS, theme_mode, seed
+
+LIGHT = theme_mode(dict(LIGHT_PALETTE, primary="#0055A4", primaryHover="#00448A", primaryText="#00448A"))
+DARK = theme_mode(dict(DARK_PALETTE, primary="#0055A4", primaryText="#7FB2E5"))
+init = pb.app_onstart(LIGHT, DARK, ICONS, LIGHT_HEX, DARK_HEX)
+```
+
+An app's own file (`src/app/kit.py`) keeps only what belongs to that app: its palette overrides, extra icons, logos, roles, states, sample data and the guarded load. `screens/catalogo-iniciativas/src/app/kit.py` is the reference.
+
+## Theme
+
+`theme_mode(palette)` returns one mode of `varTheme`. Light and Dark share the keys the adapters read:
+
+| Key | Use |
+|---|---|
+| `Text.<Style>` (`Display`, `Title`, `Kpi`, `Heading`, `Subheading`, `Label`, `Body`, `Secondary`, `Muted`, `Field`, `Caption`, `Button`) | Size, weight and color of a text role |
+| `Color.Surface`, `Soft`, `Subtle`, `Border`, `Ink`, `Muted`, `Primary.*`, `Danger.*`, `Success.*`, `Warning.*`, `Info.*` | Fills, borders and text |
+| `Color.Hover`, `Pressed`, `DangerHover`, `DangerPressed`, `RowHover`, `RowSel` | Translucent tints: a ghost button never hides the icon under it |
+| `Field.Fill`, `Text`, `Border` | Dropdowns and date pickers (their open list is always white) |
+| `Hex.*` | Quoted colors for SVG drawings |
+| `Radius.S/M/L` | 6, 8 and 12 |
+
+Start from `LIGHT_PALETTE` and `DARK_PALETTE` and override only the brand keys. Check every pair for WCAG 2.2 AA (`references/ux-principles.md`).
+
+## Icons
+
+`ICONS` maps a name to `(svg, palette color)`; one icon in two colors is two entries (`Edit`, `EditOn`). Add icons with `lucide(LUCIDE["Name"])` or your own path. Every `varIcons.Key` a control reads must be in the set: `validate.py` errors otherwise.
+
+## Layout primitives
+
+- `T` one-line text, `P` wrapping text (literal size, so `AutoHeight` measures it), `TX` positioned text in galleries.
+- `V`, `H` auto-layout stacks; `child(n, fp, align, w, h)` makes a node an auto-layout child.
+- `fit(c, cap)` sets a vertical stack's height from its visible children; never guess a fixed height.
+- `rule`, `spacer`, `img`, `icon`, `card_props`.
+
+## Adapters
+
+Each one builds the library component, renames it to the app's names (`lib`) and binds only text, data, action, size and theme.
+
+| Adapter | Library component | Fix it carries |
+|---|---|---|
+| `button(name, label, action, kind)` | `Button` (kind: primary, outline, ghost, link, danger, dangerOutline, dangerGhost) | Red variants for destructive actions |
+| `icon_button` | `ButtonWithIcon` | Icon beside the text, `right=True` puts it after |
+| `icon_only` | `ButtonIcon` | A ghost button goes over its icon with a translucent hover, so the icon stays visible and the whole button takes the click |
+| `text_input`, `dropdown`, `date_input`, `toggle`, `search_box` | `Input`/`Textarea`, `Select`, `DatePicker`, `Switch`, `SearchInput` | Stretch to the column; search icon inside; `Switch` keeps 54 × 32 |
+| `field(name, label, control)` | label over a control | No own alignment: it stretches with its siblings and keeps 2 px for the border |
+| `tab_bar` | ghost `Button` per tab | Drawn 2 px indicator; no focus ring |
+| `badge`, `avatar` | `Badge`/`Status`, `Avatar` | Width from the text |
+| `overlay` | `table_target` | Whole row or card clickable, no focus ring |
+| `layer`, `dialog_card`, `dialog_head`, `close_button` | modal layer and card | Height from content, capped at the screen; scroll only when needed |
+| `alert_dialog` | `AlertDialog` | Confirmation before every destructive action |
+
+Adapters return a node without auto-layout placement. Inside an `AutoLayout` parent wrap it with `child(node, fp, align)`; a row that holds bordered buttons gets 2 px of padding (`pad=(2, 2, 2, 2)`) and its height includes it. `validate.py` warns on both.
+
+A new adapter goes here, not in an app: build it from the library component, add a test under `development/tests/`, and add its row to this table.
+
+## Data
+
+`seed(col, rows)` writes the `ClearCollect` of one sample collection (every row gets an `ID`); `_fx` turns JSON values into Power Fx (dates, lists). The app's guarded load seeds every collection, so the pasted app works with no list connected.

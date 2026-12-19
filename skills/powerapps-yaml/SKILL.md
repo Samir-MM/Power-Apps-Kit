@@ -25,6 +25,7 @@ Follow `../powerapps-screen-builder/references/project-structure.md` for every p
 The library (`scripts/shadcn.py`, reference `references/shadcn.md`) is Studio-tested: every template is validated and customizable in color, size and style. Instantiate each element with `shadcn.component(name, instance, theme={...})`, themed with the screen tokens. Containers, galleries and layout come from `pa_build`; every control inside them comes from the library. The same naming, layout and strict validation rules apply to the assembled screen.
 
 - `python3 scripts/shadcn.py` lists the components; `python3 scripts/shadcn.py NAME --describe` shows one template's tree.
+- Build an app on `scripts/app_kit.py` (`references/app-kit.md`): the theme structure, icons, layout primitives and one adapter per library component, each with the fixes Studio taught. Import it, never copy it; the app keeps only its palette, icons, data and roles. A new adapter goes into `app_kit.py` with a test.
 - Import it from a work script (`sys.path.insert(0, "<path>/powerapps-yaml/scripts"); import shadcn`) and give each instance a unique screen + role prefix (`ScrOrdersSave`). Bind the theme, dimensions, data and actions; never paste sample business actions or records into a working app.
 - Pick a variant with `--variant` or `shadcn.component(variant=...)`. Create a shared `shadcn.design(...)` factory for colors, fonts and radii before composing several controls.
 - Component behavior (dialogs, drawers, accordion, navigation, toast, popover, user menu, table selection, records, specialized inputs, email) is in `references/shadcn.md`, "Behavior and composition notes". Preserve the user's requested design and accessibility.
@@ -153,4 +154,6 @@ Return the `.pa.yaml` file path, the paste format and where to paste it, the val
 - `patterns/` — verified pieces: responsive shell, navigation, charts, SVG icons, gradient card
 - `scripts/validate.py` — offline paste validator
 - `scripts/pa_build.py` — Python helpers that emit valid YAML
+- `scripts/app_kit.py` (`references/app-kit.md`) — the shared app kit: theme structure, icons, layout primitives and one adapter per library component; an app imports it
+- `scripts/shadcn.py` (`references/shadcn.md`) — the component library
 - `scripts/svg_to_image.py` — any SVG file → a pasteable `Image` control with an inline data URI
