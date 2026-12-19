@@ -384,9 +384,42 @@ def validate(path, catalog, context, require_components=False):
     check_studio_reads(text, types, rep)
     check_forms_and_grids(text, rep)
     check_theme_modes(text, rep)
+    check_performance(root, rep)
     whole_app = isinstance(root, yaml.MappingNode) and body_get(root, "Screens") is not None
     check_components(path, types, rep, require_components or whole_app)
     return rep
+
+
+MAX_SCREEN_CONTROLS = 300  # App Checker's performance tip; Microsoft calls it guidance, not a hard limit
+
+
+def check_performance(root, rep):
+    """Controls per screen (warning above 300) and galleries nested three deep (Studio allows two levels)."""
+    screens = body_get(root, "Screens")
+    if isinstance(screens, yaml.MappingNode):
+        groups = [(k.value, line_of(k), body_get(s, "Children")) for k, s in screens.value]
+    else:
+        groups = [("this snippet", 1, root)]
+    for sname, sline, children in groups:
+        count, pending = 0, [(children, 0)]
+        while pending:
+            node, depth = pending.pop()
+            if not isinstance(node, yaml.SequenceNode):
+                continue
+            for item in node.value:
+                if not (isinstance(item, yaml.MappingNode) and len(item.value) == 1):
+                    continue
+                key, body = item.value[0]
+                ctl = body_value(body, "Control") or ""
+                count += 1
+                level = depth + (ctl.partition("@")[0] == "Gallery")
+                if ctl.startswith("Gallery@") and level > 2:
+                    rep.error(line_of(key), f"'{key.value}': a gallery nested {level} levels deep; Power Apps allows two levels "
+                              "(references/layout.md, Performance)")
+                pending.append((body_get(body, "Children"), level))
+        if count > MAX_SCREEN_CONTROLS:
+            rep.warn(sline, f"{sname}: {count} controls; Microsoft's guidance is about {MAX_SCREEN_CONTROLS} per screen for load time. "
+                     "Turn repeated rows into a gallery or split the screen (references/layout.md, Performance)")
 
 
 NESTED_EQUALS = re.compile(r"[{,]\s*('(?:[^']|'')+'|[A-Za-z_]\w*)\s*:\s*=")

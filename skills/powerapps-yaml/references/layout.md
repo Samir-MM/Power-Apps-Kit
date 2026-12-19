@@ -291,6 +291,38 @@ What makes expand, collapse and tab switching feel slow is the number of control
 - Keep formulas of many controls off one shared expression where a gallery can hold it once; avoid references to controls on other screens ([large apps](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/working-with-large-apps)).
 - Judge speed in Play mode or the published app; Studio's edit mode is slower.
 
+### Limits and thresholds
+
+Each row says whether Microsoft documents it as a hard limit, as guidance, or whether only the community repeats it. Guidance is not a rule that Studio enforces.
+
+| Criterion | Threshold | Kind | Source |
+|---|---|---|---|
+| Controls per screen | about 300 | Microsoft guidance: App Checker warns above it; slower screen load. `validate.py` warns above 300 | [App checker performance tips](https://www.microsoft.com/en-us/power-platform/blog/?p=5922) (2019) |
+| Controls per app | about 500 | Community only, no current Microsoft source | community articles |
+| Nested galleries | two levels at most | Microsoft limit; avoid nesting at all where a filter does the job. `validate.py` errors on a third level | [Gallery control](https://learn.microsoft.com/power-apps/maker/canvas-apps/controls/control-gallery), [app design guidelines](https://learn.microsoft.com/en-us/power-apps/guidance/coding-guidelines/app-design-guidelines) |
+| Data row limit for queries that do not delegate | 500 by default, 1 to 10,000 | Microsoft limit (`references/powerfx.md`, "Delegation") | [Delegation overview](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/delegation-overview) (2026) |
+| Rows a gallery loads at a time | pages of 100 | Microsoft guidance: ask a source for about 100 to 200 rows per screen | [Small data payloads](https://learn.microsoft.com/en-nz/power-apps/maker/canvas-apps/small-data-payloads) |
+| Local cache collection | under 500 records | Microsoft guidance, for lookups that would otherwise call the source once per row | [Code optimization](https://learn.microsoft.com/en-us/power-apps/guidance/coding-guidelines/code-optimization) |
+| One formula | far below 256,000 characters | Microsoft guidance: almost every app with a slow Studio has one | [Large apps](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/working-with-large-apps) |
+| Media in the app | 200 MB in all, 64 MB per file | Microsoft limit; prefer SVG to PNG and remove unused media | [Multimedia files](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/add-images-pictures-audio-video) |
+| A Power Automate call | about 0.6 s of fixed cost | Microsoft guidance: never fill collections through a flow | [Speed up app load](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/fast-app-page-load) |
+
+### Rules without a number (Microsoft guidance)
+
+- Start with `App.StartScreen`, never `Navigate` in `OnStart` or `OnVisible`; the first screen is light. The copied OnStart block holds the theme and icons only (`references/design-system.md`); derived values the maker sets in Studio go in `App.Formulas`, which Microsoft says can cut Studio's load by up to 80 %.
+- A gallery keeps `DelayItemLoading: =true` (the catalog default) and shows `LoadingSpinner: =LoadingSpinner.Data`; its `TemplateSize` is never 0, which makes it draw every row.
+- A text input that many formulas read (Microsoft names 20 references) waits for the user: `DelayOutput: =true` on `Classic/TextInput` and `ModernCombobox`, `TriggerOutput: =TriggerOutput.Delayed` on `ModernTextInput`.
+- Repeated buttons or rows are one gallery; layered images are one `Image` whose formula picks the picture.
+- Store `galX.Selected` in a variable when other screens need it, use `galX.AllItemsCount` instead of `CountRows(galX.AllItems)`, and never `Patch` the gallery's own source from an `OnChange` inside it.
+- `Collect(colY, ForAll(colX, ...))` and `Patch(source, ForAll(...))`, not `ForAll(colX, Collect(colY, ...))`; `Concurrent` only for independent calls.
+
+### Before handing over
+
+- App Checker (stethoscope), Performance section: no warnings left, or each one explained.
+- Monitor while clicking through the main task: no call that repeats per row, no flow that fills a collection.
+- Settings > General > Data row limit = 1 while testing: every query that does not delegate then shows one row. Set it back afterwards.
+- Judge speed in Play mode or the published app.
+
 ## Responsive
 
 ### Check section heights before pasting
