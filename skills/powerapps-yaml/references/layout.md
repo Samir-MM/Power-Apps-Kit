@@ -280,7 +280,7 @@ The library `ButtonIcon` puts the icon over the button and sends its click to th
 
 ## Drawings from data
 
-Draw timelines, flows and charts that come from data with controls: a gallery per series (rows, ticks, steps), texts, and containers for bars and cards. An SVG built in a formula (`"data:image/svg+xml;utf8, " & EncodeUrl(...)`) came out piled up in Studio (2026-12-18: every bar on one row, labels cut at the top), and nothing in Studio shows why. A gallery whose item width comes from data reads it from a hidden control (`TemplateSize: =rctStepW.Width`), because `TemplateSize` cannot hold commas.
+Draw timelines, flows and charts that come from data with controls: a gallery per series (rows, ticks, steps), texts, and containers for bars and cards. An SVG built in a formula (`"data:image/svg+xml;utf8, " & EncodeUrl(...)`) came out piled up in Studio (2026-12-18: every bar on one row, labels cut at the top), and nothing in Studio shows why. A gallery whose item width comes from data reads it from a hidden control (`TemplateSize: =rctStepW.Width`), because `TemplateSize` cannot hold commas. This covers drawings whose parts are placed and labeled by data (bars, steps, cards). A dense grid of cells (heatmap, month calendar), a gauge or a legend stays one SVG, as in "Data-driven SVG", with every number joined through `Text(n, "0.#", "en-US")`.
 
 ## Performance
 

@@ -1,6 +1,6 @@
 ---
 name: powerapps-yaml
-description: "Trigger: Power Apps YAML, pa.yaml, canvas screen, paste into Studio, control properties. Write Power Apps screen YAML from a Studio-verified control catalog. Reuse bundled shadcn/ui-style components for Power Apps."
+description: "Writes, reviews and fixes Power Apps canvas YAML (pa.yaml) to paste into Power Apps Studio, from a Studio-verified control catalog and a shadcn/ui-style component library. Use when the user asks for Power Apps screen YAML, control properties, a paste into Studio, or a fix for a Studio paste error."
 metadata:
   author: "montalvansamir5"
   version: "2.3"
@@ -84,7 +84,7 @@ The library (`scripts/shadcn.py`, reference `references/shadcn.md`) is Studio-te
 - Size each `AutoLayout` section independently of nested containers with dynamic height, conditional visibility or flexible sizing. Use a height per breakpoint or a share of a parent with known height. Keep page scrolling on the outer layout and capped list scrolling in the gallery (see `references/layout.md`, “Responsive”).
 - When an overlay or exact positioning requires a `ManualLayout` card, make it as tall as its content (Studio moves overflowing children inside, where they pile up); the root container scrolls.
 - Leave room for borders: no bordered control touches its parent's edge; 2 px of padding in auto-layout and gallery rows, modern controls included (`references/layout.md`, "Borders at a container edge").
-- Stacked sections take their height from `fit_expr`, never from a hand-written sum; drawings from data are galleries and containers, not formula-built SVG (`references/layout.md`).
+- Stacked sections take their height from `fit_expr`, never from a hand-written sum; timelines, flows and charts drawn from data are galleries and containers, not formula-built SVG; a dense grid of cells, a gauge or a legend stays one data-driven SVG with every number joined through `Text(n, "0.#", "en-US")` (`references/layout.md`, "Drawings from data" and "Data-driven SVG").
 - A row never gets less height than its tallest child; a page that fills the screen and scrolls keeps `PaddingBottom` at 2 or less and ends with `pa_build.scroll_end`; a formula is never cut or unbalanced. `validate.py` errors or warns on each (`references/layout.md`).
 - Nothing touches the bottom edge: no auto-layout with space at the top and 2 px or less at the bottom, unless it is a scrolling page that ends with `scroll_end`. Borders that appear when selected or focused need room like any border; text-less hit targets draw no focus ring.
 - `pa_build.write_app` numbers the screens in flow order: the setup guide first (`scr0WelcomeSetup`), then `scr1Welcome`, `scr2Catalog`… Studio lists pasted screens by name. Name screens without a number; the build adds it. The guide is built from library components too.
@@ -127,7 +127,7 @@ The library (`scripts/shadcn.py`, reference `references/shadcn.md`) is Studio-te
 | Formulas, navigation, delegation, reserved names | `references/powerfx.md` |
 | Theme tokens, icon set, centering, where the design system lives | `references/design-system.md` |
 | Reusable components, fields, menus, dialogs, tables, charts | `references/shadcn.md`, `scripts/shadcn.py` |
-| A starting point | `patterns/*.pa.yaml` (each pasted with zero errors) |
+| A starting point | `patterns/charts.pa.yaml`, `gradient-card.pa.yaml`, `svg-icons.pa.yaml` (each pasted with zero errors and passing `validate.py --strict`); an app shell starts from a library `Shell*` component |
 | An icon or illustration from an SVG file | `python3 scripts/svg_to_image.py file.svg --name imgX` |
 | A screen with more than a few dozen controls | `scripts/pa_build.py` (helpers with the house rules; `write_screen` emits a `Screens:` block) |
 | A Studio error | `references/yaml-format.md` (Studio messages), then the Studio error details and the relevant control notes |
@@ -151,7 +151,7 @@ Return the `.pa.yaml` file path, the paste format and where to paste it, the val
 - `catalog/catalog.json` — generated, Studio-verified control data (do not edit by hand)
 - `references/yaml-format.md`, `references/layout.md`, `references/catalog.md`, `references/powerfx.md`, `references/design-system.md`
 - `references/ux-principles.md` — how a generated app behaves and reads: consistency, destructive actions, contrast, layout, states, copy
-- `patterns/` — verified pieces: responsive shell, navigation, charts, SVG icons, gradient card
+- `patterns/` — verified pieces: charts, SVG icons, gradient card. `responsive-shell.pa.yaml` and `screen-navigation.pa.yaml` are Studio evidence from before the component library (layout and screen properties); they draw controls by hand and fail `--strict` for lack of a components manifest, so never start an app from them
 - `scripts/validate.py` — offline paste validator
 - `scripts/pa_build.py` — Python helpers that emit valid YAML
 - `scripts/app_kit.py` (`references/app-kit.md`) — the shared app kit: theme structure, icons, layout primitives and one adapter per library component; an app imports it

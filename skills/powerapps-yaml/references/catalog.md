@@ -73,7 +73,7 @@ Classic controls take `Size` in points (px × 0.75).
 Classic controls confirmed in Studio (2026-12-15):
 
 - Dropdowns and choice lists are modern by default: `ModernDropdown` for one pick, `ModernCombobox` for several (`SelectMultiple: =true`) or a searchable pick. Their open list has a border and a shadow; the classic list looked flat. They take `Radius*` themselves; wrap a control in a rounded container with the border only when it has no radius properties.
-- The modern open list stays white in a dark theme and its items use `Color`. So the theme has a `Field` group (`Fill`, `Text`, `Label`) per mode: dark text in both modes, and in dark mode a light box fill, like a light pill on a dark screen. Confirmed in Studio (2026-12-15).
+- The modern open list stays white in a dark theme and its items use `Color`. So the theme has a `Field` group (`Fill`, `Text`, `Border`) per mode: dark text in both modes, and in dark mode a light box fill, like a light pill on a dark screen. Confirmed in Studio (2026-12-15).
 - `Classic/DropDown` only when the user asks for it: it has no `Radius*` (box it in a rounded container, borderless, 1 px inside), its `Fill` also paints the open list (never transparent), and in a dark theme set `HoverColor` and `PressedColor` too, or the hovered text turns black.
 - `Classic/Radio` with `Layout.Horizontal` needs `Height` 44 or more, or it shows a scrollbar.
 - `Classic/TextInput` takes the four `Radius*` itself.

@@ -77,13 +77,15 @@ Set(varIcons, If(varDarkMode, varIconSets.Dark, varIconSets.Light))
 
 - Controls keep reading `varTheme.<path>` and `varIcons.<name>`; nothing in a control mentions the mode.
 - Each mode stores its icons with that mode's colors in the SVG.
-- Dropdowns and comboboxes read `varTheme.Field.*` for `Fill` and `Color`: their open list is always white, so the field text is dark in both modes and the dark-mode box is light (`Field.Fill` #E9E9F2, `Field.Text` #0B0B23).
+- Dropdowns and comboboxes read `varTheme.Field.*` for `Fill` and `Color`: their open list is always white, so the field text is dark in both modes and the dark-mode box is light (`Field.Fill` #E9E9F2, `Field.Text` #0A0A0A).
 - A theme choice in a menu is a segmented row of three icon buttons (System, Light, Dark: monitor, sun, moon), the selected one on a surface-colored pill, never a radio list . Power Apps cannot read the device theme, so System shows Light.
 - Every theme control works: a sun/moon button (`OnSelect`: `Set(varDarkMode, !varDarkMode)` then the two `Set`s above again), and the System / Dark / Light choice, which is the three-button row above, never a radio list (each button runs `Set(varDarkMode, <is Dark>)` then the same `Set`s; System shows Light). `pa_build.apply_mode()` writes that formula.
-- Translucent tints (`Hover`, `Pressed`, `Selected`, `Scrim`) live in `Color` per mode: dark ink at 5-10 % on light, white at 7-12 % on dark.
+- Translucent tints (`Hover`, `Pressed`, `RowHover`, `RowSel`, `Scrim`) live in `Color` per mode: dark ink at 5-10 % on light, white at 7-12 % on dark.
 - `validate.py` errors when a key exists in only one mode and warns on a single fixed `Set(varTheme, {...})`.
 
 ## Theme structure (one mode)
+
+Every app builds its two modes with `app_kit.theme_mode(palette)` (`references/app-kit.md`), so screens, adapters and library components read the same keys. This is one mode, shortened:
 
 ```
 Set(
@@ -91,32 +93,33 @@ Set(
     {
         Font: Font.'Segoe UI',
         Text: {
-            Title:   {Size: 24, Weight: FontWeight.Bold,     Color: If(varDarkMode, RGBA(250, 250, 250, 1), RGBA(17, 24, 39, 1))},
+            Title:   {Size: 28, Weight: FontWeight.Semibold, Color: RGBA(10, 10, 10, 1)},
             Heading: {Size: 18, Weight: FontWeight.Semibold, Color: ...},
-            Label:   {Size: 15, Weight: FontWeight.Semibold, Color: ...},
+            Label:   {Size: 14, Weight: FontWeight.Semibold, Color: ...},
             Body:    {Size: 14, Weight: FontWeight.Normal,   Color: ...},
             Muted:   {Size: 14, Weight: FontWeight.Normal,   Color: ...},
             Caption: {Size: 12, Weight: FontWeight.Normal,   Color: ...},
             Button:  {Size: 14, Weight: FontWeight.Semibold, Color: RGBA(255, 255, 255, 1)}
+            // also Display, Kpi, Subheading, Secondary, Field
         },
         Color: {
-            Background: ..., Surface: ..., Subtle: ..., Hover: ..., Border: ..., Transparent: RGBA(0, 0, 0, 0),
-            Icon: {Hex: If(varDarkMode, "#A1A1AA", "#6B7280")},
-            Primary: {Hex: "#1F5EFF", Base: ColorValue("#1F5EFF"), Hover: ColorFade(ColorValue("#1F5EFF"), -10%),
-                      Pressed: ColorFade(ColorValue("#1F5EFF"), -20%), Soft: ColorFade(ColorValue("#1F5EFF"), 90%)},
-            Danger: {Hex: "#DC2626", Base: ColorValue("#DC2626")},
-            DangerHover: RGBA(220, 38, 38, 0.12), DangerPressed: RGBA(220, 38, 38, 0.22)
+            Background: ..., Surface: ..., Soft: ..., Subtle: ..., Border: ..., Ink: ..., Muted: ...,
+            Transparent: RGBA(0, 0, 0, 0), Hover: RGBA(100, 100, 100, 0.09), Pressed: RGBA(100, 100, 100, 0.16),
+            Primary: {Base: ..., Hover: ..., Soft: ..., Text: ..., Edge: ...},
+            Danger: {Base: RGBA(220, 38, 38, 1), Hover: ..., Soft: ...},
+            DangerHover: RGBA(220, 38, 38, 0.12), DangerPressed: RGBA(220, 38, 38, 0.22),
+            Success: {Text: ..., Fill: ..., Edge: ...}   // also Warning, Info
         },
-        Radius: {S: 6, M: 8, L: 10},
-        Space: {XS: 4, S: 8, M: 12, L: 16, XL: 24, XXL: 32},
-        Size: {Control: 44, ControlS: 32, Icon: 18, IconL: 40}
+        Field: {Fill: ..., Text: RGBA(10, 10, 10, 1), Border: ...},
+        Hex: {Ink: "#0A0A0A", Muted: "#666666", Primary: "#00843A", ...},
+        Radius: {S: 6, M: 8, L: 12}
     }
 )
 ```
 
 - One record per text style with `Size`, `Weight`, `Color`. Sizes respect the minimums in `layout.md` (UI sizes): nothing under 12.
-- Every brand color has `Base`/`Hover`/`Pressed`/`Soft` (colors, for fills). Danger adds `Color.DangerHover` (the danger color at alpha 0.12) and `Color.DangerPressed` (alpha 0.22): they are translucent so a transparent overlay button over an icon `Image` tints the background without hiding the icon (an opaque `ColorFade` hover would cover it; an opaque row background has no icon beneath and may use `ColorFade`). Colors that SVG drawings need (icons, heatmap levels, gauge) go in a `Hex` record as text (`Hex: {Ink: "#0B0B23", Heat1: "#DCDAFB"}`), one per mode.
-- `Size` holds the control and layout sizes that repeat (control height, icon size, card height, grid gap).
+- Brand colors have `Base`, `Hover`, `Soft`, `Text` (the brand color for text on light surfaces) and `Edge`. The translucent `Color.Hover` and `Color.Pressed` tint ghost and overlay buttons; `Color.DangerHover` (the danger color at alpha 0.12) and `Color.DangerPressed` (alpha 0.22) do the same for destructive ones, so a transparent overlay button over an icon `Image` tints the background without hiding the icon (an opaque `ColorFade` hover would cover it; an opaque row background has no icon beneath and may use `ColorFade`). Colors that SVG drawings need (icons, heatmap levels, gauge) go in the `Hex` record as quoted text (`Hex: {Ink: "#0B0B23", Heat1: "#DCDAFB"}`), one per mode.
+- An app that needs more keys (control sizes, heatmap levels) adds them to both modes in its own `src/app/kit.py`; `use_themes` refuses modes whose keys differ.
 - Comments (`// ...`) are allowed inside the formula.
 
 Rules from the catalog that the user's original system broke:
@@ -132,8 +135,8 @@ Rules from the catalog that the user's original system broke:
 | `Font` | `=varTheme.Font` |
 | `Size` (modern) / (classic) | `=varTheme.Text.Body.Size` / `=varTheme.Text.Body.Size * 0.75` |
 | `FontWeight`, `Color` | `=varTheme.Text.Body.Weight`, `=varTheme.Text.Body.Color` |
-| `Fill`, `HoverFill`, `PressedFill` | `=varTheme.Color.Primary.Base`, `.Hover`, `.Pressed` |
-| radii, heights | `=varTheme.Radius.M`, `=varTheme.Size.Control` |
+| `Fill`, `HoverFill`, `PressedFill` | `=varTheme.Color.Primary.Base`, `=varTheme.Color.Primary.Hover`, `=varTheme.Color.Primary.Hover` (ghost: `=varTheme.Color.Hover`, `=varTheme.Color.Pressed`) |
+| radii | `=varTheme.Radius.M` |
 
 `validate.py` reads the records set in `OnVisible`: a token path that does not exist is an error, and the size, width and spacing checks compute with the token values (`=varTheme.Text.Caption.Size * 0.75` is checked as a number).
 
@@ -143,7 +146,7 @@ Each icon is written once with its color already in the SVG (the user's call, 20
 
 ```
 Set(varIcons, {
-    Search: "data:image/svg+xml;utf8, "&EncodeUrl("<svg ... stroke='" & varTheme.Color.Icon.Hex & "'>...</svg>"),
+    Search: "data:image/svg+xml;utf8, "&EncodeUrl("<svg ... stroke='" & varTheme.Hex.Muted & "'>...</svg>"),
     Delete: "data:image/svg+xml;utf8, "&EncodeUrl("<svg ... fill='#EF4444'>...</svg>")
 })
 
