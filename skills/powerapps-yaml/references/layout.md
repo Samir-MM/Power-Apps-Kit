@@ -166,6 +166,7 @@ Recipe confirmed in Studio Play mode (2026-12-15): the row menu opened and its a
 - **Card:** a vertical `AutoLayout` container inside the overlay, centered with `X: =(Parent.Width - Self.Width) / 2`, `Y: =Max((Parent.Height - Self.Height) / 2, 16)`, `Width: =Min(560, Parent.Width - 32)`, a close button in its top right corner and `DropShadow: =DropShadow.Bold`.
 - **Row actions:** the row's ⋮ button sets `varEmpId` to `ThisItem.Id`; the card reads the row with `LookUp(colTeam, Id = varEmpId)`. Its options are one gallery over `Table({Key, Label, Icon, Danger})` whose button runs `With({emp: LookUp(...)}, Switch(ThisItem.Key, "assign", Patch(colTeam, emp, {...}), "remove", Remove(colTeam, emp), ...)); Set(varEmpId, Blank())`. A label can depend on the row (`If(emp.Status = "On project", "Mark as free", "Assign")`).
 - **Form fields:** each field is a container holding a 13 px label and its input (22 px gap), inputs 40 px tall and 1 px inside the container, two per row with `Width: =((Parent.Width - 48) - 16) / 2`. Choose the controls as in `references/catalog.md`, "Modern or classic": a form styled to the design uses `Classic/TextInput` (`Mode: =TextMode.MultiLine`, `Format: =TextFormat.Number`), `Classic/DropDown`, `Classic/Radio`, `Classic/Toggle`, read as `.Text`, `.Selected.Value`, `.Selected.Value`, `.Value`; the modern set reads `.Text`, `.Selected.Value`, `.Value`, `.Selected.Value`, `.Checked`.
+- **Height from the content, no scroll:** a modal card, a popover menu and a form section never take a hand-added fixed height: it clips the last row, leaves a scrollbar or leaves empty space at the bottom (catalogo-iniciativas, 2026-12-18: Nueva iniciativa without bottom padding, the people picker scrolling, the user menu with a gap under "Salir"). Its `Height` is its padding plus each visible child's height plus the gaps, `If(child.Visible, child.Height + gap, 0)` per child, capped at `Parent.Height - 32` for a modal so only a too-short screen scrolls. Read a text or control child by name; inline a container child's own height formula instead of `con….Height`, because an AutoLayout container whose height reads a nested container's height can collapse (`validate.py` warns). A field's error text adds height only while it is visible.
 - **Save:** `If(IsBlank(Trim(txtTitle.Text)), Set(varTried, true), Patch(colPosts, Defaults(colPosts), {...}); Notify(...); Set(varOpen, false); Set(varTried, false); Reset(txtTitle); ...)`. Seed the collection with one record in `OnVisible` so `Defaults` has its columns; with a real source the same `Patch` targets the table. The user writes the real data source; the screen only needs the right shape.
 - **Validation:** an error label under the field with `Visible: =varTried && IsBlank(Trim(txtTitle.Text))`, and the input's `ValidationState: =If(varTried && IsBlank(Trim(Self.Text)), "Error", "None")`.
 - **Why not a Form control:** `Form`/`FormViewer` need a connected source to paste and bring their own layout, so the design cannot be matched. Use one only when the user asks for it by name.
@@ -186,6 +187,10 @@ Account menu: the Language row had no hover because its icon, texts and chevron 
 
 - **Order:** later children draw on top and take the mouse. In a row made of an icon, texts and a transparent button, the button is the LAST child, covering the row; the content underneath stays visible through it. `validate.py` warns when a control lies on top of a transparent button.
 - **Hover tint:** the button's `HoverFill` and `PressedFill` are translucent (`RGBA(11, 11, 35, 0.05)` / `0.10` on light, white at 0.07 / 0.12 on dark), never an opaque gray that hides the row. `pa_build.overlay_button` writes it.
+- **Overlay in a gallery row:** the order is background, texts and images, the transparent row button, then the row's action buttons, so the texts never catch the click and the actions stay clickable (Usuarios rows could not be selected, 2026-12-18). `validate.py` warns when a text or image follows a row button sized `=gal….Width`.
+- **A whole card is one target:** the card's overlay covers the full card; a separate action on the card (Ir a la app) is drawn after it.
+- **Row actions are icon-only:** 32 × 32 icon buttons with a tooltip (Editar, Eliminar), never a label in a 36 px button: it wraps into "Edi / tar".
+- **A disabled overlay is transparent:** a disabled `Classic/Button` paints Studio's grey `DisabledFill` over what it covers (the Admin column of the access matrix showed grey boxes). Clear `DisabledFill`, `DisabledBorderColor` and `DisabledColor`; `pa_build.overlay_button` writes them.
 - **A label can be the button:** when the row is an icon plus one text, the button carries the text itself (`Align.Left`, `PaddingLeft` past the icon) and is placed after the icon.
 - **Group each row:** the parts of one row or field (icon, texts, chevron, button; label and input) go in a named horizontal or vertical `AutoLayout` container. Use a small `ManualLayout` wrapper only to overlay a full-row button on that content (`conProfileLanguage`, `conJobTitle`) so the Tree view shows the row as one item and it moves as one. Round icon buttons are a container holding the circle color, the icon and the button.
 
@@ -215,25 +220,60 @@ An SVG drawing that shows data is a formula over a collection or variable, writt
 - Read columns as `ThisRecord.Column` inside `Concat`; colors come from `varTheme.Hex` so the drawing follows the mode.
 - A gauge or progress arc reads one variable (`value: varTurnover`) and draws with `pathLength='100'` and `stroke-dasharray`.
 
+**Numbers joined into SVG text are written with `Text(n, "0.#", "en-US")`.** A plain `& x &` follows the user's locale: with Studio in Spanish 12.5 becomes "12,5", `x='12,5'` is read as a list of positions, the letters scatter and bars vanish (Fases and Arquitectura, 2026-12-18). `validate.py` warns on an SVG attribute joined without `Text(`.
+
 ## Apps with several screens
 
 One `Screens:` block may hold several screens; Studio creates them all in one paste (`pa_build.write_app` for a new app).
 
 - **Names:** each screen scopes its control names with its own subject (`conTalentSidebar`, `conPeopleSidebar`), so the same builder draws the shared sidebar on every screen.
-- **Navigation:** `Navigate(scrPeople, ScreenTransition.Fade)` from nav items, "Details" links and row actions; the active nav item is fixed per screen (`ThisItem.Key = "people"`).
-- **Shared state:** collections and variables are global. Keep demo data in a guarded business screen initialization, outside the installation payload. Keep user edits across navigation. Pass the selection in a variable (`Set(varPeopleId, emp.Id); Navigate(scrPeople, ...)`), and open another screen's modal by setting its variable before navigating (`Set(varJobOpen, true); Navigate(scrTalent, ...)`).
+- **Navigation:** `Navigate(scrPeople, ScreenTransition.Fade)` from nav items, "Details" links and row actions; the active nav item is fixed per screen (`ThisItem.Key = "people"`). Never `Navigate` in `OnVisible`: Studio refuses it ("la navegación no se puede usar aquí…", 2026-12-18). Restrict a screen by hiding the menu item and the buttons that open it for roles below its level; when its record is missing, pick a default record instead of leaving.
+- **Shared state:** collections and variables are global. Keep demo data in a guarded business screen initialization, outside the installation payload. All reads and writes go to those collections, never to a list or connector, so the app works as soon as it is pasted (`../SKILL.md`, "The app works the moment it is pasted"). Keep user edits across navigation. Pass the selection in a variable (`Set(varPeopleId, emp.Id); Navigate(scrPeople, ...)`), and open another screen's modal by setting its variable before navigating (`Set(varJobOpen, true); Navigate(scrTalent, ...)`).
 - **Theme:** share one definition of `varThemes` and `varIconSets`. See `design-system.md` for the entry point and default setup screen for new apps.
 - **Paste:** select a screen in the Tree view and paste; remove earlier copies of these screens first, or Studio renames the duplicates with `_1`.
 
+## Text that must fit
+
+- **One line:** a fixed-height `ModernText` writes `Wrap: =false` (`pa_build.text` does for token sizes): a long value that wraps inside a one-line box shows a scrollbar.
+- **Two lines in a card:** a fixed height of 2 × line height, and the value clamped to the characters that fit, `If(Len(t) > n, Left(t, n - 1) & "…", t)` with `n` from the width. An overflowing `ModernText` scrolls instead of clipping.
+- **Wrapping text:** `AutoHeight: =true` with a literal `Size`, never a token Size (`validate.py` errors; `design-system.md`).
+- **Icon and label in one button:** estimate the label at 0.52 × size per character and keep 6–8 px between icon and text; never paste a formula that starts with `=` into `Len(...)` (`validate.py` errors on `(=`).
+- **Tabs:** draw the selected tab's line (a 2 px primary bar under a ghost button per tab). `ModernTabList` with `TabListAppearance.Transparent` showed no selection line in Studio (2026-12-18). Each tab button takes `FocusedBorderThickness: =0`: the bar already shows the selection, and the focus frame appeared as a stray box on click (2026-12-18).
+- **Actions in a header row:** set `AlignInContainer` on each action; without it the button can stretch to the row height (a 70 px "Nueva iniciativa").
+- **Toolbars:** search, filter tabs and a state filter share one row when the screen is wide enough (`App.Width >= 1280`): the search grows with `FillPortions: =1` and a minimum width, the tabs keep their own width, the state filter is fixed. Narrower screens stack them. A search box never takes the whole row while its filters sit on another (2026-12-18).
+- **Search box:** a search input shows the search icon inside on the left (an image over the input, the input with `PaddingLeft` about 38).
+
 ## Borders at a container edge
 
-Containers and classic controls draw their border on their own edge, and Studio cuts what passes the parent's edge (2026-12-15: the top of a `Classic/Button` at `Y: =0` and the outer side of bordered cards in an `AutoLayout` column with no padding came out cut). Modern controls draw it inside (a `ModernTextInput` at 0,0 kept its border).
+Studio cuts the side of a border that touches its parent's edge (2026-12-15: the top of a `Classic/Button` at `Y: =0` and the outer side of bordered cards in an `AutoLayout` column with no padding; 2026-12-18: the bottom of a `ModernDropdown` in a 40 px row with no padding, the right side of text inputs with 1 px of padding, the left side of a selected sidebar pill at X 1 of its gallery row).
 
-- In an `AutoLayout` parent, give 1–2 px of padding on every side when a child has a border, and add that to the parent's height.
-- In a `ManualLayout` parent, start a bordered child at 1–2 px, not 0.
+- In an `AutoLayout` parent, give **2 px** of padding on every side when a child has a border, modern controls included, and add it to the parent's height. Auto-layout splits widths into fractions, so 1 px is not enough.
+- In a gallery row, start a bordered child at **2 px** and shrink it by 4.
+- In a `ManualLayout` parent, start a bordered container or classic control at 1–2 px, not 0 (a modern input at 0,0 keeps its border there).
+- Library components keep their own inset (`X: =1`, `Width: =Parent.Width - 2`). An adapter that strips it and stretches the control must give the parent that padding.
 - A line between two areas (sidebar and content) is a 1 px `Rectangle` with `FillPortions: =0` and `AlignInContainer: =AlignInContainer.Stretch`, not a container border.
 
-`validate.py` warns on both cases.
+`validate.py` warns on all of these.
+
+## Heights of stacked sections
+
+A container that holds sections takes its height from them with `fit_expr` (padding, every visible child and the gaps between them), never from a hand-written sum. A hand sum in catalogo-iniciativas (2026-12-18) forgot the padding and one 16 px gap: 18 px short, so the last list was cut and the page lost its bottom padding. When a formula must pick one of several panels (`Switch` on the selected tab), write the fixed part from the same terms the container uses: padding, each fixed child, each gap.
+
+## A row and its children
+
+A child taller than the room its row gives it (row height minus top and bottom padding) is cut at the bottom: a 68 px row with two 72 px fields hid the bottom border of every dropdown (catalogo-iniciativas, 2026-12-18). Take the row's height from its children (`Max(height_of(a), height_of(b))`, `fit`). `validate.py` errors when a row has a literal height and a child's height is known (numbers, other controls' heights, `If`, `Max`, `Min`). The same check found the cut in four library components (TimePicker, DataTable header, TableList, ShellMobile) and they were fixed.
+
+## The end of a scrolling page
+
+Studio drops `PaddingBottom` at the end of a scroll: the last section of every page touched the bottom of the screen with `PaddingBottom: =32` (2026-12-18). A page that fills the screen (`Height: =Parent.Height` or `FillPortions` above 0) and scrolls keeps `PaddingBottom` at 2 or less (2 keeps a bordered child whole) and ends with `pa_build.scroll_end(name, h)`, an empty spacer; the gap before it adds to `h`. `validate.py` warns otherwise. Containers sized to their content are not checked.
+
+## Icon buttons
+
+The library `ButtonIcon` puts the icon over the button and sends its click to the button (`OnSelect: =Select(btn)`), but the hover shows only around the icon. For a ghost icon button (transparent fill) put the icon under the button: its translucent hover covers the icon and the whole button reacts. Row actions are 36 px with an 18 px icon.
+
+## Drawings from data
+
+Draw timelines, flows and charts that come from data with controls: a gallery per series (rows, ticks, steps), texts, and containers for bars and cards. An SVG built in a formula (`"data:image/svg+xml;utf8, " & EncodeUrl(...)`) came out piled up in Studio (2026-12-18: every bar on one row, labels cut at the top), and nothing in Studio shows why. A gallery whose item width comes from data reads it from a hidden control (`TemplateSize: =rctStepW.Width`), because `TemplateSize` cannot hold commas.
 
 ## Performance
 

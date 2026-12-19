@@ -9,11 +9,24 @@ All business screens in an app read one shared set of tokens and icons. A screen
 - **Existing app:** inspect the current definitions first. Supply only the missing entries or a reconciled replacement of the shared block. Preserve unrelated startup logic, the selected mode and the app's entry screen. For independent apps use the custom variable names in `use_themes` and `icon_sets` and use their accessors everywhere.
 - **Reactive alternative:** App.Formulas can hold named constants and derived formulas. Adapt all references consistently. App properties must be set in Studio separately from the Screens paste.
 
+## New app entry flow
+
+Apply this order even with one business screen. Reuse equivalent screens already requested. Respect an exact screen list or explicit omissions. For a standalone screen, guide alone or existing app, keep the requested scope. When extending an app, reconcile any existing guide and initializer without changing the entry point.
+
+1. **Onboarding for the maker** — let `write_app` prepend the installation guide. It shows how to copy the shared App.OnStart formula. “Abrir la app” opens welcome. Keep setup out of end-user menus.
+2. **Bienvenida / login** (`scrBienvenida`) — show the app name and current Microsoft identity using `User().FullName` and `User().Email`. Never collect credentials. Resolve access from the agreed source on entry. Clear stale permissions before checking. While pending, block protected actions. For lookup failure offer retry. For denied or inactive accounts explain how to request access and offer exit.
+3. **Usuarios y permisos** (`scrUsuariosPermisos`) — route authorized administrators here from welcome. Provide search, account status, role and effective permissions, permitted edits, confirmation for access removal, save feedback and a way to continue to the main task. Refresh effective access after changes. Keep management reachable from the authorized menu.
+4. **Business screens** — send other authorized users directly from welcome to their allowed landing screen. Apply the same permission rules to menus, deep links, reads and writes. Check access before loading restricted data, including on direct entry.
+
+Document the role/action matrix and authoritative data source. Enforce rights at the data source or service. Hidden controls alone cannot secure data. Without an agreed backend, use clearly labeled sample roles for previews only. Keep live operations disabled and report the missing integration. Never default an unknown account to administrator.
+
+Check a cold start, admin navigation and save failure, regular access and attempted direct management entry, revoked access, missing account and lookup failure. Verify no protected content flashes during loading and that returning to welcome rechecks permissions.
+
 ## Default installation guide for new apps
 
 For a guide alone use `write_screens([installation_guide(onstart_text(shared_init), palette=app_palette)], path)` and provide the same payload in a sibling .OnStart.txt file. Emit exactly one unbranded screen without navigation, extra pages or HTML. Only include a launch button when a real destination exists. In Studio check that the copy panel is visible. Set explicit sibling widths with zero fill portions and center the bounded card on the child itself. Account for padding and gaps on both sides of the breakpoint.
 
-For every new app, generate one installation guide first, even for an app with one business screen. The first business screen is the launch target. Exclude the guide when explicitly omitted or when the exact screen set is specified. A standalone screen request is not an app request. When extending an existing app, refresh the same guide and initializer if present. Do not add another guide or overwrite an existing startup routine.
+When omitting just the guide, pass `setup=False`. The first supplied screen remains the entry point.
 
 ### Shared startup scope
 
@@ -35,16 +48,17 @@ Use the same source palette as the business screens. Map the intended initial mo
 # light and dark are Power Fx records. The hex dictionaries feed both SVGs and the guide.
 shared_init = app_onstart(light, dark, all_icons, light_hex, dark_hex, user=needs_shared_user)
 # Build controls after registering the theme and icons so tv(), tok() and icon() use the right names.
-pages = [build_home(), build_details()]
+# Project-defined screen builders, each returning a pa_build.screen record.
+pages = [build_welcome(), build_user_permissions(), build_home(), build_details()]
 app_palette = {role: light_hex[role] for role in ("Canvas", "Surface", "Ink", "Accent")}
 write_app(pages, path, shared_init, palette=app_palette, decimal_comma=True)
 ```
 
-Use a unique prefix for independent designs in the same environment. Pass only the business screens to write_app. Check one guide, correct navigation, and a localized .OnStart.txt identical to the copy action. Test an icon used only by the last screen, local state isolation and changing the accent color. The template is bundled in pa_build.py and requires no example files.
+Use a unique prefix for independent designs in the same environment. Pass all runtime screens to write_app exactly once. The helper only generates the guide. Check one guide, correct navigation, and a localized .OnStart.txt identical to the copy action. Test an icon used only by the last screen, local state isolation and changing the accent color. The template is bundled in pa_build.py and requires no example files.
 
 1. The guide uses its own literal styles so it works before startup. A guarded OnVisible initializes the same shared definitions for preview. Its readiness flag stays out of the copied block. The copy button calls `IfError(Copy(...), ...)` from a user click. It copies plain text and cannot edit App.OnStart. Deliver the matching text file for hosts without clipboard support.
 2. In Studio exit preview and merge the code into App.OnStart once. Use the formula bar's separators. The Spanish example uses decimal commas, semicolon arguments and double semicolons between actions. The YAML stays invariant. Do not change punctuation inside SVG or text.
-3. Run OnStart and check the first business screen. The open button only navigates. For production set App.StartScreen to the business screen name, test cold start and navigation in both modes, and remove the guide after checking that no control depends on it. Existing StartScreen settings take precedence over paste order. OnStart can run concurrently with the first screen, so guard dependent actions and keep layout geometry independent of startup.
+3. Run OnStart and check that the guide opens welcome. The open button only navigates. For production set App.StartScreen to `scrBienvenida` (or the agreed entry screen), test cold start and navigation in both modes, and remove the guide after checking that no control depends on it. Existing StartScreen settings take precedence over paste order. OnStart can run concurrently with the first screen, so guard dependent actions and keep layout geometry independent of startup.
 4. Keep the shared initializer in the generator as the single source. When the theme changes, regenerate the guide and replace the previous managed block in Studio, without appending duplicates.
 
 References: [Copy](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-copy), [App properties](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/object-app).

@@ -3,7 +3,7 @@ name: powerapps-yaml
 description: "Trigger: Power Apps YAML, pa.yaml, canvas screen, paste into Studio, control properties. Write Power Apps screen YAML from a Studio-verified control catalog. Reuse bundled shadcn/ui-style components for Power Apps."
 metadata:
   author: "montalvansamir5"
-  version: "2.0"
+  version: "2.3"
 ---
 
 ## Activation Contract
@@ -14,9 +14,15 @@ Load when writing, reviewing or fixing Power Apps canvas YAML that a person past
 
 Install both folders side by side; this skill links to `../powerapps-screen-builder/`. Run the commands below from this directory with Python 3 and PyYAML. The bundled catalog, patterns, references and scripts are sufficient to generate and validate screens. Store generated files in the user's workspace outside the installed skills.
 
-## Reuse components first
+## Project storage
 
-Library before raw control. The component library (`scripts/shadcn.py`, reference `references/shadcn.md`) is Studio-tested: every template is validated and customizable in color, size and style. For each element with a matching role, instantiate it with `shadcn.component(name, instance, theme={...})`, themed with the screen tokens, and fall back to a raw catalog control only when no component fits. The same naming, layout and strict validation rules apply to the assembled screen.
+Follow `../powerapps-screen-builder/references/project-structure.md` for every project. Work only under `<workspace-root>/screens/<project-slug>/`. Read README.md first and update it after each stage. Create only needed folders. Store summarized interview and agreements in docs/, scripts and sample data in src/, resources in assets/, HTML in design/, YAML and OnStart text in output/, checks and evidence in validation/. Keep existing projects in place. Direct YAML skips mock generation.
+
+## Library components only
+
+**Hard rule: every control comes from the component library (`scripts/shadcn.py`), customized only to the app's style: colors, font and radius through `theme`, plus `variant`, `size`, text, data and actions.** Never draw a button, input, select, date picker, switch, check box, badge, avatar, tab, dialog or row action by hand. A control is built by hand only when no library component can be used, composed, adapted or customized for that role; it is built with `pa_build`, marked `pa_build.custom(node, "reason")`, and the reason names the library components tried and why none fits. `pa_build.write_app` / `write_screens` write `<app>.components.json` (each control's library component, or its custom reason). `validate.py --strict` requires that manifest for a whole app (`Screens:`), fails on an interactive control missing from it, lists every custom control, and fails on a custom control of a type the library covers when its reason does not name what was tried (catalogo-iniciativas, 2026-12-18: a hand-made kit drew toggles, tabs and buttons wrong in Studio).
+
+The library (`scripts/shadcn.py`, reference `references/shadcn.md`) is Studio-tested: every template is validated and customizable in color, size and style. Instantiate each element with `shadcn.component(name, instance, theme={...})`, themed with the screen tokens. Containers, galleries and layout come from `pa_build`; every control inside them comes from the library. The same naming, layout and strict validation rules apply to the assembled screen.
 
 - `python3 scripts/shadcn.py` lists the components; `python3 scripts/shadcn.py NAME --describe` shows one template's tree.
 - Import it from a work script (`sys.path.insert(0, "<path>/powerapps-yaml/scripts"); import shadcn`) and give each instance a unique screen + role prefix (`ScrOrdersSave`). Bind the theme, dimensions, data and actions; never paste sample business actions or records into a working app.
@@ -33,7 +39,7 @@ Library before raw control. The component library (`scripts/shadcn.py`, referenc
 - Every screen is responsive from the start. Never ask which devices, screen sizes or breakpoints to target. Honor dimensions supplied by the user and check other widths too.
 - A new reference image triggers one choice in the user's language, unless the user already chose a route. In Spanish ask “¿Prefieres revisar una maqueta HTML primero o generar directamente el YAML?” Offer “Maqueta HTML” and “YAML directo”. Wait for the answer before generating either artifact. A screenshot reporting a defect is feedback, not a new route choice; do not repeat the question during fixes.
 - Default style: without a requested style or reference, every screen and mock uses the component library's shadcn/ui look (neutral palette, one accent, radius 8, 1px borders, subtle shadows, generous spacing), adapted to the user's colors. Details: `../powerapps-screen-builder/references/flow-a-build.md`, step 3.
-- Direct YAML skips the HTML file and its approval. Both routes measure the reference, build responsively, validate and compare against the reference. From scratch ask only for missing functional requirements and follow the requested output. Default to YAML from scratch. Create HTML only if requested or chosen. Respect the requested screen count and do not invent branding, logos or demo pages.
+- Direct YAML skips the HTML file and its approval. Both routes measure the reference, build responsively, validate and compare against the reference. From scratch ask only for missing functional requirements and follow the requested output. Default to YAML from scratch when using this skill alone. For a new build through `powerapps-screen-builder`, resolve an unspecified route in its discovery round (flow A, step 1). Create HTML only if requested or chosen. Respect the requested screen count and do not invent branding, logos or demo pages.
 
 ## Hard Rules
 
@@ -51,11 +57,14 @@ Library before raw control. The component library (`scripts/shadcn.py`, referenc
 - Classify every element with the table "Element role → control" in `references/catalog.md` before writing YAML. Anything a user clicks, types into, picks or checks is that real control (button, text input, date picker, check box, tab list, avatar), even with placeholder logic. `ModernText`, `Image` and `HtmlViewer` are only for static text, icons and decoration.
 - Rows or tiles that share a structure (people, info rows, checklists, stats, menu items, task lists) are one `Gallery` over `Table(...)` with the row drawn once. Fewer controls keep the screen fast (`references/layout.md`, "Performance").
 - Pop-ups (row actions, confirmations, create and edit forms) are modals: a full-screen `ManualLayout` layer placed after the root container, `Visible` from a variable, a scrim `Classic/Button` that closes it and a centered card (`references/layout.md`, "Modals and forms").
+- Follow `references/ux-principles.md` on every screen. The goal: functional, useful, professional apps with a premium finish, a steady spacing rhythm and an order any user understands. It covers one pattern per job, nothing clickable that does nothing, an `AlertDialog` before every destructive action and red for destructive controls, `Exit()` and never `Exit(true)`, WCAG 2.2 AA contrast in Light and Dark, space used to the edges, every state designed, and the user's words in the copy.
+- Before handing YAML over, check the Studio failures of 2026-12-18 (`references/layout.md`): no `Navigate` in `OnVisible`; SVG numbers through `Text(n, "0.#", "en-US")`; heights of modals, menus and forms from their content, never a fixed guess; one-line texts with `Wrap: =false` and two-line texts clamped; row buttons after the texts and before the actions; icon-only row actions; a drawn tab indicator. Reuse the library's tested sizes (`Switch` is 54 × 32, a smaller `Classic/Toggle` misplaces its knob) instead of new ones.
 - A dropdown menu anchored to a control (account menu under the avatar, "more" menu) is a popover with no dark overlay: the same full-screen layer with a fully transparent catcher button that closes it on an outside click, and the card placed under its anchor (`references/layout.md`, "Popover menus").
 - A theme choice is three icon buttons (System, Light, Dark), never a radio list. Dropdowns are `ModernDropdown` (one pick) or `ModernCombobox` (several or searchable), not `Classic/DropDown`, styled with `varTheme.Field.*` (their open list is always white: dark text in both modes, light box in dark mode); a horizontal classic radio is 44 px tall (`references/catalog.md`, "Modern or classic").
-- Choose modern or classic per control (`references/catalog.md`, "Modern or classic"): the library decides first; for a raw control, modern when the design is plain Fluent, classic when it needs brand styling or something the modern control lacks (exact fills, radii, selection colors).
+- Choose modern or classic per control (`references/catalog.md`, "Modern or classic"): the library decides; for a custom control (see "Library components only"), modern when the design is plain Fluent, classic when it needs brand styling or something the modern control lacks (exact fills, radii, selection colors).
 - A row with an icon, texts and an action: the transparent button is the last child, on top, with a translucent hover tint; each row or field is grouped in its own named container (`references/layout.md`, "Clickable rows and grouping").
 - An SVG that shows data (heatmap, gauge, legend) is a `With({...parameters with comments...}, ...)` formula over a documented collection or variable, so a person can point it at a real source (`references/layout.md`, "Data-driven SVG").
+- **The app works the moment it is pasted.** Every screen reads and writes collections (`colOrders`, `colUsers`) seeded with the sample data in a guarded load (`If(!Coalesce(varLoaded, false), ClearCollect(colX, Table(...)); ...)` in each business screen's `OnVisible`, never in the copied OnStart block). Never reference a SharePoint list, Dataverse table or connector in a formula: the person creates the lists later. Every record has an `ID` like a SharePoint item; new rows use `Collect(colX, Patch(rec, {ID: Coalesce(Max(colX, ID), 0) + 1}))`. When the app has roles, the load adds the person who pastes it as Admin, marked `// Demo only`, so every screen can be tried. Ship `docs/connect-sharepoint.md` with the later switch: create the lists, replace each `ClearCollect(colX, Table(...))` with `ClearCollect(colX, X)`, and the table of writes with the control names that hold them.
 - An app of several screens is one `Screens:` block; screens link with `Navigate`, share collections and variables, and each scopes its control names with its own subject (`references/layout.md`, "Apps with several screens").
 - A dense grid of cells (contribution heatmap, calendar month) is one `Image` with an SVG built by `Concat` over a collection, not a wrapped gallery: Studio kept `WrapCount: =29` and drew 11 columns.
 - Expand, collapse, selection and tabs run on global variables whose blank value is the design's first look (`references/layout.md`, "Collapsible navigation").
@@ -73,12 +82,14 @@ Library before raw control. The component library (`scripts/shadcn.py`, referenc
 - Every `GroupContainer`: four `Radius*`, `DropShadow: =DropShadow.None`; inside an AutoLayout parent also `LayoutMinHeight: =0`, `LayoutMinWidth: =0`. Every `ModernText`: `AutoHeight: =true`, no `Height`; the one exception is a one-line text whose `Size` is a token, which takes `AutoHeight: =false` and `Height` = 1.5 × `Size` (`references/design-system.md`, "Paste time"; `validate.py` warns below that).
 - Size each `AutoLayout` section independently of nested containers with dynamic height, conditional visibility or flexible sizing. Use a height per breakpoint or a share of a parent with known height. Keep page scrolling on the outer layout and capped list scrolling in the gallery (see `references/layout.md`, “Responsive”).
 - When an overlay or exact positioning requires a `ManualLayout` card, make it as tall as its content (Studio moves overflowing children inside, where they pile up); the root container scrolls.
-- Leave room for borders: a bordered container or classic control never touches its parent's edge (`references/layout.md`, "Borders at a container edge").
+- Leave room for borders: no bordered control touches its parent's edge; 2 px of padding in auto-layout and gallery rows, modern controls included (`references/layout.md`, "Borders at a container edge").
+- Stacked sections take their height from `fit_expr`, never from a hand-written sum; drawings from data are galleries and containers, not formula-built SVG (`references/layout.md`).
+- A row never gets less height than its tallest child; a page that fills the screen and scrolls keeps `PaddingBottom` at 2 or less and ends with `pa_build.scroll_end`; a formula is never cut or unbalanced. `validate.py` errors or warns on each (`references/layout.md`).
 - Measure a reference image per section before building (`powerapps-screen-builder`, flow A step 2): heights, backgrounds, icon colors and fonts come from it, scaled by width.
 
-**Default installation guide for new apps**
+**Default entry flow for new apps**
 
-- For a new app, emit one unbranded installation guide first, then the requested business screens. Use `pa_build.write_app(..., palette=app_palette)` and the bundled `installation_guide` template. Do not add a guide to a standalone screen, an explicit exact screen set or an existing app. A guide-only request produces just the guide. No invented brands, demo pages or extra HTML.
+- For a new app, follow [the shared entry flow](references/design-system.md#new-app-entry-flow). Emit one unbranded onboarding guide with App.OnStart, welcome/login, user and permission management, then business screens. Restrict management to authorized users. Use `pa_build.write_app(..., palette=app_palette)` and the bundled `installation_guide` template. Do not add a guide to a standalone screen, an explicit exact screen set or an existing app. A guide-only request produces just the guide. No invented brands, demo pages or extra HTML.
 - Build one shared initializer with `app_onstart` from the union of all screens’ theme tokens and SVG icons. Opt into `user=True` only for a shared user snapshot the app consumes. Keep screen state, sample data, navigation, network calls and writes out of the copied block. Never concatenate OnVisible formulas.
 - Map the app’s actual Canvas, Surface, Ink and Accent hex values into the guide at generation time, including the illustration and buttons. No fixed brand palette or startup dependency. Read `references/design-system.md` for the installation workflow and checks.
 
@@ -119,7 +130,7 @@ Library before raw control. The component library (`scripts/shadcn.py`, referenc
 
 1. Pick the paste format: a control list (adds to an open screen) or a `Screens:` block (creates screens).
 2. Reuse an existing app’s global definitions when adding screens. For a new app write one design system first (`references/design-system.md`): text styles, colors, radii, spacing and the icon set, from the reference.
-3. Classify the elements (roles, repeated rows → galleries, interactive states → variables) and pick the library component for each role (`references/shadcn.md`) before any raw control.
+3. Classify the elements (roles, repeated rows → galleries, interactive states → variables) and pick the library component for each role (`references/shadcn.md`); a role with no usable component is a custom control with its reason.
 4. Lay out with `GroupContainer` from `references/layout.md`; start from a pattern or a confirmed screen when one fits.
 5. For each control, look up its exact type in `catalog/catalog.json` under `controls`, read `notes`, and copy property names and enum members from it. For a long screen write a short script with `scripts/pa_build.py`.
 6. Write the file, run `python3 scripts/validate.py --strict <file>`, and fix until it reports zero errors and zero warnings.
@@ -133,6 +144,7 @@ Return the `.pa.yaml` file path, the paste format and where to paste it, the val
 
 - `catalog/catalog.json` — generated, Studio-verified control data (do not edit by hand)
 - `references/yaml-format.md`, `references/layout.md`, `references/catalog.md`, `references/powerfx.md`, `references/design-system.md`
+- `references/ux-principles.md` — how a generated app behaves and reads: consistency, destructive actions, contrast, layout, states, copy
 - `patterns/` — verified pieces: responsive shell, navigation, charts, SVG icons, gradient card
 - `scripts/validate.py` — offline paste validator
 - `scripts/pa_build.py` — Python helpers that emit valid YAML

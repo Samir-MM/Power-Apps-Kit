@@ -47,7 +47,7 @@ Property names and types come from the local control definitions. Versions, defa
 
 ## Modern or classic
 
-The component library decides first (`references/shadcn.md`): its components already pick the modern or classic control per part (`Checkbox`, `Switch`, `Button`, `Select`, `Combobox`, `DatePicker`, `Tabs`) and take brand colors, radii and fonts from `theme`. The choice below applies to a raw control, when no library component fits.
+The component library decides first (`references/shadcn.md`): its components already pick the modern or classic control per part (`Checkbox`, `Switch`, `Button`, `Select`, `Combobox`, `DatePicker`, `Tabs`) and take brand colors, radii and fonts from `theme`. The choice below applies only to a custom control: one no library component can be used, composed, adapted or customized for (`SKILL.md`, "Library components only").
 
 Choose per control, not per screen: a radio kept Fluent blue in a brand-styled form because it was modern. Use the modern control (`Modern*`) by default; use the classic one only when the design needs something the modern control lacks, and say why in your answer.
 
@@ -80,13 +80,13 @@ Classic controls confirmed in Studio (2026-12-15):
 
 ## Element role → control
 
-Classify every element of the design before writing YAML. When a library component exists for the role (last column; `references/shadcn.md`), use it, themed with the screen tokens; the raw control in the second column is the fallback when no component fits: a screen built only from text, images and HTML looks right but does nothing. The control is chosen by what the user does with the element, not by how it looks.
+Classify every element of the design before writing YAML. Use the library component for the role (last column; `references/shadcn.md`), themed with the screen tokens. The raw control in the second column is what that component is built on, and is used directly only as a custom control with its reason (`SKILL.md`, "Library components only"): a screen built only from text, images and HTML looks right but does nothing. The control is chosen by what the user does with the element, not by how it looks.
 
 | The element in the design | Control | Notes | Library component (preferred) |
 |---|---|---|---|
 | Button, pill button, nav or tab item, clickable chip, "View all →" link | `Classic/Button` when the fill must be exact (dark, white, brand), else `ModernButton` | Give it `OnSelect`, even a placeholder such as `Set(varNavTab, "Home")`. An icon button is the `Image` first and a transparent `Classic/Button` after it on top, so hover and click cover the icon (`layout.md`, "Clickable rows") | `Button` (variants `outline`, `secondary`, `ghost`, `link`, `destructive`), `ButtonIcon`, `ButtonGroup`, `SplitButton` |
 | Selected state of a nav bar or segmented control | One `Classic/Button` per item, `Fill`/`Color` from a variable | `Fill: =If(Coalesce(varNavTab, "Home") = "Home", dark, transparent)` | `TabsSegmented` |
-| A row of tabs that switches the content below (Overview, Tasks, Files…) | `ModernTabList` with `Items: =Table({Value: "Overview"}, …)`, `Appearance: =TabListAppearance.Transparent`, a 1 px `Rectangle` under it for the baseline | Each content block gets `Visible: =Coalesce(tabX.Selected.Value, "Overview") = "Overview"`; `Coalesce` covers the moment before any tab is chosen. Counts go in the label (`"Tasks · 24"`). Confirmed in Studio 2026-12-15 | `Tabs` (variants `counts`, `vertical`) |
+| A row of tabs that switches the content below (Overview, Tasks, Files…) | `ModernTabList` with `Items: =Table({Value: "Overview"}, …)`, `Appearance: =TabListAppearance.Transparent`, a 1 px `Rectangle` under it for the baseline | Each content block gets `Visible: =Coalesce(tabX.Selected.Value, "Overview") = "Overview"`; `Coalesce` covers the moment before any tab is chosen. Counts go in the label (`"Tasks · 24"`). Confirmed in Studio 2026-12-15. In a pasted app (2026-12-18) the selected tab showed bold with no line under it: when the selection must be obvious, draw the tabs (`references/layout.md`, "Text that must fit") | `Tabs` (variants `counts`, `vertical`) |
 | Collapsible sidebar, expandable menu group, user menu | `Classic/Button` rows with a variable; see `references/layout.md`, "Collapsible navigation" | | `Sidebar`, `SidebarCollapsible`, `Collapsible`, `UserMenu` |
 | Search box, chat box, any place where the user writes | `ModernTextInput` (`Placeholder`, `Fill`, `Radius*`, `BorderThickness: =0`) | A chat bar is a rounded container holding a borderless transparent text input plus icon buttons | `SearchInput`, `Input`, `Textarea`, `InputGroup`, `Field` |
 | A date shown as a chip or button | `ModernDatePicker` styled with `Fill`, `BorderColor`, `Radius*` | | `DatePicker`, `DateRangePicker` |

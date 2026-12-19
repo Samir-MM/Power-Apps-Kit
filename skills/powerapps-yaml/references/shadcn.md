@@ -1,6 +1,6 @@
 # Component library (`scripts/shadcn.py`)
 
-198 ready-made, Studio-tested components in a shadcn/ui style. Every template is validated and is the preferred building block for a matching role. Customize color, size and style through `theme`, `variant`, `size`, `width` and `height` before drawing a control from scratch. Use raw catalog controls (`catalog.md`) only when no component fits.
+199 ready-made, Studio-tested components in a shadcn/ui style. Every template is validated, and every control of an app comes from here (`SKILL.md`, "Library components only"). Customize color, size and style through `theme`, `variant`, `size`, `width`, `height` and `overrides`. A control is built by hand only when no component can be used, composed, adapted or customized for its role, marked `pa_build.custom(node, reason)` with the components tried.
 
 The library is built on `scripts/pa_build.py` (`shadcn` imports it), so its output follows the same house rules and passes `validate.py --strict`.
 
@@ -95,6 +95,12 @@ nodes = ui("Button", "ScrOrdersSave", text="Save", action="Set(varOrderSaved, tr
 
 `design(**defaults)` returns a factory with the same signature as `component`; a per-call `theme` overrides the shared defaults key by key. Tokens style controls only; they never size what Studio lays out at paste time (`design-system.md`, "Paste time").
 
+## Components manifest
+
+`shadcn.component` marks every node it returns with its library name. `pa_build.write_screens` and `write_app` write `<app>.components.json` next to the YAML: `{control name: {"lib": "Button"} | {"custom": "reason"}, "control": "Type@version"}`, with the screen-scoped names. Mark a control the library does not cover with `pa_build.custom(node, "why no component fits")`. `validate.py` requires the manifest for a whole app (`Screens:`; `--require-components` also requires it for a snippet). An interactive control (button, input, select, date picker, toggle, check box, radio, tab list, avatar) missing from it is an error. The report lists every custom control; a custom control of a type the library covers needs a reason that names the components tried (`tried:`), or it is an error.
+
+App adapters keep their own names: build the component, rename its root and internal references (`lib(...)` in `screens/catalogo-iniciativas/src/app/kit.py` is the reference), then set only text, data, actions, sizes and theme colors.
+
 ## Command line
 
 ```bash
@@ -150,7 +156,7 @@ Replace recipient and subject with validated values. For scheduled sends or work
 
 ## Component index
 
-Generated from `shadcn.library`: 198 entries in 22 sections. Component notes inside `shadcn.py` stay in Spanish; the descriptions here are English summaries. Names that are variants (for example `ButtonOutline`) can also be built as `component("Button", ..., variant="outline")`.
+Generated from `shadcn.library`: 199 entries in 22 sections. Component notes inside `shadcn.py` stay in Spanish; the descriptions here are English summaries. Names that are variants (for example `ButtonOutline`) can also be built as `component("Button", ..., variant="outline")`.
 
 ### Basics
 
@@ -232,7 +238,7 @@ Generated from `shadcn.library`: 198 entries in 22 sections. Component notes ins
 | Name | What it is |
 |---|---|
 | `Dialog` | Centered dialog with an input and Save. |
-| `AlertDialog` | Confirm or cancel dialog; deletes nothing. |
+| `AlertDialog` | Confirm or cancel dialog; deletes nothing. Required before every destructive action. |
 | `Sheet` | Side panel with a status choice. |
 | `DropdownMenu` | Anchored action menu with an outside catcher. |
 | `Popover` | Anchored interactive panel with an outside catcher. |
@@ -342,6 +348,7 @@ Generated from `shadcn.library`: 198 entries in 22 sections. Component notes ins
 | Name | What it is |
 |---|---|
 | `UserMenu` | Anchored user menu with profile, theme, preferences and close. |
+| `WhatsNew` | Novedades: button with the current version (top right) that opens the list of versions with their kind and changes. Bind `galSdVersions.Items` to the app's collection (Version, Fecha, Tipo, Cambios). |
 | `NavigationMenuDropdown` | Same top menu as NavigationMenu, as a separate entry. |
 | `SidebarCollapsible` | Compact sidebar with groups and profile. |
 | `PaginationNumbered` | Direct page numbers plus previous and next. |

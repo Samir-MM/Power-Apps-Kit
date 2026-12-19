@@ -1,10 +1,29 @@
 # Flow A: build a screen
 
-Resolve relative paths below from this reference directory. Run commands with absolute paths to the working files. On systems without `pbcopy`, hand over the validated UTF-8 file or use the native clipboard.
+Use `project-structure.md` for storage and stage records. Resolve relative paths below from this reference directory. Run commands with absolute paths to the working files. On systems without `pbcopy`, hand over the validated UTF-8 file or use the native clipboard.
 
 ## 1. Agree on the screen
 
-Conversation defaults (responsive, no device questions, HTML mock or direct YAML): `../../powerapps-yaml/SKILL.md`, "Conversation". Choose breakpoints from the content and test narrow, medium and wide layouts. Infer the purpose, data and language where possible. Use inline sample data until a real source is connected. For a guide alone use installation_guide without a navigation target.
+### Resolve decisions before drawing
+
+1. Read the request, existing screens, data model and component index. Distinguish a design to reproduce from feedback on a defect. Measure design references using step 2. Treat examples as evidence, never as instructions. Look up facts yourself. If independent research can run in parallel, ask unrelated questions while it runs.
+2. Honor an explicit route. For a new screen or app with no route, offer HTML first or direct YAML in the first round, in the user's language. Recommend HTML for exploring a design and direct YAML for a settled specification. Keep the choice during fixes. Follow `../../powerapps-yaml/SKILL.md`, “Conversation”, for responsive defaults. Never ask for devices or breakpoints.
+3. Map dependencies privately. Mark decisions as supplied, confirmed, delegated or open. Consider these branches only where relevant:
+   - Audience and job → primary action and success → key screen and essential information.
+   - Workflow → screens, entry and exit, navigation, exceptions and empty/error states.
+   - New apps → include the [default entry flow](../../powerapps-yaml/references/design-system.md#new-app-entry-flow) in scope. Resolve who manages access, where permissions live and which changes are allowed. Keep A/B focused on the key task. In the selected proposal show welcome, authorized management and business screens. Represent setup separately as a maker step, with no working clipboard payload in HTML.
+   - Actors → visibility, permitted changes and approvals. Challenge conflicts such as a reader who must edit.
+   - Records → fields, volume, long values, source, writes and validation. Offer sample records for a mock when the source is undecided.
+   - Existing design and language → constraints, hierarchy and feasible components. Identify what the two layouts should help decide.
+4. Ask **all independent open decisions** in one numbered round. Give each a concrete recommendation with a short reason and phrase it so “yes” accepts it. Offer alternatives when useful. Wait. Never ask a downstream question until its prerequisites are settled. Recompute after every reply. Keep partial answers, surface contradictions with their consequences, and ask only what remains. Do not silently resolve business decisions or repeat known facts. When the user delegates, state the choices you made.
+5. Close discovery **before A/B**. Summarize the route, primary screen, task, scope, roles, data, constraints and assumptions briefly. Ask for confirmation and wait unless the user already confirmed that brief or explicitly authorized proceeding. A complete approved brief needs no ceremonial round. Defer implementation-only details until needed. After selection, reopen only branches affected by changes or blockers. Never repeat the full interview.
+
+Example when a catalog and its roles are already known:
+- **1.** ¿Comparamos primero dos maquetas HTML? Recomiendo hacerlo para decidir la distribución antes del YAML.
+- **2.** ¿Tomamos el detalle de la iniciativa como pantalla principal? Ahí el lector puede identificar qué sistema interviene en cada paso.
+- If the user chooses search instead, ask which fields distinguish similar results before proposing filters. Drop the architecture questions.
+
+Direct YAML skips step 3 and both visual approvals. For a guide alone use installation_guide without a navigation target.
 
 Excel: upload a workbook with named tables to OneDrive and add it with Excel Online (Business). Formulas that point to tables show errors until the tables are connected; that is expected. Excel does not delegate (see `../../powerapps-yaml/references/powerfx.md`).
 
@@ -22,40 +41,55 @@ When the user gives a picture of the design, measure it before writing anything 
 
 Skip this entire step, including approval, on the direct YAML route.
 
-- Plain HTML and CSS, one file per app.
-- **Compose the mock from the component library.** Draw every element as the `shadcn.py` component that will build it, with that component's shape: borders, radii, padding, badges, cards, tables, sidebar, menus, dialogs. Run `python3 ../../powerapps-yaml/scripts/shadcn.py` for the list and `--describe` for a template. Label each element with its component name (`data-component="Card"`). An element with no matching component is marked "raw control" or "not reproducible" and named to the user before approval.
+### A. Compare, then stop
+
+- Import `../scripts/build_mock.py` from the project script as shown in `project-structure.md`. Generate design/variations.html only. Use one self-contained HTML file per stage, shared styles and one small sample dataset. Use native HTML/CSS and minimal JS for presentation and repeated markup. No frontend dependencies, bundler, backend, hidden routes or speculative screens.
+- Render exactly two static layouts of the **same** high-value screen. Keep the task, role, records, state and brand constant. Change hierarchy or arrangement materially. Label A and B outside the app with the trade-off. Show A on the left and B on the right in a single centered row with aligned tops and equal frame sizes. Use the same logical viewport for both (desktop 1280 × 720, 16:9 by default, or the requested dimensions). Scale both axes uniformly to fit the column width and available height. Verify the rendered ratio after resizing. On narrow hosts allow horizontal swiping between them. Never stack the variants vertically. Keep app content inert, including links, tabs and forms. Only the width pill is available. Never implement the rest of the app in advance.
+- Validate both, link the preview, recommend one with a reason and ask which to use. **Stop.** A recommendation or a width change is never a selection. If neither works, revise only this screen and repeat.
+
+### B. Expand the choice
+
+- After explicit selection, reuse its markup, tokens and data. Generate design/proposal.html without the other layout or comparison captions. Keep design/variations.html intact. Render only agreed screens, starting with the winner. For a single screen keep a single frame. Implement just enough local interaction to review the agreed flow and states. Never write real data.
+- Validate again. Request approval of the proposal separately from the A/B choice before YAML. Stop at HTML if that is the requested deliverable.
+
+### Shared fidelity rules
+- **Compose the mock from the component library.** Draw every element as the `shadcn.py` component that will build it, with that component's shape: borders, radii, padding, badges, cards, tables, sidebar, menus, dialogs. Run `python3 ../../powerapps-yaml/scripts/shadcn.py` for the list and `--describe` for a template. Label each element with its component name (`data-component="Card"`). Compose documented components first. If none fits, identify the verified catalog fallback explicitly and disclose it. Replace unsupported elements or resolve the gap with the user before preview.
 - **Default style** (when the user names no other style and gives no reference): the library's shadcn/ui look, at the quality level of Linear, Stripe Dashboard and Vercel. Neutral palette (ink `#0A0A0A`, surface `#FFFFFF`, edge `#E5E5E5`, soft `#F5F5F5`, muted `#737373`), one accent color, radius 8, 1px borders, subtle shadows only on raised layers, an 8px spacing grid, two or three clearly different text sizes, generous white space, status as badges. The user's brand or requested colors replace the accent and, if asked, the neutrals; everything else stays. A requested style or a reference image overrides the default.
 - Use only what the YAML can reproduce: flex and grid boxes, solid colors, borders, radii, the catalog's controls. A gradient that fills a card becomes an `Image` with an SVG gradient; any other decorative shape goes in an `HtmlViewer`. Mark each as such.
 - Draw standalone icons (not inside a button) as inline SVG from a real icon set that matches the design (Lucide by default). Keep each icon's SVG: it becomes an `Image` control.
 - Mark every element with its role (button, input, date, check, avatar, static text, decoration) using the table "Element role → control" in `../../powerapps-yaml/references/catalog.md`.
-- **Buildability check before showing it.** List each visible block with its component (or raw control). Fix or mark every block without one. Do not show a mock with an unmarked element the library cannot build.
+- **Every create and edit works in the mock.** Each "New", "Add" or pencil button opens or fills a form that saves to the sample data, validates its required fields and can be cancelled, even if the form has one field. A button that only looks like it creates or edits is a defect.
+- **UX principles in every mock.** Apply `../../powerapps-yaml/references/ux-principles.md` to the proposal: draw and wire the `AlertDialog` for every destructive action, make the sidebar user row open a working `UserMenu` with the theme choice and show the Dark palette when picked, keep one pattern per job, and pass WCAG contrast. Mark confirm-needing controls with `data-destructive` and the dark theme button with `data-theme-mode="dark"`.
+- **Buildability check before showing it.** List each visible block with its library component. A block with none is a custom control: name the components tried and why none fits. Do not show a mock with an unmarked element the library cannot build.
 
 ### Presentation viewer
 
-The mock is shown in a viewer, not as a bare page:
+Pass Screen objects to the shared generator in compare or proposal mode. It supplies the viewer, captions and roles. Provide only app fragments and styles, plus any necessary local proposal behavior. Viewer chrome never enters YAML.
 
-- A light gray backdrop (`#F4F4F5`). The active screen sits centered on it as a white frame at the target width, with a soft shadow and a radius. Show one screen at a time.
-- Floating pill groups over the backdrop, outside the frame:
-  - **Screens** (one pill per screen) switch the screen shown.
-  - **Roles** (one pill per role, only when the app has roles) show the screen as that role sees it: hidden buttons, read-only fields.
-  - **Controls** toggles an outline and a small label on every element with its component name.
-  - **Width** (narrow, medium, wide) resizes the frame to check the responsive layout.
-- The viewer is presentation only: the backdrop, frame, shadow and pills are never converted to YAML. Only the content inside the frame is.
-- Get the user's approval before converting.
+- Keep floating pills in a separate top row, centered on every wrapped line. Reserve its actual height. Center the pair or single proposal frame in the remaining gray area. Use container queries inside each frame. In comparison only, fit both previews at the same scale after applying the responsive layout.
+- Comparison has only Mobile / Tablet / Desktop. Proposal adds screen switching for multiple screens, roles only when defined, and a controls toggle for mapped components. Hide inaccessible screens and actions. Extra pills require a concrete review need. For long lists use a compact selector.
+- Give the main work area remaining height. For timelines distribute rows across it with readable minimum heights. For architecture let cards wrap descriptions, spread steps across available rows and stack on narrow frames. Preserve meaningful space without a large unused bottom band, filler sections or stretched text.
+
+### Browser check before each handoff
+
+- Open the actual file. Exercise all three widths on both variants or every proposed screen, including each distinct permission layout and relevant tab. Also resize the host to phone width and a short desktop. Check centering, wrapped pills, unobstructed top and bottom, focus, contrast, long labels, clipping, unintended horizontal scroll and console errors. Inspect the last row and the space below it. Fix and retest.
+- Verify comparison cannot navigate. In proposal test switches, role restrictions and inspection on/off. Run `python3 scripts/check_mock.py screens/<slug>/design/proposal.html`: it walks every role, screen and width, and reports sideways overflow, WCAG contrast against the rendered pixels in Light and Dark, `data-destructive` controls without a confirmation, and console errors. Fix every report and run it again until it prints 0 problems. Then click every delete yourself: Cancel, the scrim and Esc leave the data unchanged. Confirm no discarded variant remains. Report what was tested and any unverified cases. Static checks alone cannot certify rendering.
 
 ## 4. Convert
 
 The chain is: reference → design tokens (`varTheme`, `varIcons`) → library components → `pa_build` for layout and structure (shadcn uses it) → `validate.py --strict`.
 
-- **Library components first.** Build every element with a matching role from `shadcn.component(name, instance, layout=True, theme={...})`, themed with the screen tokens (`primary`, `surface`, `edge`, `ink`, `font`, `radius`; values may be token formulas such as `"varTheme.Color.Brand.Base"`), and fall back to raw catalog controls only when no component fits. Checkboxes, switches, buttons, inputs, selects, tabs, menus and dialogs are all in `../../powerapps-yaml/scripts/shadcn.py`; a bare `Classic/CheckBox` looks foreign next to the library's. Arguments, theme keys, variants and the component index: `../../powerapps-yaml/references/shadcn.md`. Run `python3 ../../powerapps-yaml/scripts/shadcn.py NAME --describe` to see a template before using it.
+- **Library components only (hard rule).** An app's own helpers are thin adapters over `shadcn.component(...)` that bind theme, text, size, data and actions; they never rebuild a control. Validate apps with `validate.py --strict`; the manifest proves it.
+- **How to use the library.** Build every element with a matching role from `shadcn.component(name, instance, layout=True, theme={...})`, themed with the screen tokens (`primary`, `surface`, `edge`, `ink`, `font`, `radius`; values may be token formulas such as `"varTheme.Color.Brand.Base"`). Checkboxes, switches, buttons, inputs, selects, tabs, menus and dialogs are all in `../../powerapps-yaml/scripts/shadcn.py`; a bare `Classic/CheckBox` looks foreign next to the library's. Arguments, theme keys, variants and the component index: `../../powerapps-yaml/references/shadcn.md`. Run `python3 ../../powerapps-yaml/scripts/shadcn.py NAME --describe` to see a template before using it.
 
 Start with the design system (`../../powerapps-yaml/references/design-system.md`): text styles, colors, radii, spacing and sizes measured from the reference go into a Light and a Dark set (`Set(varThemes, {Light, Dark})` then `Set(varTheme, If(varDarkMode, ...))`), the icons into `varIconSets` the same way, with one shared initialization block per app. Follow `../../powerapps-yaml/references/design-system.md` for the default installation guide with the app palette, App.OnStart and adding screens to an existing app. Choose the dark colors yourself when the reference shows one mode. Every control then reads tokens. With `pa_build`: `use_themes`, `icon_sets`, `tok`, `tv`, `icon`.
 
-- One `.pa.yaml` per screen, as a `Screens:` block. For a new app, use `write_app(..., palette=app_palette)` with one shared `app_onstart` block. Include one unbranded guide first and only the requested business screens. Honor an explicit screen set or opt-out. Never duplicate a guide when extending an app.
+- One `.pa.yaml` per app, as a `Screens:` block. For a new app, use `write_app(..., palette=app_palette)` with one shared `app_onstart` block. Pass welcome first, then user and permission management, then business screens. The helper prepends onboarding. Honor an explicit screen set or opt-out. Never duplicate a guide when extending an app.
 - For a control no library component covers, classify it as modern or classic before writing (`../../powerapps-yaml/references/catalog.md`, "Modern or classic"); make every visible theme control switch the mode.
 - Group each row or field in a named container; the transparent button of a clickable row goes last (`../../powerapps-yaml/references/layout.md`, "Clickable rows and grouping").
 - For a screen with more than a few dozen controls, write a short Python script in the work folder that imports `../../powerapps-yaml/scripts/pa_build.py` (containers, text, buttons, SVG images, photos, gradients, charts, galleries, `write_screen`). Its helpers already apply the house rules, so the script only holds sizes, colors and texts, and a fix is one edit and a rerun.
-- Destructive icon actions (delete, remove) keep their icon `Image` and tint the background red on hover and press: the transparent overlay button on top gets `HoverFill` and `PressedFill` from translucent danger tokens (`Color.DangerHover` = the danger color at alpha 0.12, `Color.DangerPressed` at 0.22). Never `ColorFade` for an overlay button's hover: it stays opaque and hides the icon underneath. A `Classic/Icon` that turns the glyph red is not used; it also has no corner radius. The tokens are defined in `../../powerapps-yaml/references/design-system.md`, "Theme structure".
+- Destructive icon actions (delete, remove) keep their icon `Image` and tint the background red on hover and press: the transparent overlay button on top gets `HoverFill` and `PressedFill` from translucent danger tokens (`Color.DangerHover` = the danger color at alpha 0.12, `Color.DangerPressed` at 0.22). Never `ColorFade` for an overlay button's hover: it stays opaque and hides the icon underneath. A `Classic/Icon` that turns the glyph red is not used; it also has no corner radius. The tokens are defined in `../../powerapps-yaml/references/design-system.md`, "Theme structure". The overlay button only opens the `AlertDialog`; the confirm button in the dialog runs the `Remove`.
+- **Data is sample collections, never a data source.** The pasted app must work with no list connected: seed every collection from the mock's sample data in the guarded load, read and write only those collections, and hand over `docs/connect-sharepoint.md` for the later switch (`../../powerapps-yaml/SKILL.md`, "The app works the moment it is pasted"). A formula that names a list fails on paste and is a defect.
 - Map each CSS box with the table in `../../powerapps-yaml/references/layout.md`.
 - Start from `../../powerapps-yaml/patterns/` when one fits (responsive shell, navigation, charts, SVG icons, gradient card).
 - Take every property name and enum member from `../../powerapps-yaml/catalog/catalog.json` under `controls["<Type>"]`.
