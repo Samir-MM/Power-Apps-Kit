@@ -16,7 +16,7 @@ Install both folders side by side; this skill links to `../powerapps-screen-buil
 
 ## Project storage
 
-Follow `../powerapps-screen-builder/references/project-structure.md` for every project. Work only under `<workspace-root>/screens/<project-slug>/`. Read README.md first and update it after each stage. Create only needed folders. Store summarized interview and agreements in docs/, scripts and sample data in src/, resources in assets/, HTML in design/, YAML and OnStart text in output/, checks and evidence in validation/. Keep existing projects in place. Direct YAML skips mock generation.
+Follow `../powerapps-screen-builder/references/project-structure.md` for every project: one folder per project under `<workspace-root>/screens/<project-slug>/`, with its README, docs, src, output and validation. Direct YAML skips mock generation.
 
 ## Library components only
 

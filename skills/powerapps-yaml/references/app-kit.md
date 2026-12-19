@@ -14,7 +14,7 @@ DARK = theme_mode(dict(DARK_PALETTE, primary="#0055A4", primaryText="#7FB2E5"))
 init = pb.app_onstart(LIGHT, DARK, ICONS, LIGHT_HEX, DARK_HEX)
 ```
 
-An app's own file (`src/app/kit.py`) keeps only what belongs to that app: its palette overrides, extra icons, logos, roles, states, sample data and the guarded load. `screens/catalogo-iniciativas/src/app/kit.py` is the reference.
+An app's own file (`src/app/kit.py`) keeps only what belongs to that app: its palette overrides, extra icons, logos, roles, states, sample data and the guarded load.
 
 ## Theme
 
@@ -61,7 +61,7 @@ Each one builds the library component, renames it to the app's names (`lib`) and
 
 Adapters return a node without auto-layout placement. Inside an `AutoLayout` parent wrap it with `child(node, fp, align)`; a row that holds bordered buttons gets 2 px of padding (`pad=(2, 2, 2, 2)`) and its height includes it. `validate.py` warns on both.
 
-A new adapter goes here, not in an app: build it from the library component, add a test under `development/tests/`, and add its row to this table.
+A new adapter goes here, not in an app: build it from the library component, add a test for it, and add its row to this table.
 
 ## Data
 

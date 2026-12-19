@@ -12,7 +12,7 @@ sys.path.insert(0, "<path>/powerapps-yaml/scripts")
 import shadcn
 
 nodes = shadcn.component("Checkbox", "ScrOrdersTerms", layout=True,
-                         theme={"primary": "varTheme.Color.Brand.Base"})
+                         theme={"primary": "varTheme.Color.Primary.Base"})
 print(shadcn.emit(nodes))
 ```
 
@@ -65,7 +65,7 @@ Sidebars, navigation menus and `Shell*` roots ignore the centering and take `chi
 
 ## Theme
 
-`theme` is a dict. A color value is either `"#RRGGBB"` or a token formula such as `"varTheme.Color.Brand.Base"` (a leading `=` is optional). An unknown key raises `KeyError`; a malformed hex raises `ValueError`.
+`theme` is a dict. A color value is either `"#RRGGBB"` or a token formula such as `"varTheme.Color.Primary.Base"` (a leading `=` is optional). An unknown key raises `KeyError`; a malformed hex raises `ValueError`.
 
 | Key | Meaning |
 |---|---|
@@ -79,17 +79,17 @@ Sidebars, navigation menus and `Shell*` roots ignore the centering and take `chi
 | `danger` | Destructive fill and error color. |
 | `radius` | Integer. Replaces the control radii (6, 7, 8, 10, 12, 14). |
 | `panelRadius` | Integer. Same, for `GroupContainer` panels. |
-| `font` | Font expression written to every control that has a `Font` property (for example `varTheme.Font.Body`). |
+| `font` | Font expression written to every control that has a `Font` property (for example `varTheme.Font`). |
 | `onPrimary` | Text color on `primary`, success, info and warning fills (default white). |
 | `onDanger` | Text color on the `danger` fill (default white). |
 
 Color keys replace the library's default palette inside every property of the instance, so a component keeps its own hover and selected relationships. Theme the screen once with `shadcn.design`:
 
 ```python
-ui = shadcn.design(primary="varTheme.Color.Brand.Base", hover="varTheme.Color.Brand.Hover",
+ui = shadcn.design(primary="varTheme.Color.Primary.Base", hover="varTheme.Color.Primary.Hover",
                    surface="varTheme.Color.Surface", edge="varTheme.Color.Border",
-                   ink="varTheme.Color.Text", danger="varTheme.Color.Danger",
-                   radius=8, font="varTheme.Font.Body")
+                   ink="varTheme.Color.Ink", danger="varTheme.Color.Danger.Base",
+                   radius=8, font="varTheme.Font")
 nodes = ui("Button", "ScrOrdersSave", text="Save", action="Set(varOrderSaved, true)", size="md")
 ```
 
@@ -107,7 +107,7 @@ App adapters keep their own names: build the component, rename its root and inte
 python3 scripts/shadcn.py                      # every component, grouped by section
 python3 scripts/shadcn.py Checkbox --describe  # variants, note, control tree
 python3 scripts/shadcn.py Checkbox --instance ScrOrdersTerms \
-    --theme '{"primary": "varTheme.Color.Brand.Base", "radius": 4}'   # prints the YAML
+    --theme '{"primary": "varTheme.Color.Primary.Base", "radius": 4}'   # prints the YAML
 ```
 
 Options for printing YAML: `--instance` (default `Sd<Name>`), `--width`, `--height`, `--size`, `--variant`, `--text`, `--action`, `--theme` (JSON) and `--primary` (shortcut for `theme.primary`). The CLI prints one component; a screen is assembled from a work script.
@@ -144,7 +144,7 @@ Bind real data and actions to the template; never paste sample records or sample
 - **Business actions.** Buttons assign sample variables or collections; connect the real operations and authorization in the app. The `DialogProgress` bar is a four-second demonstration.
 - **Cards.** For employee, asset and contact records combine `Avatar`, `Card` and `Badge`. For inspections combine `ChecklistProgress`, `ImageUpload` and `SignaturePad`. Adjust shadow, border and color with the theme or instance properties.
 
-### HTML email
+### Sending HTML email
 
 `EmailLineItems` (orders with quantities, unit price, subtotals and total), `EmailTicket` (status, priority and history) and `EmailReminder` (due date and time) show their HTML with fixed examples. Before sending, replace the example links with authorized destinations, update the dates, substitute the data and wrap variable content in `EncodeHTML` before concatenating it. For several line items use `Concat` over your lines and `Sum` for the total. With the Office 365 Outlook connection a button can send the preview body:
 
