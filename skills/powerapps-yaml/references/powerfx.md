@@ -39,7 +39,7 @@ Names that do not exist and fail: `App.ActiveScreenSize` (use the screen's `Size
 
 Delegation means the data source runs the query. A query that cannot be delegated runs on the device over only the first rows. [Docs]
 
-- The default local limit is **500 rows**. Settings > General > Data row limit raises it to 10,000. Set it to 1 while testing: every query that is not delegated then returns one row, which makes the problem obvious. [Docs]
+- The default local limit is **500 rows**. Settings > General > Data row limit raises it to 2,000 at most. Set it to 1 while testing: every query that is not delegated then returns one row, which makes the problem obvious. [Docs]
 - **Excel Online (Business) is not a delegable source.** Every `Filter`, `Search`, `Sort` and `LookUp` over an Excel table only sees the first 500 rows (or the configured limit), and Studio shows no error for it. Keep Excel tables under that limit, or move the data to SharePoint or Dataverse. [Docs]
 - Delegable sources (Dataverse, SharePoint, SQL Server, Salesforce) can delegate `Filter`, `Search`, `First`, `LookUp`, `Sort`, `SortByColumns`, comparisons, `StartsWith` and `EndsWith`. Some can also delegate `Sum`, `Average`, `Min`, `Max` and `CountRows`. Check each connector's list. [Docs]
 - These never delegate: `FirstN`, `Last`, `LastN`, `Choices`, `Concat`, `Collect`, `ClearCollect`, `GroupBy`, `Ungroup`, and text functions such as `Mid` and `Len` inside a `Filter`. [Docs]
