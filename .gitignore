@@ -9,3 +9,6 @@ __pycache__/
 # Only the skills and the component library are shared.
 screens/
 development/
+
+# ODD feature logbooks (local agent tracking)
+odd/
