@@ -689,9 +689,18 @@ def installation_guide(payload, target=None, preview=None, *, palette):
         return item(line("lbl" + name, value, size, color, "Semibold" if bold else "Normal", align, font=font))
 
     def action(name, caption, formula, bg, color, hover, width=None):
-        return item(custom(button("btn" + name, caption, None, None, width, 48, 16, color, bg, formula,
-                                  r=12, hover=hover, font=font),
-                           "installation guide action of pa_build.write_app; tried: shadcn builds on pa_build, so the guide cannot import it"))
+        # The library Button, recolored to the guide palette. Imported here: shadcn imports pa_build at load time.
+        import shadcn
+        n, = shadcn.component("Button", name, text=caption, action=formula, height=48)
+        n["name"] = "btn" + name
+        pr = n["props"]
+        for k in ("X", "Y"):
+            pr.pop(k, None)
+        pr.update({"Width": f"={width}" if width else "=Parent.Width - 36", "Fill": _color(bg), "Color": _color(color),
+                   "HoverFill": _color(hover), "PressedFill": _color(hover), "HoverColor": _color(color),
+                   "PressedColor": _color(color), "Size": "=12", "Font": font,
+                   **{"Radius" + c: "=12" for c in ("TopLeft", "TopRight", "BottomLeft", "BottomRight")}})
+        return item(n)
 
     literal = ' & Char(10) &\n'.join('"' + s.replace('"', '""') + '"' for s in payload.splitlines())
     copy = ('IfError(Copy(\n' + literal + '\n),\n'
@@ -735,7 +744,7 @@ def installation_guide(payload, target=None, preview=None, *, palette):
     children.append(scroll_end("rctSetupEnd", 16))
     total = f"({card_height})" + (" + 66" if target else "")
     root = auto("conSetup", children, "V", 18, x=0, y=0, w="Parent.Width", h="Parent.Height", align="Center",
-                pad=(f"Max(16, (Parent.Height - ({total})) / 2)",0,0,0),
+                pad=(f"Max(16, (Parent.Height - ({total})) / 2)",2,2,2),
                 extra={"LayoutOverflowY":"=LayoutOverflow.Scroll"})
     return screen(name, [root], canvas, preview, name[3:])
 
@@ -743,26 +752,29 @@ def installation_guide(payload, target=None, preview=None, *, palette):
 def write_app(screens, path, shared_init, setup=True, decimal_comma=True, *, palette=None, order=True):
     """Write new business screens and a sibling OnStart file. First screen is the entry point.
     order numbers the business screens in the order given (scrWelcome -> scr1Welcome): Studio lists pasted screens
-    by name, so without the number the entry screen landed after the others (2026-12-19). The setup guide keeps its
-    name and sorts last. Control names are not renamed."""
+    by name, so without the number the entry screen landed after the others (2026-12-19). The setup guide takes 0
+    and sorts first (scr0WelcomeSetup). Control names are not renamed."""
     import re
     pages = list(screens)
     target = pages[0]["name"]
     if not re.fullmatch(r"scr[A-Za-z]\w*", target):
         raise ValueError("Use a simple entry name such as scrHome")
+    import hashlib
     ready = "var" + target[3:] + "Ready"
+    # The build number changes whenever the theme or the icons change. App.OnStart keeps the text it was given until
+    # someone copies it again, so after a new paste the entry screen sees an old (or no) build number and loads the
+    # new theme and icons itself (2026-12-19: icons added later never showed).
+    build = hashlib.sha1(shared_init.encode("utf-8")).hexdigest()[:8]
+    shared_init = shared_init + f';\nSet(varAppBuild, "{build}")'
     init = onstart_text(shared_init, False) + f";\nSet({ready}, true)"
-    first = re.match(r"Set\(\s*(\w+)\s*,", init)
-    guard = f"!Coalesce({ready}, false)"
-    if first:
-        guard += f" && IsBlank({first[1]})"
+    guard = f'Coalesce(varAppBuild, "") <> "{build}"'
     preview = f"If({guard},\n{init}\n)"
     payload = onstart_text(shared_init, decimal_comma)
     if setup:
         pages.insert(0, installation_guide(payload, target, preview, palette=palette))
-    else:
-        local = pages[0].get("on_visible")
-        pages[0] = dict(pages[0], on_visible=preview + (";\n" + local if local else ""))
+    entry = 1 if setup else 0
+    local = pages[entry].get("on_visible")
+    pages[entry] = dict(pages[entry], on_visible=preview + (";\n" + local if local else ""))
     if len({p["name"].lower() for p in pages}) != len(pages):
         raise ValueError("Duplicate screen name")
     count = write_screens(pages, path)
@@ -772,6 +784,9 @@ def write_app(screens, path, shared_init, setup=True, decimal_comma=True, *, pal
         business = [p["name"] for p in screens]
         digits = len(str(len(business)))
         names = {old: f"scr{str(i).zfill(digits)}{old[3:]}" for i, old in enumerate(business, 1)}
+        if setup:
+            # The installation guide comes first: it is the first step after pasting.
+            names[pages[0]["name"]] = f"scr{'0' * digits}{pages[0]['name'][3:]}"
         for f in (Path(path), onstart):
             text = f.read_text(encoding="utf-8")
             for old, new in names.items():

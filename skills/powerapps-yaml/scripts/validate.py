@@ -373,10 +373,12 @@ def validate(path, catalog, context, require_components=False):
     check_nested_equals(root, rep)
     types = control_types(root)
     check_select_targets(text, types, catalog, rep)
+    check_svgs_and_icons(text, rep)
     check_containment(root, rep)
     check_children_fit(root, rep)
     check_scroll_end(root, rep)
     check_bottom_space(root, rep)
+    check_cross_size(root, rep)
     check_token_refs(text, rep)
     check_app_names(path, text, rep)
     check_studio_reads(text, types, rep)
@@ -907,6 +909,51 @@ def check_scroll_end(root, rep):
                            "that height")
 
 
+def check_svgs_and_icons(text, rep):
+    """Every SVG written as a literal must be well-formed XML: Studio shows nothing for a broken one. Every
+    varIcons.Key a control reads must be defined in the icon sets this file loads (an icon added to a control but
+    not to the sets shows nothing either)."""
+    import xml.etree.ElementTree as ET
+    for m in re.finditer(r"<svg[\s\S]*?</svg>", text):
+        svg = m.group(0)
+        if re.search(r'"\s*&\s*\w|\w\s*&\s*"', svg):
+            continue  # built from data with & (a color or a value): checked when the formula runs
+        svg = svg.replace('""', '"')
+        try:
+            ET.fromstring(svg)
+        except ET.ParseError as e:
+            rep.error(text.count("\n", 0, m.start()) + 1, f"an SVG is not well-formed XML ({e}); Studio shows no image")
+    defined = set(re.findall(r"\b(\w+):\s*\"data:image/svg\+xml", text))
+    if not defined:
+        return
+    for m in re.finditer(r"\bvarIcons\.(\w+)", text):
+        if m.group(1) not in defined:
+            rep.error(text.count("\n", 0, m.start()) + 1, f"'varIcons.{m.group(1)}' is not in the icon sets this "
+                                                          "file loads; the image stays empty. Add it to the icon set")
+            defined.add(m.group(1))  # once per key
+
+
+def check_cross_size(root, rep):
+    """A child aligned Start, Center or End is not stretched across its parent: it needs its own size on that axis.
+    Without Width in a column, Studio gives it a default width and it does not line up with its stretched siblings
+    (the name field of a form was narrower than the dropdown row under it, 2026-12-19)."""
+    index = _control_index(root)
+    for name, (values, variant, kids, line) in index.items():
+        direction = values.get("LayoutDirection")
+        if variant not in AUTOLAYOUT_VARIANTS or direction not in ("=LayoutDirection.Vertical",
+                                                                   "=LayoutDirection.Horizontal"):
+            continue
+        cross = "Width" if direction.endswith("Vertical") else "Height"
+        for kid in kids:
+            kv, _, _, kline = index.get(kid, ({}, None, [], 0))
+            align = kv.get("AlignInContainer", "")
+            sized = cross in kv or (cross == "Height" and kv.get("AutoHeight") == "=true")
+            if align.split(".")[-1] in ("Start", "Center", "End") and not sized:
+                rep.warn(kline, f"'{kid}': is aligned {align.split('.')[-1]} in '{name}' and has no {cross}; Studio "
+                                f"gives it a default {cross.lower()}, so it does not line up with its siblings. Use "
+                                f"AlignInContainer.Stretch, or give it a {cross}")
+
+
 def check_bottom_space(root, rep):
     """Nothing touches the bottom edge: an auto-layout with space at the top (8 px or more) and 2 px or less at the
     bottom leaves its last child (or a stretched background) on the bottom edge (the welcome hero, 2026-12-18). A scrolling page may
@@ -1112,7 +1159,14 @@ def check_containment(root, rep):
             if (scalar(get(body, "Control")) or "").startswith("Gallery@"):
                 height = rep.number(values.get("TemplateSize"))
                 variant = "Gallery"
-            pads = [rep.number(values.get(k)) or 0 for k in ("PaddingTop", "PaddingRight", "PaddingBottom", "PaddingLeft")]
+            def least(v):
+                # A literal, or the floor of a Max(N, ...) formula (the setup guide centers its card that way)
+                n = rep.number(v)
+                if n is None and v:
+                    m = re.match(r"\s*=?\s*Max\(\s*(\d+(?:\.\d+)?)\s*,", str(v))
+                    n = float(m[1]) if m else None
+                return n or 0
+            pads = [least(values.get(k)) for k in ("PaddingTop", "PaddingRight", "PaddingBottom", "PaddingLeft")]
             edge = (variant, key.value, pads) if variant in ("AutoLayout", "ManualLayout", "Gallery") else None
             walk(get(body, "Children"),
                  (key.value, height) if variant in ("ManualLayout", "Gallery") and height is not None else None,
