@@ -41,7 +41,6 @@ Screens:
             LayoutDirection: =LayoutDirection.Vertical
             LayoutGap: =0
             PaddingTop: =24
-            PaddingBottom: =24
             LayoutAlignItems: =LayoutAlignItems.Center
             RadiusTopLeft: =0
             RadiusTopRight: =0
@@ -356,6 +355,14 @@ Screens:
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =AlignInContainer.Start
+            - rctKitV2End:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =RGBA(0, 0, 0, 0)
+                  Height: =0
+                  FillPortions: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
       - conKitV2Overlay:
           Control: GroupContainer@1.5.0
           Variant: ManualLayout
@@ -499,7 +506,7 @@ Screens:
                             Control: GroupContainer@1.5.0
                             Variant: AutoLayout
                             Properties:
-                              Height: =96
+                              Height: =98
                               LayoutDirection: =LayoutDirection.Horizontal
                               LayoutGap: =0
                               PaddingTop: =2

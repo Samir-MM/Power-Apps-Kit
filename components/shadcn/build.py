@@ -55,7 +55,7 @@ sets = [
         "RadioGroupVertical CheckboxCard SwitchCard",
     ],
     [
-        "UserMenu SidebarCollapsible",
+        "UserMenu WhatsNew SidebarCollapsible",
         "NavigationMenuDropdown PaginationNumbered",
         "SkeletonList NativeSelect AspectRatio",
     ],

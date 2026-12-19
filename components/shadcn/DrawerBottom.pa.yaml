@@ -177,7 +177,7 @@
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
                       Properties:
-                        Height: =96
+                        Height: =98
                         LayoutDirection: =LayoutDirection.Horizontal
                         LayoutGap: =0
                         PaddingTop: =2

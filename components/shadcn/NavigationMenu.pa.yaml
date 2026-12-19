@@ -113,6 +113,9 @@
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
+                  DisabledFill: =RGBA(0, 0, 0, 0)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  DisabledColor: =RGBA(0, 0, 0, 0)
                   Tooltip: ="Inicio"
                   FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
                   PressedColor: =RGBA(0,0,0,0)
@@ -173,6 +176,9 @@
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
+                  DisabledFill: =RGBA(0, 0, 0, 0)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  DisabledColor: =RGBA(0, 0, 0, 0)
                   Tooltip: ="Menú"
                   FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
                   PressedColor: =RGBA(0,0,0,0)
@@ -241,6 +247,9 @@
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
+                  DisabledFill: =RGBA(0, 0, 0, 0)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  DisabledColor: =RGBA(0, 0, 0, 0)
                   Tooltip: ="Inicio"
                   FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
                   PressedColor: =RGBA(0,0,0,0)
@@ -322,6 +331,9 @@
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
+                  DisabledFill: =RGBA(0, 0, 0, 0)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  DisabledColor: =RGBA(0, 0, 0, 0)
                   Tooltip: ="Proyectos"
                   FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
                   PressedColor: =RGBA(0,0,0,0)
@@ -402,6 +414,9 @@
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
+                  DisabledFill: =RGBA(0, 0, 0, 0)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  DisabledColor: =RGBA(0, 0, 0, 0)
                   Tooltip: ="Equipo"
                   FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
                   PressedColor: =RGBA(0,0,0,0)
@@ -471,6 +486,9 @@
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
+                  DisabledFill: =RGBA(0, 0, 0, 0)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  DisabledColor: =RGBA(0, 0, 0, 0)
                   Tooltip: ="Documentación"
                   FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
                   PressedColor: =RGBA(0,0,0,0)
@@ -548,6 +566,9 @@
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
+                  DisabledFill: =RGBA(0, 0, 0, 0)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  DisabledColor: =RGBA(0, 0, 0, 0)
                   Tooltip: ="Notificaciones"
                   FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
                   PressedColor: =RGBA(0,0,0,0)
@@ -612,6 +633,9 @@
       RadiusTopRight: =0
       RadiusBottomLeft: =0
       RadiusBottomRight: =0
+      DisabledFill: =RGBA(0, 0, 0, 0)
+      DisabledBorderColor: =RGBA(0, 0, 0, 0)
+      DisabledColor: =RGBA(0, 0, 0, 0)
       Tooltip: ="Cerrar menú"
       Visible: =!IsBlank(varSdNavigationMenuMenu)
       FocusedBorderColor: =RGBA(110, 128, 160, 0.65)

@@ -45,7 +45,7 @@
                 Variant: AutoLayout
                 Properties:
                   Width: =360
-                  Height: =44
+                  Height: =40
                   LayoutDirection: =LayoutDirection.Vertical
                   LayoutGap: =8
                   PaddingTop: =2
@@ -109,7 +109,7 @@
             LayoutGap: =14
             PaddingTop: =20
             PaddingRight: =20
-            PaddingBottom: =20
+            PaddingBottom: =2
             PaddingLeft: =20
             LayoutAlignItems: =LayoutAlignItems.Stretch
             Fill: =RGBA(245, 245, 245, 1)
@@ -284,6 +284,14 @@
                         AlignInContainer: =AlignInContainer.Stretch
                         Visible: =varSdShellMobileShow
                         AccessibleLabel: =Self.Text
+            - rctSdShellMobileContentEnd:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =RGBA(0, 0, 0, 0)
+                  Height: =4
+                  FillPortions: =0
+                  LayoutMinHeight: =4
+                  AlignInContainer: =AlignInContainer.Stretch
       - conSdShellMobileTabs:
           Control: GroupContainer@1.5.0
           Variant: AutoLayout

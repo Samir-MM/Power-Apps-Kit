@@ -176,6 +176,9 @@
                   RadiusTopRight: =conSdCardListData.RadiusTopRight
                   RadiusBottomLeft: =conSdCardListData.RadiusBottomLeft
                   RadiusBottomRight: =conSdCardListData.RadiusBottomRight
+                  DisabledFill: =RGBA(0, 0, 0, 0)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  DisabledColor: =RGBA(0, 0, 0, 0)
                   Tooltip: =ThisItem.Title
                   FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
       - lblSdCardListDetail:

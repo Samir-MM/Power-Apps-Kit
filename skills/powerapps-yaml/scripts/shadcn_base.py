@@ -288,7 +288,7 @@ def original(out=None):
             step("Plus", "Set(varSdDraft, Min(400, varSdDraft + 10))", "Sumar 10 kcal", ">= 400"),
         ],
         "H",
-        h=96,
+        h=98,
         fp=0,
         align="Center",
         pad=(2, 4, 2, 4),
@@ -411,9 +411,9 @@ def original(out=None):
     space = p.auto("conSdSpace", [], "H", w=1, h="Max(0, (Parent.Height - 398) / 2)", fp=0)
     root = p.auto(
         "conSdRoot",
-        [space, stack],
+        [space, stack, p.scroll_end("rctSdEnd", 0)],
         "V",
-        pad=(24, 0, 24, 0),
+        pad=(24, 0, 0, 0),
         x=0,
         y=0,
         w="Parent.Width",
@@ -426,6 +426,13 @@ def original(out=None):
         + p.use_themes(palette(light), palette(dark), "varSdTheme", "varSdThemes", "varSdDark")
         + "; Set(varSdOpen, false)"
     )
+    def tag(n):  # the library's own demo: every control is a library control
+        n["lib"] = "Demo"
+        for c in n["children"]:
+            tag(c)
+
+    tag(root)
+    tag(overlay)
     p.write_screen(
         "scrSdShowcase",
         [root, overlay],
@@ -437,3 +444,5 @@ def original(out=None):
     # Isolate names from the first demo, which may still be installed.
     path = out / "Demo.pa.yaml"
     path.write_text(path.read_text().replace("Sd", "KitV2"))
+    listing = path.with_suffix("").with_suffix(".components.json")
+    listing.write_text(listing.read_text().replace("Sd", "KitV2"))

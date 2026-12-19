@@ -1,0 +1,300 @@
+- conSdWhatsNewLaunchIcon:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      DropShadow: =DropShadow.None
+      X: =(Parent.Width - Self.Width) / 2
+      Y: =Max(8, (Parent.Height - 368) / 2)
+      Width: =Min(184, Parent.Width - 32)
+      Height: =36
+    Children:
+      - btnSdWhatsNewLaunch:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Novedades v1.1"
+            Fill: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(245, 245, 245, 1)
+            PressedFill: =RGBA(245, 245, 245, 1)
+            Color: =RGBA(10, 10, 10, 1)
+            HoverColor: =RGBA(10, 10, 10, 1)
+            Size: =10.5
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Left
+            FocusedBorderThickness: =1
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =Max(24, RoundDown((Self.Width + 20 - Len(Self.Text) * Self.Size * 0.68) / 2, 0))
+            PaddingRight: =0
+            OnSelect: =Set(varSdWhatsNewOpen, true)
+            BorderColor: =RGBA(229, 229, 229, 1)
+            HoverBorderColor: =RGBA(229, 229, 229, 1)
+            BorderThickness: =1
+            RadiusTopLeft: =7
+            RadiusTopRight: =7
+            RadiusBottomLeft: =7
+            RadiusBottomRight: =7
+            PressedColor: =RGBA(10, 10, 10, 1)
+            FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+            X: =1
+            Y: =1
+            Width: =Parent.Width - 2
+            Height: =Parent.Height - 2
+      - imgSdWhatsNewLaunchMark:
+          Control: Image@2.2.3
+          Properties:
+            AccessibleLabel: =""
+            BorderThickness: =0
+            FocusedBorderThickness: =0
+            Image: |-
+              ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2l3.1 6.4 7 1-5.1 5 1.2 7L12 18l-6.2 3.4 1.2-7-5.1-5 7-1z' fill='none' stroke='#171717' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+            X: =btnSdWhatsNewLaunch.X + btnSdWhatsNewLaunch.PaddingLeft - Self.Width - 4
+            Y: =(Parent.Height - Self.Height) / 2
+            Width: =16
+            Height: =16
+            OnSelect: =Select(btnSdWhatsNewLaunch)
+            TabIndex: =-1
+            DisplayMode: =btnSdWhatsNewLaunch.DisplayMode
+- conSdWhatsNewOverlay:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      X: =0
+      Y: =0
+      Width: =Parent.Width
+      Height: =Parent.Height
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      DropShadow: =DropShadow.None
+      Visible: =varSdWhatsNewOpen
+    Children:
+      - btnSdWhatsNewOutside:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            Fill: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(255, 255, 255, 1)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            Size: =10.5
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            FocusedBorderThickness: =1
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            OnSelect: =Set(varSdWhatsNewOpen, false)
+            BorderThickness: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            Tooltip: ="Cerrar"
+            FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+      - conSdWhatsNewPanel:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =Min(380, Parent.Width - 32)
+            Height: |-
+              =Min(Self.PaddingTop + lblSdWhatsNewNewsTitle.Height + lblSdWhatsNewNewsSub.Height + galSdWhatsNewVersions.Height + 2 * Self.LayoutGap + Self.PaddingBottom, Parent.Height - conSdWhatsNewLaunchIcon.Y - conSdWhatsNewLaunchIcon.Height - 10)
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =12
+            PaddingTop: =12
+            PaddingRight: =12
+            PaddingBottom: =12
+            PaddingLeft: =12
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Start
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderColor: =RGBA(229, 229, 229, 1)
+            BorderThickness: =1
+            BorderStyle: =BorderStyle.Solid
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            DropShadow: =DropShadow.None
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            X: =Max(4, Min(conSdWhatsNewLaunchIcon.X, Parent.Width - Self.Width - 4))
+            Y: =conSdWhatsNewLaunchIcon.Y + conSdWhatsNewLaunchIcon.Height + 6
+          Children:
+            - lblSdWhatsNewNewsTitle:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: ="Novedades"
+                  AutoHeight: =true
+                  Size: =16
+                  Color: =RGBA(10, 10, 10, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - lblSdWhatsNewNewsSub:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: ="Lo nuevo de cada versión."
+                  AutoHeight: =true
+                  Size: =13
+                  Color: =RGBA(115, 115, 115, 1)
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Normal
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - galSdWhatsNewVersions:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  Items: |-
+                    =Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión" & Char(10) & "Búsqueda por nombre"}), Fecha, SortOrder.Descending)
+                  TemplateSize: =144
+                  TemplatePadding: =0
+                  ShowScrollbar: =false
+                  ShowNavigation: =false
+                  BorderThickness: =0
+                  Height: |-
+                    =CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión" & Char(10) & "Búsqueda por nombre"}), Fecha, SortOrder.Descending)) * 144 - 8
+                  Selectable: =false
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: ="Versiones"
+                  FocusedBorderThickness: =0
+                  TabIndex: =-1
+                Children:
+                  - lblSdWhatsNewVersion:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Versión " & ThisItem.Version
+                        X: =0
+                        Y: =0
+                        Width: =galSdWhatsNewVersions.Width - 100
+                        AutoHeight: =true
+                        Size: =14
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        AccessibleLabel: =Self.Text
+                  - lblSdWhatsNewDate:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: =Text(ThisItem.Fecha, "d mmm yyyy")
+                        X: =0
+                        Y: =26
+                        Width: =galSdWhatsNewVersions.Width - 100
+                        AutoHeight: =true
+                        Size: =12
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        AccessibleLabel: =Self.Text
+                  - conSdWhatsNewKind:
+                      Control: GroupContainer@1.5.0
+                      Variant: ManualLayout
+                      Properties:
+                        X: =galSdWhatsNewVersions.Width - 86
+                        Y: =2
+                        Width: =84
+                        Height: =22
+                        Fill: =RGBA(245, 245, 245, 1)
+                        BorderColor: =RGBA(229, 229, 229, 1)
+                        BorderThickness: =1
+                        BorderStyle: =BorderStyle.Solid
+                        RadiusTopLeft: =11
+                        RadiusTopRight: =11
+                        RadiusBottomLeft: =11
+                        RadiusBottomRight: =11
+                        DropShadow: =DropShadow.None
+                      Children:
+                        - lblSdWhatsNewKind:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              Text: =ThisItem.Tipo
+                              X: =0
+                              Y: =0
+                              Width: =Parent.Width
+                              AutoHeight: =false
+                              Size: =12
+                              Color: =RGBA(10, 10, 10, 1)
+                              Font: =Font.Lato
+                              FontWeight: =FontWeight.Semibold
+                              Align: =Align.Center
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Height: =22
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =false
+                              AccessibleLabel: =Self.Text
+                  - lblSdWhatsNewChanges:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="• " & Substitute(Trim(ThisItem.Cambios), Char(10), Char(10) & "• ")
+                        X: =0
+                        Y: =50
+                        Width: =galSdWhatsNewVersions.Width
+                        AutoHeight: =false
+                        Size: =13
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        Height: =78
+                        Wrap: =true
+                        VerticalAlign: =VerticalAlign.Top
+                        AccessibleLabel: =Self.Text
+                  - rctSdWhatsNewVersionRule:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =RGBA(229, 229, 229, 1)
+                        X: =0
+                        Y: =143
+                        Width: =galSdWhatsNewVersions.Width
+                        Height: =1
+                        Visible: |-
+                          =ThisItem.Version <> Last(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión" & Char(10) & "Búsqueda por nombre"}), Fecha, SortOrder.Descending)).Version

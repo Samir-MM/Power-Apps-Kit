@@ -170,6 +170,9 @@
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
                         RadiusBottomRight: =7
+                        DisabledFill: =RGBA(0, 0, 0, 0)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Cambiar espacio"
                         FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
                         PressedColor: =RGBA(0,0,0,0)
@@ -230,6 +233,9 @@
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
                         RadiusBottomRight: =7
+                        DisabledFill: =RGBA(0, 0, 0, 0)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: =If(varSdSidebarCompact, "Expandir barra", "Contraer barra")
                         FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
                         PressedColor: =RGBA(0,0,0,0)
@@ -304,6 +310,9 @@
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
+                  DisabledFill: =RGBA(0, 0, 0, 0)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  DisabledColor: =RGBA(0, 0, 0, 0)
                   Tooltip: ="Cambiar espacio"
                   FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
                   PressedColor: =RGBA(0,0,0,0)
@@ -521,6 +530,9 @@
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
                         RadiusBottomRight: =7
+                        DisabledFill: =RGBA(0, 0, 0, 0)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Inicio"
                         FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
                         PressedColor: =RGBA(0,0,0,0)
@@ -630,6 +642,9 @@
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
                         RadiusBottomRight: =7
+                        DisabledFill: =RGBA(0, 0, 0, 0)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Proyectos"
                         FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
                         PressedColor: =RGBA(0,0,0,0)
@@ -896,6 +911,9 @@
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
                         RadiusBottomRight: =7
+                        DisabledFill: =RGBA(0, 0, 0, 0)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Equipo"
                         FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
                         PressedColor: =RGBA(0,0,0,0)
@@ -1103,6 +1121,9 @@
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
                         RadiusBottomRight: =7
+                        DisabledFill: =RGBA(0, 0, 0, 0)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Informes"
                         FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
                         PressedColor: =RGBA(0,0,0,0)
@@ -1232,6 +1253,9 @@
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
                         RadiusBottomRight: =7
+                        DisabledFill: =RGBA(0, 0, 0, 0)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Documentación"
                         FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
                         PressedColor: =RGBA(0,0,0,0)
@@ -1439,6 +1463,9 @@
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
                         RadiusBottomRight: =7
+                        DisabledFill: =RGBA(0, 0, 0, 0)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Ajustes"
                         FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
                         PressedColor: =RGBA(0,0,0,0)
@@ -1650,6 +1677,9 @@
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
+                  DisabledFill: =RGBA(0, 0, 0, 0)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  DisabledColor: =RGBA(0, 0, 0, 0)
                   Tooltip: ="Menú de perfil"
                   FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
                   PressedColor: =RGBA(0,0,0,0)

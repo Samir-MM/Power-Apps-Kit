@@ -437,7 +437,7 @@ def toast_template(title, detail, trigger="Mostrar toast", kind="Normal"):
         track = p.auto(
             "conSdTrack" + key, [progress], "H", h=3, fill=EDGE, r=2, align="Center", justify="Start"
         )
-        content = row("Body" + key, kids, 56, gap=9, pad=1)
+        content = row("Body" + key, kids, 56, gap=9, pad=2)
         cards.append(
             box(
                 "Notice" + key,
@@ -945,6 +945,16 @@ def component(
         bind(n)
     if pending:
         raise KeyError(list(pending))
+
+    # Mark every control as built by this library: pa_build.write_screens lists the marks in the app's
+    # components manifest, and validate.py checks interactive controls against it.
+    def tag(n):
+        n["lib"] = name
+        for c in n["children"]:
+            tag(c)
+
+    for n in nodes:
+        tag(n)
     return nodes
 
 
@@ -1805,8 +1815,10 @@ def popup(name, title, kids, height, note, placement="center", width=384):
             + ", Parent.Height - btnSdLaunch.Y - btnSdLaunch.Height - 10)",
             X="=Max(4, Min(btnSdLaunch.X, Parent.Width - Self.Width - 4))",
         )
-    if name == "TooltipHelp":
-        trigger["vector"] = dict(symbol="info", size=17, leading_gap=4)
+    icons = {"TooltipHelp": dict(symbol="info", size=17, leading_gap=4),
+             "WhatsNew": dict(symbol="star", size=16, leading_gap=4)}
+    if name in icons:
+        trigger["vector"] = icons[name]
         for key in ("X", "Y", "Height"):
             props[key] = props[key].replace("btnSdLaunch.", "conSdLaunchIcon.")
     if placement == "side":
@@ -1958,8 +1970,8 @@ def header():
     return row(
         "Header",
         [
-            child(box("Names", [label("Names", "Proyecto", 13, MUTED, True)], 32), flex=1),
-            child(box("States", [label("States", "Estado", 13, MUTED, True, "Right")], 32, 112)),
+            child(box("Names", [label("Names", "Proyecto", 13, MUTED, True)], 26), flex=1),
+            child(box("States", [label("States", "Estado", 13, MUTED, True, "Right")], 26, 112)),
         ],
         h=38,
         pad=6,
@@ -2881,6 +2893,43 @@ popup(
 )
 
 
+
+def whats_new():
+    """Novedades: one row per version (number, date, kind tag, one line per change). Sample rows; an app binds
+    Items to its own collection with the same columns (Version, Fecha, Tipo, Cambios)."""
+    versions = (
+        'Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", '
+        'Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, '
+        '{Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", '
+        'Cambios: "Primera versión" & Char(10) & "Búsqueda por nombre"}), Fecha, SortOrder.Descending)'
+    )
+    row_h = 144
+    g = "galSdVersions"
+    num = p.text("lblSdVersion", '="Versión " & ThisItem.Version', 0, 0, g + ".Width - 100", 14, INK, "Semibold")
+    date = p.text("lblSdDate", '=Text(ThisItem.Fecha, "d mmm yyyy")', 0, 26, g + ".Width - 100", 12, MUTED)
+    tag_text = p.label_mid("lblSdKind", "=ThisItem.Tipo", 0, 0, "Parent.Width", 22, 12, INK, "Semibold", "Center")
+    tag = p.manual("conSdKind", [tag_text], g + ".Width - 86", 2, 84, 22, SOFT, 11, EDGE)
+    changes = p.text("lblSdChanges", '="• " & Substitute(Trim(ThisItem.Cambios), Char(10), Char(10) & "• ")', 0, 50,
+                     g + ".Width", 13, INK)
+    changes["props"].update(AutoHeight="=false", Height="=78", Wrap="=true", VerticalAlign="=VerticalAlign.Top")
+    rule = p.rect("rctSdVersionRule", 0, row_h - 1, g + ".Width", 1, EDGE)
+    rule["props"]["Visible"] = f"=ThisItem.Version <> Last({versions}).Version"
+    gal = p.gallery(g, "=" + versions, row_h, None, None, None, f"CountRows({versions}) * {row_h} - 8",
+                    [num, date, tag, changes, rule])
+    gal["props"]["Selectable"] = "=false"
+    return [
+        label("NewsTitle", "Novedades", 16, bold=True),
+        label("NewsSub", "Lo nuevo de cada versión.", 13, MUTED),
+        child(gal),
+    ]
+
+
+anchored_names.add("WhatsNew")
+popup("WhatsNew", "Novedades v1.1", whats_new(), 320,
+      "Botón de novedades con la versión actual; abre la lista de versiones con sus cambios. Va arriba a la derecha.",
+      "below", 380)
+
+
 add("NavigationMenuDropdown", "Mismo menú superior que NavigationMenu (submenús, avisos y acción principal); existe como entrada aparte para el caso con desplegables.", *navigation())
 add("SidebarCollapsible", "Barra lateral compacta con grupos y perfil.", sidebar(True))
 
@@ -3025,6 +3074,7 @@ gallery_labels.update(
     SidebarCollapsible="Secciones",
     NavigationMenuDropdown="Destinos",
     UserMenu="Cuenta",
+    WhatsNew="Versiones",
 )
 add(
     "MessageScroller",

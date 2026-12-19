@@ -199,120 +199,121 @@ Referencias de diseño de [shadcn/ui](https://ui.shadcn.com/docs/components). La
 | Nº | Componente | Prueba |
 |---|---|---|
 | 136 | [UserMenu](UserMenu.pa.yaml) | scrKitTest13 · Abre el menú de usuario. Perfil y Preferencias simulan destinos. |
-| 137 | [NavigationMenuDropdown](NavigationMenuDropdown.pa.yaml) | scrKitTest13 · Mismo menú superior que NavigationMenu (submenús, avisos y acción principal); existe como entrada aparte para el caso con desplegables. |
-| 138 | [SidebarCollapsible](SidebarCollapsible.pa.yaml) | scrKitTest13 · Barra lateral compacta con grupos y perfil. |
-| 139 | [PaginationNumbered](PaginationNumbered.pa.yaml) | scrKitTest13 · Paginación directa y anterior o siguiente entre cinco páginas. |
-| 140 | [SkeletonList](SkeletonList.pa.yaml) | scrKitTest13 · Tres filas de carga estática con avatar y dos líneas. |
+| 137 | [WhatsNew](WhatsNew.pa.yaml) | scrKitTest13 · Botón de novedades con la versión actual; abre la lista de versiones con sus cambios. Va arriba a la derecha. |
+| 138 | [NavigationMenuDropdown](NavigationMenuDropdown.pa.yaml) | scrKitTest13 · Mismo menú superior que NavigationMenu (submenús, avisos y acción principal); existe como entrada aparte para el caso con desplegables. |
+| 139 | [SidebarCollapsible](SidebarCollapsible.pa.yaml) | scrKitTest13 · Barra lateral compacta con grupos y perfil. |
+| 140 | [PaginationNumbered](PaginationNumbered.pa.yaml) | scrKitTest13 · Paginación directa y anterior o siguiente entre cinco páginas. |
+| 141 | [SkeletonList](SkeletonList.pa.yaml) | scrKitTest13 · Tres filas de carga estática con avatar y dos líneas. |
 
 ## Conversación y actividad
 
 | Nº | Componente | Prueba |
 |---|---|---|
-| 141 | [Bubble](Bubble.pa.yaml) | scrKitTest14 · Burbujas entrantes y salientes. |
-| 142 | [Marker](Marker.pa.yaml) | scrKitTest14 · Separador de conversación con fecha. |
-| 143 | [MessageScroller](MessageScroller.pa.yaml) | scrKitTest14 · Ver historial muestra ocho mensajes. Ir al final muestra los cuatro últimos. Sin seguimiento de streaming. |
-| 144 | [Trace](Trace.pa.yaml) | scrKitTest14 · Expande las etapas de una operación simulada para inspeccionar el resultado. |
+| 142 | [Bubble](Bubble.pa.yaml) | scrKitTest14 · Burbujas entrantes y salientes. |
+| 143 | [Marker](Marker.pa.yaml) | scrKitTest14 · Separador de conversación con fecha. |
+| 144 | [MessageScroller](MessageScroller.pa.yaml) | scrKitTest14 · Ver historial muestra ocho mensajes. Ir al final muestra los cuatro últimos. Sin seguimiento de streaming. |
+| 145 | [Trace](Trace.pa.yaml) | scrKitTest14 · Expande las etapas de una operación simulada para inspeccionar el resultado. |
 
 ## Adaptaciones de diseño
 
 | Nº | Componente | Prueba |
 |---|---|---|
-| 145 | [AspectRatio](AspectRatio.pa.yaml) | scrKitTest13 · Imagen adaptable en proporción 16 a 9. Cambia el ancho para comprobarla. |
-| 146 | [NativeSelect](NativeSelect.pa.yaml) | scrKitTest13 · Selector de idioma nativo de Power Apps mediante ModernDropdown. El menú lo dibuja la plataforma. A diferencia de Select, no replica el aspecto shadcn del menú. |
-| 147 | [Resizable](Resizable.pa.yaml) | scrKitTest14 · Ajusta el ancho del panel izquierdo con botones en lugar de arrastrar. |
+| 146 | [AspectRatio](AspectRatio.pa.yaml) | scrKitTest13 · Imagen adaptable en proporción 16 a 9. Cambia el ancho para comprobarla. |
+| 147 | [NativeSelect](NativeSelect.pa.yaml) | scrKitTest13 · Selector de idioma nativo de Power Apps mediante ModernDropdown. El menú lo dibuja la plataforma. A diferencia de Select, no replica el aspecto shadcn del menú. |
+| 148 | [Resizable](Resizable.pa.yaml) | scrKitTest14 · Ajusta el ancho del panel izquierdo con botones en lugar de arrastrar. |
 
 ## Captura y selección
 
 | Nº | Componente | Prueba |
 |---|---|---|
-| 148 | [PeoplePicker](PeoplePicker.pa.yaml) | scrKitTest15 · Busca y selecciona un responsable del directorio de ejemplo. |
-| 149 | [UserChip](UserChip.pa.yaml) | scrKitTest15 · Quita y vuelve a añadir a la persona. |
-| 150 | [TimePicker](TimePicker.pa.yaml) | scrKitTest15 · Hora de 24 horas con precisión de un minuto. Usa las dos propiedades Selected.Value. |
-| 151 | [PhoneInput](PhoneInput.pa.yaml) | scrKitTest15 · Selecciona prefijo y valida de 7 a 12 dígitos. |
-| 152 | [CurrencyInput](CurrencyInput.pa.yaml) | scrKitTest15 · Importe con formato local y cambio de divisa sin conversión. |
-| 153 | [SignaturePad](SignaturePad.pa.yaml) | scrKitTest15 · Dibuja, borra y revisa la firma en memoria con PenInput.Image. |
+| 149 | [PeoplePicker](PeoplePicker.pa.yaml) | scrKitTest15 · Busca y selecciona un responsable del directorio de ejemplo. |
+| 150 | [UserChip](UserChip.pa.yaml) | scrKitTest15 · Quita y vuelve a añadir a la persona. |
+| 151 | [TimePicker](TimePicker.pa.yaml) | scrKitTest15 · Hora de 24 horas con precisión de un minuto. Usa las dos propiedades Selected.Value. |
+| 152 | [PhoneInput](PhoneInput.pa.yaml) | scrKitTest15 · Selecciona prefijo y valida de 7 a 12 dígitos. |
+| 153 | [CurrencyInput](CurrencyInput.pa.yaml) | scrKitTest15 · Importe con formato local y cambio de divisa sin conversión. |
+| 154 | [SignaturePad](SignaturePad.pa.yaml) | scrKitTest15 · Dibuja, borra y revisa la firma en memoria con PenInput.Image. |
 
 ## Acciones y navegación
 
 | Nº | Componente | Prueba |
 |---|---|---|
-| 154 | [SplitButton](SplitButton.pa.yaml) | scrKitTest16 · Elige cómo guardar o pulsa la acción principal. |
-| 155 | [DropdownMenuNested](DropdownMenuNested.pa.yaml) | scrKitTest16 · Abre el menú y navega por dos niveles. |
-| 156 | [MegaMenu](MegaMenu.pa.yaml) | scrKitTest16 · Explora dos grupos de destinos en paralelo. |
-| 157 | [SpeedDial](SpeedDial.pa.yaml) | scrKitTest16 · Botón flotante inferior derecho con tres acciones. Lee varSdChoice. |
-| 158 | [ActionBar](ActionBar.pa.yaml) | scrKitTest16 · Selecciona registros, limpia o archiva localmente. |
+| 155 | [SplitButton](SplitButton.pa.yaml) | scrKitTest16 · Elige cómo guardar o pulsa la acción principal. |
+| 156 | [DropdownMenuNested](DropdownMenuNested.pa.yaml) | scrKitTest16 · Abre el menú y navega por dos niveles. |
+| 157 | [MegaMenu](MegaMenu.pa.yaml) | scrKitTest16 · Explora dos grupos de destinos en paralelo. |
+| 158 | [SpeedDial](SpeedDial.pa.yaml) | scrKitTest16 · Botón flotante inferior derecho con tres acciones. Lee varSdChoice. |
+| 159 | [ActionBar](ActionBar.pa.yaml) | scrKitTest16 · Selecciona registros, limpia o archiva localmente. |
 
 ## Vistas de registros
 
 | Nº | Componente | Prueba |
 |---|---|---|
-| 159 | [TableList](TableList.pa.yaml) | scrKitTest17 · Selecciona por ID. Lista compacta de filas. |
-| 160 | [TableGrid](TableGrid.pa.yaml) | scrKitTest17 · Selecciona por ID. Tarjetas en una o dos columnas según el ancho. |
-| 161 | [CardList](CardList.pa.yaml) | scrKitTest17 · Selecciona por ID. Tarjetas de ancho completo con detalle. |
+| 160 | [TableList](TableList.pa.yaml) | scrKitTest17 · Selecciona por ID. Lista compacta de filas. |
+| 161 | [TableGrid](TableGrid.pa.yaml) | scrKitTest17 · Selecciona por ID. Tarjetas en una o dos columnas según el ancho. |
+| 162 | [CardList](CardList.pa.yaml) | scrKitTest17 · Selecciona por ID. Tarjetas de ancho completo con detalle. |
 
 ## Progreso e indicadores
 
 | Nº | Componente | Prueba |
 |---|---|---|
-| 162 | [ProgressCircle](ProgressCircle.pa.yaml) | scrKitTest18 · Mueve el deslizador para actualizar el anillo SVG. |
-| 163 | [CountUpNumber](CountUpNumber.pa.yaml) | scrKitTest18 · Cuenta desde cero hasta la meta al pulsar Animar. |
-| 164 | [ChecklistProgress](ChecklistProgress.pa.yaml) | scrKitTest18 · Marca tareas en cualquier orden y observa el avance. |
-| 165 | [StepperVertical](StepperVertical.pa.yaml) | scrKitTest18 · Navega por las etapas en vertical. |
-| 166 | [AnnouncementBar](AnnouncementBar.pa.yaml) | scrKitTest18 · Avance manual o rotación de 5 segundos con pausa. |
-| 167 | [KpiSpotlight](KpiSpotlight.pa.yaml) | scrKitTest18 · Avance manual o rotación de 5 segundos con pausa. |
+| 163 | [ProgressCircle](ProgressCircle.pa.yaml) | scrKitTest18 · Mueve el deslizador para actualizar el anillo SVG. |
+| 164 | [CountUpNumber](CountUpNumber.pa.yaml) | scrKitTest18 · Cuenta desde cero hasta la meta al pulsar Animar. |
+| 165 | [ChecklistProgress](ChecklistProgress.pa.yaml) | scrKitTest18 · Marca tareas en cualquier orden y observa el avance. |
+| 166 | [StepperVertical](StepperVertical.pa.yaml) | scrKitTest18 · Navega por las etapas en vertical. |
+| 167 | [AnnouncementBar](AnnouncementBar.pa.yaml) | scrKitTest18 · Avance manual o rotación de 5 segundos con pausa. |
+| 168 | [KpiSpotlight](KpiSpotlight.pa.yaml) | scrKitTest18 · Avance manual o rotación de 5 segundos con pausa. |
 
 ## Variantes funcionales
 
 | Nº | Componente | Prueba |
 |---|---|---|
-| 168 | [TabsCounts](TabsCounts.pa.yaml) | scrKitTest19 · Elige una vista para cambiar el contenido. |
-| 169 | [TabsVertical](TabsVertical.pa.yaml) | scrKitTest19 · Elige una vista para cambiar el contenido. |
-| 170 | [SliderBubble](SliderBubble.pa.yaml) | scrKitTest19 · El valor sigue al control deslizante. |
-| 171 | [InputFloating](InputFloating.pa.yaml) | scrKitTest19 · La etiqueta sube al escribir y deja visible el valor. |
-| 172 | [RatingFeedback](RatingFeedback.pa.yaml) | scrKitTest19 · Registra una valoración y un comentario de ejemplo. |
-| 173 | [ButtonBadge](ButtonBadge.pa.yaml) | scrKitTest19 · Incrementa el contador y marca como leído. |
-| 174 | [ToggleFavorite](ToggleFavorite.pa.yaml) | scrKitTest19 · Marca o desmarca un favorito. |
-| 175 | [SwitchList](SwitchList.pa.yaml) | scrKitTest19 · Preferencias independientes por canal. |
+| 169 | [TabsCounts](TabsCounts.pa.yaml) | scrKitTest19 · Elige una vista para cambiar el contenido. |
+| 170 | [TabsVertical](TabsVertical.pa.yaml) | scrKitTest19 · Elige una vista para cambiar el contenido. |
+| 171 | [SliderBubble](SliderBubble.pa.yaml) | scrKitTest19 · El valor sigue al control deslizante. |
+| 172 | [InputFloating](InputFloating.pa.yaml) | scrKitTest19 · La etiqueta sube al escribir y deja visible el valor. |
+| 173 | [RatingFeedback](RatingFeedback.pa.yaml) | scrKitTest19 · Registra una valoración y un comentario de ejemplo. |
+| 174 | [ButtonBadge](ButtonBadge.pa.yaml) | scrKitTest19 · Incrementa el contador y marca como leído. |
+| 175 | [ToggleFavorite](ToggleFavorite.pa.yaml) | scrKitTest19 · Marca o desmarca un favorito. |
+| 176 | [SwitchList](SwitchList.pa.yaml) | scrKitTest19 · Preferencias independientes por canal. |
 
 ## Paneles y confirmaciones
 
 | Nº | Componente | Prueba |
 |---|---|---|
-| 176 | [DrawerFilter](DrawerFilter.pa.yaml) | scrKitTest20 · Guarda criterios locales en varSdFilters. |
-| 177 | [DrawerComments](DrawerComments.pa.yaml) | scrKitTest20 · Añade comentarios locales al panel. |
-| 178 | [DrawerActions](DrawerActions.pa.yaml) | scrKitTest20 · Hoja inferior para elegir una acción. |
-| 179 | [DialogUnsaved](DialogUnsaved.pa.yaml) | scrKitTest20 · Guarda, conserva o descarta un borrador local. |
-| 180 | [DialogConfirmText](DialogConfirmText.pa.yaml) | scrKitTest20 · Confirma mediante texto exacto. |
-| 181 | [DialogBulk](DialogBulk.pa.yaml) | scrKitTest20 · Confirma los elementos marcados en memoria. |
-| 182 | [DialogProgress](DialogProgress.pa.yaml) | scrKitTest20 · Progreso de demostración de cuatro segundos. |
-| 183 | [DialogRating](DialogRating.pa.yaml) | scrKitTest20 · Valoración con comentario opcional. |
-| 184 | [TooltipHelp](TooltipHelp.pa.yaml) | scrKitTest20 · Ayuda contextual con ejemplo y cierre exterior. |
+| 177 | [DrawerFilter](DrawerFilter.pa.yaml) | scrKitTest20 · Guarda criterios locales en varSdFilters. |
+| 178 | [DrawerComments](DrawerComments.pa.yaml) | scrKitTest20 · Añade comentarios locales al panel. |
+| 179 | [DrawerActions](DrawerActions.pa.yaml) | scrKitTest20 · Hoja inferior para elegir una acción. |
+| 180 | [DialogUnsaved](DialogUnsaved.pa.yaml) | scrKitTest20 · Guarda, conserva o descarta un borrador local. |
+| 181 | [DialogConfirmText](DialogConfirmText.pa.yaml) | scrKitTest20 · Confirma mediante texto exacto. |
+| 182 | [DialogBulk](DialogBulk.pa.yaml) | scrKitTest20 · Confirma los elementos marcados en memoria. |
+| 183 | [DialogProgress](DialogProgress.pa.yaml) | scrKitTest20 · Progreso de demostración de cuatro segundos. |
+| 184 | [DialogRating](DialogRating.pa.yaml) | scrKitTest20 · Valoración con comentario opcional. |
+| 185 | [TooltipHelp](TooltipHelp.pa.yaml) | scrKitTest20 · Ayuda contextual con ejemplo y cierre exterior. |
 
 ## Procesos reutilizables
 
 | Nº | Componente | Prueba |
 |---|---|---|
-| 185 | [ApprovalCard](ApprovalCard.pa.yaml) | scrKitTest21 · Aprueba, rechaza o revierte una solicitud local. |
-| 186 | [TaskCard](TaskCard.pa.yaml) | scrKitTest21 · Cambia responsable y marca la tarea como terminada. |
-| 187 | [FormDynamic](FormDynamic.pa.yaml) | scrKitTest21 · Cambia el tipo de solicitud para mostrar los campos pertinentes. |
-| 188 | [AccordionSteps](AccordionSteps.pa.yaml) | scrKitTest21 · Expande cada grupo para avanzar a la etapa siguiente. |
-| 189 | [AccordionSettings](AccordionSettings.pa.yaml) | scrKitTest21 · Expande cada grupo para cambiar una preferencia independiente. |
+| 186 | [ApprovalCard](ApprovalCard.pa.yaml) | scrKitTest21 · Aprueba, rechaza o revierte una solicitud local. |
+| 187 | [TaskCard](TaskCard.pa.yaml) | scrKitTest21 · Cambia responsable y marca la tarea como terminada. |
+| 188 | [FormDynamic](FormDynamic.pa.yaml) | scrKitTest21 · Cambia el tipo de solicitud para mostrar los campos pertinentes. |
+| 189 | [AccordionSteps](AccordionSteps.pa.yaml) | scrKitTest21 · Expande cada grupo para avanzar a la etapa siguiente. |
+| 190 | [AccordionSettings](AccordionSettings.pa.yaml) | scrKitTest21 · Expande cada grupo para cambiar una preferencia independiente. |
 
 ## Correo HTML
 
 | Nº | Componente | Prueba |
 |---|---|---|
-| 190 | [EmailLineItems](EmailLineItems.pa.yaml) | scrKitTest22 · Vista previa HTML local sin envío. Usa la propiedad HtmlText como cuerpo del correo. |
-| 191 | [EmailTicket](EmailTicket.pa.yaml) | scrKitTest22 · Vista previa HTML local sin envío. Usa la propiedad HtmlText como cuerpo del correo. |
-| 192 | [EmailReminder](EmailReminder.pa.yaml) | scrKitTest22 · Vista previa HTML local sin envío. Usa la propiedad HtmlText como cuerpo del correo. |
+| 191 | [EmailLineItems](EmailLineItems.pa.yaml) | scrKitTest22 · Vista previa HTML local sin envío. Usa la propiedad HtmlText como cuerpo del correo. |
+| 192 | [EmailTicket](EmailTicket.pa.yaml) | scrKitTest22 · Vista previa HTML local sin envío. Usa la propiedad HtmlText como cuerpo del correo. |
+| 193 | [EmailReminder](EmailReminder.pa.yaml) | scrKitTest22 · Vista previa HTML local sin envío. Usa la propiedad HtmlText como cuerpo del correo. |
 
 ## Estructuras de pantalla
 
 | Nº | Componente | Prueba |
 |---|---|---|
-| 193 | [ShellSidebar](ShellSidebar.pa.yaml) | scrKitTest23 · Estructura adaptable de pantalla. Sustituye el contenido y los destinos de ejemplo. |
-| 194 | [ShellCollapsible](ShellCollapsible.pa.yaml) | scrKitTest24 · Estructura adaptable de pantalla. Sustituye el contenido y los destinos de ejemplo. |
-| 195 | [ShellTopNav](ShellTopNav.pa.yaml) | scrKitTest25 · Estructura adaptable de pantalla. Sustituye el contenido y los destinos de ejemplo. |
-| 196 | [ShellMobile](ShellMobile.pa.yaml) | scrKitTest26 · Estructura adaptable de pantalla. Sustituye el contenido y los destinos de ejemplo. |
-| 197 | [ShellPortal](ShellPortal.pa.yaml) | scrKitTest27 · Estructura adaptable de pantalla. Sustituye el contenido y los destinos de ejemplo. |
-| 198 | [ShellSplit](ShellSplit.pa.yaml) | scrKitTest28 · Estructura adaptable de pantalla. Sustituye el contenido y los destinos de ejemplo. |
+| 194 | [ShellSidebar](ShellSidebar.pa.yaml) | scrKitTest23 · Estructura adaptable de pantalla. Sustituye el contenido y los destinos de ejemplo. |
+| 195 | [ShellCollapsible](ShellCollapsible.pa.yaml) | scrKitTest24 · Estructura adaptable de pantalla. Sustituye el contenido y los destinos de ejemplo. |
+| 196 | [ShellTopNav](ShellTopNav.pa.yaml) | scrKitTest25 · Estructura adaptable de pantalla. Sustituye el contenido y los destinos de ejemplo. |
+| 197 | [ShellMobile](ShellMobile.pa.yaml) | scrKitTest26 · Estructura adaptable de pantalla. Sustituye el contenido y los destinos de ejemplo. |
+| 198 | [ShellPortal](ShellPortal.pa.yaml) | scrKitTest27 · Estructura adaptable de pantalla. Sustituye el contenido y los destinos de ejemplo. |
+| 199 | [ShellSplit](ShellSplit.pa.yaml) | scrKitTest28 · Estructura adaptable de pantalla. Sustituye el contenido y los destinos de ejemplo. |

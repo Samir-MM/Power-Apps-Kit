@@ -105,7 +105,7 @@
           Variant: AutoLayout
           Properties:
             Width: =360
-            Height: =42
+            Height: =44
             LayoutDirection: =LayoutDirection.Horizontal
             LayoutGap: =6
             PaddingTop: =2

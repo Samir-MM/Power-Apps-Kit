@@ -73,7 +73,7 @@ def register(u):
         return child(btn(k, text, action, w, style))
 
     def actions(key, *items):
-        return child(row(key, [child(b, "Center", 1) for b in items], 42, gap=6))
+        return child(row(key, [child(b, "Center", 1) for b in items], 44, gap=6))
 
     def shown(n, formula):
         return edit(n, Visible="=" + formula)
@@ -624,7 +624,7 @@ def register(u):
             item = row(
                 "Data",
                 [
-                    child(box("Info", body, 48, gap=0), "Center", 1),
+                    child(box("Info", body, 40, gap=0), "Center", 1),
                     child(
                         label("Total", "=ThisItem.Total", 15, INK, True, "Right"),
                         "Center",
@@ -1291,7 +1291,7 @@ def register(u):
                 row(
                     "Header",
                     [
-                        child(box("Brand", [title("Espacio de trabajo")], 44), "Center", 1),
+                        child(box("Brand", [title("Espacio de trabajo")], 40), "Center", 1),
                         child(avatar("User().FullName"), "Center"),
                     ],
                     60,
@@ -1375,10 +1375,10 @@ def register(u):
         main = child(
             p.auto(
                 "conSdContent",
-                content,
+                [*content, p.scroll_end("rctSdContentEnd", 4)],
                 "V",
                 14,
-                pad=(20,) * 4,
+                pad=(20, 20, 2, 20),
                 align="Stretch",
                 fill=SOFT,
                 extra={"LayoutOverflowY": "=LayoutOverflow.Scroll"},
@@ -1484,28 +1484,31 @@ def action(path, caption):
 
 def order():
     lines = [("Teclado", 2, 90), ("Monitor", 1, 620)]
+    # Spacing rhythm: a compact header, airier item rows, more room before the total and the closing line.
+    head_style = "padding:10px 12px;border-bottom:1px solid #e5e5e5;font-size:12px;color:#525252;font-weight:600"
+    row_style = "padding:14px 12px;border-bottom:1px solid #e5e5e5"
 
-    def cells(values, tag):
+    def cells(values, tag, style):
         return "".join(
-            f"<{tag} align='{'right' if i else 'left'}' style='padding:12px 4px;border-bottom:1px solid #e5e5e5'>{v}</{tag}>"
-            for i, v in enumerate(values)
+            f"<{tag} align='{'right' if i else 'left'}' style='{style}'>{v}</{tag}>" for i, v in enumerate(values)
         )
 
     rows = "".join(
-        "<tr>" + cells([name, qty, f"S/ {price}", f"S/ {qty*price}"], "td") + "</tr>"
+        "<tr>" + cells([name, qty, f"S/ {price}", f"S/ {qty*price}"], "td", row_style) + "</tr>"
         for name, qty, price in lines
     )
     total = sum(qty * price for _, qty, price in lines)
     return mail(
         "<div style='font-size:12px;color:#666'>COMPRAS &nbsp; / &nbsp; OC-208</div>"
-        "<h2 style='margin:12px 0 20px;font-size:23px'>Detalle del pedido</h2>"
+        "<h2 style='margin:8px 0 24px;font-size:23px'>Detalle del pedido</h2>"
         "<table width='100%' cellspacing='0' style='font:13px Arial,sans-serif;color:#171717'>"
         "<tr style='background:#f5f5f5'>"
-        + cells(["Artículo", "Cant.", "P. unit.", "Subtotal"], "th")
+        + cells(["Artículo", "Cant.", "P. unit.", "Subtotal"], "th", head_style)
         + "</tr>"
         + rows
-        + f"<tr><td colspan='3' style='padding:16px 4px'><b>Total del pedido</b></td><td align='right' style='font-size:18px'><b>S/ {total}</b></td></tr></table>"
-        "<p style='color:#525252'>Te avisaremos cuando puedas recoger tu pedido.</p>"
+        + "<tr><td colspan='3' style='padding:20px 12px 0'><b>Total del pedido</b></td>"
+        f"<td align='right' style='padding:20px 12px 0;font-size:18px'><b>S/ {total}</b></td></tr></table>"
+        "<p style='margin:32px 0 0;color:#525252'>Te avisaremos cuando puedas recoger tu pedido.</p>"
     )
 
 

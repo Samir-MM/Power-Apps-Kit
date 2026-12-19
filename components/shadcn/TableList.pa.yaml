@@ -92,7 +92,7 @@
                       Variant: AutoLayout
                       Properties:
                         Width: =360
-                        Height: =48
+                        Height: =40
                         LayoutDirection: =LayoutDirection.Vertical
                         LayoutGap: =0
                         PaddingTop: =2
@@ -197,6 +197,9 @@
                   RadiusTopRight: =5
                   RadiusBottomLeft: =5
                   RadiusBottomRight: =5
+                  DisabledFill: =RGBA(0, 0, 0, 0)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  DisabledColor: =RGBA(0, 0, 0, 0)
                   Tooltip: =ThisItem.Title
                   FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
       - lblSdTableListDetail:

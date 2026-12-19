@@ -53,7 +53,7 @@
                 Variant: AutoLayout
                 Properties:
                   Width: =360
-                  Height: =32
+                  Height: =26
                   LayoutDirection: =LayoutDirection.Vertical
                   LayoutGap: =8
                   PaddingTop: =2
@@ -96,7 +96,7 @@
                 Variant: AutoLayout
                 Properties:
                   Width: =112
-                  Height: =32
+                  Height: =26
                   LayoutDirection: =LayoutDirection.Vertical
                   LayoutGap: =8
                   PaddingTop: =2
@@ -227,5 +227,8 @@
                   RadiusTopRight: =5
                   RadiusBottomLeft: =5
                   RadiusBottomRight: =5
+                  DisabledFill: =RGBA(0, 0, 0, 0)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  DisabledColor: =RGBA(0, 0, 0, 0)
                   Tooltip: =ThisItem.Title
                   FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
