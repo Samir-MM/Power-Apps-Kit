@@ -326,7 +326,9 @@ def text(name, s, x=0, y=0, w=200, size=14, color="#374151", weight="Normal", al
     p.update({"AutoHeight": "=false" if one_line else "=true", "Size": _f(size), "Color": _color(color),
               "Font": font or FONT, "FontWeight": _weight(weight), "Align": f"=Align.{align}"})
     if one_line:
+        # Wrap off: a long value in a one-line box would wrap and show a scrollbar instead of being cut
         p["Height"] = f"={math.ceil(float(size) * 1.5) + 2 * pad}"
+        p["Wrap"] = "=false"
     for k in ("PaddingTop", "PaddingBottom", "PaddingLeft", "PaddingRight"):
         p[k] = _f(pad)
     if fill:
@@ -348,7 +350,8 @@ def line(name, s, size, color="#374151", weight="Normal", align="Center", **kw):
 def label_mid(name, s, x, y, w, h, size, color, weight="Normal", align="Left", fill=None, r=0, **kw):
     """One line centered vertically in a fixed height (chips, brand names, labels beside icons)."""
     n = text(name, s, x, y, w, size, color, weight, align, fill, r, **kw)
-    n["props"].update({"AutoHeight": "=false", "Height": _f(h), "VerticalAlign": "=VerticalAlign.Middle"})
+    n["props"].update({"AutoHeight": "=false", "Height": _f(h), "VerticalAlign": "=VerticalAlign.Middle",
+                       "Wrap": "=false"})
     return n
 
 
@@ -376,6 +379,9 @@ def overlay_button(name, x, y, w, h, onselect, hover, pressed=None, r=0, tip=Non
     and an opaque hover would hide it."""
     b = button(name, "", x, y, w, h, 14, "=RGBA(0, 0, 0, 0)", "=RGBA(0, 0, 0, 0)", onselect, r=r, hover=hover)
     b["props"]["PressedFill"] = _color(pressed or hover)
+    # A disabled overlay keeps Studio's grey DisabledFill unless it is cleared, and that grey box hides the content.
+    b["props"].update({"DisabledFill": "=RGBA(0, 0, 0, 0)", "DisabledBorderColor": "=RGBA(0, 0, 0, 0)",
+                       "DisabledColor": "=RGBA(0, 0, 0, 0)"})
     if tip:
         b["props"]["Tooltip"] = _q(tip)
     return b
@@ -422,6 +428,14 @@ def gradient(name, linear, radials=(), r=0):
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">'
            f'<defs>{defs}</defs>{rects}</svg>')
     return svg_img(name, svg, 0, 0, "Parent.Width", "Parent.Height", "Background", r=r, position="Stretch")
+
+
+def scroll_end(name, h):
+    """Empty space at the end of a scrolling auto-layout page. Studio drops PaddingBottom at the end of the scroll
+    (2026-12-18), so the page sets PaddingBottom to 0 and ends with this spacer; the gap before it adds to h."""
+    n = node(name, "Rectangle@2.3.0", {"Fill": "=RGBA(0, 0, 0, 0)", "Height": f"={h}", "FillPortions": "=0",
+                                       "LayoutMinHeight": f"={h}", "AlignInContainer": "=AlignInContainer.Stretch"})
+    return n
 
 
 def rect(name, x, y, w, h, color):
@@ -496,6 +510,31 @@ def scope_names(text, subject):
     return text
 
 
+def custom(n, reason):
+    """Mark a control the component library does not cover (a hit target over a composed row, a scrim, a drawn
+    indicator). The reason goes to the components manifest; validate.py accepts the control only with it."""
+    if not reason:
+        raise ValueError("custom() needs the reason: the library components tried and why none fits")
+    n["custom"] = reason
+    return n
+
+
+def _scoped(name, subject):
+    import re
+    if not subject or subject in name:
+        return name
+    prefix, rest = re.match(r"([a-z]+)(\w*)", name).groups()
+    return f"{prefix}{subject}{rest}"
+
+
+def _manifest(n, subject, out):
+    entry = {"lib": n["lib"]} if n.get("lib") else {"custom": n["custom"]} if n.get("custom") else None
+    if entry:
+        out[_scoped(n["name"], subject)] = dict(entry, control=n["control"])
+    for c in n["children"]:
+        _manifest(c, subject, out)
+
+
 def screen(screen_name, children, fill="#FFFFFF", on_visible=None, subject=None):
     """One screen for write_screens."""
     return {"name": screen_name, "children": children, "fill": fill, "on_visible": on_visible, "subject": subject}
@@ -504,7 +543,7 @@ def screen(screen_name, children, fill="#FFFFFF", on_visible=None, subject=None)
 def write_screens(screens, path):
     """Several screens in one `Screens:` block (an app that navigates between them). Each screen scopes its control
     names with its own subject, so the same builder can draw a sidebar on every screen. Returns the control count."""
-    out, total = ["Screens:"], 0
+    out, total, manifest = ["Screens:"], 0, {}
     for sc in screens:
         lines = [f"  {sc['name']}:", "    Properties:", f"      Fill: {_color(sc['fill'])}"]
         if sc["on_visible"]:
@@ -515,8 +554,19 @@ def write_screens(screens, path):
         block = "\n".join(lines)
         out.append(scope_names(block, sc["subject"]) if sc["subject"] else block)
         total += sum(line.strip().startswith("Control:") for line in lines)
+        for c in sc["children"]:
+            _manifest(c, sc["subject"], manifest)
     Path(path).write_text("\n".join(out) + "\n", encoding="utf-8")
+    _write_manifest(manifest, path)
     return total
+
+
+def _write_manifest(manifest, path):
+    """<app>.components.json next to the YAML: which controls come from the component library and which are custom,
+    with the reason. validate.py requires it for a Screens: block."""
+    import json
+    Path(path).with_suffix("").with_suffix(".components.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def write_screen(screen_name, children, path, fill="#FFFFFF", on_visible=None, subject=None):
@@ -530,6 +580,10 @@ def write_screen(screen_name, children, path, fill="#FFFFFF", on_visible=None, s
         lines += _emit(c, 6)
     out = "\n".join(lines) + "\n"
     Path(path).write_text(scope_names(out, subject) if subject else out, encoding="utf-8")
+    manifest = {}
+    for c in children:
+        _manifest(c, subject, manifest)
+    _write_manifest(manifest, path)
     return sum(line.strip().startswith("Control:") for line in lines)
 
 
@@ -634,8 +688,9 @@ def installation_guide(payload, target=None, preview=None, *, palette):
         return item(line("lbl" + name, value, size, color, "Semibold" if bold else "Normal", align, font=font))
 
     def action(name, caption, formula, bg, color, hover, width=None):
-        return item(button("btn" + name, caption, None, None, width, 48, 16, color, bg, formula,
-                           r=12, hover=hover, font=font))
+        return item(custom(button("btn" + name, caption, None, None, width, 48, 16, color, bg, formula,
+                                  r=12, hover=hover, font=font),
+                           "installation guide action of pa_build.write_app; tried: shadcn builds on pa_build, so the guide cannot import it"))
 
     literal = ' & Char(10) &\n'.join('"' + s.replace('"', '""') + '"' for s in payload.splitlines())
     copy = ('IfError(Copy(\n' + literal + '\n),\n'
@@ -676,9 +731,10 @@ def installation_guide(payload, target=None, preview=None, *, palette):
                         accent, button_text, _hover(accent, button_text), 164)
         launch["props"].update(centered)
         children.append(launch)
+    children.append(scroll_end("rctSetupEnd", 16))
     total = f"({card_height})" + (" + 66" if target else "")
     root = auto("conSetup", children, "V", 18, x=0, y=0, w="Parent.Width", h="Parent.Height", align="Center",
-                pad=(f"Max(16, (Parent.Height - ({total})) / 2)",0,16,0),
+                pad=(f"Max(16, (Parent.Height - ({total})) / 2)",0,0,0),
                 extra={"LayoutOverflowY":"=LayoutOverflow.Scroll"})
     return screen(name, [root], canvas, preview, name[3:])
 

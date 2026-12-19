@@ -78,9 +78,15 @@ def mapping(node, rep, what):
     return items
 
 
+EXIT_SIGNOUT = re.compile(r"\bExit\s*\(\s*true\s*\)", re.IGNORECASE)
+
+
 def check_raw_lines(text, rep):
-    """One-line formulas that YAML misreads: ': ' breaks parsing, ' #' starts a comment."""
+    """One-line formulas that YAML misreads: ': ' breaks parsing, ' #' starts a comment.
+    Also: Exit(true) is forbidden because it signs the user out of Microsoft on the device."""
     for i, line in enumerate(text.splitlines(), 1):
+        if EXIT_SIGNOUT.search(line):
+            rep.error(i, "Exit(true) signs the user out of Microsoft on this device; use Exit() to close the app")
         m = PLAIN_FORMULA.match(line)
         if not m:
             continue
@@ -226,6 +232,11 @@ def check_house_rules(name, ctype, variant, props, parent_kind, fields, rep, key
         rep.warn(line, f"'{name}': an SVG data URI without EncodeUrl breaks at the first '#' (colors); use scripts/svg_to_image.py")
     if ctype == "ModernText" and "Height" in props and props.get("AutoHeight") is not None and props["AutoHeight"].value.strip() == "=true":
         rep.warn(line, f"'{name}': AutoHeight=true ignores Height; remove Height")
+    if (ctype == "ModernText" and props.get("AutoHeight") is not None and props["AutoHeight"].value.strip() == "=true"
+            and "Size" in props and "varTheme" in str(props["Size"].value)):
+        rep.error(line, f"'{name}': AutoHeight=true with a token Size: the token is blank while Studio lays out the "
+                        "pasted screen, so the text clips or scrolls. Give a wrapping text a literal Size "
+                        "(references/design-system.md)")
     value = rep.number(props["Size"].value) if "Size" in props else None
     if value is not None:
         floor = 9 if ctype.startswith("Classic/") else 12
@@ -292,7 +303,50 @@ def parse(text, rep):
     return UNPARSED
 
 
-def validate(path, catalog, context):
+INTERACTIVE = re.compile(r"^(Classic/(Button|TextInput|Toggle|DropDown|ComboBox|Radio|CheckBox|Slider|DatePicker)"
+                         r"|Modern(Button|TextInput|NumberInput|Dropdown|Combobox|DatePicker|Toggle|Checkbox|Radio|"
+                         r"TabList|Avatar|Slider))$")
+
+
+def check_components(path, types, rep, required):
+    """Every control comes from the component library (scripts/shadcn.py), customized through theme, variant, size
+    and overrides. pa_build.write_screens writes <app>.components.json with each library control and each custom one
+    with its reason. A whole app (Screens:) must have it; a control in neither is invented by hand, and a custom
+    interactive control must name the library components tried ("tried: ...") (catalogo-iniciativas, 2026-12-18:
+    hand-made toggles, tabs and buttons that Studio drew wrong)."""
+    manifest_path = Path(path).with_suffix("").with_suffix(".components.json")
+    if not manifest_path.exists():
+        if required:
+            rep.error(0, f"no components manifest ({manifest_path.name}): build the app with pa_build.write_app or "
+                         "write_screens from library components (shadcn.component) so the manifest proves every "
+                         "control comes from the library")
+        return
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as err:
+        rep.error(0, f"{manifest_path.name} does not parse ({err})")
+        return
+    custom = []
+    for name, ctype in sorted(types.items()):
+        if not INTERACTIVE.match(ctype):
+            continue
+        entry = manifest.get(name) or {}
+        if entry.get("lib"):
+            continue
+        reason = entry.get("custom")
+        if not reason:
+            rep.error(0, f"'{name}' ({ctype}) is not a component-library control: build it with shadcn.component(...) "
+                         "and customize only its theme, variant, size and overrides (SKILL.md, Library components only)")
+        elif "tried:" not in reason:
+            rep.error(0, f"custom control '{name}' ({ctype}): the library covers this type; use its component, or "
+                         "name the components tried and why none fits in the reason ('tried: ...')")
+        else:
+            custom.append((name, ctype, reason))
+    for name, ctype, reason in custom:
+        print(f"{rep.path}:0: note: custom control '{name}' ({ctype}): {reason}")
+
+
+def validate(path, catalog, context, require_components=False):
     rep = Report(path)
     try:
         text = Path(path).read_text(encoding="utf-8")
@@ -320,15 +374,23 @@ def validate(path, catalog, context):
     types = control_types(root)
     check_select_targets(text, types, catalog, rep)
     check_containment(root, rep)
+    check_children_fit(root, rep)
+    check_scroll_end(root, rep)
     check_token_refs(text, rep)
     check_app_names(path, text, rep)
     check_studio_reads(text, types, rep)
     check_forms_and_grids(text, rep)
     check_theme_modes(text, rep)
+    whole_app = isinstance(root, yaml.MappingNode) and body_get(root, "Screens") is not None
+    check_components(path, types, rep, require_components or whole_app)
     return rep
 
 
 NESTED_EQUALS = re.compile(r"[{,]\s*('(?:[^']|'')+'|[A-Za-z_]\w*)\s*:\s*=")
+
+
+EMBEDDED_EQUALS = re.compile(r"[(,&]\s*=(?![=>])")
+SVG_NUMBER = re.compile(r"\b(x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height)='\" & (?!Text\()")
 
 
 def check_nested_equals(root, rep):
@@ -351,6 +413,28 @@ def check_nested_equals(root, rep):
             if m:
                 rep.error(line_of(node), f"'{key}': '{m.group(1)}: =' inside the formula; only the formula itself "
                                          f"starts with '=', write '{m.group(1)}: value'")
+            elif EMBEDDED_EQUALS.search(formula):
+                rep.error(line_of(node), f"'{key}': a '=' right after '(', ',' or '&' inside the formula: a value that "
+                                         "already starts with '=' was pasted into another formula (Studio: invalid "
+                                         "number of arguments, Len(=\"...\"), 2026-12-18); drop that '='")
+            quotes = _strip_comments(node.value[1:]).replace('""', "").count('"')
+            unbalanced = [f"{a}{b}" for a, b in ("()", "[]", "{}") if formula.count(a) != formula.count(b)]
+            if quotes % 2 or unbalanced:
+                rep.error(line_of(node), f"'{key}': the formula is cut or unbalanced ("
+                          + ("an unclosed string" if quotes % 2 else "unbalanced " + ", ".join(unbalanced))
+                          + "); Studio shows it cut and in red (2026-12-18: a '#' inside a Python string ended the "
+                            "generator's line and dropped the rest of the formula)")
+            if key == "OnVisible" and re.search(r"\bNavigate\s*\(", formula):
+                rep.error(line_of(node), "'OnVisible': Navigate in OnVisible is refused by Studio (navigation would "
+                                         "always leave the screen). Gate access in the buttons and menu that open the "
+                                         "screen, and use ScreenTransition.Fade there (2026-12-18)")
+            if "data:image/svg" in node.value:
+                m = SVG_NUMBER.search(node.value)
+                if m:
+                    rep.warn(line_of(node), f"'{key}': SVG attribute {m.group(1)}= takes a number joined as text; with "
+                                            "a decimal-comma locale it becomes '12,5' and the drawing breaks (text "
+                                            "letters scattered, bars missing). Write Text(n, \"0.#\", \"en-US\") "
+                                            "(2026-12-18)")
 
 
 def control_types(root):
@@ -685,7 +769,19 @@ def check_hover_order(seq, rep):
     for i, (key, ctl, values, box) in enumerate(items):
         fill = values.get("Fill") or ""
         clear = "Transparent" in fill or re.search(r"RGBA\([^)]*,\s*0\s*\)", fill)
-        if not (ctl.startswith("Classic/Button@") and clear and values.get("OnSelect") and None not in box):
+        if not (ctl.startswith("Classic/Button@") and clear and values.get("OnSelect")):
+            continue
+        if None in box:
+            # A row overlay sized by formula (=galX.Width, =Parent.Width) covers the whole row: a text or image
+            # drawn after it takes the click (Usuarios rows could not be selected, 2026-12-18)
+            if re.search(r"\.Width\s*$", values.get("Width") or "") and rep.number(values.get("X") or "=0") == 0:
+                for later, lctl, _v, _b in items[i + 1:]:
+                    if lctl.startswith(("ModernText@", "Image@")):
+                        rep.warn(later.start_mark.line + 1,
+                                 f"'{later.value}' lies on top of the row button '{key.value}' and takes its click; "
+                                 f"put '{key.value}' after the row's texts and images, before its action buttons "
+                                 "(references/layout.md, Clickable rows)")
+                        break
             continue
         bx, by, bw, bh = box
         for later, _ctl, _values, (x, y, w, h) in items[i + 1:]:
@@ -708,6 +804,106 @@ def body_get(mapping_node, key):
 def body_value(mapping_node, key):
     node = body_get(mapping_node, key)
     return node.value if isinstance(node, yaml.ScalarNode) else None
+
+
+def _control_index(root):
+    """{name: (properties dict, variant, [child names])} for every control in the tree."""
+    index = {}
+    pending = [body_get(s, "Children") for _, s in body_get(root, "Screens").value] \
+        if isinstance(body_get(root, "Screens"), yaml.MappingNode) else [root]
+    while pending:
+        seq = pending.pop()
+        if not isinstance(seq, yaml.SequenceNode):
+            continue
+        for item in seq.value:
+            if isinstance(item, yaml.MappingNode) and len(item.value) == 1:
+                key, body = item.value[0]
+                props = body_get(body, "Properties")
+                values = {k.value: v.value for k, v in props.value if isinstance(v, yaml.ScalarNode)} \
+                    if isinstance(props, yaml.MappingNode) else {}
+                kids = body_get(body, "Children")
+                names = [i.value[0][0].value for i in kids.value if isinstance(i, yaml.MappingNode) and i.value] \
+                    if isinstance(kids, yaml.SequenceNode) else []
+                index[key.value] = (values, body_value(body, "Variant"), names, key.start_mark.line + 1)
+                pending.append(kids)
+    return index
+
+
+def _static_height(name, index, rep, seen=()):
+    """Largest height a control can take when it is made of numbers, other controls' heights, If, Max and Min;
+    None when it depends on anything else (data, screen size)."""
+    import ast as _ast
+    if name not in index or name in seen:
+        return None
+    formula = index[name][0].get("Height", "")
+    literal = rep.number(formula)
+    if literal is not None:
+        return literal
+    expr = formula.lstrip("=").strip()
+    if not expr or '"' in expr or "{" in expr:
+        return None
+    try:
+        tree = _ast.parse(expr, mode="eval").body
+    except SyntaxError:
+        return None
+
+    def ev(n):
+        if isinstance(n, _ast.Constant) and isinstance(n.value, (int, float)):
+            return n.value
+        if isinstance(n, _ast.BinOp) and isinstance(n.op, (_ast.Add, _ast.Sub, _ast.Mult, _ast.Div)):
+            a, b = ev(n.left), ev(n.right)
+            if a is None or b is None:
+                return None
+            if isinstance(n.op, _ast.Sub) and not isinstance(n.right, _ast.Constant):
+                return None   # a subtracted height is not an upper bound
+            return {_ast.Add: a + b, _ast.Sub: a - b, _ast.Mult: a * b,
+                    _ast.Div: a / b if b else None}[type(n.op)]
+        if isinstance(n, _ast.UnaryOp) and isinstance(n.op, _ast.USub):
+            v = ev(n.operand)
+            return None if v is None else -v
+        if isinstance(n, _ast.Attribute) and n.attr == "Height" and isinstance(n.value, _ast.Name):
+            return _static_height(n.value.id, index, rep, seen + (name,))
+        if isinstance(n, _ast.Call) and isinstance(n.func, _ast.Name):
+            args = [ev(a) for a in n.args]
+            if n.func.id == "If" and len(n.args) == 3 and args[1] is not None and args[2] is not None:
+                return max(args[1], args[2])
+            if n.func.id in ("Max", "Min") and args and None not in args:
+                return max(args) if n.func.id == "Max" else min(args)
+        return None
+
+    return ev(tree)
+
+
+def check_children_fit(root, rep):
+    """A child taller than the room its auto-layout row gives it is cut at the bottom (catalogo-iniciativas,
+    2026-12-18: a 68 px row held two 72 px fields and every dropdown lost its bottom border)."""
+    index = _control_index(root)
+    for name, (values, variant, kids, line) in index.items():
+        if variant not in AUTOLAYOUT_VARIANTS or values.get("LayoutDirection") != "=LayoutDirection.Horizontal":
+            continue
+        height = rep.number(values.get("Height", ""))
+        if height is None:
+            continue
+        pads = sum(rep.number(values.get(k, "=0")) or 0 for k in ("PaddingTop", "PaddingBottom"))
+        for kid in kids:
+            h = _static_height(kid, index, rep)
+            if h is not None and h > height - pads + 0.5:
+                rep.error(index[kid][3], f"'{kid}': is {h:g} px tall and its row '{name}' gives it {height - pads:g} "
+                                         f"(Height {height:g} minus padding); Studio cuts its bottom. Take the row's "
+                                         "height from its children (pa_build fit / fit_expr)")
+
+
+def check_scroll_end(root, rep):
+    """The end of a scrolling page keeps no bottom padding in Studio: the last section touched the bottom of every
+    page while PaddingBottom was 32 (catalogo-iniciativas, 2026-12-18). A page that fills the screen and scrolls ends
+    with a spacer instead (pa_build.scroll_end). Containers sized to their content are not checked."""
+    for name, (values, variant, kids, line) in _control_index(root).items():
+        fills = values.get("Height") == "=Parent.Height" or values.get("FillPortions", "=0") not in ("=0", "=0.0")
+        if variant in AUTOLAYOUT_VARIANTS and values.get("LayoutOverflowY") == "=LayoutOverflow.Scroll" and fills \
+                and (rep.number(values.get("PaddingBottom", "=0")) or 0) > 2 and len(kids) > 1:
+            rep.warn(line, f"'{name}': scrolls and relies on PaddingBottom for the space after its last child; "
+                           "Studio drops it at the end of the scroll. Set PaddingBottom to 0 and end with a spacer of "
+                           "that height")
 
 
 def check_auto_height_dependencies(name, body, rep):
@@ -840,17 +1036,31 @@ def check_containment(root, rep):
             edge = parent_edge
             ctl = scalar(get(body, "Control")) or ""
             check_paste_geometry(key, ctl, values, edge, rep)
-            # Containers and classic controls draw the border on their edge; modern controls draw it inside
-            # (txtSideSearch at 0,0 kept its whole border in Studio, 2026-12-15).
-            outer_border = ctl.startswith(("GroupContainer@", "Classic/"))
-            if edge is not None and outer_border and (rep.number(values.get("BorderThickness")) or 0) > 0:
+            # Every bordered control loses the side that touches its parent's edge: containers and classic controls,
+            # and modern ones too (catalogo-iniciativas, 2026-12-18: a ModernDropdown lost its bottom border in a
+            # 40 px row, and 1 px of padding still cut the right side of text inputs). Leave 2 px.
+            bordered = (rep.number(values.get("BorderThickness")) or 0) > 0 or (
+                ctl.startswith(("ModernDropdown@", "ModernCombobox@", "ModernDatePicker@", "ModernTextInput@"))
+                and values.get("BorderThickness") is None)
+            if edge is not None and bordered:
                 kind, pname, pads = edge
-                if kind == "AutoLayout" and min(pads) == 0:
+                if kind == "AutoLayout" and min(pads) < 2:
                     rep.warn(key.start_mark.line + 1,
-                             f"'{key.value}': has a border and its auto-layout parent '{pname}' has no padding on every side; Studio cuts the border where it touches the parent's edge. Give '{pname}' 1-2 px of padding")
-                elif kind == "ManualLayout" and (rep.number(values.get("X")) == 0 or rep.number(values.get("Y")) == 0):
-                    rep.warn(key.start_mark.line + 1,
-                             f"'{key.value}': has a border at X 0 or Y 0 of '{pname}'; Studio cuts the border on that edge. Move it 1-2 px inside")
+                             f"'{key.value}': has a border and its auto-layout parent '{pname}' has less than 2 px of padding on a side; Studio cuts the border where it touches the parent's edge. Give '{pname}' 2 px of padding on every side and add it to its height")
+                elif kind == "Gallery":
+                    # A gallery template clips its row: a pill at X 1 lost its left border (2026-12-18)
+                    x, y = rep.number(values.get("X")), rep.number(values.get("Y"))
+                    if (x is not None and x < 2) or (y is not None and y < 2):
+                        rep.warn(key.start_mark.line + 1,
+                                 f"'{key.value}': has a border less than 2 px from the left or top of the gallery row '{pname}'; Studio cuts the border on that edge. Move it 2 px inside and shrink it by 4")
+                elif kind == "ManualLayout" and ctl.startswith(("GroupContainer@", "Classic/")):
+                    # A fixed X/Y of 1 keeps the border (the library's ButtonWithIcon at X 1 showed it whole), and a
+                    # modern input at 0,0 of a manual container kept it (2026-12-15); auto-layout splits widths into
+                    # fractions and needs 2
+                    x, y = rep.number(values.get("X")), rep.number(values.get("Y"))
+                    if x == 0 or y == 0:
+                        rep.warn(key.start_mark.line + 1,
+                                 f"'{key.value}': has a border at X 0 or Y 0 of '{pname}'; Studio cuts the border on that edge. Move it 1-2 px inside")
             if parent is not None:
                 y, h = rep.number(values.get("Y")), rep.number(values.get("Height"))
                 if y is not None and h is not None and y + h > parent[1] + 0.5:
@@ -876,10 +1086,11 @@ def check_containment(root, rep):
             height = rep.number(values.get("Height"))
             if (scalar(get(body, "Control")) or "").startswith("Gallery@"):
                 height = rep.number(values.get("TemplateSize"))
-                variant = "ManualLayout"
+                variant = "Gallery"
             pads = [rep.number(values.get(k)) or 0 for k in ("PaddingTop", "PaddingRight", "PaddingBottom", "PaddingLeft")]
-            edge = (variant, key.value, pads) if variant in ("AutoLayout", "ManualLayout") else None
-            walk(get(body, "Children"), (key.value, height) if variant == "ManualLayout" and height is not None else None,
+            edge = (variant, key.value, pads) if variant in ("AutoLayout", "ManualLayout", "Gallery") else None
+            walk(get(body, "Children"),
+                 (key.value, height) if variant in ("ManualLayout", "Gallery") and height is not None else None,
                  edge)
 
     screens = get(root, "Screens")
@@ -907,12 +1118,14 @@ def main(argv):
         prog="validate.py", description=__doc__.strip().splitlines()[0],
         epilog="Prints `file:line: error|warning: message`. Exits 1 when any error is found, 2 on bad arguments.")
     parser.add_argument("--strict", action="store_true", help="also fail on warnings; use it before copying to Studio")
+    parser.add_argument("--require-components", action="store_true",
+                        help="also require the components manifest for a list-of-controls snippet (a Screens: app always needs it)")
     parser.add_argument("files", nargs="+", metavar="FILE", help="paste YAML: a list of controls or a Screens: block")
     args = parser.parse_args(argv)
     catalog, context = load_catalog()
     errors = warnings = 0
     for path in args.files:
-        rep = validate(path, catalog, context)
+        rep = validate(path, catalog, context, args.require_components)
         errors += rep.errors
         warnings += rep.warnings
     print(f"{errors} error(s), {warnings} warning(s)")
