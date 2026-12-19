@@ -397,11 +397,33 @@ def validate(path, catalog, context, require_components=False, sharepoint=None):
 MAX_SCREEN_CONTROLS = 300  # App Checker's performance tip; Microsoft calls it guidance, not a hard limit
 MAX_APP_CONTROLS = 500  # community figure only: reported as a note
 MAX_FORMULA = 100_000  # house threshold; Microsoft says almost every app with a slow Studio has a formula over 256,000
-WRITES = ("Collect(", "ClearCollect(", "Patch(", "Remove(")
+WRITES = ("Collect(", "ClearCollect(", "Remove(")  # Patch( is checked apart: its record form writes nothing
+RECORD_PATCH = re.compile(r"(ThisItem|ThisRecord|Self|Parent|(var|loc)[A-Z]\w*)\b|[{(]|\w+\(")
 LOCAL_SOURCE = re.compile(r"(col|var|loc)[A-Z]|Table\(|Sequence\(|ThisItem|ThisRecord|Self\b|Parent\b|\[")
-PER_ROW_CALL = re.compile(r"\b(LookUp|Filter|First|CountIf|Sum)\(\s*([^,()]+)")
+LOCAL_WRAPPERS = {"Table", "Sequence"}
+# The first argument, with any wrapping calls: Filter(Sort(Tareas, ...)) gives wrappers ['Sort'] and source 'Tareas'
+PER_ROW_CALL = re.compile(r"\b(LookUp|Filter|First|CountIf|Sum)\(\s*((?:\w+\(\s*)*)([^,()]*)")
 SEARCH_INPUTS = {"Classic/TextInput": ("DelayOutput", "=true"), "ModernCombobox": ("DelayOutput", "=true"),
                  "ModernTextInput": ("TriggerOutput", "=TriggerOutput.Delayed")}
+
+
+def _writes_per_row(body):
+    """True when a ForAll body writes to a source: Collect, Remove or Patch on a source.
+    Patch(Index(rows, Value), {N: Value}) or Patch(ThisRecord, {...}) only merges records."""
+    if any(w in body for w in WRITES):
+        return True
+    for m in re.finditer(r"\bPatch\(\s*", body):
+        if not RECORD_PATCH.match(body, m.end()):
+            return True
+    return False
+
+
+def _per_row_source(m):
+    """(source, is_local) of a PER_ROW_CALL match, looking through wrapping calls."""
+    wrappers = re.findall(r"\w+", m.group(2))
+    source = m.group(3).strip() or (wrappers[-1] if wrappers else "")
+    local = any(w in LOCAL_WRAPPERS for w in wrappers) or bool(LOCAL_SOURCE.match(source))
+    return source, local
 
 
 def _calls_inside(formula, fname):
@@ -492,15 +514,16 @@ def check_performance(root, rep, path=None, sharepoint=None):
         if len(f) > MAX_FORMULA:
             rep.warn(line, f"'{n}'.{prop}: a formula of {len(f):,} characters; split it (Microsoft finds formulas near 256,000 characters in almost every app with a slow Studio)")
         for body in _calls_inside(f, "ForAll"):
-            if any(w in body for w in WRITES):
+            if _writes_per_row(body):
                 rep.warn(line, f"'{n}'.{prop}: ForAll writes once per row; use Collect(colY, ForAll(...)) or Patch(source, ForAll(...))")
                 break
         if re.search(r"CountRows\(\s*\w+\.AllItems\s*\)", f):
             rep.warn(line, f"'{n}'.{prop}: CountRows(gallery.AllItems) loads every row; use gallery.AllItemsCount")
         if gal:
             for m in PER_ROW_CALL.finditer(f):
-                if not LOCAL_SOURCE.match(m.group(2).strip()):
-                    rep.warn(line, f"'{n}'.{prop}: {m.group(1)} on {m.group(2).strip()} inside a gallery runs once per row; load it once into a collection")
+                source, local = _per_row_source(m)
+                if not local:
+                    rep.warn(line, f"'{n}'.{prop}: {m.group(1)} on {source} inside a gallery runs once per row; load it once into a collection")
                     break
         if (prop == "OnVisible" or prop == "Items" or "ForAll(" in f) and re.search(r"\b\w+\.Run\(", f):
             rep.warn(line, f"'{n}'.{prop}: a Power Automate flow that loads data costs about 0.6 s per call; read the source directly")
