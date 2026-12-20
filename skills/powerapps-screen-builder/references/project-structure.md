@@ -19,7 +19,7 @@ Read the project README first. Load only the files needed for the current step. 
 | assets/{logos,icons,images,references}/ | Project resources and relevant source references. Inline required assets in the offline preview. |
 | src/build_mock.py, src/build_app.py | Project-specific composition scripts. Import the installed helpers, never copy their implementation. |
 | src/sample-data.json, src/screens/ | Shared sample records and per-screen modules for larger apps. |
-| output/<App>.pa.yaml, output/<App>.OnStart.txt | Paste-ready app and matching startup text when applicable. Use the same base name. |
+| output/<App>.pa.yaml, output/<App>.Formulas.txt, output/<App>.OnStart.txt | Paste-ready app and matching startup text when applicable. Use the same base name. |
 | validation/report.md, validation/screenshots/ | Checks run, results, remaining issues, evidence and Studio feedback. |
 
 Use stable names. Preserve a prior version only for an approved milestone or on explicit request, in a named milestone subdirectory of the relevant folder. No automatic version suffixes. Direct YAML creates no HTML or mock script. HTML-only creates no YAML. Never commit private project contents by default.
@@ -54,4 +54,4 @@ Use trusted HTML fragments, scoped CSS and optional proposal-only inline script.
 
 ## YAML assembly
 
-Use src/build_app.py with the paired powerapps-yaml/scripts helpers. Seed the app's collections from src/sample-data.json in the guarded load so the pasted app works without any data source; no formula names a list or connector. Write docs/connect-sharepoint.md (or the project's source) for the later switch. Create output/ before calling write_app. For a new app pass welcome, user and permission management and business screens in that order, a shared initializer and the palette. The helper adds onboarding once. Follow the paired skill's installation guide exceptions. Validate the actual output file with validate.py --strict and record the result. Check that the localized OnStart text equals the guide's Copy payload. Keep Studio acceptance separate from local validation.
+Use src/build_app.py with the paired powerapps-yaml/scripts helpers. Seed the app's collections from src/sample-data.json in the guarded load so the pasted app works without any data source; no formula names a list or connector. Write docs/connect-sharepoint.md (or the project's source) for the later switch. Create output/ before calling write_app. For a new app pass welcome, user and permission management and business screens in that order, the result of app_startup and the palette. The helper adds onboarding once. Follow the paired skill's installation guide exceptions. Validate the actual output file with validate.py --strict and record the result. Verify both localized copy actions against their sibling files. Keep Studio acceptance separate from local validation.

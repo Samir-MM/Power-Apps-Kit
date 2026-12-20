@@ -11,7 +11,7 @@ from app_kit import LIGHT_PALETTE, DARK_PALETTE, LIGHT_HEX, DARK_HEX, ICONS, the
 
 LIGHT = theme_mode(dict(LIGHT_PALETTE, primary="#0055A4", primaryHover="#00448A", primaryText="#00448A"))
 DARK = theme_mode(dict(DARK_PALETTE, primary="#0055A4", primaryText="#7FB2E5"))
-init = pb.app_onstart(LIGHT, DARK, ICONS, LIGHT_HEX, DARK_HEX)
+init = pb.app_startup(LIGHT, DARK, ICONS, LIGHT_HEX, DARK_HEX)
 ```
 
 An app's own file (`src/app/kit.py`) keeps only what belongs to that app: its palette overrides, extra icons, logos, roles, states, sample data and the guarded load.

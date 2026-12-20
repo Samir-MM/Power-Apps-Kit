@@ -22,7 +22,7 @@ Follow `references/project-structure.md` for every project. Work only under `<wo
 
 For a new build, follow `references/flow-a-build.md` step 1 before generating anything. Resolve open decisions in rounds. Keep the route across revisions. Use responsive layouts by default.
 
-For new apps, include onboarding with App.OnStart → welcome/login → user and permission management → business screens in the brief. Apply [the shared entry flow](../powerapps-yaml/references/design-system.md#new-app-entry-flow) to both routes, including role-based navigation and scope exceptions.
+For new apps, include onboarding with App.Formulas and App.OnStart → welcome/login → user and permission management → business screens in the brief. Apply [the shared entry flow](../powerapps-yaml/references/design-system.md#new-app-entry-flow) to both routes, including role-based navigation and scope exceptions.
 
 ## Hard Rules
 
@@ -56,7 +56,7 @@ Build a screen (`references/flow-a-build.md`):
 
 ## Output Contract
 
-During discovery return the current round or the brief for confirmation. For HTML return the preview link, checks, limitations and the decision needed at that stage. For YAML start the final report with the absolute path of the `.pa.yaml` and its `.OnStart.txt` as clickable Markdown links, so the person can open them, then the validator result with the controls per screen and any performance warning, paste instructions, the remaining differences (none when done) and any control reported to the maintainer.
+During discovery return the current round or the brief for confirmation. For HTML return the preview link, checks, limitations and the decision needed at that stage. For YAML start the final report with the absolute path of the `.pa.yaml`, `.Formulas.txt` and `.OnStart.txt` as clickable Markdown links, so the person can open them, then the validator result with the controls per screen and any performance warning, paste instructions, the remaining differences (none when done) and any control reported to the maintainer.
 
 ## References
 

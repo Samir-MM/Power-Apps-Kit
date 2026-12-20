@@ -1,0 +1,129 @@
+"""Regression tests for the generated setup, including both Studio locales."""
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import yaml
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "skills/powerapps-yaml/scripts"
+sys.path.insert(0, str(SCRIPTS))
+import pa_build as pb
+
+PALETTE = dict(Canvas="#FFFFFF", Surface="#EEEEEE", Ink="#111111", Accent="#008043")
+ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle r="4"/></svg>'
+
+
+class StartupTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.path = Path(temp.name) / "Demo.pa.yaml"
+        self.definitions = self.path.with_name("Demo.Formulas.txt")
+        self.init = self.path.with_name("Demo.OnStart.txt")
+
+    def startup(self):
+        return pb.app_startup({"Size": 12.5}, {"Size": 14}, {"Dot": (ICON, "Accent")},
+                              PALETTE, PALETTE, formulas={"captionText": '"A, B; ""ok"" 1.2"'})
+
+    def build(self, localized=True, setup=True):
+        startup = self.startup()
+        page = pb.screen("scrHome", [pb.image("imgHome", pb.icon("Dot"), 0, 0, 32, 32, "Dot")])
+        pb.write_app([page], self.path, startup, setup=setup, decimal_comma=localized, palette=PALETTE)
+
+    def check(self, error=None):
+        result = subprocess.run([sys.executable, str(SCRIPTS / "validate.py"), "--strict", str(self.path)],
+                                text=True, capture_output=True)
+        self.assertEqual(result.returncode, 1 if error else 0, result.stdout + result.stderr)
+        if error:
+            self.assertIn(error, result.stdout)
+
+    def test_locales_and_copy(self):
+        for localized in (True, False):
+            self.build(localized)
+            self.check()
+            definitions = self.definitions.read_text()
+            self.assertIn("Size: 12,5" if localized else "Size: 12.5", definitions)
+            self.assertTrue(definitions.endswith('"A, B; ""ok"" 1.2"' + (";;" if localized else ";")))
+            self.assertNotIn("varThemes", self.init.read_text())
+            self.assertEqual(pb.apply_mode("true"), "Set(varDarkMode, true)")
+            screens = yaml.safe_load(self.path.read_text())["Screens"]
+            self.assertEqual(list(screens), ["scr0HomeSetup", "scr1Home"])
+            self.assertNotIn("OnVisible", screens["scr0HomeSetup"]["Properties"])
+            self.assertIn("Navigate(scr1Home,", self.path.read_text())
+
+    def test_standalone_guide(self):
+        pb.write_guide(self.startup(), self.path, palette=PALETTE)
+        self.check()
+        self.assertNotIn("Navigate(", self.path.read_text())
+        self.assertIn("Copiar Formulas", self.path.read_text())
+        self.assertIn("Copiar OnStart", self.path.read_text())
+
+    def test_missing_and_stale_files(self):
+        self.build()
+        self.init.write_text("Set(varOther; true)")
+        self.check("does not match .OnStart.txt")
+        self.definitions.unlink()
+        self.check("missing Demo.Formulas.txt")
+
+    def test_missing_sidecars_are_rejected_without_setup_guide(self):
+        self.build(setup=False)
+        self.definitions.unlink()
+        self.init.unlink()
+        self.check("missing Demo.Formulas.txt")
+
+    def test_legacy_app_overwrite_ignores_stale_formulas_sidecar(self):
+        self.build()
+        legacy = pb.app_onstart({"Font": "Font.Lato"}, {"Font": "Font.Lato"}, {}, PALETTE, PALETTE)
+        pb.write_app([pb.screen("scrHome", [pb.line("lblHome", '"Home"', 14)])],
+                     self.path, legacy, palette=PALETTE)
+        self.check()
+
+    def test_orphan_sidecar_does_not_change_token_diagnostic(self):
+        self.build()
+        legacy = pb.app_onstart({"Font": "Font.Lato"}, {"Font": "Font.Lato"}, {}, PALETTE, PALETTE)
+        page = pb.screen("scrHome", [pb.line("lblHome", "=varTheme.Missing", 14)])
+        pb.write_app([page], self.path, legacy, palette=PALETTE)
+        result = subprocess.run([sys.executable, str(SCRIPTS / "validate.py"), "--strict", str(self.path)],
+                                text=True, capture_output=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("not defined in the varTheme record set in OnVisible", result.stdout)
+        self.assertNotIn("not defined in the varTheme record set in App.Formulas", result.stdout)
+
+    def test_invalid_definitions_without_setup(self):
+        self.build(setup=False)
+        self.check()
+        good = self.definitions.read_text()
+        for extra, error in [('varTheme = 1;;', 'duplicate named formula'),
+                             ('bad = Set(varX; 1);;', 'behavior action'),
+                             ('bad = 1', 'expected terminated')]:
+            self.definitions.write_text(good + "\n" + extra)
+            self.check(error)
+        self.definitions.write_text(good)
+        self.init.write_text('Set(varTheme; 2)')
+        self.check('cannot overwrite')
+
+    def test_reserved_and_legacy(self):
+        with self.assertRaises(ValueError):
+            pb.app_startup({}, {}, {}, {}, {}, formulas={"varDarkMode": "true"})
+        pb.app_onstart({}, {}, {}, {}, {})
+        self.assertIn("Set(varTheme,", pb.apply_mode())
+
+    def test_gallery_keeps_source_mode_and_checks_named_predicates(self):
+        startup = pb.app_startup({"Size": 12}, {"Size": 14}, {}, PALETTE, PALETTE,
+                                 formulas={"varRows": "Filter(colOrders, ID > 5)"})
+        label = pb.line("lblStatus", '=LookUp(colStatus, ID = ThisItem.ID).Title', 14)
+        gallery = pb.gallery("galOrders", "=varRows", 56, 0, 0, 320, 400, [label])
+        pb.write_app([pb.screen("scrHome", [gallery])], self.path, startup, setup=False)
+        result = subprocess.run([sys.executable, str(SCRIPTS / "validate.py"), "--source", "sharepoint",
+                                 str(self.path)], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        self.assertIn("App.Formulas", result.stdout)
+        self.assertIn("does not delegate to SharePoint", result.stdout)
+
+    def test_theme_does_not_inherit_previous_apps_font(self):
+        themed = {"Font": "Font.Arial"}
+        pb.app_startup(themed, themed, {}, PALETTE, PALETTE)
+        self.build()
+        self.assertEqual(pb.FONT, "=Font.Lato")

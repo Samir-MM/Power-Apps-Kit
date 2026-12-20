@@ -309,7 +309,7 @@ Each row says whether Microsoft documents it as a hard limit, as guidance, or wh
 
 ### Rules without a number (Microsoft guidance)
 
-- Start with `App.StartScreen`, never `Navigate` in `OnStart` or `OnVisible`; the first screen is light. The copied OnStart block holds the theme and icons only (`references/design-system.md`); derived values the maker sets in Studio go in `App.Formulas`, which Microsoft says can cut Studio's load by up to 80 %.
+- Choose `App.StartScreen` independently of OnStart. Keep navigation out of OnStart and OnVisible. Install shared constants and reactive theme and icon records in App.Formulas. Initialize mutable defaults in OnStart.
 - A gallery keeps `DelayItemLoading: =true` (the catalog default) and shows `LoadingSpinner: =LoadingSpinner.Data`; its `TemplateSize` is never 0, which makes it draw every row.
 - A text input that many formulas read (Microsoft names 20 references) waits for the user: `DelayOutput: =true` on `Classic/TextInput` and `ModernCombobox`, `TriggerOutput: =TriggerOutput.Delayed` on `ModernTextInput`.
 - Repeated buttons or rows are one gallery; layered images are one `Image` whose formula picks the picture.

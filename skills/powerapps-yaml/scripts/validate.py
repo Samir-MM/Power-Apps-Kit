@@ -362,6 +362,7 @@ def validate(path, catalog, context, require_components=False, source=None, list
     if root is UNPARSED:
         return rep
     load_tokens(root, rep)
+    check_startup(path, text, rep, source, lists)
     names = {}
     if root is None:
         rep.error(1, "file is empty")
@@ -521,9 +522,9 @@ def check_performance(root, rep, path=None, source=None, lists=None):
             rep.warn(line, f"'{n}'.{prop}: CountRows(gallery.AllItems) loads every row; use gallery.AllItemsCount")
         if gal:
             for m in PER_ROW_CALL.finditer(f):
-                source, local = _per_row_source(m)
+                row_source, local = _per_row_source(m)
                 if not local:
-                    rep.warn(line, f"'{n}'.{prop}: {m.group(1)} on {source} inside a gallery runs once per row; load it once into a collection")
+                    rep.warn(line, f"'{n}'.{prop}: {m.group(1)} on {row_source} inside a gallery runs once per row; load it once into a collection")
                     break
         if (prop == "OnVisible" or prop == "Items" or "ForAll(" in f) and re.search(r"\b\w+\.Run\(", f):
             rep.warn(line, f"'{n}'.{prop}: a Power Automate flow that loads data costs about 0.6 s per call; read the source directly")
@@ -646,7 +647,7 @@ def _literal_type(value):
 
 def _is_source(name):
     """A data source rather than a collection, variable, record or control property."""
-    return not LOCAL_SOURCE.match(name) and "." not in name and name not in ("Defaults", "First", "LookUp", "Last")
+    return not LOCAL_SOURCE.match(name) and "." not in name and name not in ("Defaults", "First", "LookUp", "Last", "Index")
 
 
 def check_powerfx(formulas, controls, rep):
@@ -1020,6 +1021,80 @@ def parse_record(formula, i=0):
     return record, i
 
 
+def check_startup(path, text, rep, source, lists):
+    """Validate the generated App.Formulas / App.OnStart pair and the setup clipboard."""
+    base = Path(path).with_suffix("")
+    definitions = base.with_suffix(".Formulas.txt")
+    startup = base.with_suffix(".OnStart.txt")
+    guide = 'Text: ="Copiar Formulas"' in text
+    init = startup.read_text(encoding="utf-8") if startup.is_file() else ""
+    startup_contract = guide or "// App.Formulas required" in text or "// App.Formulas required" in init
+    if not definitions.is_file():
+        if startup_contract:
+            rep.error(1, f"missing {definitions.name}")
+            if not startup.is_file():
+                rep.error(1, f"missing {startup.name}")
+        elif re.search(r"Set\(\s*var\w*(Themes|IconSets)\s*[,;]", _code_only(init)):
+            rep.note(1, "Consider app_startup for shared theme and icon records in App.Formulas")
+        return
+    if not startup_contract:
+        # A legacy rebuild can leave an old generated sidecar beside a new single-block app.
+        return
+    raw = definitions.read_text(encoding="utf-8")
+    if not init.strip():
+        rep.error(1, f"missing or empty {startup.name}")
+    if guide or 'Text: ="Copiar OnStart"' in text or 'Text: ="Configura tu app"' in text:
+        for key, content in (("Formulas", raw), ("OnStart", init)):
+            button = re.search(rf'Text: ="Copiar {key}"(?P<props>.*?)(?=\n *- \w+:|\Z)', text, re.S)
+            lines = ['"' + line.replace('"', '""') + '"' for line in content.splitlines()]
+            expected = "Copy(\n" + " & Char(10) &\n".join(lines) + "\n),"
+            if not button or expected not in re.sub(r"\n +", "\n", button["props"]):
+                rep.error(1, f"setup copy action does not match .{key}.txt")
+    code = _strip_comments(raw).strip()
+    localized = code.endswith(";;")
+    if localized:
+        # Restore invariant separators outside strings so parse_record sees normal field boundaries.
+        code = re.sub(r'"(?:[^"]|"")*"|;;|;|(?<=\d),(?=\d)',
+                      lambda m: {";;": ";", ";": ",", ",": "."}.get(m[0], m[0]), code)
+    if not code.endswith(";"):
+        rep.error(1, f"{definitions.name}: expected terminated named formulas")
+    masked = _code_only(code)
+    if code.count('"') % 2 or any(masked.count(a) != masked.count(b) for a, b in ("()", "[]", "{}")):
+        rep.error(1, f"{definitions.name}: unbalanced named formula")
+    if re.search(r"\b(Set|UpdateContext|Clear|ClearCollect|Collect|Patch|Remove|RemoveIf|Navigate|Notify|Concurrent)\s*\(", masked, re.I):
+        rep.error(1, "App.Formulas contains a behavior action")
+    names = set()
+    start = 0
+    for match in re.finditer(r'"(?:[^"]|"")*"|;', code):
+        if match.group() != ";":
+            continue
+        statement = code[start:match.start()]
+        start = match.end()
+        assignment = re.fullmatch(r"\s*([a-zA-Z_]\w*)\s*=\s*(.+)", statement.strip(), re.S)
+        if not assignment:
+            rep.error(1, "App.Formulas expects Name = expression")
+            continue
+        name, expr = assignment.groups()
+        if name.lower() in names:
+            rep.error(1, f"duplicate named formula {name}")
+        names.add(name.lower())
+        if source:
+            check_source([("App", "App.Formulas", "", name, code.count("\n", 0, match.start()) + 1, expr, None)],
+                         source, lists or [], rep)
+        if expr.startswith("{"):
+            rep.tokens[name] = parse_record(expr)[0]
+        alias = re.fullmatch(r"If\(\w+, (\w+)\.Dark, \1\.Light\)", expr)
+        if alias:
+            modes = rep.tokens.get(alias[1], {})
+            if not all(isinstance(modes.get(key), dict) for key in ("Light", "Dark")):
+                rep.error(1, f"{alias[1]} must define Light and Dark records")
+            else:
+                rep.tokens[name] = modes["Light"]
+    for name in re.findall(r"\bSet\(\s*(\w+)\s*[,;]", _code_only(init) + "\n" + _code_only(text), re.I):
+        if name.lower() in names:
+            rep.error(1, f"Set cannot overwrite named formula {name}")
+
+
 def load_tokens(root, rep):
     """Collect Set(var, {record}) design systems from every screen's OnVisible (references/design-system.md).
     Takes the composed tree, or the YAML text itself."""
@@ -1108,7 +1183,11 @@ def check_token_refs(text, rep):
                     if not isinstance(node, dict):
                         break
                     if part not in node:
-                        rep.error(n, f"'{var}.{'.'.join(walked + [part])}' is not defined in the {var} record set in OnVisible (keys here: {', '.join(node)})")
+                        definitions = Path(rep.path).with_suffix("").with_suffix(".Formulas.txt")
+                        formulas_active = definitions.is_file() and (
+                            "// App.Formulas required" in text or 'Text: ="Copiar Formulas"' in text)
+                        origin = "App.Formulas" if formulas_active else "OnVisible"
+                        rep.error(n, f"'{var}.{'.'.join(walked + [part])}' is not defined in the {var} record set in {origin} (keys here: {', '.join(node)})")
                         break
                     node, walked = node[part], walked + [part]
 
@@ -1334,7 +1413,7 @@ def check_svgs_and_icons(text, rep):
             ET.fromstring(svg)
         except ET.ParseError as e:
             rep.error(text.count("\n", 0, m.start()) + 1, f"an SVG is not well-formed XML ({e}); Studio shows no image")
-    defined = set(re.findall(r"\b(\w+):\s*\"data:image/svg\+xml", text))
+    defined = set(rep.tokens.get("varIcons", {})) | set(re.findall(r"\b(\w+):\s*\"data:image/svg\+xml", text))
     if not defined:
         return
     for m in re.finditer(r"\bvarIcons\.(\w+)", text):

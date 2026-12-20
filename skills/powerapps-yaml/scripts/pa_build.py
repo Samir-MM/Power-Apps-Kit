@@ -23,6 +23,8 @@ Example:
     write_screen("scrHello", [page], "scrHello.pa.yaml")
 """
 import math
+import re
+from dataclasses import dataclass
 from pathlib import Path
 
 from svg_to_image import convert
@@ -31,12 +33,13 @@ __all__ = ["rgba", "wl", "radius", "node", "free", "manual", "auto", "responsive
            "button", "image", "svg_img", "photo", "gradient", "rect", "chart", "gallery", "text_width", "next_y",
            "write_screen", "set_breakpoint", "use_theme", "tok", "tv", "icon_set", "icon", "fx_record", "svg_colored",
            "use_themes", "icon_sets", "apply_mode", "screen", "write_screens", "overlay_button",
-           "measured_stack", "gallery_extent", "tile_width", "pill", "write_app", "onstart_text", "installation_guide", "app_onstart"]
+           "measured_stack", "gallery_extent", "tile_width", "pill", "write_app", "onstart_text", "installation_guide", "app_onstart", "app_startup", "write_guide"]
 
 LARGE = "scrMain.Size >= ScreenSize.Large"
 FONT = "=Font.Lato"
 THEME_VAR, THEME = "varTheme", {}
 ICONS_VAR = "varIcons"
+NAMED_MODE = False
 MODE, THEME_SETS, ICON_SETS = "varDarkMode", "varThemes", "varIconSets"
 _COLOR_SLOT = "ICONCOLORSLOT"
 
@@ -98,8 +101,7 @@ def use_theme(record, var="varTheme"):
     """Register the screen's design system and return its Set(...) for OnVisible. Keys starting with '//' are comments."""
     global THEME_VAR, THEME, FONT
     THEME_VAR, THEME = var, {k: v for k, v in record.items() if not k.startswith("//")}
-    if "Font" in THEME:
-        FONT = f"={var}.Font"
+    FONT = f"={var}.Font" if "Font" in THEME else "=Font.Lato"
     return f"Set(\n    {var},\n    {fx_record(record, 4)}\n)"
 
 
@@ -113,21 +115,30 @@ def _same_shape(a, b, path="varThemes"):
             _same_shape(a[k], b[k], f"{path}.{k}")
 
 
-def use_themes(light, dark, var="varTheme", sets="varThemes", mode="varDarkMode"):
+def _mode_pair(var, sets, body, mode, definitions):
+    active = f"If({mode}, {sets}.Dark, {sets}.Light)"
+    if definitions is not None:
+        definitions[sets] = body
+        definitions[var] = active
+        return ""
+    return f"Set(\n    {sets},\n    {body}\n);\nSet({var}, {active})"
+
+
+def use_themes(light, dark, var="varTheme", sets="varThemes", mode="varDarkMode", *, definitions=None):
     """Light and dark design systems with the same keys. Returns the OnVisible formula:
     Set(varThemes, {Light: {...}, Dark: {...}}); Set(varTheme, If(varDarkMode, varThemes.Dark, varThemes.Light)).
     Controls keep reading varTheme.<path>; switching the mode is apply_mode(), which sets varTheme again."""
-    global THEME_VAR, THEME, FONT, MODE, THEME_SETS
+    global THEME_VAR, THEME, FONT, MODE, THEME_SETS, NAMED_MODE
+    NAMED_MODE = definitions is not None
     clean = lambda r: {k: v for k, v in r.items() if not k.startswith("//")}
     _same_shape(clean(light), clean(dark))
     THEME_VAR, THEME, MODE, THEME_SETS = var, clean(light), mode, sets
-    if "Font" in THEME:
-        FONT = f"={var}.Font"
+    FONT = f"={var}.Font" if "Font" in THEME else "=Font.Lato"
     body = fx_record({"Light": light, "Dark": dark}, 4)
-    return f"Set(\n    {sets},\n    {body}\n);\nSet({var}, If({mode}, {sets}.Dark, {sets}.Light))"
+    return _mode_pair(var, sets, body, mode, definitions)
 
 
-def icon_sets(icons, light_hex, dark_hex, var="varIcons", sets="varIconSets"):
+def icon_sets(icons, light_hex, dark_hex, var="varIcons", sets="varIconSets", *, definitions=None):
     """Icons for both modes, each SVG stored with its color written in. icons maps a name to (svg, color) where color
     is a literal "#hex" or a key of light_hex / dark_hex (the same palette name in each mode)."""
     global ICONS_VAR, ICON_SETS
@@ -137,13 +148,15 @@ def icon_sets(icons, light_hex, dark_hex, var="varIcons", sets="varIconSets"):
         return {n: convert(svg, palette.get(c, c))[1:] for n, (svg, c) in icons.items()}
 
     body = fx_record({"Light": build(light_hex), "Dark": build(dark_hex)}, 4)
-    return f"Set(\n    {sets},\n    {body}\n);\nSet({var}, If({MODE}, {sets}.Dark, {sets}.Light))"
+    return _mode_pair(var, sets, body, MODE, definitions)
 
 
 def apply_mode(value=None):
     """Behavior formula that switches light/dark: sets the mode (toggles it when value is None) and points varTheme
     and varIcons at the matching set."""
     set_mode = f"Set({MODE}, {value if value is not None else '!' + MODE})"
+    if NAMED_MODE:
+        return set_mode
     result = f"{set_mode}; Set({THEME_VAR}, If({MODE}, {THEME_SETS}.Dark, {THEME_SETS}.Light))"
     if ICON_SETS:
         result += f"; Set({ICONS_VAR}, If({MODE}, {ICON_SETS}.Dark, {ICON_SETS}.Light))"
@@ -599,7 +612,7 @@ def onstart_text(formula, decimal_comma=True):
 
 
 def app_onstart(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="var"):
-    """Generate the app-wide theme and icon records. No screen event formulas are inputs."""
+    """Legacy one-block startup. Prefer app_startup for new apps."""
     global ICON_SETS
     mode = prefix + "DarkMode"
     parts = [f"Set({mode}, Coalesce({mode}, false))",
@@ -611,6 +624,51 @@ def app_onstart(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="
     if user:
         parts.append(f"Set({prefix}User, User())")
     return ";\n".join(parts)
+
+
+@dataclass
+class Startup:
+    onstart: str
+    formulas: dict
+
+    def definitions(self, decimal_comma=True):
+        end = ";;" if decimal_comma else ";"
+        return "\n".join(f"{key} = {onstart_text(expr, decimal_comma)}{end}"
+                         for key, expr in self.formulas.items())
+
+
+def app_startup(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="var", formulas=None):
+    """Register tokens before building controls. Keep only mutable state in OnStart."""
+    global ICON_SETS
+    mode = prefix + "DarkMode"
+    definitions = {}
+    use_themes(light, dark, prefix + "Theme", prefix + "Themes", mode, definitions=definitions)
+    if icons:
+        icon_sets(icons, light_hex, dark_hex, prefix + "Icons", prefix + "IconSets", definitions=definitions)
+    else:
+        ICON_SETS = None
+    actions = [f"Set({mode}, Coalesce({mode}, false))"]
+    if user:
+        actions.append(f"Set({prefix}User, User())")
+    reserved = {key.lower() for key in definitions} | {mode.lower(), (prefix + "User").lower(), "varappbuild"}
+    for key, expr in (formulas or {}).items():
+        if not re.fullmatch(r"[A-Za-z_]\w*", key) or key.lower() in reserved or not expr.strip():
+            raise ValueError(f"Invalid or duplicate named formula: {key}")
+        reserved.add(key.lower())
+        definitions[key] = expr
+    return Startup(";\n".join(actions), definitions)
+
+
+def write_guide(startup, path, *, palette, decimal_comma=True):
+    """Generate the standalone installation template with both copy actions."""
+    payload = onstart_text(startup.onstart, decimal_comma)
+    definitions = startup.definitions(decimal_comma)
+    guide = installation_guide(payload, palette=palette, formulas=definitions)
+    count = write_screens([guide], path)
+    base = Path(path).with_suffix("")
+    base.with_suffix(".Formulas.txt").write_text(definitions, encoding="utf-8")
+    base.with_suffix(".OnStart.txt").write_text(payload, encoding="utf-8")
+    return count
 
 
 def _mix(a, b, fraction):
@@ -654,7 +712,7 @@ def _hover(bg, text):
     return bg
 
 
-def installation_guide(payload, target=None, preview=None, *, palette):
+def installation_guide(payload, target=None, preview=None, *, palette, formulas=None):
     """Self-contained Spanish guide. No dependency on theme tokens at paste time."""
     import re
     keys = ("Canvas", "Surface", "Ink", "Accent")
@@ -702,16 +760,26 @@ def installation_guide(payload, target=None, preview=None, *, palette):
                    **{"Radius" + c: "=12" for c in ("TopLeft", "TopRight", "BottomLeft", "BottomRight")}})
         return item(n)
 
-    literal = ' & Char(10) &\n'.join('"' + s.replace('"', '""') + '"' for s in payload.splitlines())
-    copy = ('IfError(Copy(\n' + literal + '\n),\n'
-            'Notify("No se pudo copiar. Usa el archivo .OnStart.txt.", NotificationType.Error),\n'
-            'Notify("Código copiado. Pégalo en App.OnStart.", NotificationType.Success))')
+    def copy_action(key, text):
+        literal = ' & Char(10) &\n'.join('"' + line.replace('"', '""') + '"' for line in text.splitlines())
+        formula = ('IfError(Copy(\n' + literal + '\n),\n'
+                   f'Notify("No se pudo copiar. Usa el archivo .{key}.txt.", NotificationType.Error),\n'
+                   f'Notify("Código copiado. Pégalo en App.{key}.", NotificationType.Success))')
+        return action("Copy" if key == "OnStart" else "CopyFormulas", "Copiar " + key,
+                      formula, highlight, copy_text, _hover(highlight, copy_text))
+
     resources = "el tema y los iconos" if "IconSets" in payload else "el tema"
     steps = [
         ("Copia el código", "En vista previa, pulsa Copiar OnStart. Usa Esc para volver al editor."),
         ("Pégalo en App.OnStart", "Selecciona App y elige OnStart. Añade el bloque una sola vez sin borrar tu código."),
         ("Ejecuta OnStart", f"En el menú ⋯ de App, elige Ejecutar OnStart para cargar {resources}."),
     ]
+    if formulas:
+        steps = [
+            ("Pega App.Formulas", "Pulsa Copiar Formulas. Sal con Esc y pega el código en App → Formulas."),
+            ("Pega App.OnStart", "Vuelve a la vista previa. Copia OnStart y pégalo en App → OnStart."),
+            ("Ejecuta OnStart", "En el menú de App, elige Ejecutar OnStart. Comprueba la vista previa."),
+        ]
     rows = []
     for key, (head, body) in zip(("One", "Two", "Three"), steps):
         number = item(label_mid("lblNumber" + key, str(len(rows)+1), None, None, 34, 34, 16, badge_text,
@@ -725,10 +793,11 @@ def installation_guide(payload, target=None, preview=None, *, palette):
                         "V", 14, fp=0, w=f"If({wide}, Parent.Width - 410, Parent.Width - 32)",
                         h=f"If({small}, 474, 378)", align="Stretch", extra=centered)
     panel = auto("conCode", [
-        title("File", "App.OnStart", 18, panel_text, True, "Center"),
-        item(svg_img("imgLayers", art, None, None, None, 156, "")),
+        title("File", "Configuración" if formulas else "App.OnStart", 18, panel_text, True, "Center"),
+        item(svg_img("imgLayers", art, None, None, None, 92 if formulas else 156, "")),
         title("Summary", "Configuración compartida por todas las pantallas.", 15, panel_text, False, "Center"),
-        action("Copy", "Copiar OnStart", copy, highlight, copy_text, _hover(highlight, copy_text))
+        *([copy_action("Formulas", formulas)] if formulas else []),
+        copy_action("OnStart", payload)
     ], "V", 14, w=f"If({wide}, 326, Parent.Width - 32)", h=f"If({wide}, 402, 356)",
                  fp=0, align="Stretch", justify="Center", fill=panel_bg, r=20,
                  pad=(12,18,12,18), extra=centered)
@@ -750,7 +819,7 @@ def installation_guide(payload, target=None, preview=None, *, palette):
 
 
 def write_app(screens, path, shared_init, setup=True, decimal_comma=True, *, palette=None, order=True):
-    """Write new business screens and a sibling OnStart file. First screen is the entry point.
+    """Write business screens, OnStart and (with app_startup) Formulas. First screen is the entry point.
     order numbers the business screens in the order given (scrWelcome -> scr1Welcome): Studio lists pasted screens
     by name, so without the number the entry screen landed after the others (2026-12-19). The setup guide takes 0
     and sorts first (scr0WelcomeSetup). Control names are not renamed."""
@@ -761,17 +830,19 @@ def write_app(screens, path, shared_init, setup=True, decimal_comma=True, *, pal
         raise ValueError("Use a simple entry name such as scrHome")
     import hashlib
     ready = "var" + target[3:] + "Ready"
-    # The build number changes whenever the theme or the icons change. App.OnStart keeps the text it was given until
-    # someone copies it again, so after a new paste the entry screen sees an old (or no) build number and loads the
-    # new theme and icons itself (2026-12-19: icons added later never showed).
-    build = hashlib.sha1(shared_init.encode("utf-8")).hexdigest()[:8]
+    # The entry guard can refresh mutable defaults. Named formulas must be installed in Studio.
+    definitions = None
+    if isinstance(shared_init, Startup):
+        definitions = shared_init.definitions(decimal_comma)
+        shared_init = "// App.Formulas required\n" + shared_init.onstart
+    build = hashlib.sha1((shared_init + (definitions or "")).encode("utf-8")).hexdigest()[:8]
     shared_init = shared_init + f';\nSet(varAppBuild, "{build}")'
     init = onstart_text(shared_init, False) + f";\nSet({ready}, true)"
     guard = f'Coalesce(varAppBuild, "") <> "{build}"'
     preview = f"If({guard},\n{init}\n)"
     payload = onstart_text(shared_init, decimal_comma)
     if setup:
-        pages.insert(0, installation_guide(payload, target, preview, palette=palette))
+        pages.insert(0, installation_guide(payload, target, None if definitions else preview, palette=palette, formulas=definitions))
     entry = 1 if setup else 0
     local = pages[entry].get("on_visible")
     pages[entry] = dict(pages[entry], on_visible=preview + (";\n" + local if local else ""))
@@ -780,6 +851,11 @@ def write_app(screens, path, shared_init, setup=True, decimal_comma=True, *, pal
     count = write_screens(pages, path)
     onstart = Path(path).with_suffix("").with_suffix(".OnStart.txt")
     onstart.write_text(payload, encoding="utf-8")
+    files = [Path(path), onstart]
+    if definitions:
+        sidecar = onstart.with_suffix("").with_suffix(".Formulas.txt")
+        sidecar.write_text(definitions, encoding="utf-8")
+        files.append(sidecar)
     if order:
         business = [p["name"] for p in screens]
         digits = len(str(len(business)))
@@ -787,7 +863,7 @@ def write_app(screens, path, shared_init, setup=True, decimal_comma=True, *, pal
         if setup:
             # The installation guide comes first: it is the first step after pasting.
             names[pages[0]["name"]] = f"scr{'0' * digits}{pages[0]['name'][3:]}"
-        for f in (Path(path), onstart):
+        for f in files:
             text = f.read_text(encoding="utf-8")
             for old, new in names.items():
                 text = re.sub(rf"\b{old}\b", new, text)

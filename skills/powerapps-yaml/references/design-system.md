@@ -5,15 +5,15 @@ All business screens in an app read one shared set of tokens and icons. A screen
 ## Where it lives
 
 - **One standalone screen:** initialize in OnVisible. If intended for an existing app, reuse its shared records or namespace independent designs with the app or feature prefix.
-- **Multiple screens:** collect all token and icon keys first, including both modes. Use one value per key and rename collisions with distinct meanings. Initialize once in App.OnStart or in a guarded entry screen for a paste-only demo. Keep individual OnVisible formulas for local state. Never reset a shared theme on navigation. Use `apply_mode()` when the user actually selects a mode.
+- **Multiple screens** share one set of named formulas. Register the union of all tokens and icons before building controls. Keep local state in screen events.
 - **Existing app:** inspect the current definitions first. Supply only the missing entries or a reconciled replacement of the shared block. Preserve unrelated startup logic, the selected mode and the app's entry screen. For independent apps use the custom variable names in `use_themes` and `icon_sets` and use their accessors everywhere.
-- **Reactive alternative:** App.Formulas can hold named constants and derived formulas. Prefer it for values that never change with the mode (app constants), and keep `Set` only for the theme that switches. Adapt all references consistently. App properties must be set in Studio separately from the Screens paste. `App.StartScreen` must not depend on variables set in OnStart: the two run at the same time.
+- **Migration** Remove old Set calls for theme, icon and technology records from the managed OnStart and screen events before declaring the same names. Preserve unrelated app logic. Keep App.StartScreen independent of OnStart.
 
 ## New app entry flow
 
 Apply this order even with one business screen. Reuse equivalent screens already requested. Respect an exact screen list or explicit omissions. For a standalone screen, guide alone or existing app, keep the requested scope. When extending an app, reconcile any existing guide and initializer without changing the entry point.
 
-1. **Onboarding for the maker** — let `write_app` prepend the installation guide. It shows how to copy the shared App.OnStart formula. “Abrir la app” opens welcome. Keep setup out of end-user menus.
+1. **Onboarding for the maker** — let `write_app` prepend the installation guide. It shows how to copy App.Formulas and App.OnStart separately. “Abrir la app” opens welcome. Keep setup out of end-user menus.
 2. **Bienvenida / login** (`scrBienvenida`) — show the app name and current Microsoft identity using `User().FullName` and `User().Email`. Never collect credentials. Resolve access from the agreed source on entry. Clear stale permissions before checking. While pending, block protected actions. For lookup failure offer retry. For denied or inactive accounts explain how to request access and offer exit.
 3. **Usuarios y permisos** (`scrUsuariosPermisos`) — route authorized administrators here from welcome. Provide search, account status, role and effective permissions, permitted edits, confirmation for access removal, save feedback and a way to continue to the main task. Refresh effective access after changes. Keep management reachable from the authorized menu.
 4. **Business screens** — send other authorized users directly from welcome to their allowed landing screen. Apply the same permission rules to menus, deep links, reads and writes. Check access before loading restricted data, including on direct entry.
@@ -24,7 +24,7 @@ Check a cold start, admin navigation and save failure, regular access and attemp
 
 ## Default installation guide for new apps
 
-For a guide alone use `write_screens([installation_guide(onstart_text(shared_init), palette=app_palette)], path)` and provide the same payload in a sibling .OnStart.txt file. Emit exactly one unbranded screen without navigation, extra pages or HTML. Only include a launch button when a real destination exists. In Studio check that the copy panel is visible. Set explicit sibling widths with zero fill portions and center the bounded card on the child itself. Account for padding and gaps on both sides of the breakpoint.
+For a standalone setup template call `write_guide(shared_init, path, palette=app_palette)`. It emits both files and both copy buttons without a navigation target.
 
 When omitting just the guide, pass `setup=False`. The first supplied screen remains the entry point.
 
@@ -34,7 +34,7 @@ Inventory dependencies across all requested screens before building controls. Me
 
 | Include in the copied block | Keep elsewhere |
 |---|---|
-| Shared mode default, theme records, active theme, SVG sets and active icons | Screen filters, tabs, selections, modal flags, form state, loading flags and gallery positions |
+| App.Formulas holds both palettes, both SVG sets, active theme and icons, and derived values | Screen filters, tabs, selections, modal flags, form state and gallery positions |
 | Optional `Set(varUser, User())` when multiple features actually consume that snapshot | Profile requests, authorization logic, secrets and unused identity data |
 | Other lightweight, app-wide constants only when a real startup dependency requires them | Demo collections, bulk reads, refreshes, connector calls, data writes, navigation and preview-only flags |
 
@@ -46,7 +46,7 @@ Use the same source palette as the business screens. Map the intended initial mo
 
 ```python
 # light and dark are Power Fx records. The hex dictionaries feed both SVGs and the guide.
-shared_init = app_onstart(light, dark, all_icons, light_hex, dark_hex, user=needs_shared_user)
+shared_init = app_startup(light, dark, all_icons, light_hex, dark_hex, user=needs_shared_user)
 # Build controls after registering the theme and icons so tv(), tok() and icon() use the right names.
 # Project-defined screen builders, each returning a pa_build.screen record.
 pages = [build_welcome(), build_user_permissions(), build_home(), build_details()]
@@ -54,12 +54,12 @@ app_palette = {role: light_hex[role] for role in ("Canvas", "Surface", "Ink", "A
 write_app(pages, path, shared_init, palette=app_palette, decimal_comma=True)
 ```
 
-Use a unique prefix for independent designs in the same environment. Pass all runtime screens to write_app exactly once. The helper only generates the guide. Check one guide, correct navigation, and a localized .OnStart.txt identical to the copy action. Test an icon used only by the last screen, local state isolation and changing the accent color. The template is bundled in pa_build.py and requires no example files.
+Use a unique prefix for independent designs in the same environment. Pass all runtime screens to write_app exactly once. The helper only generates the guide. Check one guide, correct navigation, and matching localized .Formulas.txt and .OnStart.txt files. Test an icon used only by the last screen, local state isolation and changing the accent color. The template is bundled in pa_build.py and requires no example files.
 
-1. The guide uses its own literal styles so it works before startup. A guarded OnVisible initializes the same shared definitions for preview. Its readiness flag stays out of the copied block. The copy button calls `IfError(Copy(...), ...)` from a user click. It copies plain text and cannot edit App.OnStart. Deliver the matching text file for hosts without clipboard support.
-2. In Studio exit preview and merge the code into App.OnStart once. Use the formula bar's separators. The Spanish example uses decimal commas, semicolon arguments and double semicolons between actions. The YAML stays invariant. Do not change punctuation inside SVG or text.
+1. The setup screen uses literal colors and works before installation. In preview copy Formulas, exit with Esc and paste into App.Formulas. Each named expression ends with `;` for decimal points or `;;` for decimal commas. Keep the YAML invariant.
+2. Return to preview, copy OnStart and paste into App.OnStart. Keep only mutable defaults and the generated build stamp. Use the two text files if clipboard access fails.
 3. Run OnStart and check that the guide opens welcome. The open button only navigates. For production set App.StartScreen to the first numbered screen (`scr1Bienvenida`: `write_app` numbers the screens in flow order), test cold start and navigation in both modes, and remove the guide after checking that no control depends on it. Existing StartScreen settings take precedence over paste order. OnStart can run concurrently with the first screen, so guard dependent actions and keep layout geometry independent of startup.
-4. Keep the shared initializer in the generator as the single source. When the theme changes, regenerate the guide and replace the previous managed block in Studio, without appending duplicates.
+4. Replace both managed blocks when regenerating. The entry guard initializes state only. It cannot install or update formulas. Run the validator alongside both files to check clipboard parity, duplicate declarations, prohibited actions and Set collisions.
 
 References: [Copy](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-copy), [App properties](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/object-app).
 
@@ -68,18 +68,17 @@ References: [Copy](https://learn.microsoft.com/en-us/power-platform/power-fx/ref
 Every design system has a `Light` and a `Dark` set with the same keys. Light/dark is never a design question: pick colors that read well on each mode's surfaces (dark: near-black blue backgrounds, lighter brand tint, softer muted text) even when the reference shows only one mode.
 
 ```
-Set(varThemes, {Light: {Font: ..., Text: {...}, Color: {...}, Hex: {...}, Radius: {...}},
-                Dark:  {Font: ..., Text: {...}, Color: {...}, Hex: {...}, Radius: {...}}});
-Set(varTheme, If(varDarkMode, varThemes.Dark, varThemes.Light));
-Set(varIconSets, {Light: {Search: "data:...", ...}, Dark: {Search: "data:...", ...}});
-Set(varIcons, If(varDarkMode, varIconSets.Dark, varIconSets.Light))
+varThemes = {Light: {...}, Dark: {...}};
+varTheme = If(varDarkMode, varThemes.Dark, varThemes.Light);
+varIconSets = {Light: {Search: "data:...", ...}, Dark: {Search: "data:...", ...}};
+varIcons = If(varDarkMode, varIconSets.Dark, varIconSets.Light);
 ```
 
 - Controls keep reading `varTheme.<path>` and `varIcons.<name>`; nothing in a control mentions the mode.
 - Each mode stores its icons with that mode's colors in the SVG.
 - Dropdowns and comboboxes read `varTheme.Field.*` for `Fill` and `Color`: their open list is always white, so the field text is dark in both modes and the dark-mode box is light (`Field.Fill` #E9E9F2, `Field.Text` #0A0A0A).
 - A theme choice in a menu is a segmented row of three icon buttons (System, Light, Dark: monitor, sun, moon), the selected one on a surface-colored pill, never a radio list . Power Apps cannot read the device theme, so System shows Light.
-- Every theme control works: a sun/moon button (`OnSelect`: `Set(varDarkMode, !varDarkMode)` then the two `Set`s above again), and the System / Dark / Light choice, which is the three-button row above, never a radio list (each button runs `Set(varDarkMode, <is Dark>)` then the same `Set`s; System shows Light). `pa_build.apply_mode()` writes that formula.
+- Every theme control works: a sun/moon button (`OnSelect`: `Set(varDarkMode, !varDarkMode)`), and the System / Dark / Light choice, which is the three-button row above, never a radio list (each button runs `Set(varDarkMode, <is Dark>)` then the same `Set`s; System shows Light). `pa_build.apply_mode()` writes that formula.
 - Translucent tints (`Hover`, `Pressed`, `RowHover`, `RowSel`, `Scrim`) live in `Color` per mode: dark ink at 5-10 % on light, white at 7-12 % on dark.
 - `validate.py` errors when a key exists in only one mode and warns on a single fixed `Set(varTheme, {...})`.
 

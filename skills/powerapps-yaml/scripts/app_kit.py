@@ -2,7 +2,7 @@
 
 Theme: theme_mode(palette) gives one mode of varTheme (Light and Dark share the keys the adapters read:
 varTheme.Color.*, varTheme.Text.*, varTheme.Field.*, varTheme.Radius.*). Start from LIGHT_PALETTE and DARK_PALETTE and
-override the brand colors. Icons: lucide() and ICONS (name -> (svg, palette color)) for pa_build.app_onstart.
+override the brand colors. Icons: lucide() and ICONS (name -> (svg, palette color)) for pa_build.app_startup (legacy pa_build.app_onstart).
 Layout: T, P, TX, V, H, child, fit. Controls: every interactive control comes from the library through an adapter
 (button, icon_button, icon_only, text_input, dropdown, date_input, toggle, search_box, field, tab_bar, badge, avatar,
 dialog_card, alert_dialog, layer, overlay). Each adapter only binds theme, text, size, data and action, and carries
