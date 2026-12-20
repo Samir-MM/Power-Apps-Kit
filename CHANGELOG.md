@@ -2,18 +2,58 @@
 
 Notable changes to the paired Power Apps skills. Both skills share the release version.
 
-## [2.4] - 2026-12-20
+## [2.4](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v2.4) - 2026-12-20
+
+This release covers all changes since [v2.0](https://github.com/Samir-MM/Power-Apps-Kit/compare/v2.0...v2.4).
 
 ### Added
 
-- Generate shared theme and icon records and app-specific derived values as named `App.Formulas`, while keeping mutable defaults in `App.OnStart`.
-- Emit separate `.Formulas.txt` and `.OnStart.txt` files and copy actions for new-app setup and guide-only builds.
-- Validate startup sidecar pairing, copy-action parity, named formula definitions, and behavior boundaries.
+- Build apps with the shared `app_kit.py` module. It provides light and dark themes, Lucide icons, layout helpers and adapters for the component library.
+- Preview screen proposals in the offline HTML viewer. Use `build_mock.py` and `check_mock.py` to generate and check the mockups before building YAML.
+- Show users the current app version and its release history with the new `WhatsNew` component.
+- Run delegation checks with `validate.py --source sharepoint`, `--source dataverse` or `--source sql`. Use `--lists` to identify collections that will become remote lists. The `--sharepoint` alias still works.
+- Detect unchecked writes, conflicting operations in `Concurrent`, gallery update loops and repeated data calls per row. The Power Fx guide now covers conflict handling, offline storage and delegation by data source.
+- Catch malformed formulas and SVGs, unknown icon keys, clipped rows and missing space for focus rings or conditional borders. The validator also warns about lost bottom padding on scrolling screens.
 
 ### Changed
 
-- Update both skills and their references for the two-block startup workflow while retaining `app_onstart` for existing single-block installs.
+- **New app setup** now produces two files. Paste `.Formulas.txt` into `App.Formulas` for shared themes, icons and derived values, and `.OnStart.txt` into `App.OnStart` for mutable defaults. The setup guide provides separate copy actions, including in guide-only builds. Existing single-block installs can keep using `app_onstart`.
+- Build screens from library components and start app layouts with a `Shell*` component. Whole-app validation now requires a component manifest and an explanation for custom controls.
+- Number screens in flow order, with the setup guide first. Build numbers let the entry screen detect outdated theme and icon data.
+- Delay text input updates to reduce repeated filtering. The build workflow now asks for list sizes to help choose between local collections and delegable queries.
 
 ### Fixed
 
-- Reject missing startup sidecars even without a setup guide, and prevent stale formula sidecars from affecting legacy single-block validation.
+- Correct row heights and spacing in time pickers, tables, mobile layouts and scrolling screens. Invisible click targets no longer draw focus rings over visible controls.
+- Avoid false warnings for nested local data sources and record-only `Patch` calls. Correct variable scope checks and handling of quoted Power Fx literals.
+- Check that both startup files match the guide’s copy actions and keep behavior formulas out of named definitions. Detect missing files even without a guide and ignore stale formula files in legacy builds.
+
+## [2.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v2.0) - 2026-12-18
+
+### Added
+
+- Ship 198 Studio-tested components adapted from shadcn/ui, with theme tokens, standalone `.pa.yaml` exports and an offline browser in `components/shadcn/Catalogo.html`.
+- Build screens from a reference image using design tokens, `shadcn.component()` and `pa_build`. Install the two skills side by side so the builder can load the YAML catalog and tools.
+- Add strict offline validation for formula syntax, gallery template sizes, text heights and padded auto-layout containers.
+
+### Breaking changes
+
+Seven library components changed names. Update direct calls using the table below. The `Drawer` variant `center` and the `Toggle` variant `list` still resolve to the renamed components.
+
+| Previous name | New name |
+| --- | --- |
+| `IconButton` | `ButtonIcon` |
+| `ToggleGroup` | `TabsSegmented` |
+| `ToggleList` | `SwitchList` |
+| `DrawerCenter` | `DialogForm` |
+| `ContextMenu` | `DropdownMenuRow` |
+| `NestedDropdown` | `DropdownMenuNested` |
+| `MultiSelect` | `ComboboxMultiple` |
+
+## [1.0.1](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v1.0.1) - 2026-12-17
+
+- Fix relative links in the screen builder’s `flow-a-build.md`, including the control catalog reference.
+
+## [1.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v1.0) - 2026-12-17
+
+- Introduce `powerapps-screen-builder` for creating and verifying canvas screens and `powerapps-yaml` for the control catalog, patterns and validation tools.
