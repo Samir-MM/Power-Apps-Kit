@@ -350,7 +350,7 @@ def check_components(path, types, rep, required):
         print(f"{rep.path}:0: note: custom control '{name}' ({ctype}): {reason}")
 
 
-def validate(path, catalog, context, require_components=False, sharepoint=None):
+def validate(path, catalog, context, require_components=False, source=None, lists=None):
     rep = Report(path)
     try:
         text = Path(path).read_text(encoding="utf-8")
@@ -388,7 +388,7 @@ def validate(path, catalog, context, require_components=False, sharepoint=None):
     check_studio_reads(text, types, rep)
     check_forms_and_grids(text, rep)
     check_theme_modes(text, rep)
-    check_performance(root, rep, path, sharepoint)
+    check_performance(root, rep, path, source, lists)
     whole_app = isinstance(root, yaml.MappingNode) and body_get(root, "Screens") is not None
     check_components(path, types, rep, require_components or whole_app)
     return rep
@@ -463,7 +463,7 @@ def _controls(children, screen, in_gallery=None):
             pending.append((body_get(body, "Children"), key.value if ctype == "Gallery" else gal, level))
 
 
-def check_performance(root, rep, path=None, sharepoint=None):
+def check_performance(root, rep, path=None, source=None, lists=None):
     """Microsoft's canvas performance guidance (references/layout.md, Performance)."""
     screens = body_get(root, "Screens")
     if isinstance(screens, yaml.MappingNode):
@@ -540,8 +540,9 @@ def check_performance(root, rep, path=None, sharepoint=None):
             if re.search(rf"\b(Patch|Collect|Remove|ClearCollect)\(\s*{re.escape(src)}\b", f):
                 rep.warn(line, f"'{n}'.OnChange writes to {src}, the source of {gal}: every change reloads the gallery and can loop; "
                          "save from a button or after the row loses focus")
-    if sharepoint is not None:
-        check_sharepoint(formulas, sharepoint, rep)
+    check_powerfx(formulas, all_controls, rep)
+    if source:
+        check_source(formulas, source, lists or [], rep)
     if path:
         onstart = Path(path).with_suffix("").with_suffix(".OnStart.txt")
         if onstart.exists():
@@ -558,39 +559,207 @@ def _source_of(items):
     return m.group(1) if m and m.group(1) not in ("Table", "Sequence", "ForAll") else None
 
 
-SP_NOT_DELEGABLE = [
-    (re.compile(r"\bEndsWith\("), "EndsWith"),
-    (re.compile(r"\s+in\s+|\bexactin\b", re.I), "in"),
-    (re.compile(r"\bNot\(|!\s*[A-Za-z(]"), "Not"),
-    (re.compile(r"\bIsBlank\("), "IsBlank (write col = Blank())"),
-    (re.compile(r"\bID\s*(<>|<=|>=|<|>)"), "ID with a comparison other than ="),
-    (re.compile(r"\bStartsWith\(\s*[\w.]*\.Value\b"), "StartsWith on a Choice or Lookup subfield"),
+RESERVED_VARIABLES = {"ActiveScreen", "DesignHeight", "DesignWidth", "Height", "MinScreenHeight", "MinScreenWidth",
+                      "SizeBreakpoints", "StudioVersion", "TestCaseId", "Testing", "TestSuiteId", "Theme", "Width"}
+SOURCE_WRITE = re.compile(r"\b(Patch|Remove|RemoveIf|UpdateIf|SubmitForm)\(\s*([A-Za-z_][\w.]*)")
+
+
+def _split_args(body):
+    """Top-level arguments of a call body, splitting on commas outside (), {}, [] and strings."""
+    args, depth, cur, quote = [], 0, [], False
+    for ch in body:
+        if ch == '"':
+            quote = not quote
+        elif not quote and ch in "({[":
+            depth += 1
+        elif not quote and ch in ")}]":
+            depth -= 1
+        if ch == "," and depth == 0 and not quote:
+            args.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+    if "".join(cur).strip():
+        args.append("".join(cur))
+    return [a.strip() for a in args]
+
+
+
+def _code_only(formula):
+    """The formula with comments removed and every text literal emptied, so code inside strings is not read."""
+    return re.sub(r'"(?:[^"]|"")*"', '""', _strip_comments(formula))
+
+def _literal_type(value):
+    v = value.strip()
+    if re.fullmatch(r"-?\d+(\.\d+)?", v):
+        return "number"
+    if re.fullmatch(r'"(?:[^"]|"")*"', v):
+        return "text"
+    if v in ("true", "false"):
+        return "boolean"
+    if v.startswith("{"):
+        return "record"
+    if v.startswith("Table(") or v.startswith("["):
+        return "table"
+    return None
+
+
+def _is_source(name):
+    """A data source rather than a collection, variable, record or control property."""
+    return not LOCAL_SOURCE.match(name) and "." not in name and name not in ("Defaults", "First", "LookUp", "Last")
+
+
+def check_powerfx(formulas, controls, rep):
+    """Microsoft's Power Fx guidance (references/powerfx.md, Writing Power Fx and Concurrency)."""
+    set_types, set_names, context_names = {}, {}, {}
+    formulas = [(s, n, ct, prop, line, _code_only(f), gal) for s, n, ct, prop, line, f, gal in formulas]
+    for s, n, ct, prop, line, f, gal in formulas:
+        for body in _calls_inside(f, "Set"):
+            args = _split_args(body)
+            if not args:
+                continue
+            name = args[0]
+            set_names.setdefault(name, line)
+            if name in RESERVED_VARIABLES:
+                rep.error(line, f"'{n}'.{prop}: '{name}' is a reserved name and cannot be a variable")
+            elif not re.match(r"(var|gbl)[A-Z]", name):
+                rep.warn(line, f"'{n}'.{prop}: global variable '{name}' needs the var prefix (references/powerfx.md, Writing Power Fx)")
+            kind = _literal_type(args[1]) if len(args) > 1 else None
+            if kind:
+                seen = set_types.setdefault(name, (kind, line))
+                if seen[0] != kind:
+                    rep.error(line, f"'{n}'.{prop}: '{name}' was set to a {seen[0]} at line {seen[1]} and to a {kind} here; a variable keeps one type")
+        for m in re.finditer(r"\bUpdateContext\(\s*\{([^{}]*)", f):
+            for name in re.findall(r"([A-Za-z_]\w*)\s*:", m.group(1)):
+                context_names.setdefault(name, line)
+                if name in RESERVED_VARIABLES:
+                    rep.error(line, f"'{n}'.{prop}: '{name}' is a reserved name and cannot be a variable")
+                elif not name.startswith("loc"):
+                    rep.warn(line, f"'{n}'.{prop}: context variable '{name}' needs the loc prefix")
+        for body in _calls_inside(f, "Navigate"):
+            args = _split_args(body)
+            if len(args) > 2 and args[2].startswith("{"):
+                for name in re.findall(r"([A-Za-z_]\w*)\s*:", args[2]):
+                    context_names.setdefault(name, line)
+                    if name in RESERVED_VARIABLES:
+                        rep.error(line, f"'{n}'.{prop}: '{name}' is a reserved name and cannot be a variable")
+        for m in re.finditer(r"\bClearCollect\(\s*([A-Za-z_]\w*)", f):
+            if not m.group(1).startswith("col"):
+                rep.warn(line, f"'{n}'.{prop}: collection '{m.group(1)}' needs the col prefix")
+        for body in _calls_inside(f, "Concurrent"):
+            if not prop.startswith("On"):
+                rep.error(line, f"'{n}'.{prop}: Concurrent runs only in behavior formulas (On...)")
+            args = _split_args(body)
+            if len(args) < 2:
+                rep.warn(line, f"'{n}'.{prop}: Concurrent with one argument runs nothing in parallel")
+            for i, a in enumerate(args):
+                for name in re.findall(r"\b(?:Set|ClearCollect|Collect)\(\s*([A-Za-z_]\w*)", a):
+                    if any(re.search(rf"\b{re.escape(name)}\b", b) for j, b in enumerate(args) if j != i):
+                        rep.error(line, f"'{n}'.{prop}: '{name}' is set in one Concurrent argument and read in another; "
+                                  "chain dependent steps with ; inside one argument")
+                        break
+        for m in re.finditer(r"\bClear\(\s*(\w+)\s*\)\s*;\s*Collect\(\s*(\w+)", f):
+            if m.group(1) == m.group(2):
+                rep.warn(line, f"'{n}'.{prop}: Clear({m.group(1)}); Collect({m.group(1)}, ...) is ClearCollect({m.group(1)}, ...)")
+        for body in _calls_inside(f, "ForAll"):
+            if "ForAll(" in body:
+                rep.warn(line, f"'{n}'.{prop}: ForAll inside a ForAll; flatten it or prepare the inner table first")
+                break
+        if re.search(r"\bIf\(\s*IsBlank\(\s*([^()]+?)\s*\)\s*,\s*[^,]+,\s*\1\s*\)|\bIf\(\s*(?:!|Not\()\s*IsBlank\(\s*([^()]+?)\s*\)\)?\s*,\s*\2\s*,", f):
+            rep.warn(line, f"'{n}'.{prop}: If(IsBlank(x), ...) that falls back to a value is Coalesce(x, fallback)")
+        calls = re.findall(r"\b(?:LookUp|Filter)\([^()]*\)", f)
+        repeated = {c for c in calls if calls.count(c) > 1}
+        if repeated:
+            rep.warn(line, f"'{n}'.{prop}: {sorted(repeated)[0][:60]} repeats in one formula; name it once with With({{x: ...}}, ...)")
+        fields = re.findall(r"\bSet\(\s*\w+\s*,\s*([\w.]+\([^()]*\))\.\w+", f)
+        if any(fields.count(c) > 1 for c in fields):
+            rep.warn(line, f"'{n}'.{prop}: several Set calls read fields of the same call; store the record once and read its fields")
+        if re.search(r"\bCountRows\(\s*Filter\(\s*col[A-Z]", f):
+            rep.note(line, f"'{n}'.{prop}: CountRows(Filter(col...)) reads better as CountIf(col..., condition)")
+        for m in re.finditer(r"\bLoadData\(\s*(\w+)", f):
+            if not re.search(rf"\bClear\(\s*{re.escape(m.group(1))}\s*\)", f[:m.start()]):
+                rep.warn(line, f"'{n}'.{prop}: LoadData adds to {m.group(1)}; run Clear({m.group(1)}) first or rows repeat")
+        writes = [m for m in SOURCE_WRITE.finditer(f) if _is_source(m.group(2))]
+        if writes and not re.search(r"\b(IfError|IsError|Errors)\(", f):
+            rep.warn(line, f"'{n}'.{prop}: {writes[0].group(1)} on {writes[0].group(2)} is not checked; keep the result and handle it with "
+                     "IfError, and refresh and retry on ErrorKind.Conflict (references/powerfx.md, Concurrency)")
+    for name, line in context_names.items():
+        if name in set_names:
+            rep.warn(line, f"context variable '{name}' has the name of a global variable and hides it on that screen")
+    for s, n, ct, props, gal, level, key in controls:
+        onselect = _code_only(props.get("OnSelect", (None, ""))[1])
+        writes = [m for m in SOURCE_WRITE.finditer(onselect) if _is_source(m.group(2))]
+        if not writes:
+            continue
+        flags = [v for v in re.findall(r"\bSet\(\s*(\w+)\s*,\s*true\s*\)", onselect)
+                 if re.search(rf"\bSet\(\s*{v}\s*,\s*false\s*\)", onselect)]
+        mode = props.get("DisplayMode", (None, ""))[1]
+        if not any(re.search(rf"\b{v}\b", mode) for v in flags):
+            rep.warn(line_of(key), f"'{n}': it writes to {writes[0].group(2)} and stays clickable while saving; set a flag around the write "
+                     "and disable the button with it (references/powerfx.md, Concurrency)")
+
+
+DELEGATION = {
+    "sharepoint": [
+        (re.compile(r"\bEndsWith\("), "EndsWith"),
+        (re.compile(r"\s+in\s+|\bexactin\b", re.I), "in"),
+        (re.compile(r"\bNot\(|!\s*[A-Za-z(]"), "Not"),
+        (re.compile(r"\bIsBlank\("), "IsBlank (write col = Blank())"),
+        (re.compile(r"\bID\s*(<>|<=|>=|<|>)"), "ID with a comparison other than ="),
+        (re.compile(r"\bStartsWith\(\s*[\w.]*\.Value\b"), "StartsWith on a Choice or Lookup subfield"),
+    ],
+    "dataverse": [],
+    "sql": [
+        (re.compile(r"\bIsBlank\("), "IsBlank (write col <> Blank())"),
+        (re.compile(r"\b[A-Za-z_]\w*\s+in\s+\""), "col in \"x\" (only \"x\" in col delegates)"),
+        (re.compile(r"\bStartsWith\(\s*\""), "StartsWith with the text first (write StartsWith(col, \"x\"))"),
+    ],
+}
+ANY_SOURCE = [
+    (re.compile(r"\b(Text|Value|Lower|Upper|Len|Mid|Left|If|Rand)\("), "a function inside the predicate"),
+    (re.compile(r"(?<![<>=!])&(?!&)"), "& inside the predicate"),
+    (re.compile(r"(^|,)\s*(\"[^\"]*\"|\d+(\.\d+)?)\s*(=|<>|<=|>=|<|>)\s*[A-Za-z_]"), "the column on the right of the comparison"),
 ]
+SOURCE_LABEL = {"sharepoint": "SharePoint", "dataverse": "Dataverse", "sql": "SQL Server"}
 
 
-def check_sharepoint(formulas, lists, rep):
-    """--sharepoint: formulas that stop delegating once these collections become SharePoint lists."""
+def check_source(formulas, kind, lists, rep):
+    """--source: formulas that stop delegating once these collections become lists or tables of that source."""
+    label = SOURCE_LABEL[kind]
+    counted = set()
+
     def is_list(name):
         return name in lists if lists else re.match(r"col[A-Z]", name or "") is not None
     for s, n, ct, prop, line, f, gal in formulas:
-        for m in re.finditer(r"\bSearch\(\s*([A-Za-z_]\w*)", f):
-            if is_list(m.group(1)):
-                rep.warn(line, f"'{n}'.{prop}: Search on {m.group(1)} does not delegate to SharePoint; use StartsWith in a Filter")
+        if kind == "sharepoint":
+            for m in re.finditer(r"\bSearch\(\s*([A-Za-z_]\w*)", f):
+                if is_list(m.group(1)):
+                    rep.warn(line, f"'{n}'.{prop}: Search on {m.group(1)} does not delegate to SharePoint; use StartsWith in a Filter")
+            for m in re.finditer(r"\bMax\(\s*([A-Za-z_]\w*)\s*,\s*ID\s*\)", f):
+                if is_list(m.group(1)):
+                    rep.warn(line, f"'{n}'.{prop}: Max({m.group(1)}, ID) does not delegate and gives two people the same ID; "
+                             "use Patch(List, Defaults(List), {...}) and read the ID from its result")
+        if kind == "dataverse":
+            for m in re.finditer(r"\bCountRows\(\s*([A-Za-z_]\w*)\s*\)", f):
+                if is_list(m.group(1)) and m.group(1) not in counted:
+                    counted.add(m.group(1))
+                    rep.warn(line, f"'{n}'.{prop}: CountRows({m.group(1)}) returns a cached count in Dataverse; use CountIf({m.group(1)}, true) under 50,000 rows")
         for fname in ("Filter", "LookUp", "CountIf", "RemoveIf"):
             for body in _calls_inside(f, fname):
-                src = re.match(r"\s*([A-Za-z_]\w*)", body)
-                if not (src and is_list(src.group(1))):
+                args = _split_args(body)
+                if not (args and is_list(args[0])):
                     continue
-                for pattern, what in SP_NOT_DELEGABLE:
-                    if pattern.search(body):
-                        rep.warn(line, f"'{n}'.{prop}: {fname} on {src.group(1)} with {what} does not delegate to SharePoint "
+                predicate = ", ".join(args[1:])
+                for pattern, what in DELEGATION[kind] + ANY_SOURCE:
+                    if pattern.search(predicate):
+                        rep.warn(line, f"'{n}'.{prop}: {fname} on {args[0]} with {what} does not delegate to {label} "
                                  "(references/powerfx.md, Delegation)")
                         break
         for m in re.finditer(r"\bClearCollect\(\s*(\w+)\s*,\s*([A-Za-z_]\w*)\s*\)", f):
             if LOCAL_SOURCE.match(m.group(2)):
                 continue
             rep.warn(line, f"'{n}'.{prop}: ClearCollect({m.group(1)}, {m.group(2)}) loads only the first 500 rows (the data row limit) "
-                     "of a SharePoint list; read a large list through a delegable gallery Items")
+                     f"of a {label} source; read a large one through a delegable gallery Items")
 
 
 NESTED_EQUALS = re.compile(r"[{,]\s*('(?:[^']|'')+'|[A-Za-z_]\w*)\s*:\s*=")
@@ -1403,17 +1572,19 @@ def main(argv):
     parser.add_argument("--strict", action="store_true", help="also fail on warnings; use it before copying to Studio")
     parser.add_argument("--require-components", action="store_true",
                         help="also require the components manifest for a list-of-controls snippet (a Screens: app always needs it)")
-    parser.add_argument("--sharepoint", action="store_true",
-                        help="warn on formulas that stop delegating once collections become SharePoint lists")
+    parser.add_argument("--source", choices=("sharepoint", "dataverse", "sql"),
+                        help="warn on formulas that stop delegating once collections become lists or tables of this source")
+    parser.add_argument("--sharepoint", action="store_true", help="the same as --source sharepoint")
     parser.add_argument("--lists", default="", metavar="COLS",
-                        help="with --sharepoint: comma-separated collections that become lists (default: every col* collection)")
+                        help="with --source: comma-separated collections that become lists or tables (default: every col* collection)")
     parser.add_argument("files", nargs="+", metavar="FILE", help="paste YAML: a list of controls or a Screens: block")
     args = parser.parse_args(argv)
     catalog, context = load_catalog()
     errors = warnings = 0
     for path in args.files:
-        lists = [c.strip() for c in args.lists.split(",") if c.strip()] if args.sharepoint else None
-        rep = validate(path, catalog, context, args.require_components, lists)
+        source = args.source or ("sharepoint" if args.sharepoint else None)
+        lists = [c.strip() for c in args.lists.split(",") if c.strip()]
+        rep = validate(path, catalog, context, args.require_components, source, lists)
         errors += rep.errors
         warnings += rep.warnings
     print(f"{errors} error(s), {warnings} warning(s)")
