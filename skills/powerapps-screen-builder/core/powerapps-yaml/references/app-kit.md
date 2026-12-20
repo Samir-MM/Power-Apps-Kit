@@ -4,7 +4,7 @@
 
 ```python
 import sys
-sys.path.insert(0, "<path>/powerapps-yaml/scripts")
+sys.path.insert(0, "<skill-root>/core/powerapps-yaml/scripts")
 import pa_build as pb
 from app_kit import *                       # T, P, V, H, child, fit, button, field, dialog_card, ...
 from app_kit import LIGHT_PALETTE, DARK_PALETTE, LIGHT_HEX, DARK_HEX, ICONS, theme_mode, seed

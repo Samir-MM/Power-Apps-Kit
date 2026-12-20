@@ -340,7 +340,7 @@ def check_components(path, types, rep, required):
         reason = entry.get("custom")
         if not reason:
             rep.error(0, f"'{name}' ({ctype}) is not a component-library control: build it with shadcn.component(...) "
-                         "and customize only its theme, variant, size and overrides (SKILL.md, Library components only)")
+                         "and customize only its theme, variant, size and overrides (GUIDE.md, Library components only)")
         elif "tried:" not in reason:
             rep.error(0, f"custom control '{name}' ({ctype}): the library covers this type; use its component, or "
                          "name the components tried and why none fits in the reason ('tried: ...')")

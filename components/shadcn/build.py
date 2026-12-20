@@ -5,7 +5,7 @@ import json
 import sys
 
 out = Path(__file__).resolve().parent
-sys.path.insert(0, str(out.parents[1] / "skills/powerapps-yaml/scripts"))
+sys.path.insert(0, str(out.parents[1] / "skills/powerapps-screen-builder/core/powerapps-yaml/scripts"))
 import shadcn as ui
 
 # Components grouped by the test screen that shows them (scrKitTest1, 2, ...).

@@ -1,4 +1,4 @@
-# Project storage for both skills
+# Project storage
 
 Resolve the user's project root once, independently of the skill installation and the current command directory. Use **<root>/screens/<project-slug>/** for every generated app, standalone screen, guide or mock. Derive a short lowercase ASCII slug with hyphens. Reuse the same directory for revisions. Never put outputs directly in screens/, inside an installed skill or in another project's folder. Leave legacy files in place unless migration is requested.
 
@@ -54,4 +54,4 @@ Use trusted HTML fragments, scoped CSS and optional proposal-only inline script.
 
 ## YAML assembly
 
-Use src/build_app.py with the paired powerapps-yaml/scripts helpers. Seed the app's collections from src/sample-data.json in the guarded load so the pasted app works without any data source; no formula names a list or connector. Write docs/connect-sharepoint.md (or the project's source) for the later switch. Create output/ before calling write_app. For a new app pass welcome, user and permission management and business screens in that order, the result of app_startup and the palette. The helper adds onboarding once. Follow the paired skill's installation guide exceptions. Validate the actual output file with validate.py --strict and record the result. Verify both localized copy actions against their sibling files. Keep Studio acceptance separate from local validation.
+Use src/build_app.py with the bundled `core/powerapps-yaml/scripts` helpers. Seed the app's collections from src/sample-data.json in the guarded load so the pasted app works without any data source; no formula names a list or connector. Write docs/connect-sharepoint.md (or the project's source) for the later switch. Create output/ before calling write_app. For a new app pass welcome, user and permission management and business screens in that order, the result of app_startup and the palette. The helper adds onboarding once. Follow the installation exceptions in `../core/powerapps-yaml/GUIDE.md`. Validate the actual output file with validate.py --strict and record the result. Verify both localized copy actions against their sibling files. Keep Studio acceptance separate from local validation.

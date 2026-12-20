@@ -8,7 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills/powerapps-yaml/scripts/validate.py"
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "skills/powerapps-screen-builder/core/powerapps-yaml/scripts/validate.py"
 spec = importlib.util.spec_from_file_location("powerfx_validator", SCRIPT)
 validator = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(validator)
@@ -87,7 +88,7 @@ class PowerFx(unittest.TestCase):
         self.assertIn("behavior", diagnostics("Concurrent(A(), B())", prop="Text"))
 
     def test_strict_button_and_sharepoint_alias(self):
-        button = SCRIPT.parents[3] / "components/shadcn/ButtonSecondary.pa.yaml"
+        button = ROOT / "components/shadcn/ButtonSecondary.pa.yaml"
         template = button.read_text()
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "button.pa.yaml"

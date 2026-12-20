@@ -1,6 +1,16 @@
 # Changelog
 
-Notable changes to the paired Power Apps skills. Both skills share the release version.
+## [3.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v3.0) - 2026-12-20
+
+### One skill for design and technical work
+
+- Install and invoke only `powerapps-screen-builder`. It now includes the YAML guide, Studio control catalog, component library, patterns and validation tools.
+- Start a new build from a brief or reference image, choose HTML previews or request YAML directly. Existing YAML fixes, validation and Power Fx reviews skip design discovery and mockups.
+
+### Upgrading from 2.x
+
+- Move the standalone `powerapps-yaml` folder outside your skills directory and replace `powerapps-screen-builder` with the complete 3.0 folder.
+- Update build script imports from `skills/powerapps-yaml/scripts` to `skills/powerapps-screen-builder/core/powerapps-yaml/scripts`. From the installed builder directory, run `python3 core/powerapps-yaml/scripts/validate.py --strict <file>`.
 
 ## [2.4](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v2.4) - 2026-12-20
 

@@ -1,6 +1,6 @@
 # UX principles
 
-The single source for how a generated app should feel and behave. Apply these rules to the HTML proposal and to the YAML. `SKILL.md` lists them by name only. Sources: rules confirmed by the user on real apps (Initiatives Catalog, 2026-12-18) and the product-UI criteria of the impeccable and frontend-design skills, kept only where they fit Power Apps.
+The single source for how a generated app should feel and behave. Apply these rules to the HTML proposal and to the YAML. `GUIDE.md` lists them by name only. Sources: rules confirmed by the user on real apps (Initiatives Catalog, 2026-12-18) and the product-UI criteria of the impeccable and frontend-design skills, kept only where they fit Power Apps.
 
 ## The goal
 
@@ -117,4 +117,4 @@ Avoid them unless the user asks for them:
 
 ## 12. Check before handing over
 
-Run `python3 ../../powerapps-screen-builder/scripts/check_mock.py screens/<slug>/design/proposal.html`. For every role, screen and width it reports sideways overflow, WCAG contrast failures in the light theme and in the dark theme, delete controls that skip the confirmation, and console errors. Mark each control that needs a confirmation with `data-destructive` and the dark theme button with `data-theme-mode="dark"` so the check can find them. Then look at the screenshots yourself: a clean run does not replace judgment.
+Run `python3 ../../scripts/check_mock.py <workspace-root>/screens/<slug>/design/proposal.html`. For every role, screen and width it reports sideways overflow, WCAG contrast failures in the light theme and in the dark theme, delete controls that skip the confirmation, and console errors. Mark each control that needs a confirmation with `data-destructive` and the dark theme button with `data-theme-mode="dark"` so the check can find them. Then look at the screenshots yourself: a clean run does not replace judgment.

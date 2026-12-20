@@ -1,23 +1,29 @@
-# Power Apps skills
+# Power Apps Kit
 
-Two skills that build Power Apps canvas screens as YAML you paste into Power Apps Studio, plus a component library adapted from shadcn/ui. Copy both folders inside `skills/` side by side into your skills directory: they link to each other. You need Python 3 with PyYAML, and Power Apps Studio to test a paste.
+Install **powerapps-screen-builder** to design a Power Apps canvas app, turn a reference image into pasteable YAML, or diagnose a Studio paste error. The same skill handles HTML previews, Power Fx reviews and strict validation.
 
-| Folder | Purpose |
-|---|---|
-| `skills/powerapps-screen-builder/` | Entry skill: the workflow to build a screen, or one identical to a reference image |
-| `skills/powerapps-yaml/` | Rules, Studio-verified control catalog, layout, Power Fx, patterns, YAML builder, SVG converter, validator and the component library (`scripts/shadcn.py`) |
-| [components/shadcn](components/shadcn/README.md) | Every library component exported as a standalone `.pa.yaml`, and `Catalogo.html` to browse them offline |
+## Install or upgrade
 
-To start, invoke `powerapps-screen-builder` with a reference image or a screen description. It builds from the library components first and loads `powerapps-yaml` from the adjacent folder. To validate a screen, run this from the directory that holds the two skills:
+Copy [powerapps-screen-builder](skills/powerapps-screen-builder/) with all its contents into your skills directory. The resulting path should be `~/.claude/skills/powerapps-screen-builder/SKILL.md` or `~/.codex/skills/powerapps-screen-builder/SKILL.md`. Use Python 3 with PyYAML. Browser checks for HTML previews also use Playwright and Pillow.
+
+**Upgrading from 2.x** — Move the old standalone `powerapps-yaml` folder outside your skills directory and replace the old builder. Update imports in existing build scripts from `skills/powerapps-yaml/scripts` to `skills/powerapps-screen-builder/core/powerapps-yaml/scripts`. The [YAML guide](skills/powerapps-screen-builder/core/powerapps-yaml/GUIDE.md), catalog, patterns and tools are bundled with the builder.
+
+## Use
+
+Invoke `powerapps-screen-builder` with a screen description or reference image. Choose an HTML preview or request YAML directly. For an existing screen, provide the file and ask for validation, a specific fix or a Power Fx review. Those requests skip the design interview.
+
+Run the validator from the installed skill directory with the following command.
 
 ```sh
-python3 powerapps-yaml/scripts/validate.py --strict /path/to/screen.pa.yaml
+python3 core/powerapps-yaml/scripts/validate.py --strict /path/to/screen.pa.yaml
 ```
 
-Regenerate the exported components after changing the library:
+Confirm the paste in Power Apps Studio. Report missing controls or properties for verification before using them.
+
+## Component library
+
+Browse [standalone components](components/shadcn/README.md) adapted from shadcn/ui in `components/shadcn/Catalogo.html`. Regenerate the exports from the repository root after changing the library.
 
 ```sh
 python3 -B components/shadcn/build.py
 ```
-
-A control or property that is not in the catalog is not used. Report it so the maintainer verifies it in Studio and adds it to the catalog.

@@ -317,7 +317,7 @@ def icon(name, key, size=16, alt="", **kw):
 
 # ---------------------------------------------------------------- component library (shadcn) adapters
 # Every interactive control is a library component: the adapters below only bind the app's theme, text, size,
-# data and action. Nothing here draws a control from scratch (SKILL.md, Reuse components first).
+# data and action. Nothing here draws a control from scratch (GUIDE.md, Library components only).
 
 
 import shadcn  # noqa: E402

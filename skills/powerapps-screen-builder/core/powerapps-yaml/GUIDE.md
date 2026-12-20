@@ -1,22 +1,10 @@
----
-name: powerapps-yaml
-description: "Writes, reviews and fixes Power Apps canvas YAML (pa.yaml) to paste into Power Apps Studio, from a Studio-verified control catalog and a shadcn/ui-style component library. Use when the user asks for Power Apps screen YAML, control properties, a paste into Studio, or a fix for a Studio paste error."
-metadata:
-  author: "montalvansamir5"
-  version: "2.4"
----
+# Power Apps YAML guide
 
-## Activation Contract
-
-Load when writing, reviewing or fixing Power Apps canvas YAML that a person pastes into Power Apps Studio: screens, controls, containers, responsive layout, screen properties or navigation. Invoked manually.
-
-## Portable use
-
-Install both folders side by side; this skill links to `../powerapps-screen-builder/`. Run the commands below from this directory with Python 3 and PyYAML. The bundled catalog, patterns, references and scripts are sufficient to generate and validate screens. Store generated files in the user's workspace outside the installed skills.
+Use this guide for generation, review and Studio paste fixes. Resolve paths and run commands from this guide's directory with Python 3 and PyYAML. Keep generated files in the user's workspace.
 
 ## Project storage
 
-Follow `../powerapps-screen-builder/references/project-structure.md` for every project: one folder per project under `<workspace-root>/screens/<project-slug>/`, with its README, docs, src, output and validation. Direct YAML skips mock generation.
+Follow `../../references/project-structure.md` for every project: one folder per project under `<workspace-root>/screens/<project-slug>/`, with its README, docs, src, output and validation. Direct YAML skips mock generation.
 
 ## Library components only
 
@@ -26,7 +14,7 @@ The library (`scripts/shadcn.py`, reference `references/shadcn.md`) is Studio-te
 
 - `python3 scripts/shadcn.py` lists the components; `python3 scripts/shadcn.py NAME --describe` shows one template's tree.
 - Build an app on `scripts/app_kit.py` (`references/app-kit.md`): the theme structure, icons, layout primitives and one adapter per library component, each with the fixes Studio taught. Import it, never copy it; the app keeps only its palette, icons, data and roles. A new adapter goes into `app_kit.py` with a test.
-- Import it from a work script (`sys.path.insert(0, "<path>/powerapps-yaml/scripts"); import shadcn`) and give each instance a unique screen + role prefix (`ScrOrdersSave`). Bind the theme, dimensions, data and actions; never paste sample business actions or records into a working app.
+- Import it from a work script (`sys.path.insert(0, "<skill-root>/core/powerapps-yaml/scripts"); import shadcn`) and give each instance a unique screen + role prefix (`ScrOrdersSave`). Bind the theme, dimensions, data and actions; never paste sample business actions or records into a working app.
 - Pick a variant with `--variant` or `shadcn.component(variant=...)`. Create a shared `shadcn.design(...)` factory for colors, fonts and radii before composing several controls.
 - Component behavior (dialogs, drawers, accordion, navigation, toast, popover, user menu, table selection, records, specialized inputs, email) is in `references/shadcn.md`, "Behavior and composition notes". Preserve the user's requested design and accessibility.
 
@@ -39,8 +27,8 @@ The library (`scripts/shadcn.py`, reference `references/shadcn.md`) is Studio-te
 
 - Every screen is responsive from the start. Never ask which devices, screen sizes or breakpoints to target. Honor dimensions supplied by the user and check other widths too.
 - A new reference image triggers one choice in the user's language, unless the user already chose a route. In Spanish ask “¿Prefieres revisar una maqueta HTML primero o generar directamente el YAML?” Offer “Maqueta HTML” and “YAML directo”. Wait for the answer before generating either artifact. A screenshot reporting a defect is feedback, not a new route choice; do not repeat the question during fixes.
-- Default style: without a requested style or reference, every screen and mock uses the component library's shadcn/ui look (neutral palette, one accent, radius 8, 1px borders, subtle shadows, generous spacing), adapted to the user's colors. Details: `../powerapps-screen-builder/references/flow-a-build.md`, step 3.
-- Direct YAML skips the HTML file and its approval. Both routes measure the reference, build responsively, validate and compare against the reference. From scratch ask only for missing functional requirements and follow the requested output. Default to YAML from scratch when using this skill alone. For a new build through `powerapps-screen-builder`, resolve an unspecified route in its discovery round (flow A, step 1). Create HTML only if requested or chosen. Respect the requested screen count and do not invent branding, logos or demo pages.
+- Default style: without a requested style or reference, every screen and mock uses the component library's shadcn/ui look (neutral palette, one accent, radius 8, 1px borders, subtle shadows, generous spacing), adapted to the user's colors. Details: `../../references/flow-a-build.md`, step 3.
+- Direct YAML skips the HTML file and its approval. Both routes measure the reference, build responsively, validate and compare against the reference. From scratch ask only for missing functional requirements and follow the requested output. For a new build, resolve an unspecified route in its discovery round (flow A, step 1). Create HTML only if requested or chosen. Respect the requested screen count and do not invent branding, logos or demo pages.
 
 ## Hard Rules
 

@@ -1,6 +1,6 @@
 # Component library (`scripts/shadcn.py`)
 
-199 ready-made, Studio-tested components in a shadcn/ui style. Every template is validated, and every control of an app comes from here (`SKILL.md`, "Library components only"). Customize color, size and style through `theme`, `variant`, `size`, `width`, `height` and `overrides`. A control is built by hand only when no component can be used, composed, adapted or customized for its role, marked `pa_build.custom(node, reason)` with the components tried.
+199 ready-made, Studio-tested components in a shadcn/ui style. Every template is validated, and every control of an app comes from here (`GUIDE.md`, "Library components only"). Customize color, size and style through `theme`, `variant`, `size`, `width`, `height` and `overrides`. A control is built by hand only when no component can be used, composed, adapted or customized for its role, marked `pa_build.custom(node, reason)` with the components tried.
 
 The library is built on `scripts/pa_build.py` (`shadcn` imports it), so its output follows the same house rules and passes `validate.py --strict`.
 
@@ -8,7 +8,7 @@ The library is built on `scripts/pa_build.py` (`shadcn` imports it), so its outp
 
 ```python
 import sys
-sys.path.insert(0, "<path>/powerapps-yaml/scripts")
+sys.path.insert(0, "<skill-root>/core/powerapps-yaml/scripts")
 import shadcn
 
 nodes = shadcn.component("Checkbox", "ScrOrdersTerms", layout=True,
