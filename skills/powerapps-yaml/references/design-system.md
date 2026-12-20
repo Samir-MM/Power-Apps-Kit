@@ -7,7 +7,7 @@ All business screens in an app read one shared set of tokens and icons. A screen
 - **One standalone screen:** initialize in OnVisible. If intended for an existing app, reuse its shared records or namespace independent designs with the app or feature prefix.
 - **Multiple screens:** collect all token and icon keys first, including both modes. Use one value per key and rename collisions with distinct meanings. Initialize once in App.OnStart or in a guarded entry screen for a paste-only demo. Keep individual OnVisible formulas for local state. Never reset a shared theme on navigation. Use `apply_mode()` when the user actually selects a mode.
 - **Existing app:** inspect the current definitions first. Supply only the missing entries or a reconciled replacement of the shared block. Preserve unrelated startup logic, the selected mode and the app's entry screen. For independent apps use the custom variable names in `use_themes` and `icon_sets` and use their accessors everywhere.
-- **Reactive alternative:** App.Formulas can hold named constants and derived formulas. Adapt all references consistently. App properties must be set in Studio separately from the Screens paste.
+- **Reactive alternative:** App.Formulas can hold named constants and derived formulas. Prefer it for values that never change with the mode (app constants), and keep `Set` only for the theme that switches. Adapt all references consistently. App properties must be set in Studio separately from the Screens paste. `App.StartScreen` must not depend on variables set in OnStart: the two run at the same time.
 
 ## New app entry flow
 

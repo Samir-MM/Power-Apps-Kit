@@ -21,6 +21,7 @@ Each fact is tagged with its source. **[Studio]**: seen in Power Apps Studio on 
 | Need | Formula | Source |
 |---|---|---|
 | Go to a screen | `=Navigate(scrOrders, ScreenTransition.Fade)` | [Studio] |
+| Pass a record to the next screen | `=Navigate(scrOrderDetail, ScreenTransition.Fade, {locOrder: ThisItem})`, read as `locOrder` there; never read a control on another screen | [Docs] |
 | Go back | `=Back(ScreenTransition.Cover)` | [Studio] |
 | Run on entering / leaving a screen | screen `OnVisible` / `OnHidden` | [Studio] |
 | Global variable | `=Set(varVisits, varVisits + 1)`; an unset variable is Blank, and Blank + 1 = 1 | [Studio] |
@@ -43,8 +44,45 @@ Delegation means the data source runs the query. A query that cannot be delegate
 - **Excel Online (Business) is not a delegable source.** Every `Filter`, `Search`, `Sort` and `LookUp` over an Excel table only sees the first 500 rows (or the configured limit), and Studio shows no error for it. Keep Excel tables under that limit, or move the data to SharePoint or Dataverse. [Docs]
 - Delegable sources (Dataverse, SharePoint, SQL Server, Salesforce) can delegate `Filter`, `First`, `LookUp`, `Sort` and `SortByColumns`, but each delegates its own set of operators: check the connector's list. Some can also delegate `Sum`, `Average`, `Min`, `Max` and `CountRows`. [Docs]
 - SharePoint ([connect to SharePoint](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/connections/connection-sharepoint-online), 2026-10-16): `=` delegates on every type; `<`, `<=`, `>`, `>=` and `<>` only on Number and DateTime; `StartsWith` only on Text, not on the subfields of a Choice or Lookup column; `ID` only with `=`; a Person column only through `Email` and `DisplayName`. `Search`, `EndsWith`, `in`, `Not` and `IsBlank(col)` do not delegate: write `col = Blank()` instead of `IsBlank(col)`. System fields do not delegate. [Docs]
+- Dataverse ([connect to Dataverse](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/connections/connection-common-data-service), 2026-10-16): `=` and `<>` on every type; `<`, `<=`, `>`, `>=` on Number, Text and DateTime but not Choice; `StartsWith`, `Search`, `Not` and `IsBlank` delegate (`IsBlank` not on Choice); `in` checks membership on every type, at most 15 tables per query; `Sum`, `Min`, `Max` and `Average` on Number up to 50,000 rows, not on views; `CountRows` returns a cached value, so count exactly with `CountIf(T, true)` under 50,000 rows. [Docs]
+- SQL Server ([SQL Server](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/connections/sql-connection-overview), 2026-10-16): `=` and `<>` on every type; `<`, `<=`, `>`, `>=` on Number and DateTime, not Text; `StartsWith(col, "x")` and `EndsWith(col, "x")` on Text; `Search`; `in` only as `"x" in col`; `IsBlank` does not delegate, use `col = Blank()` for NULL only. For text that can also be empty, check `col = Blank() || col = ""`; aggregates on Number, `Min` and `Max` not on dates. Through an on-premises gateway a date filter does not work directly: filter a numeric computed column. [Docs]
+- In every source ([delegation list](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/delegation-list), 2026-10-07): the column goes on the left (`Filter(T, Col = value)`); compute constants outside the predicate (a variable, a control's value and `Today()` keep it delegable); `If`, `*`, `/`, `Mod`, `Text`, `Value`, `&`, `Lower`, `Upper`, `Left`, `Mid`, `Len` and `Rand` inside a predicate stop it delegating; `in` delegates only on columns of the base table. [Docs]
 - Prefer `StartsWith` and `Filter` with `=` (they use an index) over `in`, which reads the whole table, unless the table is a collection or very small. Index the list columns you filter or sort on, and join in a server view instead of in the app (Microsoft Learn, "Optimize query data patterns"). [Docs]
 - These never delegate: `FirstN`, `Last`, `LastN`, `Choices`, `Concat`, `Collect`, `ClearCollect`, `GroupBy`, `Ungroup`, and text functions such as `Mid` and `Len` inside a `Filter`. [Docs]
 - In a delegable source, a delegation warning shows as a yellow triangle and a blue wavy underline. The formula still runs, but it can return incomplete results. [Docs]
 - Collections and variables (`Collect`, `Set`, `With`) are in memory and never delegate. For small reference tables, load them once in `OnVisible` with `ClearCollect`, then filter the collection. [Docs]
 - For a column on the base table, `in` delegates where the source supports it (Dataverse). It does not delegate on Excel. [Docs]
+
+## Writing Power Fx
+
+From Microsoft's [variables](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/working-with-variables) (2025-08-27), [code optimization](https://learn.microsoft.com/en-us/power-apps/guidance/coding-guidelines/code-optimization), [code readability](https://learn.microsoft.com/en-us/power-apps/guidance/coding-guidelines/code-readability) and [error handling](https://learn.microsoft.com/en-us/power-apps/guidance/coding-guidelines/error-handling) guidance (2026-02-28). [Docs]
+
+- A formula before a variable: a control reads the value it shows; a variable is for a value that depends on a sequence of actions. Scopes: `Set` is global (`var`), `UpdateContext` or the context record of `Navigate` belongs to one screen (`loc`), a collection holds a table (`col`).
+- A variable keeps one type: `Set(varX, 1)` and later `Set(varX, "a")` is an error. A context variable with the name of a global variable or collection hides it on that screen.
+- These names cannot be variables: `ActiveScreen`, `DesignHeight`, `DesignWidth`, `Height`, `MinScreenHeight`, `MinScreenWidth`, `SizeBreakpoints`, `StudioVersion`, `TestCaseId`, `Testing`, `TestSuiteId`, `Theme`, `Width`.
+- `With({order: LookUp(colOrders, ID = varOrderId)}, ...)` names a sub-result once instead of repeating the same `LookUp`.
+- One record, not one `Set` per field: `Set(varProfile, Office365Users.MyProfile())` and read `varProfile.City`.
+- `ClearCollect(colX, ...)`, not `Clear(colX); Collect(colX, ...)`; `CountIf(colX, cond)`, not `CountRows(Filter(colX, cond))`; no `ForAll` inside a `ForAll`.
+- `Coalesce(a, b)`, not `If(IsBlank(a), b, a)`: `Coalesce` also treats `""` as blank.
+- Errors: keep formula-level error management on, keep the result of each `Patch` and check it with `IfError` or `IsError`; `App.OnError` only reports or logs.
+- Comments (`//`, `/* */`) cost nothing in the package; format long formulas with line breaks.
+
+`validate.py` checks these: errors for a reserved variable name, a variable set to two types, `Concurrent` outside a behavior formula and an argument that reads what another sets; warnings for a missing `var`, `loc` or `col` prefix, a context variable that hides a global one, `Concurrent` with one argument, `Clear` then `Collect`, nested `ForAll`, `If(IsBlank(x), ...)` that is a `Coalesce`, a repeated `LookUp` or `Filter`, several `Set` reading the same call, a write to a source with no `IfError`, a save button that stays clickable while it writes and `LoadData` without `Clear`.
+
+## Concurrency
+
+From Microsoft's [Concurrent](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-concurrent) (2024-03-22), [Errors](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-errors) (2025-10-10), [Patch](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-patch) (2026-05-04), [service protection limits](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits) (2026-10-26) and [request limits](https://learn.microsoft.com/en-us/power-platform/admin/api-request-limits-allocations) (2026-11-10). [Docs]
+
+- `Concurrent` runs only in behavior formulas (`On...`), with two or more arguments. An argument cannot read what another argument of the same `Concurrent` sets (Studio errors); chain dependent steps with `;` inside one argument. The order in which they finish is unpredictable, the first error in argument order is returned while the others keep running, and the device runs only a handful at a time.
+- Two people writing the same record: SharePoint reports it ("Conflicts exist with changes on the server"); `Errors(source, record)` shows `ErrorKind.Conflict`, so `Refresh(source)` and try again, or `Revert` to discard. In Dataverse tables Power Apps does not detect conflicts: the last write wins. Other kinds to handle: `NotFound` (someone deleted it), `EditPermission`, `MissingRequired`, `Validation`.
+- A new row is `Patch(List, Defaults(List), {...})`; the returned record holds the `ID` and the other fields the source generates. Never compute an ID with `Max(List, ID) + 1` on a shared list.
+- A save button is disabled while its write runs: `OnSelect: Set(varOrdersSaving, true); IfError(Patch(...), Notify(...)); Set(varOrdersSaving, false)` and `DisplayMode: If(varOrdersSaving, DisplayMode.Disabled, DisplayMode.Edit)`.
+- Throttling: SharePoint allows 600 calls per connection every 60 seconds. Dataverse allows each user 6,000 requests and 20 minutes of execution in 5 minutes, and 52 at once, then answers 429 with Retry-After. The daily quota is 40,000 requests per user in 24 hours with a Power Apps per-user license and 6,000 with per-app or Microsoft 365 licenses.
+
+## Offline
+
+From Microsoft's [SaveData and LoadData](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-savedata-loaddata) (2025-06-18). [Docs]
+
+- `SaveData` is for small data only: 1 MB in the browser and Teams, the app's memory (30 to 70 MB) on mobile. In the browser it is not encrypted, so never save anything sensitive. It cannot be tested in Studio.
+- `LoadData` adds to the collection: run `Clear(colX)` first, and the collection must exist through a `Collect` or `ClearCollect` somewhere in the app.
+- For more than small data, use Dataverse's offline mode.
