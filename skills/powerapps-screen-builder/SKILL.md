@@ -3,7 +3,7 @@ name: powerapps-screen-builder
 description: "Builds a Power Apps canvas app, screen or dashboard as YAML: guides the requirements, compares two static HTML mocks, expands the chosen one and converts it with powerapps-yaml. Use when the user asks to build or design a Power Apps canvas app, screen, dashboard or mock, or to reproduce a reference image in Power Apps."
 metadata:
   author: "montalvansamir5"
-  version: "2.3"
+  version: "2.4"
 ---
 
 ## Activation Contract

@@ -3,7 +3,7 @@ name: powerapps-yaml
 description: "Writes, reviews and fixes Power Apps canvas YAML (pa.yaml) to paste into Power Apps Studio, from a Studio-verified control catalog and a shadcn/ui-style component library. Use when the user asks for Power Apps screen YAML, control properties, a paste into Studio, or a fix for a Studio paste error."
 metadata:
   author: "montalvansamir5"
-  version: "2.3"
+  version: "2.4"
 ---
 
 ## Activation Contract
