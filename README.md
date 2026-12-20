@@ -1,16 +1,16 @@
 # Power Apps Kit
 
-Install **powerapps-screen-builder** to design a Power Apps canvas app, turn a reference image into pasteable YAML, or diagnose a Studio paste error. The same skill handles HTML previews, Power Fx reviews and strict validation.
+Install **powerapps-builder** to design a Power Apps canvas app, turn a reference image into pasteable YAML, or diagnose a Studio paste error. The same skill handles HTML previews, Power Fx reviews and strict validation.
 
 ## Install or upgrade
 
-Copy [powerapps-screen-builder](skills/powerapps-screen-builder/) with all its contents into your skills directory. The resulting path should be `~/.claude/skills/powerapps-screen-builder/SKILL.md` or `~/.codex/skills/powerapps-screen-builder/SKILL.md`. Use Python 3 with PyYAML. Browser checks for HTML previews also use Playwright and Pillow.
+Copy [powerapps-builder](skills/powerapps-builder/) with all its contents into your skills directory. The resulting path should be `~/.claude/skills/powerapps-builder/SKILL.md` or `~/.codex/skills/powerapps-builder/SKILL.md`. Use Python 3 with PyYAML. Browser checks for HTML previews also use Playwright and Pillow.
 
-**Upgrading from 2.x** — Move the old standalone `powerapps-yaml` folder outside your skills directory and replace the old builder. Update imports in existing build scripts from `skills/powerapps-yaml/scripts` to `skills/powerapps-screen-builder/core/powerapps-yaml/scripts`. The [YAML guide](skills/powerapps-screen-builder/core/powerapps-yaml/GUIDE.md), catalog, patterns and tools are bundled with the builder.
+**Upgrading from 3.0 or earlier** — Move `powerapps-screen-builder` and any standalone `powerapps-yaml` outside the skills directory before installing the new folder. Update build scripts to use `skills/powerapps-builder/scripts` for mockups and `skills/powerapps-builder/core/powerapps-yaml/scripts` for YAML. The [YAML guide](skills/powerapps-builder/core/powerapps-yaml/GUIDE.md), catalog, patterns and tools are bundled with the builder.
 
 ## Use
 
-Invoke `powerapps-screen-builder` with a screen description or reference image. Choose an HTML preview or request YAML directly. For an existing screen, provide the file and ask for validation, a specific fix or a Power Fx review. Those requests skip the design interview.
+Invoke `powerapps-builder` with a screen description or reference image. Choose an HTML preview or request YAML directly. For an existing screen, provide the file and ask for validation, a specific fix or a Power Fx review. Those requests skip the design interview.
 
 Run the validator from the installed skill directory with the following command.
 

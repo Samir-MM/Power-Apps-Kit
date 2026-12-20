@@ -33,7 +33,7 @@ from pathlib import Path
 import sys
 
 project = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(project.parents[1] / "skills/powerapps-screen-builder/scripts"))
+sys.path.insert(0, str(project.parents[1] / "skills/powerapps-builder/scripts"))
 from build_mock import Screen, build_mock
 
 # a, b and css are project-owned strings. The viewer supplies A/B labels.

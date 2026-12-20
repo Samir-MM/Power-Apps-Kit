@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.1](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v3.1) - 2026-12-20
+
+### Renamed the skill to `powerapps-builder`
+
+- Use `powerapps-builder` for complete canvas apps, individual screens, HTML previews, YAML validation and Power Fx reviews. The internal YAML tools remain bundled.
+- Extract `powerapps-builder.zip` into your skills directory. Move the previous `powerapps-screen-builder` folder outside that directory to avoid duplicate entries.
+- Replace `skills/powerapps-screen-builder/` with `skills/powerapps-builder/` in existing scripts. The paths inside the folder are unchanged.
+
 ## [3.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v3.0) - 2026-12-20
 
 ### One skill for design and technical work

@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "skills/powerapps-screen-builder/core/powerapps-yaml/scripts/validate.py"
+SCRIPT = ROOT / "skills/powerapps-builder/core/powerapps-yaml/scripts/validate.py"
 spec = importlib.util.spec_from_file_location("powerfx_validator", SCRIPT)
 validator = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(validator)

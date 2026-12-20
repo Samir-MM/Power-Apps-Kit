@@ -1,9 +1,9 @@
 ---
-name: powerapps-screen-builder
+name: powerapps-builder
 description: "Build Power Apps canvas apps, screens, forms, dashboards and HTML mockups from a brief or reference image. Also use for direct .pa.yaml generation, review, validation, Studio paste errors, control properties, Power Fx, delegation and performance."
 metadata:
   author: "montalvansamir5"
-  version: "3.0"
+  version: "3.1"
 ---
 
 ## Activation Contract
@@ -12,7 +12,7 @@ Choose the workflow from the request. Only new builds need discovery. For techni
 
 ## Portable use
 
-Install the entire `powerapps-screen-builder` folder. Use Python 3 with PyYAML. Resolve paths here from the installed skill directory. The guide and its technical references use `core/powerapps-yaml/` as their base unless specified otherwise.
+Install the entire `powerapps-builder` folder. Use Python 3 with PyYAML. Resolve paths here from the installed skill directory. The guide and its technical references use `core/powerapps-yaml/` as their base unless specified otherwise.
 
 ## Project storage
 

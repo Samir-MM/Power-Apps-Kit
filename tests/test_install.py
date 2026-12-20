@@ -6,12 +6,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 SKILLS = Path(__file__).resolve().parents[1] / "skills"
-NAME = "powerapps-screen-builder"
+NAME = "powerapps-builder"
 
 
 class Installation(unittest.TestCase):
     def test_single_entry_point(self):
+        manifest = (SKILLS / NAME / "SKILL.md").read_text()
+        self.assertEqual(yaml.safe_load(manifest.split("---", 2)[1])["name"], NAME)
         self.assertEqual(list(SKILLS.rglob("SKILL.md")), [SKILLS / NAME / "SKILL.md"])
 
     def test_isolated_build_and_validation(self):

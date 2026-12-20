@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "skills/powerapps-screen-builder/core/powerapps-yaml/scripts"
+SCRIPTS = Path(__file__).resolve().parents[1] / "skills/powerapps-builder/core/powerapps-yaml/scripts"
 sys.path.insert(0, str(SCRIPTS))
 import pa_build as pb
 

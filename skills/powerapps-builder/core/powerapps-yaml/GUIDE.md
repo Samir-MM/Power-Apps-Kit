@@ -80,7 +80,7 @@ The library (`scripts/shadcn.py`, reference `references/shadcn.md`) is Studio-te
 - For new apps use `app_startup` before building controls. Deliver `.Formulas.txt` and `.OnStart.txt` alongside the YAML. Install both blocks in Studio before opening the business screens. A build stamp cannot update App.Formulas automatically.
 - Every literal SVG must be well-formed XML and every `varIcons.Key` a control reads must exist in the icon sets: `validate.py` errors on both (an empty image in Studio).
 - A child aligned Start, Center or End needs its own size on the cross axis (Width in a column). Form fields take no own alignment, so they stretch to the column like their siblings.
-- Measure a reference image per section before building (`powerapps-screen-builder`, flow A step 2): heights, backgrounds, icon colors and fonts come from it, scaled by width.
+- Measure a reference image per section before building (`powerapps-builder`, flow A step 2): heights, backgrounds, icon colors and fonts come from it, scaled by width.
 
 **Default entry flow for new apps**
 
