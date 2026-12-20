@@ -586,8 +586,48 @@ def _split_args(body):
 
 
 def _code_only(formula):
-    """The formula with comments removed and every text literal emptied, so code inside strings is not read."""
-    return re.sub(r'"(?:[^"]|"")*"', '""', _strip_comments(formula))
+    """Hide executable-looking text but keep distinct literals distinct for call comparisons."""
+    literals = {}
+
+    def mask(match):
+        return '"%d"' % literals.setdefault(match.group(), len(literals))
+
+    return re.sub(r'"(?:[^"]|"")*"', mask, _strip_comments(formula))
+
+
+def _unchecked_writes(formula):
+    """Check each write in masked code. Errors(source) covers only that source's latest write."""
+    writes = {m.start(): m for m in SOURCE_WRITE.finditer(formula) if _is_source(m.group(2))}
+    if not writes:
+        return
+    checked, latest, stack = set(), {}, []
+    # Only value arguments of IfError are protected, never the replacement or default.
+    for token in re.finditer(r"\b(\w+)\s*\(|[({\[)}\],]", formula):
+        pos, name = token.start(), token.group(1)
+        if pos in writes:
+            latest[writes[pos].group(2)] = pos
+            for func, arg, pending in stack:
+                if func == "IsError":
+                    checked.add(pos)
+                elif func == "IfError" and arg % 2 == 0:
+                    pending.append(pos)
+        if name == "Errors":
+            source = re.match(r"\s*([A-Za-z_][\w.]*)\s*[,)]", formula[token.end():])
+            if source and source.group(1) in latest:
+                checked.add(latest[source.group(1)])
+        if name or token.group() in "([{":
+            stack.append((name, 0, []))
+        elif stack and token.group() == ",":
+            func, arg, pending = stack[-1]
+            # A following comma confirms this value has a replacement.
+            checked.update(pending)
+            stack[-1] = (func, arg + 1, [])
+        elif stack:
+            stack.pop()
+    for pos, write in writes.items():
+        if pos not in checked:
+            yield write
+
 
 def _literal_type(value):
     v = value.strip()
@@ -629,20 +669,18 @@ def check_powerfx(formulas, controls, rep):
                 seen = set_types.setdefault(name, (kind, line))
                 if seen[0] != kind:
                     rep.error(line, f"'{n}'.{prop}: '{name}' was set to a {seen[0]} at line {seen[1]} and to a {kind} here; a variable keeps one type")
-        for m in re.finditer(r"\bUpdateContext\(\s*\{([^{}]*)", f):
-            for name in re.findall(r"([A-Za-z_]\w*)\s*:", m.group(1)):
-                context_names.setdefault(name, line)
-                if name in RESERVED_VARIABLES:
-                    rep.error(line, f"'{n}'.{prop}: '{name}' is a reserved name and cannot be a variable")
-                elif not name.startswith("loc"):
-                    rep.warn(line, f"'{n}'.{prop}: context variable '{name}' needs the loc prefix")
-        for body in _calls_inside(f, "Navigate"):
-            args = _split_args(body)
-            if len(args) > 2 and args[2].startswith("{"):
-                for name in re.findall(r"([A-Za-z_]\w*)\s*:", args[2]):
+        for func, index in (("UpdateContext", 0), ("Navigate", 2)):
+            for body in _calls_inside(f, func):
+                args = _split_args(body)
+                if len(args) <= index or not args[index].startswith("{"):
+                    continue
+                record, _ = parse_record(args[index])
+                for name in record:
                     context_names.setdefault(name, line)
                     if name in RESERVED_VARIABLES:
                         rep.error(line, f"'{n}'.{prop}: '{name}' is a reserved name and cannot be a variable")
+                    elif func == "UpdateContext" and not name.startswith("loc"):
+                        rep.warn(line, f"'{n}'.{prop}: context variable '{name}' needs the loc prefix")
         for m in re.finditer(r"\bClearCollect\(\s*([A-Za-z_]\w*)", f):
             if not m.group(1).startswith("col"):
                 rep.warn(line, f"'{n}'.{prop}: collection '{m.group(1)}' needs the col prefix")
@@ -670,7 +708,7 @@ def check_powerfx(formulas, controls, rep):
         calls = re.findall(r"\b(?:LookUp|Filter)\([^()]*\)", f)
         repeated = {c for c in calls if calls.count(c) > 1}
         if repeated:
-            rep.warn(line, f"'{n}'.{prop}: {sorted(repeated)[0][:60]} repeats in one formula; name it once with With({{x: ...}}, ...)")
+            rep.warn(line, f"'{n}'.{prop}: {sorted(repeated)[0].split('(')[0]} repeats in one formula; name it once with With({{x: ...}}, ...)")
         fields = re.findall(r"\bSet\(\s*\w+\s*,\s*([\w.]+\([^()]*\))\.\w+", f)
         if any(fields.count(c) > 1 for c in fields):
             rep.warn(line, f"'{n}'.{prop}: several Set calls read fields of the same call; store the record once and read its fields")
@@ -679,9 +717,8 @@ def check_powerfx(formulas, controls, rep):
         for m in re.finditer(r"\bLoadData\(\s*(\w+)", f):
             if not re.search(rf"\bClear\(\s*{re.escape(m.group(1))}\s*\)", f[:m.start()]):
                 rep.warn(line, f"'{n}'.{prop}: LoadData adds to {m.group(1)}; run Clear({m.group(1)}) first or rows repeat")
-        writes = [m for m in SOURCE_WRITE.finditer(f) if _is_source(m.group(2))]
-        if writes and not re.search(r"\b(IfError|IsError|Errors)\(", f):
-            rep.warn(line, f"'{n}'.{prop}: {writes[0].group(1)} on {writes[0].group(2)} is not checked; keep the result and handle it with "
+        for write in _unchecked_writes(f):
+            rep.warn(line, f"'{n}'.{prop}: {write.group(1)} on {write.group(2)} is not checked; keep the result and handle it with "
                      "IfError, and refresh and retry on ErrorKind.Conflict (references/powerfx.md, Concurrency)")
     for name, line in context_names.items():
         if name in set_names:
@@ -710,7 +747,7 @@ DELEGATION = {
     ],
     "dataverse": [],
     "sql": [
-        (re.compile(r"\bIsBlank\("), "IsBlank (write col <> Blank())"),
+        (re.compile(r"\bIsBlank\("), "IsBlank (use col = Blank() for NULL only; check empty strings separately)"),
         (re.compile(r"\b[A-Za-z_]\w*\s+in\s+\""), "col in \"x\" (only \"x\" in col delegates)"),
         (re.compile(r"\bStartsWith\(\s*\""), "StartsWith with the text first (write StartsWith(col, \"x\"))"),
     ],
@@ -731,6 +768,7 @@ def check_source(formulas, kind, lists, rep):
     def is_list(name):
         return name in lists if lists else re.match(r"col[A-Z]", name or "") is not None
     for s, n, ct, prop, line, f, gal in formulas:
+        f = _code_only(f)
         if kind == "sharepoint":
             for m in re.finditer(r"\bSearch\(\s*([A-Za-z_]\w*)", f):
                 if is_list(m.group(1)):
