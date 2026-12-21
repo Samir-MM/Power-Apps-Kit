@@ -240,7 +240,7 @@ One `Screens:` block may hold several screens; Studio creates them all in one pa
 - **Two lines in a card:** a fixed height of 2 × line height, and the value clamped to the characters that fit, `If(Len(t) > n, Left(t, n - 1) & "…", t)` with `n` from the width. An overflowing `ModernText` scrolls instead of clipping.
 - **Wrapping text:** `AutoHeight: =true` with a literal `Size`, never a token Size (`validate.py` errors; `design-system.md`).
 - **Icon and label in one button:** estimate the label at 0.52 × size per character and keep 6–8 px between icon and text; never paste a formula that starts with `=` into `Len(...)` (`validate.py` errors on `(=`).
-- **Tabs:** draw the selected tab's line (a 2 px primary bar under a ghost button per tab). `ModernTabList` with `TabListAppearance.Transparent` showed no selection line in Studio (2026-12-18). Each tab button takes `FocusedBorderThickness: =0`: the bar already shows the selection, and the focus frame appeared as a stray box on click (2026-12-18).
+- **Tabs:** draw the selected tab's line (a 2 px primary bar under a ghost button per tab). `ModernTabList` with `TabListAppearance.Transparent` showed no selection line in Studio (2026-12-18). Keep a visible focus ring separate from the selection bar.
 - **Actions in a header row:** set `AlignInContainer` on each action; without it the button can stretch to the row height (a 70 px "Nueva iniciativa").
 - **Toolbars:** search, filter tabs and a state filter share one row when the screen is wide enough (`App.Width >= 1280`): the search grows with `FillPortions: =1` and a minimum width, the tabs keep their own width, the state filter is fixed. Narrower screens stack them. A search box never takes the whole row while its filters sit on another (2026-12-18).
 - **Search box:** a search input shows the search icon inside on the left (an image over the input, the input with `PaddingLeft` about 38).
@@ -256,7 +256,7 @@ Studio cuts the side of a border that touches its parent's edge (2026-12-15: the
 - A line between two areas (sidebar and content) is a 1 px `Rectangle` with `FillPortions: =0` and `AlignInContainer: =AlignInContainer.Stretch`, not a container border.
 
 - A border counts even when it is not always drawn: a formula (`BorderThickness: =If(selected, 1, 0)`, the selected sidebar pill) and a focus ring (`FocusedBorderThickness` above 0: Studio draws it after a click and keeps it while the control has focus; the breadcrumb button lost its right side, 2026-12-19). Both need the same room.
-- A button without text is a hit target over a whole row, card or screen (`overlay_button`, `table_target`, the scrim behind a dialog). It takes `FocusedBorderThickness: =0`: covering its container, its ring is always cut. Its hover and pressed tint show focus. `shadcn.interaction_style` and `pa_build.overlay_button` set it.
+- Keep a visible focus indicator on transparent targets. Inspect edge clipping in Studio Play. Preserve pointer coverage and geometry. Give the action a meaningful Tooltip.
 
 `validate.py` warns on all of these.
 
@@ -278,7 +278,7 @@ Studio drops `PaddingBottom` at the end of a scroll: the last section of every p
 
 ## Icon buttons
 
-The library `ButtonIcon` puts the icon over the button and sends its click to the button (`OnSelect: =Select(btn)`), but the hover shows only around the icon. For a ghost icon button (transparent fill) put the icon under the button: its translucent hover covers the icon and the whole button reacts. Row actions are 36 px with an 18 px icon.
+The library emits a decorative icon beneath the original transparent button. When a background is needed, a passive layer preserves the original inset, radius and selected fill. Use translucent hover and pressed fills so the icon stays visible. Studio flags a foreground image forwarding Select with TabIndex -1, and TabIndex 0 duplicates the stop. Row actions are 36 px with an 18 px icon.
 
 ## Drawings from data
 
@@ -299,7 +299,7 @@ Each row says whether Microsoft documents it as a hard limit, as guidance, or wh
 
 | Criterion | Threshold | Kind | Source |
 |---|---|---|---|
-| Controls per screen | about 300 | Microsoft guidance: App Checker warns above it; slower screen load. `validate.py` warns above 300 | [App checker performance tips](https://www.microsoft.com/en-us/power-platform/blog/?p=5922) (2019) |
+| Controls per screen | about 300 | Studio evaluates estimated complexity. The validator warns above 300 raw controls and reports lower review bands separately | [App checker performance tips](https://www.microsoft.com/en-us/power-platform/blog/?p=5922) (2019) |
 | Controls per app | about 500 | Community only, no current Microsoft source | community articles |
 | Nested galleries | two levels at most | Microsoft limit; avoid nesting at all where a filter does the job. `validate.py` errors on a third level | [Gallery control](https://learn.microsoft.com/power-apps/maker/canvas-apps/controls/control-gallery), [app design guidelines](https://learn.microsoft.com/en-us/power-apps/guidance/coding-guidelines/app-design-guidelines) |
 | Data row limit for queries that do not delegate | 500 by default, 1 to 10,000 | Microsoft limit (`references/powerfx.md`, "Delegation") | [Delegation overview](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/delegation-overview) (2026) |
@@ -322,7 +322,9 @@ Each row says whether Microsoft documents it as a hard limit, as guidance, or wh
 - Images in a gallery are small: Dataverse thumbnails (about 1 KB), never a full SharePoint image per row; the full image only on the detail screen ([efficient calculations](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/efficient-calculations)).
 - Once real sources are connected: independent loads go inside one `Concurrent` (the wait is the slowest load, not the sum), `ShowColumns` brings only the columns the app uses, and no collection is filled through Power Automate ([Concurrent](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-concurrent)).
 
-`validate.py` checks most of these: errors for a third gallery level, `TemplateSize: =0` and `Navigate` in the app's `.OnStart.txt`; warnings for more than 300 controls on a screen, `DelayItemLoading: =false`, a text input that filters without delayed output, `ForAll` that writes per row, `CountRows(gal.AllItems)`, a source call or remote image inside a gallery, a read of another screen's control, a flow that loads data, an `OnChange` inside a gallery that writes to the gallery's own source, a formula over 100,000 characters and data loads in OnStart; a note above 500 controls in an app. `validate.py --source sharepoint` (or `dataverse`, `sql`; with `--lists colA,colB`, or every `col*` collection by default; `--sharepoint` still works) also warns on formulas that stop delegating once the collections become that source: the connector's own limits in `references/powerfx.md`, "Delegation", a function, `&` or the column on the right inside a predicate, `ClearCollect(colX, Source)`, and on SharePoint `Max(List, ID)`.
+`validate.py` checks most of these: errors for a third gallery level, `TemplateSize: =0` and `Navigate` in the app's `.OnStart.txt`; warnings for `DelayItemLoading: =false`, a text input that filters without delayed output, `ForAll` that writes per row, `CountRows(gal.AllItems)`, a source call or remote image inside a gallery, a read of another screen's control, a flow that loads data, an `OnChange` inside a gallery that writes to the gallery's own source, a formula over 100,000 characters and data loads in OnStart; a note above 500 controls in an app. `validate.py --source sharepoint` (or `dataverse`, `sql`; with `--lists colA,colB`, or every `col*` collection by default; `--sharepoint` still works) also warns on formulas that stop delegating once the collections become that source: the connector's own limits in `references/powerfx.md`, "Delegation", a function, `&` or the column on the right inside a predicate, `ClearCollect(colX, Source)`, and on SharePoint `Max(List, ID)`.
+
+The local complexity review starts at 180 raw controls because Studio flagged a screen with 181 in Catálogo. It also flags a five-row scenario above 300. That scenario adds four copies of each template descendant once, without multiplying nested galleries. It estimates possible rendering work, not the Studio score. Large repeated layouts are ordered type and variant matches of at least ten nodes. Compare bindings and behavior before extracting components. Preserve visual quality over counts.
 
 ### Before handing over
 

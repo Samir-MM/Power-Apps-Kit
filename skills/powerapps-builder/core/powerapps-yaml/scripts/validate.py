@@ -42,6 +42,28 @@ class Report:
         self.path, self.errors, self.warnings = path, 0, 0
         # Design-system records set in a screen's OnVisible: {"varTheme": {"Text": {"Title": {"Size": "24"}}}}
         self.tokens = {}
+        self.reviews = {}
+        self.results = {}
+
+    def review(self, section, reason, name):
+        self.reviews.setdefault((section, reason), []).append(name)
+
+    def run(self, section, check, *args):
+        # Exclude findings already assigned by a nested section.
+        def unassigned():
+            return self.errors + self.warnings - sum(self.results.values())
+        before = unassigned()
+        check(*args)
+        self.results[section] = self.results.get(section, 0) + unassigned() - before
+
+    def summary(self):
+        for (section, reason), names in self.reviews.items():
+            self.note(0, f"{section}: {reason} ({len(names)}): " + ", ".join(names))
+        other = self.errors + self.warnings - sum(self.results.values())
+        status = {"YAML/layout": "FAIL" if other else "PASS"}
+        for section, count in self.results.items():
+            status[section] = "FAIL" if count else "REVIEW" if any(k == section for k, _ in self.reviews) else "PASS"
+        print(" | ".join(f"{k}: {v}" for k, v in status.items()) + " | Studio: PENDING")
 
     def number(self, value):
         return _literal(value, self.tokens)
@@ -362,7 +384,7 @@ def validate(path, catalog, context, require_components=False, source=None, list
     if root is UNPARSED:
         return rep
     load_tokens(root, rep)
-    check_startup(path, text, rep, source, lists)
+    rep.run("Startup", check_startup, path, text, rep, source, lists)
     names = {}
     if root is None:
         rep.error(1, "file is empty")
@@ -377,8 +399,8 @@ def validate(path, catalog, context, require_components=False, source=None, list
         walk_list(root, None, "Screen", catalog, context, rep, names)
     check_nested_equals(root, rep)
     types = control_types(root)
-    check_modal_layers(root, types, rep)
-    check_select_targets(text, types, catalog, rep)
+    rep.run("Modals", check_modal_layers, root, types, rep)
+    rep.run("Power Fx", check_select_targets, text, types, catalog, rep)
     check_svgs_and_icons(text, rep)
     check_containment(root, rep)
     check_children_fit(root, rep)
@@ -387,12 +409,12 @@ def validate(path, catalog, context, require_components=False, source=None, list
     check_cross_size(root, rep)
     check_token_refs(text, rep)
     check_app_names(path, text, rep)
-    check_studio_reads(text, types, rep)
+    rep.run("Power Fx", check_studio_reads, text, types, rep)
     check_forms_and_grids(text, rep)
     check_theme_modes(text, rep)
-    check_performance(root, rep, path, source, lists)
+    rep.run("Performance", check_performance, root, rep, path, source, lists)
     whole_app = isinstance(root, yaml.MappingNode) and body_get(root, "Screens") is not None
-    check_components(path, types, rep, require_components or whole_app)
+    rep.run("Architecture", check_components, path, types, rep, require_components or whole_app)
     return rep
 
 
@@ -465,6 +487,97 @@ def _controls(children, screen, in_gallery=None):
             pending.append((body_get(body, "Children"), key.value if ctype == "Gallery" else gal, level))
 
 
+def check_accessibility(ctls, rep):
+    """Check literal omissions. Runtime visibility and actual keyboard order need Studio."""
+    classic_inputs = {"Classic/TextInput", "Classic/Toggle", "Classic/ComboBox", "Classic/DatePicker",
+                      "Classic/DropDown", "Classic/Radio", "Classic/Slider"}
+    buttons = {(name, gallery) for _, name, kind, props, gallery, *_ in ctls
+               if kind == "Classic/Button" and "OnSelect" in props
+               and props.get("Visible", (0, "=true"))[1].lower() != "=false"
+               and rep.number(props.get("TabIndex", (0, "=0"))[1]) != -1}
+    for _, name, kind, props, gallery, _, key in ctls:
+        p = {k: v.strip() for k, (_, v) in props.items()}
+        def empty(k):
+            return bool(re.fullmatch(r'(?:=\s*(?:"\s*"|Blank\(\))?)?', p.get(k, ""), re.I))
+
+        def issue(prop, reason):
+            rep.warn(props.get(prop, (line_of(key),))[0], f"{name}.{prop}: {reason}")
+
+        image = kind in ("Image", "Rectangle", "Classic/Icon")
+        action = image and not empty("OnSelect") and p.get("OnSelect") != "=false"
+        if action:
+            proxy = re.fullmatch(r"=\s*Select\s*\(\s*(\w+)\s*\)", p["OnSelect"], re.I)
+            if proxy and (proxy[1], gallery) in buttons:
+                if (rep.number(p.get("TabIndex", "=-1")) or 0) >= 0:
+                    issue("TabIndex", "duplicate keyboard stop for the same button")
+                else:
+                    issue("OnSelect", "forwarded icon lacks keyboard access. Place a decorative image under one transparent button")
+                continue
+        if kind in ("Classic/Button", "Classic/CheckBox") and empty("Text") and empty("Tooltip"):
+            issue("Tooltip", "name the transparent action, preferably with record context")
+        if (kind in classic_inputs or kind in ("ModernText", "Gallery", "ModernDropdown",
+                     "ModernCombobox", "ModernDatePicker", "ModernTextInput") or action) and empty("AccessibleLabel"):
+            if kind != "ModernText" or not empty("Text"):
+                issue("AccessibleLabel", "missing accessible name")
+        if kind == "Classic/Toggle" and p.get("ShowLabel", "").lower() == "=false":
+            rep.review("Accessibility", "ShowLabel=false: verify an adjacent visible label and announced state", name)
+        if action or kind in classic_inputs or kind in ("Gallery", "Classic/Button", "Classic/CheckBox"):
+            tab = p.get("TabIndex", "=-1" if action or kind == "Gallery" else "=0")
+            if rep.number(tab) == -1:
+                issue("TabIndex", "missing keyboard stop")
+            elif (rep.number(tab) or 0) > 0:
+                issue("TabIndex", "use natural keyboard order (0)")
+            if rep.number(p.get("FocusedBorderThickness")) == 0 or re.fullmatch(
+                    r"=(?:Color\.Transparent|RGBA\([^)]*,\s*0\s*\))", p.get("FocusedBorderColor", ""), re.I):
+                issue("FocusedBorderThickness", "invisible keyboard focus")
+
+
+def check_usage(formulas, startup, path, rep):
+    # App properties outside the paste package can consume variables. Report candidates only.
+    exprs = [startup, *(f for *_, f, _ in formulas)]
+    if path and "// App.Formulas required" in startup:
+        sidecar = Path(path).with_suffix("").with_suffix(".Formulas.txt")
+        if sidecar.is_file():
+            exprs.append(sidecar.read_text(encoding="utf-8", errors="replace"))
+    code = "\n".join(_code_only(f) for f in exprs)
+    writes = re.compile(r"\bSet\s*\(\s*(\w+)\s*[,;]", re.I)
+    reads = set(re.findall(r"\b\w+\b", writes.sub("", code).lower()))
+    for name in sorted(set(writes.findall(code))):
+        if name.lower() not in reads:
+            rep.review("Performance", "Set without a visible read: check other App properties", name)
+    initial = re.findall(r"\b(?:ClearCollect|Collect)\s*\(\s*(\w+)\s*[,;]", _code_only(startup), re.I)
+    for name in sorted(set(initial)):
+        writes_to = re.findall(r"\b(?:ClearCollect|Collect|Clear|Patch|RemoveIf|Remove|UpdateIf|Update|LoadData)"
+                               rf"\s*\(\s*{re.escape(name)}\s*[,;)]", code, re.I)
+        if len(writes_to) == 1:
+            rep.review("Performance", "single initialization: consider App.Formulas for immutable local data", name)
+
+
+def check_structure(groups, rep):
+    """Find repeated large subtrees by type/variant and ordered children, independent of scope prefixes."""
+    shapes = {}
+    def visit(children, screen):
+        shape, size = [], 0
+        if isinstance(children, yaml.SequenceNode):
+            for item in children.value:
+                if not isinstance(item, yaml.MappingNode) or len(item.value) != 1:
+                    continue
+                key, body = item.value[0]
+                nested, count = visit(body_get(body, "Children"), screen)
+                sig = (body_value(body, "Control"), body_value(body, "Variant"), nested)
+                if count >= 9:
+                    shapes.setdefault(sig, []).append((screen, key.value, count + 1))
+                shape.append(sig)
+                size += count + 1
+        return tuple(shape), size
+    for screen, _, children, _ in groups:
+        visit(children, screen)
+    for occurrences in shapes.values():
+        if len(occurrences) > 1:
+            rep.review("Architecture", "repeated layouts: compare before reuse, preserve visual fidelity",
+                       f"{occurrences[0][1]} ({occurrences[0][2]} controls x {len(occurrences)})")
+
+
 def check_performance(root, rep, path=None, source=None, lists=None):
     """Microsoft's canvas performance guidance (references/layout.md, Performance)."""
     screens = body_get(root, "Screens")
@@ -472,16 +585,27 @@ def check_performance(root, rep, path=None, source=None, lists=None):
         groups = [(k.value, line_of(k), body_get(s, "Children"), s) for k, s in screens.value]
     else:
         groups = [("this snippet", 1, root, None)]
+    rep.run("Architecture", check_structure, groups, rep)
     owner, all_controls, total = {}, [], 0
     for sname, sline, children, snode in groups:
         ctls = list(_controls(children, sname))
+        rep.run("Accessibility", check_accessibility, ctls, rep)
+        if re.fullmatch(r"(?:Screen|Pantalla)\d+", sname, re.I):
+            rep.review("Accessibility", "rename or remove unused default screen", sname)
+        # Studio flagged even 181 controls in Catalog. Use a review band, never claim its score.
+        templates = sum(gal is not None for _, _, _, _, gal, *_ in ctls)
+        # A reproducible stress scenario, counting each template descendant once per row.
+        expanded = len(ctls) + 4 * templates
+        if len(ctls) >= 180 or expanded > MAX_SCREEN_CONTROLS:
+            rep.review("Performance", "complexity risk: raw / five-row scenario, verify in Studio",
+                       f"{sname} {len(ctls)}/{expanded}")
         all_controls += ctls
         total += len(ctls)
         for c in ctls:
             owner[c[1]] = sname
         if len(ctls) > MAX_SCREEN_CONTROLS:
-            rep.warn(sline, f"{sname}: {len(ctls)} controls; Microsoft's guidance is about {MAX_SCREEN_CONTROLS} per screen for load time. "
-                     "Turn repeated rows into a gallery or split the screen (references/layout.md, Performance)")
+            rep.warn(sline, f"{sname}: {len(ctls)} controls, above {MAX_SCREEN_CONTROLS}. Verify Studio complexity "
+                     "and profile repeated layouts. Preserve the approved UI and interactions.")
         if snode is not None:
             sp = body_get(snode, "Properties")
             if isinstance(sp, yaml.MappingNode):
@@ -542,12 +666,14 @@ def check_performance(root, rep, path=None, source=None, lists=None):
             if re.search(rf"\b(Patch|Collect|Remove|ClearCollect)\(\s*{re.escape(src)}\b", f):
                 rep.warn(line, f"'{n}'.OnChange writes to {src}, the source of {gal}: every change reloads the gallery and can loop; "
                          "save from a button or after the row loses focus")
-    check_powerfx(formulas, all_controls, rep)
+    rep.run("Power Fx", check_powerfx, formulas, all_controls, rep)
     if source:
         check_source(formulas, source, lists or [], rep)
     onstart = Path(path).with_suffix("").with_suffix(".OnStart.txt") if path else None
     startup = onstart.read_text(encoding="utf-8", errors="replace") if onstart and onstart.is_file() else ""
-    check_collection_loads(formulas, startup, rep)
+    rep.run("Startup", check_collection_loads, formulas, startup, rep)
+    if isinstance(screens, yaml.MappingNode):
+        check_usage(formulas, startup, path, rep)
 
 
 def check_collection_loads(formulas, startup, rep):
@@ -690,11 +816,37 @@ def _is_source(name):
     return not LOCAL_SOURCE.match(name) and "." not in name and name not in ("Defaults", "First", "LookUp", "Last", "Index")
 
 
+def check_left_counts(code, name, line, rep):
+    """Inspect nested invariant calls after masking strings and comments."""
+    for match in re.finditer(r"\bLeft\s*\(", code, re.I):
+        depth = 1
+        start = match.end()
+        for end in range(start, len(code)):
+            depth += (code[end] == "(") - (code[end] == ")")
+            if depth == 0:
+                break
+        if depth:
+            continue
+        args = _split_args(code[start:end])
+        if len(args) != 2:
+            continue
+        count = args[1]
+        if re.fullmatch(r"\+?\d+(?:\.\d+)?", count):
+            continue
+        guard = re.fullmatch(r"Max\s*\((.*)\)", count, re.I | re.S)
+        if guard and _calls_inside("Max(" + guard[1] + ")", "Max") == [guard[1]]:
+            if any(re.fullmatch(r"\d+(?:\.\d+)?", arg) for arg in _split_args(guard[1])):
+                continue
+        if "-" in count or re.search(r"\b(?:Width|Height|TemplateWidth|TemplateHeight)\b", count, re.I):
+            rep.warn(line, f"{name}: Left length may become negative during layout. Use Max(0, count) or pa_build.ellipsis")
+
+
 def check_powerfx(formulas, controls, rep):
     """Microsoft's Power Fx guidance (references/powerfx.md, Writing Power Fx and Concurrency)."""
     set_types, set_names, context_names = {}, {}, {}
     formulas = [(s, n, ct, prop, line, _code_only(f), gal) for s, n, ct, prop, line, f, gal in formulas]
     for s, n, ct, prop, line, f, gal in formulas:
+        check_left_counts(f, f"{n}.{prop}", line, rep)
         for body in _calls_inside(f, "Set"):
             args = _split_args(body)
             if not args:
@@ -1695,7 +1847,7 @@ def check_containment(root, rep):
     def walk(seq, parent, parent_edge=None):
         if not isinstance(seq, yaml.SequenceNode):
             return
-        check_repeated_rows(seq, rep)
+        rep.run("Architecture", check_repeated_rows, seq, rep)
         check_text_spacing(seq, rep)
         check_hover_order(seq, rep)
         for item in seq.value:
@@ -1714,19 +1866,24 @@ def check_containment(root, rep):
                 # A literal above 0, or a formula (a border that appears when selected: If(on, 1, 0)).
                 v = values.get(key)
                 return v is not None and ((rep.number(v) or 0) > 0 or (rep.number(v) is None and v.strip() != "="))
-            bordered = may_draw("BorderThickness") or may_draw("FocusedBorderThickness") or (
+            bordered = may_draw("BorderThickness") or (
                 ctl.startswith(("ModernDropdown@", "ModernCombobox@", "ModernDatePicker@", "ModernTextInput@"))
                 and values.get("BorderThickness") is None)
-            if edge is not None and bordered:
+            def edge_issue(line, message):
+                if bordered:
+                    rep.warn(line, message)
+                else:
+                    rep.review("Accessibility", "focus-only border near edge: inspect clipping in Play", key.value)
+            if edge is not None and (bordered or may_draw("FocusedBorderThickness")):
                 kind, pname, pads = edge
                 if kind == "AutoLayout" and min(pads) < 2:
-                    rep.warn(key.start_mark.line + 1,
+                    edge_issue(key.start_mark.line + 1,
                              f"'{key.value}': has a border and its auto-layout parent '{pname}' has less than 2 px of padding on a side; Studio cuts the border where it touches the parent's edge. Give '{pname}' 2 px of padding on every side and add it to its height")
                 elif kind == "Gallery":
                     # A gallery template clips its row: a pill at X 1 lost its left border (2026-12-18)
                     x, y = rep.number(values.get("X")), rep.number(values.get("Y"))
                     if (x is not None and x < 2) or (y is not None and y < 2):
-                        rep.warn(key.start_mark.line + 1,
+                        edge_issue(key.start_mark.line + 1,
                                  f"'{key.value}': has a border less than 2 px from the left or top of the gallery row '{pname}'; Studio cuts the border on that edge. Move it 2 px inside and shrink it by 4")
                 elif kind == "ManualLayout" and ctl.startswith(("GroupContainer@", "Classic/")):
                     # A fixed X/Y of 1 keeps the border (the library's ButtonWithIcon at X 1 showed it whole), and a
@@ -1734,7 +1891,7 @@ def check_containment(root, rep):
                     # fractions and needs 2
                     x, y = rep.number(values.get("X")), rep.number(values.get("Y"))
                     if x == 0 or y == 0:
-                        rep.warn(key.start_mark.line + 1,
+                        edge_issue(key.start_mark.line + 1,
                                  f"'{key.value}': has a border at X 0 or Y 0 of '{pname}'; Studio cuts the border on that edge. Move it 1-2 px inside")
             if parent is not None:
                 y, h = rep.number(values.get("Y")), rep.number(values.get("Height"))
@@ -1815,6 +1972,7 @@ def main(argv):
         source = args.source or ("sharepoint" if args.sharepoint else None)
         lists = [c.strip() for c in args.lists.split(",") if c.strip()]
         rep = validate(path, catalog, context, args.require_components, source, lists)
+        rep.summary()
         errors += rep.errors
         warnings += rep.warnings
     print(f"{errors} error(s), {warnings} warning(s)")

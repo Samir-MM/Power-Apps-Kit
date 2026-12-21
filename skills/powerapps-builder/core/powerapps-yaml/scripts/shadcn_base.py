@@ -57,7 +57,7 @@ def vector_button(
     leading_gap=None,
     **padding,
 ):
-    """Keep the original button as the keyboard target, route icon clicks to it."""
+    """Keep binding order until pa_build emits the single button above its artwork."""
     ref = button["name"]
     props = button["props"]
     position = (
@@ -105,6 +105,7 @@ def vector_button(
         "",
         onselect=f"Select({ref})",
     )
+    image["button_icon"] = True
     image["props"].update(TabIndex="=-1", DisplayMode=f"={ref}.DisplayMode")
     return p.manual("con" + ref[3:] + "Icon", [button, image], extra=frame)
 

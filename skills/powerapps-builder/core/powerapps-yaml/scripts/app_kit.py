@@ -50,6 +50,7 @@ def theme_mode(c):
             "Button": _style(14, "Semibold", "#FFFFFF"),
         },
         "Color": {
+            "Focus": rgba(c.get("focus", c["ink"])),
             "Background": rgba(c["surface"]), "Surface": rgba(c["surface"]), "Sidebar": rgba(c["sidebar"]),
             "Soft": rgba(c["soft"]), "Subtle": rgba(c["subtle"]), "Border": rgba(c["edge"]),
             "BorderStrong": rgba(c["edgeStrong"]), "Ink": rgba(c["ink"]), "Text2": rgba(c["text2"]),
@@ -76,7 +77,7 @@ def theme_mode(c):
 
 
 # Default palettes (neutral shadcn grays, green primary). Override the brand keys: dict(LIGHT_PALETTE, primary=...).
-LIGHT_PALETTE = dict(ink="#0A0A0A", text2="#404040", muted="#666666", surface="#FFFFFF", sidebar="#F5F5F5", soft="#F5F5F5",
+LIGHT_PALETTE = dict(focus="#0F4CA4", ink="#0A0A0A", text2="#404040", muted="#666666", surface="#FFFFFF", sidebar="#F5F5F5", soft="#F5F5F5",
                subtle="#FAFAFA", edge="#E5E5E5", edgeStrong="#D4D4D4", onInk="#FFFFFF", grid="#F0F0F0",
                hover="RGBA(100, 100, 100, 0.09)", pressed="RGBA(100, 100, 100, 0.16)",
                rowHover="RGBA(0, 132, 58, 0.07)", rowSel="RGBA(0, 132, 58, 0.11)",
@@ -86,7 +87,7 @@ LIGHT_PALETTE = dict(ink="#0A0A0A", text2="#404040", muted="#666666", surface="#
                success="#166534", successSoft="#F0FDF4", successEdge="#BBF7D0", warning="#92400E",
                warningSoft="#FFFBEB", warningEdge="#FDE68A", info="#5B21B6", infoSoft="#F5F3FF", infoEdge="#DDD6FE",
                result="#EAF8EF", fieldFill="#FFFFFF", fieldEdge="#E5E5E5")
-DARK_PALETTE = dict(ink="#FAFAFA", text2="#D4D4D4", muted="#A3A3A3", surface="#0A0A0A", sidebar="#111111", soft="#171717",
+DARK_PALETTE = dict(focus="#8ED0FF", ink="#FAFAFA", text2="#D4D4D4", muted="#A3A3A3", surface="#0A0A0A", sidebar="#111111", soft="#171717",
               subtle="#111111", edge="#262626", edgeStrong="#404040", onInk="#0A0A0A", grid="#1C1C1C",
               hover="RGBA(255, 255, 255, 0.07)", pressed="RGBA(255, 255, 255, 0.12)",
               rowHover="RGBA(74, 222, 128, 0.07)", rowSel="RGBA(74, 222, 128, 0.12)",
@@ -179,13 +180,17 @@ def _fx(v):
     return '"' + v.replace('"', '""') + '"'
 
 
-def seed(col, rows):
-    """ClearCollect of one sample collection. Every row gets an ID, like a SharePoint item."""
+def sample_table(rows):
+    """Pure Table expression for immutable App.Formulas data or a mutable seed."""
     out = []
     for i, r in enumerate(rows, 1):
         rec = {"ID": r.get("Id", i), **{c: v for c, v in r.items() if c != "Id"}}
         out.append("        {" + ", ".join(f"{c}: {_fx(v)}" for c, v in rec.items()) + "}")
-    return f"ClearCollect(\n    {col},\n    Table(\n" + ",\n".join(out) + "\n    )\n)"
+    return "Table(\n" + ",\n".join(out) + "\n    )"
+
+
+def seed(col, rows):
+    return f"ClearCollect(\n    {col},\n    {sample_table(rows)}\n)"
 
 
 def initials(name):
@@ -443,6 +448,7 @@ def icon_only(name, key, tip, action, kind="ghost", size=32, icon_size=16, visib
     if bp.get("Fill", "").replace(" ", "") in ("=RGBA(0,0,0,0)", "=varTheme.Color.Transparent"):
         # A ghost button is see-through: the icon goes under it so the whole button shows hover and takes the click
         # (on top, the icon covered the center and only the edge reacted, 2026-12-18).
+        ico["covered"] = True
         con["children"] = [ico, btn]
         danger = "Danger" in bp.get("HoverFill", "")
         bp.update({"HoverFill": "=varTheme.Color." + ("DangerHover" if danger else "Hover"),
@@ -457,7 +463,7 @@ def overlay(name, action, w="Parent.Width", h="Parent.Height", x=0, y=0, hover="
     """Transparent hit target placed over a composed row or card (the library's table_target, themed)."""
     b = pb.overlay_button(name, x, y, w, h, action, "=" + hover, "=" + pressed, r=r, tip=tip)
     shadcn.interaction_style(b)
-    b["props"]["FocusedBorderColor"] = "=varTheme.Color.Primary.Edge"
+    b["props"]["FocusedBorderColor"] = "=varTheme.Color.Focus" if "Focus" in pb.THEME.get("Color", {}) else "=varTheme.Color.Ink"
     b["lib"] = "table_target"
     return b
 
@@ -530,11 +536,14 @@ def date_input(name, default, label, h=40, invalid=None):
     return child(d, 0, "Stretch")
 
 
-def toggle(name, default, label, onchange):
-    """Library Switch (Classic/Toggle 54 x 32)."""
+def toggle(name, default, label, onchange, *, external_label=False):
+    """Show state text, or preserve 54 x 32 beside a separate visible label."""
     t = _unplace(lib("Switch", name)[0])
-    t["props"].update({"Default": "=" + default, "AccessibleLabel": f'="{label}"', "OnChange": "=" + onchange,
+    t["props"].update({"Default": "=" + default, "AccessibleLabel": pb._q(label), "OnChange": "=" + onchange,
                        "Width": "=54", "Height": "=32"})
+    t["props"]["ShowLabel"] = "=false" if external_label else "=true"
+    if not external_label:
+        t["props"].update(Width="=146", TrueText='="Sí"', FalseText='="No"')
     return child(t, 0, "Center")
 
 
@@ -579,7 +588,7 @@ def tab_bar(name, tabs, current, select):
         on = f'{current} = "{t}"'
         w = round(len(t) * 14 * 0.52) + 32
         b = button(f"btn{name}{i}", t, select(t), "ghost", "Parent.Width", "Parent.Height - 2", 14)
-        b["props"].update({"X": "=0", "Y": "=0", "FocusedBorderThickness": "=0",
+        b["props"].update({"X": "=0", "Y": "=0", "FocusedBorderThickness": "=2",
                            "Color": f"=If({on}, varTheme.Color.Ink, varTheme.Color.Muted)",
                            "HoverColor": "=varTheme.Color.Ink", "PressedColor": "=varTheme.Color.Ink"})
         bar = pb.rect(f"rct{name}{i}", 8, "Parent.Height - 2", "Parent.Width - 16", 2, "#000000")

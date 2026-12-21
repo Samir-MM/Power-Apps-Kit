@@ -1,5 +1,28 @@
 # Changelog
 
+## [3.4](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v3.4) - 2026-12-20
+
+### Accessibility and keyboard navigation
+
+- Generated screens now include accessible text and gallery labels, visible focus indicators for both themes and keyboard support for interactive controls.
+- Compound buttons place decorative icons beneath one keyboard target. The original button keeps its bounds and action. Opaque fills use a separate background when needed.
+- Compact toggles can retain an external caption with `external_label=True`.
+
+### Responsive text and startup
+
+- `pa_build.ellipsis` guards against negative lengths in Power Fx `Left` while a responsive layout is loading or resizing.
+- `app_kit.sample_table` supports read-only demo tables in App.Formulas. Startup with shared loads omits the unused build marker.
+
+### Validation and design review
+
+- The validator reports accessibility, Power Fx, startup, modal, architecture and performance findings separately. It flags icon click forwarding and potentially negative text lengths.
+- Review items highlight unused state, static collection candidates, repeated layouts and gallery complexity. Preserve visual fidelity and verify interactions in Studio before restructuring a screen. Local estimates do not reproduce the Studio score.
+
+### Upgrading from 3.3
+
+- Replace the installed `powerapps-builder` folder with the one in `powerapps-builder.zip`. Regenerate screens and install the matching App.Formulas and App.OnStart blocks together. Run OnStart and check the entry screen.
+- Rerun App Checker and test keyboard navigation, focus, clicks on icons and responsive text in Studio Play.
+
 ## [3.3](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v3.3) - 2026-12-20
 
 ### New project interviews

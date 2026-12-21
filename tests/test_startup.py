@@ -46,6 +46,7 @@ class StartupTests(unittest.TestCase):
             definitions = self.definitions.read_text()
             self.assertIn("Size: 12,5" if localized else "Size: 12.5", definitions)
             self.assertTrue(definitions.endswith('"A, B; ""ok"" 1.2"' + (";;" if localized else ";")))
+            self.assertIn("varAppBuild", self.init.read_text())
             self.assertNotIn("varThemes", self.init.read_text())
             self.assertEqual(pb.apply_mode("true"), "Set(varDarkMode, true)")
             screens = yaml.safe_load(self.path.read_text())["Screens"]
@@ -62,6 +63,7 @@ class StartupTests(unittest.TestCase):
             pb.write_app([page], self.path, startup, decimal_comma=localized, palette=PALETTE)
             self.check()
             init = self.init.read_text()
+            self.assertNotIn("varAppBuild", init)
             self.assertEqual(init.count("ClearCollect("), 2)
             self.assertIn('"A; B, C"', init)
             self.assertIn("!Coalesce(varLoaded", init)

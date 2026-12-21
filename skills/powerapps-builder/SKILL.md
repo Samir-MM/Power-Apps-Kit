@@ -3,7 +3,7 @@ name: powerapps-builder
 description: "Build Power Apps canvas apps, screens, forms, dashboards and HTML mockups from a brief or reference image. Also use for direct .pa.yaml generation, review, validation, Studio paste errors, control properties, Power Fx, delegation and performance."
 metadata:
   author: "montalvansamir5"
-  version: "3.3"
+  version: "3.4"
 ---
 
 ## Activation Contract
@@ -25,6 +25,11 @@ For every new build, including a replica, HTML-only mock or direct YAML, use the
 For new apps, include onboarding with App.Formulas and App.OnStart → welcome/login → user and permission management → business screens in the brief. Apply [the shared entry flow](core/powerapps-yaml/references/design-system.md#new-app-entry-flow) to both routes, including role-based navigation and scope exceptions.
 
 ## Hard Rules
+
+- Preserve the approved visual design, interaction, responsive behavior and professional finish before optimizing control counts. Never flatten containers, remove layout markers, shrink targets or split flows just to reduce a score. Compare both themes and all breakpoints before accepting a structural change.
+- Follow GUIDE.md, “Accessibility and Studio checks”. Give actions meaningful names, a visible keyboard focus indicator and one keyboard stop per action. Review every REVIEW section. In Studio rerun App Checker, inspect Accessibility and Performance, and record results separately from strict validation. Report any untested paths.
+- Use pa_build.ellipsis for width-dependent truncation. Never let a negative count reach Left. Render compound icons as decorative images under a single keyboard-accessible button. Check the icon center, button edge and keyboard in Studio Play.
+- Put read-only sample tables and reused pure expressions in App.Formulas. Keep mutable collections in guarded loads. Check actual consumers before removing unused state or moving a data source.
 
 - Shared startup collections have one owner. Pass ordered `loads` to `pa_build.app_startup` and gate dependent actions on `varLoaded`. Keep screen state and guarded on-demand loads in OnVisible. Verify cold start, failure, re-entry and edit persistence in Studio.
 - Studio is the only proof. Never call a screen done before Studio accepted the paste with zero errors and the user confirmed it.

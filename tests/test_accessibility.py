@@ -1,0 +1,117 @@
+"""Regression coverage for Studio checker findings and the limits of static checks."""
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+import sys
+import unittest
+
+import yaml
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "skills/powerapps-builder/core/powerapps-yaml/scripts"
+sys.path.insert(0, str(SCRIPTS))
+import pa_build as pb
+import app_kit as kit
+import validate as val
+
+
+class QualityTests(unittest.TestCase):
+    def inspect_controls(self, controls):
+        root = yaml.compose(yaml.safe_dump(controls))
+        rep = val.Report("demo")
+        capture = StringIO()
+        with redirect_stdout(capture):
+            val.check_performance(root, rep)
+            rep.summary()
+        return rep, capture.getvalue()
+
+    def test_missing_names_focus_and_keyboard(self):
+        rep, log = self.inspect_controls([
+            {"lblName": {"Control": "ModernText", "Properties": {"Text": '="Title"'}}},
+            {"galOrders": {"Control": "Gallery", "Properties": {"FocusedBorderThickness": "=0"}}},
+            {"btnClose": {"Control": "Classic/Button", "Properties": {"Text": '=""', "TabIndex": "=-1"}}},
+            {"imgDecor": {"Control": "Image", "Properties": {"AccessibleLabel": '=""'}}},
+        ])
+        self.assertEqual(rep.warnings, 6, log)
+        for term in ("lblName.AccessibleLabel", "galOrders.TabIndex", "galOrders.FocusedBorderThickness",
+                     "galOrders.AccessibleLabel", "btnClose.Tooltip", "btnClose.TabIndex", "Studio: PENDING"):
+            self.assertIn(term, log)
+        self.assertNotIn("imgDecor", log)
+
+    def test_semantics_without_mutation(self):
+        label = pb.line("lblRow", "=ThisItem.Title", 14)
+        self.assertEqual(pb.accessible_props(label)["AccessibleLabel"], "=Self.Text")
+        gallery = pb.gallery("galOrders", "=colOrders", 40, 0, 0, 200, 180, [label], label="Pedidos")
+        original = gallery["props"].copy()
+        p = pb.accessible_props(gallery)
+        self.assertEqual(p["AccessibleLabel"], '="Pedidos"')
+        self.assertEqual(p["TabIndex"], "=0")
+        self.assertEqual(p["FocusedBorderThickness"], "=2")
+        self.assertEqual(gallery["props"], original)
+
+    def test_one_stop_per_action(self):
+        icon = pb.image("imgOpen", "=varIcon", 4, 4, 16, 16, "", onselect="Select(btnOpen)")
+        button = pb.overlay_button("btnOpen", 0, 0, 24, 24, "Set(varOpen,true)", "#FFFFFF", tip="Abrir")
+        siblings = [button, icon]
+        forwarded = pb.accessible_props(icon, siblings)
+        self.assertEqual(forwarded["TabIndex"], "=-1")
+        self.assertEqual(forwarded["AccessibleLabel"], "=btnOpen.Tooltip")
+        self.assertEqual(forwarded["OnSelect"], "=Select(btnOpen)")
+        self.assertEqual(pb.accessible_props(icon)["TabIndex"], "=0")
+        icon["covered"] = True
+        self.assertNotIn("OnSelect", pb.accessible_props(icon, [icon, button]))
+        rep, log = self.inspect_controls([{"imgOpen": {"Control": "Image", "Properties": forwarded}},
+                                          {"btnOpen": {"Control": "Classic/Button", "Properties": pb.accessible_props(button)}}])
+        self.assertEqual(rep.warnings, 1, log)
+        self.assertIn("forwarded icon", log)
+        forwarded["TabIndex"] = "=0"
+        _, log = self.inspect_controls([{"imgOpen": {"Control": "Image", "Properties": forwarded}},
+                                        {"btnOpen": {"Control": "Classic/Button", "Properties": pb.accessible_props(button)}}])
+        self.assertIn("duplicate keyboard stop", log)
+
+    def test_button_icon_layers(self):
+        button = pb.button("btnSave", "Guardar", 1, 1, 120, 36, 14, "#FFFFFF", "#00843A", "Set(varSaved,true)")
+        icon = pb.image("imgSave", "=varIcon", 8, 10, 16, 16, "", onselect="Select(btnSave)")
+        icon["button_icon"] = True
+        frame = pb.manual("conSave", [button, icon], w=122, h=38)
+        bg, picture, hit = pb._icon_layers(frame)
+        self.assertEqual(bg["props"]["Fill"], button["props"]["Fill"])
+        for key in ("X", "Y", "Width", "Height", *pb.radius(0)):
+            self.assertEqual(bg["props"][key], button["props"][key])
+        self.assertNotIn("OnSelect", picture["props"])
+        self.assertEqual(hit["props"]["OnSelect"], button["props"]["OnSelect"])
+        self.assertEqual(hit["props"]["Fill"], "=RGBA(0, 0, 0, 0)")
+        self.assertIn("OnSelect", icon["props"])
+        button["props"]["Fill"] = "=RGBA(0,0,0,0)"
+        self.assertEqual(len(pb._icon_layers(frame)), 2)
+
+    def test_toggle_and_pure_table(self):
+        for external, show in [(True, "=false"), (False, "=true")]:
+            p = kit.toggle("tglWork", "true", "Laborables", "Set(varWork, Self.Value)", external_label=external)["props"]
+            self.assertEqual(p["ShowLabel"], show)
+            if external:
+                self.assertEqual(p["Width"], "=54")
+        table = kit.sample_table([{"Id": 7, "Fecha": "2026-12-01"}])
+        self.assertIn("ID: 7, Fecha: Date(2026, 12, 1)", table)
+        self.assertNotIn("Collect", table)
+
+    def test_usage_ignores_quoted_and_commented_code(self):
+        rep = val.Report("demo")
+        init = 'Set(varOld; 1);; Set(varRead; 2);; ClearCollect(colStatic; Table());; ClearCollect(colEdit; Table())'
+        action = '=If(varRead, Patch(colEdit, ThisItem, {})); Notify("varOld"); // Clear(colStatic)'
+        val.check_usage([("scr", "btn", "Classic/Button", "OnSelect", 1, action, None)], init, None, rep)
+        self.assertEqual(sorted(n for names in rep.reviews.values() for n in names), ["colStatic", "varOld"])
+
+    def test_structure_and_gallery_scenario(self):
+        def rows(prefix):
+            return [{f"con{prefix}{i}": {"Control": "GroupContainer"}} for i in range(32)]
+        controls = [{"gal" + key: {"Control": "Gallery", "Children": rows(key),
+                                  "Properties": {"AccessibleLabel": '="Pedidos"', "TabIndex": "=0"}}}
+                    for key in ("A", "B")]
+        rep, log = self.inspect_controls(controls)
+        self.assertEqual(rep.errors + rep.warnings, 0, log)
+        self.assertIn("five-row scenario", log)
+        self.assertIn("repeated layouts", log)
+
+
+if __name__ == "__main__":
+    unittest.main()

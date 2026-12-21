@@ -30,7 +30,7 @@ from pathlib import Path
 from svg_to_image import convert
 
 __all__ = ["rgba", "wl", "radius", "node", "free", "manual", "auto", "responsive_row", "text", "line", "label_mid",
-           "button", "image", "svg_img", "photo", "gradient", "rect", "chart", "gallery", "text_width", "next_y",
+           "ellipsis", "button", "image", "svg_img", "photo", "gradient", "rect", "chart", "gallery", "text_width", "next_y",
            "write_screen", "set_breakpoint", "use_theme", "tok", "tv", "icon_set", "icon", "fx_record", "svg_colored",
            "use_themes", "icon_sets", "apply_mode", "screen", "write_screens", "overlay_button",
            "measured_stack", "gallery_extent", "tile_width", "pill", "write_app", "onstart_text", "installation_guide", "app_onstart", "app_startup", "write_guide"]
@@ -375,7 +375,7 @@ def button(name, s, x, y, w, h, px, color, fill, onselect, r=None, border=None, 
     p.update({"Fill": _color(fill), "HoverFill": _color(hover or fill), "PressedFill": _color(hover or fill),
               "Color": _color(color), "HoverColor": _color(color),
               "Size": f"={px} * 0.75" if isinstance(px, Tok) else _f(round(px * 0.75, 2)), "Font": font or FONT,
-              "FontWeight": _weight(weight), "Align": f"=Align.{align}", "FocusedBorderThickness": "=0",
+              "FontWeight": _weight(weight), "Align": f"=Align.{align}", "FocusedBorderThickness": "=2",
               "PaddingTop": "=0", "PaddingBottom": "=0", "PaddingLeft": "=0", "PaddingRight": "=0",
               "OnSelect": _fx(onselect)})
     if border:
@@ -393,16 +393,15 @@ def overlay_button(name, x, y, w, h, onselect, hover, pressed=None, r=0, tip=Non
     b = button(name, "", x, y, w, h, 14, "=RGBA(0, 0, 0, 0)", "=RGBA(0, 0, 0, 0)", onselect, r=r, hover=hover)
     b["props"]["PressedFill"] = _color(pressed or hover)
     # A disabled overlay keeps Studio's grey DisabledFill unless it is cleared, and that grey box hides the content.
-    # No focus ring: the target covers the whole row or card, so the ring would be cut at the container edges.
     b["props"].update({"DisabledFill": "=RGBA(0, 0, 0, 0)", "DisabledBorderColor": "=RGBA(0, 0, 0, 0)",
-                       "DisabledColor": "=RGBA(0, 0, 0, 0)", "FocusedBorderThickness": "=0"})
+                       "DisabledColor": "=RGBA(0, 0, 0, 0)", "FocusedBorderThickness": "=2"})
     if tip:
         b["props"]["Tooltip"] = _q(tip)
     return b
 
 
 def image(name, value, x, y, w, h, alt, r=0, position=None, onselect=None):
-    p = _place({"AccessibleLabel": _q(alt), "BorderThickness": "=0", "FocusedBorderThickness": "=0",
+    p = _place({"AccessibleLabel": _q(alt), "BorderThickness": "=0", "FocusedBorderThickness": "=2" if onselect else "=0",
                 "Image": value}, x, y, w, h)
     if position:
         p["ImagePosition"] = f"=ImagePosition.{position}"
@@ -465,11 +464,13 @@ def chart(name, kind, rows, color, x, y, w, h, size=12):
     return node(name, "LineChart@2.3.0" if kind == "line" else "BarChart@2.4.0", p)
 
 
-def gallery(name, items, template, x, y, w, h, kids, variant="Vertical"):
+def gallery(name, items, template, x, y, w, h, kids, variant="Vertical", *, label=None):
     """Blank vertical gallery over Table(...). In template children use `<name>.Width`, not Parent.TemplateWidth,
     and keep every child inside `template` (Y + Height <= template)."""
     p = _place({"Items": items, "TemplateSize": _f(template), "TemplatePadding": "=0", "ShowScrollbar": "=false",
                 "ShowNavigation": "=false", "BorderThickness": "=0"}, x, y, w, h)
+    if label:
+        p["AccessibleLabel"] = _q(label)
     return node(name, "Gallery@2.15.0", p, kids, variant)
 
 
@@ -495,18 +496,119 @@ def _value(v, indent):
     return v
 
 
-def _emit(n, indent):
+def ellipsis(text_expr, capacity):
+    """Invariant Power Fx for a measured text slot, including initial zero-width layout."""
+    return (f'=With({{slotChars: Max(0, RoundDown(Coalesce({capacity}, 0), 0))}}, '
+            f'If(slotChars = 0, "", Len({text_expr}) > slotChars, '
+            f'Left({text_expr}, Max(0, slotChars - 1)) & "…", {text_expr}))')
+
+
+def _icon_layers(frame):
+    """Normalize the two-child library frame after bindings, before serialization."""
+    children = frame["children"]
+    if frame["variant"] != "ManualLayout" or len(children) != 2:
+        return children
+    button, icon = children
+    if not (button["control"].startswith("Classic/Button@") and icon["control"].startswith("Image@")):
+        return children
+    name = button["name"]
+    if icon["props"].get("OnSelect") != f"=Select({name})" or not button["props"].get("OnSelect"):
+        return children
+    # Only a known compound button guarantees the picture lies inside the hit area.
+    if not icon.get("button_icon"):
+        return children
+    props = button["props"].copy()
+    image_props = icon["props"].copy()
+    image_props.pop("OnSelect")
+    image_props.update(AccessibleLabel='=""', TabIndex="=-1", FocusedBorderThickness="=0")
+    layers = []
+    clear = "=RGBA(0, 0, 0, 0)"
+    fill = props.get("Fill", clear)
+    if fill.replace(" ", "") not in ("=RGBA(0,0,0,0)", "=varTheme.Color.Transparent", "=Color.Transparent"):
+        # Preserve the exact inset, radii and conditional selection fill behind the image.
+        box = {k: props[k] for k in ("X", "Y", "Width", "Height", *radius(0)) if k in props}
+        if "Visible" in props:
+            box["Visible"] = "=" + name + ".Visible"
+        layers.append(manual("con" + name[3:] + "IconFill", [], fill=fill, extra=box))
+    props["Fill"] = clear
+    # An opaque hover on the front button would hide the artwork.
+    for key in ("HoverFill", "PressedFill"):
+        color = props.get(key, "")
+        if color == fill:
+            props[key] = clear
+        elif color == "=varTheme.Color.Primary.Hover":
+            props[key] = "=RGBA(0, 0, 0, 0.165)"
+        elif color == "=varTheme.Color.Danger.Soft":
+            props[key] = "=varTheme.Color.DangerHover"
+        elif color == "=varTheme.Color.Soft":
+            props[key] = "=varTheme.Color.Hover"
+        elif color not in ("=varTheme.Color.DangerHover", "=varTheme.Color.Hover", "=varTheme.Color.Pressed") and not re.fullmatch(
+                r"=RGBA\([^)]*,\s*0(?:\.\d+)?\)", color):
+            props[key] = "=RGBA(100, 100, 100, 0.12)"
+    props.setdefault("DisabledFill", clear)
+    layers.extend((dict(icon, props=image_props), dict(button, props=props)))
+    return layers
+
+
+def accessible_props(n, siblings=()):
+    """Resolve late component overrides at emission. Never mutate shared library nodes."""
+    kind = n["control"].split("@")[0]
+    props = n["props"].copy()
+    if kind in (
+            "Classic/TextInput", "Classic/ComboBox", "Classic/DropDown", "Classic/DatePicker", "Classic/Radio",
+            "Classic/Slider", "Classic/Toggle", "ModernDropdown", "ModernDatePicker", "ModernTextInput", "ModernCombobox"):
+        if props.get("AccessibleLabel") in (None, '=""'):
+            for key in ("Tooltip", "HintText", "Placeholder"):
+                if props.get(key) and props[key] != '=""':
+                    props["AccessibleLabel"] = props[key]
+                    break
+    if kind == "ModernText" and "Text" in props and props.get("AccessibleLabel") in (None, '=""'):
+        props["AccessibleLabel"] = "=Self.Text"
+    if kind == "Gallery" and props.get("AccessibleLabel") in (None, '=""'):
+        # Supply a localized label explicitly for abbreviations and technical names.
+        words = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", re.sub(r"^gal(?=[A-Z])", "", n["name"]))
+        props["AccessibleLabel"] = _q(words)
+    if kind in ("Image", "Rectangle", "Classic/Icon") and props.get("OnSelect") not in (None, "=false", "=Blank()"):
+        match = re.fullmatch(r"=Select\((\w+)\)", props["OnSelect"], re.I)
+        target = next((c for c in siblings if match and c["name"] == match[1]
+                       and c["control"].startswith("Classic/Button@") and c["props"].get("OnSelect")), None)
+        if target:
+            # A foreground icon must forward pointer clicks. A covered icon needs no action.
+            props["TabIndex"] = "=-1"
+            if n.get("covered") and siblings.index(target) > siblings.index(n):
+                del props["OnSelect"]
+            elif props.get("AccessibleLabel", '=""') == '=""':
+                props["AccessibleLabel"] = "=" + target["name"] + (".Tooltip" if target["props"].get("Tooltip") else ".Text")
+            return props
+        if props.get("AccessibleLabel", '=""') == '=""' and props.get("Tooltip"):
+            props["AccessibleLabel"] = props["Tooltip"]
+    elif kind not in ("Classic/Button", "Classic/Toggle", "Gallery", "Classic/TextInput", "Classic/Radio",
+                      "Classic/CheckBox", "Classic/ComboBox", "Classic/DropDown", "Classic/DatePicker", "Classic/Slider"):
+        return props
+    if props.get("TabIndex") in (None, "=-1"):
+        props["TabIndex"] = "=0"
+    if props.get("FocusedBorderThickness") in (None, "=0", "=1"):
+        props["FocusedBorderThickness"] = "=2"
+    if isinstance(THEME.get("Color"), dict) and "Focus" in THEME["Color"]:
+        props.setdefault("FocusedBorderColor", f"={THEME_VAR}.Color.Focus")
+    else:
+        props.setdefault("FocusedBorderColor", "=RGBA(35, 110, 210, 1)")
+    return props
+
+
+def _emit(n, indent, siblings=()):
     pad = " " * indent
     out = [f"{pad}- {n['name']}:", f"{pad}    Control: {n['control']}"]
     if n["variant"]:
         out.append(f"{pad}    Variant: {n['variant']}")
     out.append(f"{pad}    Properties:")
-    for k, v in n["props"].items():
+    for k, v in accessible_props(n, siblings).items():
         out.append(f"{pad}      {k}: {_value(v, indent + 6)}")
     if n["children"]:
         out.append(f"{pad}    Children:")
-        for c in n["children"]:
-            out += _emit(c, indent + 6)
+        layers = _icon_layers(n)
+        for c in layers:
+            out += _emit(c, indent + 6, layers)
     return out
 
 
@@ -564,7 +666,7 @@ def write_screens(screens, path):
             lines.append(f"      OnVisible: {_value('=' + sc['on_visible'], 6)}")
         lines.append("    Children:")
         for c in sc["children"]:
-            lines += _emit(c, 6)
+            lines += _emit(c, 6, sc["children"])
         block = "\n".join(lines)
         out.append(scope_names(block, sc["subject"]) if sc["subject"] else block)
         total += sum(line.strip().startswith("Control:") for line in lines)
@@ -591,7 +693,7 @@ def write_screen(screen_name, children, path, fill="#FFFFFF", on_visible=None, s
         lines.append(f"      OnVisible: {_value('=' + on_visible, 6)}")
     lines.append("    Children:")
     for c in children:
-        lines += _emit(c, 6)
+        lines += _emit(c, 6, children)
     out = "\n".join(lines) + "\n"
     Path(path).write_text(scope_names(out, subject) if subject else out, encoding="utf-8")
     manifest = {}
@@ -844,18 +946,17 @@ def write_app(screens, path, shared_init, setup=True, decimal_comma=True, *, pal
     if not re.fullmatch(r"scr[A-Za-z]\w*", target):
         raise ValueError("Use a simple entry name such as scrHome")
     import hashlib
-    ready = "var" + target[3:] + "Ready"
     # The entry guard can refresh mutable defaults. Named formulas must be installed in Studio.
     definitions = None
     has_loads = isinstance(shared_init, Startup) and shared_init.has_loads
     if isinstance(shared_init, Startup):
         definitions = shared_init.definitions(decimal_comma)
         shared_init = "// App.Formulas required\n" + shared_init.onstart
-    build = hashlib.sha1((shared_init + (definitions or "")).encode("utf-8")).hexdigest()[:8]
-    shared_init = shared_init + f';\nSet(varAppBuild, "{build}")'
-    init = onstart_text(shared_init, False) + f";\nSet({ready}, true)"
-    guard = f'Coalesce(varAppBuild, "") <> "{build}"'
-    preview = f"If({guard},\n{init}\n)"
+    preview = None
+    if not has_loads:
+        build = hashlib.sha1((shared_init + (definitions or "")).encode("utf-8")).hexdigest()[:8]
+        shared_init += f';\nSet(varAppBuild, "{build}")'
+        preview = f'If(Coalesce(varAppBuild, "") <> "{build}",\n{onstart_text(shared_init, False)}\n)'
     payload = onstart_text(shared_init, decimal_comma)
     if setup:
         pages.insert(0, installation_guide(payload, target, None if definitions else preview, palette=palette, formulas=definitions))

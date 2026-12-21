@@ -26,6 +26,14 @@ def diagnostics(formula, source=None, prop="OnSelect"):
 
 
 class PowerFx(unittest.TestCase):
+    def test_left_during_layout(self):
+        for count in ("-1", "slots - 1", "RoundDown((Parent.Width - 84) / 8, 0) - 1",
+                      "Max(0, slots) - 1", "Max(0, slots) - Min(2, slots)"):
+            self.assertIn("Left length", diagnostics(f'left (Coalesce(ThisItem.Name, "A, B"), {count})'))
+        for count in ("25", "Max(0, slots - 1)", "Max(RoundDown(Parent.Width - 1, 0), 0)"):
+            self.assertNotIn("Left length", diagnostics(f"Left(ThisItem.Name, {count})"))
+        self.assertEqual(diagnostics('"Left(name, -1)" // Left(name, -1)'), "")
+
     def test_each_write_needs_its_own_check(self):
         patch = 'Patch(Orders, Defaults(Orders), {Title: "A"})'
         for formula in [

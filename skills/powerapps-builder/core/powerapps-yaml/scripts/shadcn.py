@@ -818,16 +818,10 @@ def apply_styles(kind, props, theme, background):
 
 
 def interaction_style(node):
-    """Keep focus on individual actions instead of framing the entire gallery."""
-    kind = node["control"].split("@")[0]
-    props = node["props"]
-    if kind == "Gallery":
-        props.update(FocusedBorderThickness="=0", TabIndex="=-1")
-    elif kind == "Classic/Button":
-        clear = props.get("Text", '=""') in ('=""', "")
-        # A button without text is a hit target over a whole row, card or screen (or the scrim behind a dialog): a
-        # focus ring on it is always cut at the container edges (2026-12-18). Its hover and pressed tint show focus.
-        props.update(FocusedBorderThickness="=0" if clear else "=1", FocusedBorderColor="=RGBA(110, 128, 160, 0.65)")
+    """Give galleries and actions a visible keyboard focus indicator."""
+    if node["control"].split("@")[0] in ("Gallery", "Classic/Button"):
+        node["props"].update(FocusedBorderThickness="=2", TabIndex="=0",
+                             FocusedBorderColor="=RGBA(35, 110, 210, 1)")
     return node
 
 

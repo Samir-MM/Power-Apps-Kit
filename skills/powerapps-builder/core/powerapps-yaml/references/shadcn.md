@@ -117,7 +117,7 @@ Options for printing YAML: `--instance` (default `Sd<Name>`), `--width`, `--heig
 - `shadcn.emit(nodes)` renders nodes to YAML text (one string, trailing newline).
 - `shadcn.design(**defaults)` is the themed factory above.
 - `shadcn.resolve_variant(name, variant)` maps a name and variant to a library entry.
-- `shadcn.interaction_style(node)` keeps keyboard focus on individual actions: no focus frame on a gallery, a visible one on a `Classic/Button`.
+- `shadcn.interaction_style(node)` gives galleries and classic buttons a visible focus indicator and keyboard access.
 - `shadcn.table_target(name, width, height, action, tip, selected)` is the 1 px inset hit button for a record in a table, list, grid or card.
 - `shadcn.child(node, align="Stretch", flex=0)` turns a node into an auto-layout child with the given alignment and `FillPortions`.
 - `shadcn.library` maps each name to `(section, note, nodes)`; `shadcn.variants` maps each family to its variant names.

@@ -51,11 +51,11 @@ Each one builds the library component, renames it to the app's names (`lib`) and
 | `button(name, label, action, kind)` | `Button` (kind: primary, outline, ghost, link, danger, dangerOutline, dangerGhost) | Red variants for destructive actions |
 | `icon_button` | `ButtonWithIcon` | Icon beside the text, `right=True` puts it after |
 | `icon_only` | `ButtonIcon` | A ghost button goes over its icon with a translucent hover, so the icon stays visible and the whole button takes the click |
-| `text_input`, `dropdown`, `date_input`, `toggle`, `search_box` | `Input`/`Textarea`, `Select`, `DatePicker`, `Switch`, `SearchInput` | Stretch to the column; search icon inside; `Switch` keeps 54 × 32 |
+| `text_input`, `dropdown`, `date_input`, `toggle`, `search_box` | `Input`/`Textarea`, `Select`, `DatePicker`, `Switch`, `SearchInput` | Stretch to the column; search icon inside; `Switch` keeps 54 × 32 with external_label=True, otherwise reserves state text |
 | `field(name, label, control)` | label over a control | No own alignment: it stretches with its siblings and keeps 2 px for the border |
-| `tab_bar` | ghost `Button` per tab | Drawn 2 px indicator; no focus ring |
+| `tab_bar` | ghost `Button` per tab | Drawn 2 px indicator; visible keyboard focus |
 | `badge`, `avatar` | `Badge`/`Status`, `Avatar` | Width from the text |
-| `overlay` | `table_target` | Whole row or card clickable, no focus ring |
+| `overlay` | `table_target` | Whole row or card clickable, visible keyboard focus |
 | `layer`, `dialog_card`, `dialog_head`, `close_button` | modal layer and card | Height from content, capped at the screen; scroll only when needed |
 | `modal_mode(variable, *modes)` | explicit text modes | Returns `(visible, close)` without leading equals signs. Supply `layer(name, visible, kids, close=close)`, `dialog_head(..., close)` and the Cancel button with that same action. Both dark and transparent backdrops require an explicit action. |
 | `alert_dialog` | `AlertDialog` | Confirmation before every destructive action |
@@ -66,4 +66,4 @@ A new adapter goes here, not in an app: build it from the library component, add
 
 ## Data
 
-`seed(col, rows)` writes the `ClearCollect` of one sample collection (every row gets an `ID`); `_fx` turns JSON values into Power Fx (dates, lists). Pass one seed per shared collection to `pa_build.app_startup(..., loads=[seed("colOrders", orders), ...])` for a single guarded App.OnStart load, so the pasted app works with no list connected.
+Use `sample_table(rows)` for immutable sample data in App.Formulas. Set Color.Focus through the focus palette key in each theme. `seed(col, rows)` writes the `ClearCollect` of one sample collection (every row gets an `ID`); `_fx` turns JSON values into Power Fx (dates, lists). Pass one seed per shared collection to `pa_build.app_startup(..., loads=[seed("colOrders", orders), ...])` for a single guarded App.OnStart load, so the pasted app works with no list connected.
