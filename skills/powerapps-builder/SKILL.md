@@ -3,7 +3,7 @@ name: powerapps-builder
 description: "Build Power Apps canvas apps, screens, forms, dashboards and HTML mockups from a brief or reference image. Also use for direct .pa.yaml generation, review, validation, Studio paste errors, control properties, Power Fx, delegation and performance."
 metadata:
   author: "montalvansamir5"
-  version: "3.1"
+  version: "3.2"
 ---
 
 ## Activation Contract

@@ -1,8 +1,17 @@
 # Changelog
 
-## Unreleased
+## [3.2](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v3.2) - 2026-12-20
 
-- Modal layers require an explicit backdrop action. Use `app_kit.modal_mode` to generate visibility and dismissal formulas for text modes. Strict validation now flags broad text gates and inconsistent dismissal handlers on standard layers. Verify each exit in Studio Play.
+### Modal visibility and dismissal
+
+- Use `app_kit.modal_mode("varTxMode", "Transferir", "Solicitar")` to generate an explicit visibility formula and one close action for Cancel, X and the backdrop.
+- Strict validation now flags standard modal layers that are always visible, accept any nonempty text mode, or have missing or inconsistent dismissal actions. Regression tests cover two screens sharing the same mode.
+- Verify each exit in Studio Play. Reopen the dialog, navigate away and back, and confirm the screen underneath accepts clicks. Static checks cannot verify runtime behavior.
+
+### Upgrading from 3.1
+
+- Replace the installed `powerapps-builder` folder with the folder in `powerapps-builder.zip`.
+- Existing calls to `app_kit.layer` must supply a close action, including layers with transparent backdrops. For a Boolean flag, use `close="Set(varOpen, false)"`.
 
 ## [3.1](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v3.1) - 2026-12-20
 
