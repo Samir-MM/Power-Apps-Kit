@@ -1,5 +1,8 @@
 # Flow A: build a screen
 
+After conversion, follow the YAML iteration boundary in SKILL.md. Studio feedback updates Canvas only. Reopen the HTML workflow only when the user explicitly requests it.
+
+
 Use `project-structure.md` for storage and stage records. Resolve relative paths below from this reference directory. Run commands with absolute paths to the working files. On systems without `pbcopy`, hand over the validated UTF-8 file or use the native clipboard.
 
 ## 1. Agree on the screen

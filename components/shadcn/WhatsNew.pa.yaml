@@ -12,13 +12,41 @@
       Width: =Min(184, Parent.Width - 32)
       Height: =36
     Children:
+      - conSdWhatsNewLaunchIconFill:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Fill: =RGBA(255, 255, 255, 1)
+            RadiusTopLeft: =7
+            RadiusTopRight: =7
+            RadiusBottomLeft: =7
+            RadiusBottomRight: =7
+            DropShadow: =DropShadow.None
+            X: =1
+            Y: =1
+            Width: =Parent.Width - 2
+            Height: =Parent.Height - 2
+      - imgSdWhatsNewLaunchMark:
+          Control: Image@2.2.3
+          Properties:
+            AccessibleLabel: =""
+            BorderThickness: =0
+            FocusedBorderThickness: =0
+            Image: |-
+              ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2l3.1 6.4 7 1-5.1 5 1.2 7L12 18l-6.2 3.4 1.2-7-5.1-5 7-1z' fill='none' stroke='#171717' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+            X: =btnSdWhatsNewLaunch.X + btnSdWhatsNewLaunch.PaddingLeft - Self.Width - 4
+            Y: =(Parent.Height - Self.Height) / 2
+            Width: =16
+            Height: =16
+            TabIndex: =-1
+            DisplayMode: =btnSdWhatsNewLaunch.DisplayMode
       - btnSdWhatsNewLaunch:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="Novedades v1.1"
-            Fill: =RGBA(255, 255, 255, 1)
-            HoverFill: =RGBA(245, 245, 245, 1)
-            PressedFill: =RGBA(245, 245, 245, 1)
+            Fill: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(100, 100, 100, 0.12)
+            PressedFill: =RGBA(100, 100, 100, 0.12)
             Color: =RGBA(10, 10, 10, 1)
             HoverColor: =RGBA(10, 10, 10, 1)
             Size: =10.5
@@ -39,26 +67,13 @@
             RadiusBottomLeft: =7
             RadiusBottomRight: =7
             PressedColor: =RGBA(10, 10, 10, 1)
-            FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+            FocusedBorderColor: =RGBA(115, 115, 115, 1)
             X: =1
             Y: =1
             Width: =Parent.Width - 2
             Height: =Parent.Height - 2
-      - imgSdWhatsNewLaunchMark:
-          Control: Image@2.2.3
-          Properties:
-            AccessibleLabel: =""
-            BorderThickness: =0
-            FocusedBorderThickness: =0
-            Image: |-
-              ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2l3.1 6.4 7 1-5.1 5 1.2 7L12 18l-6.2 3.4 1.2-7-5.1-5 7-1z' fill='none' stroke='#171717' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>")
-            X: =btnSdWhatsNewLaunch.X + btnSdWhatsNewLaunch.PaddingLeft - Self.Width - 4
-            Y: =(Parent.Height - Self.Height) / 2
-            Width: =16
-            Height: =16
-            OnSelect: =Select(btnSdWhatsNewLaunch)
-            TabIndex: =-1
-            DisplayMode: =btnSdWhatsNewLaunch.DisplayMode
+            TabIndex: =0
+            DisabledFill: =RGBA(0, 0, 0, 0)
 - conSdWhatsNewOverlay:
     Control: GroupContainer@1.5.0
     Variant: ManualLayout
@@ -91,7 +106,7 @@
             Font: =Font.Lato
             FontWeight: =FontWeight.Semibold
             Align: =Align.Center
-            FocusedBorderThickness: =0
+            FocusedBorderThickness: =1
             PaddingTop: =0
             PaddingBottom: =0
             PaddingLeft: =0
@@ -103,7 +118,8 @@
             RadiusBottomLeft: =0
             RadiusBottomRight: =0
             Tooltip: ="Cerrar"
-            FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+            TabIndex: =0
+            FocusedBorderColor: =RGBA(115, 115, 115, 1)
       - conSdWhatsNewPanel:
           Control: GroupContainer@1.5.0
           Variant: AutoLayout
@@ -172,25 +188,26 @@
                   AccessibleLabel: =Self.Text
             - galSdWhatsNewVersions:
                 Control: Gallery@2.15.0
-                Variant: Vertical
+                Variant: VariableHeight
                 Properties:
                   Items: |-
-                    =Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión" & Char(10) & "Búsqueda por nombre"}), Fecha, SortOrder.Descending)
-                  TemplateSize: =152
+                    =Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)
+                  TemplateSize: =67
                   TemplatePadding: =0
                   ShowScrollbar: =false
                   ShowNavigation: =false
                   BorderThickness: =0
                   Height: |-
-                    =CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión" & Char(10) & "Búsqueda por nombre"}), Fecha, SortOrder.Descending)) * 152 - 14
+                    =If(IsEmpty(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)), 0, CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)) * 74 - 24 + lblSdWhatsNewNewsMeasure.Height)
                   Selectable: =false
                   FillPortions: =0
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.Stretch
                   AccessibleLabel: ="Versiones"
-                  FocusedBorderThickness: =0
-                  TabIndex: =-1
+                  FocusedBorderThickness: =1
+                  TabIndex: =0
+                  FocusedBorderColor: =RGBA(115, 115, 115, 1)
                 Children:
                   - lblSdWhatsNewVersion:
                       Control: ModernText@1.0.2
@@ -274,7 +291,7 @@
                         X: =0
                         Y: =50
                         Width: =galSdWhatsNewVersions.Width
-                        AutoHeight: =false
+                        AutoHeight: =true
                         Size: =13
                         Color: =RGBA(10, 10, 10, 1)
                         Font: =Font.Lato
@@ -284,17 +301,46 @@
                         PaddingBottom: =0
                         PaddingLeft: =0
                         PaddingRight: =0
-                        Height: =78
                         Wrap: =true
-                        VerticalAlign: =VerticalAlign.Top
                         AccessibleLabel: =Self.Text
                   - rctSdWhatsNewVersionRule:
                       Control: Rectangle@2.3.0
                       Properties:
                         Fill: =RGBA(229, 229, 229, 1)
                         X: =0
-                        Y: =137
+                        Y: |-
+                          =lblSdWhatsNewChanges.Y + lblSdWhatsNewChanges.Height + If(ThisItem.Version <> Last(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)).Version, 10, -1)
                         Width: =galSdWhatsNewVersions.Width
                         Height: =1
                         Visible: |-
-                          =ThisItem.Version <> Last(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión" & Char(10) & "Búsqueda por nombre"}), Fecha, SortOrder.Descending)).Version
+                          =ThisItem.Version <> Last(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)).Version
+                  - rctSdWhatsNewVersionEnd:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =RGBA(0,0,0,0)
+                        X: =0
+                        Y: |-
+                          =lblSdWhatsNewChanges.Y + lblSdWhatsNewChanges.Height + If(ThisItem.Version <> Last(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)).Version, 23, -1)
+                        Width: =1
+                        Height: =1
+      - lblSdWhatsNewNewsMeasure:
+          Control: ModernText@1.0.2
+          Properties:
+            Text: |-
+              =Concat(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), "• " & Substitute(Trim(Cambios), Char(10), Char(10) & "• "), Char(10))
+            X: =0
+            Y: =0
+            Width: =galSdWhatsNewVersions.Width
+            AutoHeight: =true
+            Size: =13
+            Color: =RGBA(10, 10, 10, 1)
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Normal
+            Align: =Align.Left
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            Visible: =false
+            Wrap: =true
+            AccessibleLabel: =Self.Text

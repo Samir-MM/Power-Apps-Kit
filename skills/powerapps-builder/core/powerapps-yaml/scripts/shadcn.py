@@ -839,11 +839,14 @@ def component(
     theme=None,
     overrides=None,
     layout=False,
+    versions=None,
 ):
     """Return [main, *screen_layers]. Overrides use template names before scoping."""
     if not re.fullmatch("[A-Z][a-zA-Z0-9]*", instance):
         raise ValueError("Use a unique PascalCase instance, e.g. OrdersSave")
     name = resolve_variant(name, variant)
+    if versions is not None and name != "WhatsNew":
+        raise ValueError("versions requires WhatsNew")
     nodes = deepcopy(library[name][2])
     main = nodes[0]
     props = main["props"]
@@ -895,10 +898,21 @@ def component(
         props.setdefault("Y", "=Max(8, (Parent.Height - Self.Height) / 2)")
     theme = theme or {}
     palette = prepare_theme(theme)
+    if not theme and name in {"UserMenu", "Sidebar", "SidebarCollapsible", "NavigationMenu",
+                              "NavigationMenuDropdown", *patterns.shells}:
+        # Standalone examples own the switch. App adapters bind the application's theme.
+        dark = dict(ink="FAFAFA", surface="171717", soft="303030", muted="BDBDBD",
+                    edge="474747", primary="166534", hover="14532D", danger="F87171")
+        palette = {colors[k][1:]: f"If(var{instance}DarkMode, {p.rgba(v)[1:]}, {colors[k][1:]})"
+                   for k, v in dark.items()}
+        palette[MUTED[1:]] = f"If(var{instance}DarkMode, {p.rgba('BDBDBD')[1:]}, {p.rgba('555555')[1:]})"
     pending = dict(overrides or {})
     pending[main["name"]] = {**literal_edits, **pending.get(main["name"], {})}
 
     def bind(n, background=None):
+        if versions is not None:
+            for key, value in n["props"].items():
+                n["props"][key] = value.replace(NEWS_SAMPLE, versions.lstrip("="))
         kind = n["control"].split("@")[0]
         props = n["props"]
         if kind in accessible:
@@ -930,6 +944,10 @@ def component(
             v = scope(v)
             if palette and key not in foreground:
                 v = re.sub(r"RGBA\(\d+, \d+, \d+, 1\)", lambda m: palette.get(m[0], m[0]), v)
+            if not theme and palette and key == "Image" and "stroke='#262626'" in v:
+                v = f'=If(var{instance}DarkMode, {v[1:].replace("#262626","#FAFAFA")}, {v[1:]})'
+            if not theme and palette and key == "FocusedBorderColor" and kind == "Classic/TextInput":
+                v = "=" + palette[MUTED[1:]]
             n["props"][key] = v
         for key, v in edits.items():
             if not v.startswith("="):
@@ -1124,7 +1142,7 @@ def mark(key):
 def side_identity(profile=False):
     key = "Profile" if profile else "Workspace"
     title = "=User().FullName" if profile else '=Coalesce(varSdSpace, "Acme Inc")'
-    detail = "=User().Email" if profile else "Enterprise"
+    detail = '="Usuario"' if profile else "Enterprise"
     photo = (
         p.image("imgSdAvatar", "=User().Image", 8, 12, 32, 32, "Perfil", 16, "Fill")
         if profile
@@ -1154,7 +1172,7 @@ def side_identity(profile=False):
                 },
             )
         )
-    arrow = glyph(key, "More", "Parent.Width - 24", 16)
+    arrow = glyph(key, "More", "Parent.Width - 24", 16, "#737373")
     arrow["props"]["Visible"] = "=Parent.Width > 80"
     kids.extend(
         [
@@ -1166,7 +1184,38 @@ def side_identity(profile=False):
             ),
         ]
     )
-    return child(p.manual("conSd" + key, kids, h=56))
+    if profile:
+        kids[-1]["props"].update(p.radius(8))
+    return child(p.manual("conSd" + key, kids, h=56, r=8 if profile else 0))
+
+
+def account_panel(close):
+    """Same profile content for sidebar, top navigation and standalone UserMenu."""
+    modes = []
+    for key, caption, selected in [("Light", "Claro", "!varSdDarkMode"), ("Dark", "Oscuro", "varSdDarkMode")]:
+        value = "true" if key == "Dark" else "false"
+        option = btn(key, caption, f"Set(varSdDarkMode, {value})", 92, "ghost")
+        option["props"].update(Fill=f"=If({selected}, {SOFT[1:]}, {CLEAR[1:]})")
+        modes.append(child(option, "Center", 1))
+    leave = btn("SignOut", "Salir de la app", close + "; Exit()", 180, "ghost")
+    leave["props"]["Color"] = RED
+    card = box("ProfileOptions", [
+        label("MeName", "=User().FullName", 14, bold=True),
+        label("MeMail", "=User().Email", 12, MUTED),
+        child(strip("ProfileSep", 180, 1, r=0)),
+        label("MeTheme", "Tema", 12, MUTED),
+        child(box("Theme", modes, 40, axis="H", gap=4)),
+        child(leave),
+    ], 208, 272, gap=8, pad=12, frame=True)
+    card["props"].update(LayoutOverflowY="=LayoutOverflow.Scroll", LayoutJustifyContent="=LayoutJustifyContent.Start")
+    return card
+
+
+def account_target(action):
+    target = side_identity(True)
+    target["children"][-1]["props"]["OnSelect"] = "=" + action
+    target["props"].update(Width="=208", AlignInContainer="=AlignInContainer.Center")
+    return target
 
 
 def side_link(key, title, subitems=()):
@@ -1301,7 +1350,7 @@ def sidebar(compact=False):
     children = [top, mini]
     for key, items, variable in [
         ("Workspace", ["Acme Inc", "Estudio Norte"], "Space"),
-        ("Profile", ["Mi perfil", "Preferencias de cuenta"], "Destination"),
+
     ]:
         options = []
         for i, t in enumerate(items):
@@ -1310,8 +1359,6 @@ def sidebar(compact=False):
             )
             opt["props"].update(Align="=Align.Left", PaddingLeft="=10")
             options.append(child(opt))
-        if key == "Profile":
-            children.append(middle)
         children.append(
             child(
                 box(
@@ -1325,7 +1372,9 @@ def sidebar(compact=False):
                 )
             )
         )
-    children.append(side_identity(True))
+    account = account_panel("Set(varSdPopup, Blank())")
+    account["props"].update(Visible='=varSdPopup = "Profile"', Height="=Min(208, Max(120, Parent.Height - 152))")
+    children.extend([middle, child(account), side_identity(True)])
     width = 248 if compact else 280
     return p.auto(
         "conSdSidebar",
@@ -1350,7 +1399,7 @@ def navigation():
         "Avisos": ["Nuevo comentario", "Informe disponible", "Invitación recibida"],
         "Menú": ["Inicio", "Proyectos", "Equipo", "Documentación"],
     }
-    narrow = "conSdHeader.Width < 820"
+    narrow = "conSdHeader.Width < 1060"
     brand = child(
         p.manual(
             "conSdBrand",
@@ -1419,6 +1468,11 @@ def navigation():
             "Center",
         ),
     ]
+    account = account_target(show("Perfil"))
+    account["props"].update(Width="=If(conSdHeader.Width < 640, 76, 208)")
+    items[-1]["props"]["Visible"] = "=conSdHeader.Width >= 460"
+    items[-1]["props"]["FocusedBorderColor"] = "=RGBA(255,255,255,1)"
+    items.append(account)
     header = p.auto(
         "conSdHeader",
         items,
@@ -1428,7 +1482,7 @@ def navigation():
         y=0,
         w="Parent.Width",
         h=68,
-        pad=(8, 14, 8, 14),
+        pad=(6, 14, 6, 14),
         align="Center",
         fill=WHITE,
         border=EDGE,
@@ -1451,9 +1505,9 @@ def navigation():
         extra={"DropShadow": "=DropShadow.Regular"},
     )
     panel["props"].update(
-        X='=Max(4, Min(Parent.Width - Self.Width - 4, conSdHeader.X + If(conSdHeader.Width < 820, 12, Switch(varSdMenu, "Proyectos", conSdProjects.X, "Equipo", conSdTeam.X, conSdBell.X + 40 - Self.Width))))',
+        X='=Max(4, Min(Parent.Width - Self.Width - 4, conSdHeader.X + If(conSdHeader.Width < 1060, 12, Switch(varSdMenu, "Proyectos", conSdProjects.X, "Equipo", conSdTeam.X, conSdBell.X + 40 - Self.Width))))',
         Y="=conSdHeader.Y + conSdHeader.Height + 4",
-        Visible="=!IsBlank(varSdMenu)",
+        Visible='=!IsBlank(varSdMenu) && varSdMenu <> "Perfil"',
     )
     outside = p.overlay_button(
         "btnSdOutside",
@@ -1466,7 +1520,11 @@ def navigation():
         tip="Cerrar menú",
     )
     outside["props"]["Visible"] = "=!IsBlank(varSdMenu)"
-    return header, outside, panel
+    profile = account_panel("Set(varSdMenu, Blank())")
+    profile["props"].update(Visible='=varSdMenu = "Perfil"', X="=Parent.Width-Self.Width-12",
+                            Y="=conSdHeader.Y+conSdHeader.Height+4", Width="=Min(272,Parent.Width-24)",
+                            Height="=Min(208,Max(80,Parent.Height-Self.Y-8))", DropShadow="=DropShadow.Regular")
+    return header, outside, panel, profile
 
 
 add("Sidebar", "Cambia de espacio, despliega proyectos y abre tu perfil.", sidebar())
@@ -1833,6 +1891,12 @@ def popup(name, title, kids, height, note, placement="center", width=384):
         "Parent.Height",
         extra={"Visible": "=varSdOpen"},
     )
+    if name == "WhatsNew":
+        # Measure the same wrapped lines independently of virtualized AllItems and gallery height.
+        lines = NEWS_LINE.replace("ThisItem.Cambios", "Cambios")
+        measure = p.text("lblSdNewsMeasure", f"=Concat({NEWS_SAMPLE}, {lines}, Char(10))",
+                         0, 0, "galSdVersions.Width", 13, INK, extra={"Visible": "=false", "Wrap": "=true"})
+        layer["children"].append(measure)
     add(name, note, trigger, layer)
 
 
@@ -2873,51 +2937,49 @@ library["DialogForm"][2][0]["props"][
 
 section = "Navegación ampliada"
 anchored_names.add("UserMenu")
-popup(
-    "UserMenu",
-    "Mi cuenta",
-    [
-        label("Name", "=User().FullName", 15, bold=True),
-        label("Email", "=User().Email", 13, MUTED),
-        child(strip("Divider", 240, 1, r=0)),
-        child(
-            menu(
-                entries(["Perfil", "Preferencias", "Cerrar menú"]),
-                "Set(varSdOpen, false); If(ThisItem.Idx < 3, Set(varSdDestination, ThisItem.Title); Notify(varSdDestination))",
-            )
-        ),
-    ],
-    262,
-    "Abre el menú de usuario. Perfil y Preferencias simulan destinos.",
-    "below",
-    280,
-)
+def user_menu():
+    target = account_target("Set(varSdOpen,true)")
+    for key in ("FillPortions", "LayoutMinWidth", "LayoutMinHeight", "AlignInContainer"):
+        target["props"].pop(key, None)
+    target["props"].update(X="=Max(8,Parent.Width-Self.Width-16)",Y="=8",Fill=WHITE)
+    close = "Set(varSdOpen,false)"
+    outside = p.overlay_button("btnSdOutside", 0, 0, "Parent.Width", "Parent.Height", close, CLEAR, tip="Cerrar menú")
+    card = account_panel(close)
+    card["props"].update(X="=Parent.Width-Self.Width-12", Y="=68", Width="=Min(272,Parent.Width-24)",
+                         Height="=Min(208,Max(80,Parent.Height-76))",DropShadow="=DropShadow.Regular")
+    return target, p.manual("conSdOverlay",[outside,card],0,0,"Parent.Width","Parent.Height",extra={"Visible":"=varSdOpen"})
 
+
+add("UserMenu", "Perfil con rol, correo, tema claro u oscuro y salida de la aplicación.", *user_menu())
+
+
+NEWS_SAMPLE = (
+    'Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", '
+    'Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, '
+    '{Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", '
+    'Cambios: "Primera versión"}), Fecha, SortOrder.Descending)'
+)
+NEWS_LINE = '"• " & Substitute(Trim(ThisItem.Cambios), Char(10), Char(10) & "• ")'
 
 
 def whats_new():
-    """Novedades: one row per version (number, date, kind tag, one line per change). Sample rows; an app binds
-    Items to its own collection with the same columns (Version, Fecha, Tipo, Cambios)."""
-    versions = (
-        'Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", '
-        'Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, '
-        '{Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", '
-        'Cambios: "Primera versión" & Char(10) & "Búsqueda por nombre"}), Fecha, SortOrder.Descending)'
-    )
-    row_h = 152
+    """Bind with component(..., versions="latestVersions") to update both rows and measurement."""
+    versions = NEWS_SAMPLE
     g = "galSdVersions"
     num = p.text("lblSdVersion", '="Versión " & ThisItem.Version', 0, 0, g + ".Width - 100", 14, INK, "Semibold")
     date = p.text("lblSdDate", '=Text(ThisItem.Fecha, "d mmm yyyy")', 0, 26, g + ".Width - 100", 12, MUTED)
     tag_text = p.label_mid("lblSdKind", "=ThisItem.Tipo", 0, 0, "Parent.Width", 22, 12, INK, "Semibold", "Center")
     tag = p.manual("conSdKind", [tag_text], g + ".Width - 86", 2, 84, 22, SOFT, 11, EDGE)
-    changes = p.text("lblSdChanges", '="• " & Substitute(Trim(ThisItem.Cambios), Char(10), Char(10) & "• ")', 0, 50,
-                     g + ".Width", 13, INK)
-    changes["props"].update(AutoHeight="=false", Height="=78", Wrap="=true", VerticalAlign="=VerticalAlign.Top")
-    # The rule sits between two versions: 10 px under the changes, 14 px above the next version.
-    rule = p.rect("rctSdVersionRule", 0, row_h - 15, g + ".Width", 1, EDGE)
-    rule["props"]["Visible"] = f"=ThisItem.Version <> Last({versions}).Version"
-    gal = p.gallery(g, "=" + versions, row_h, None, None, None, f"CountRows({versions}) * {row_h} - 14",
-                    [num, date, tag, changes, rule])
+    changes = p.text("lblSdChanges", "=" + NEWS_LINE, 0, 50, g + ".Width", 13, INK, extra={"Wrap": "=true"})
+    more = f"ThisItem.Version <> Last({versions}).Version"
+    bottom = "lblSdChanges.Y + lblSdChanges.Height"
+    rule = p.rect("rctSdVersionRule", 0, f"{bottom} + If({more}, 10, -1)", g + ".Width", 1, EDGE)
+    rule["props"]["Visible"] = "=" + more
+    # The final row gets only the panel padding. Keep even hidden separators within its bounds.
+    end = p.rect("rctSdVersionEnd", 0, f"{bottom} + If({more}, 23, -1)", 1, 1, "=RGBA(0,0,0,0)")
+    height = f"If(IsEmpty({versions}), 0, CountRows({versions}) * 74 - 24 + lblSdNewsMeasure.Height)"
+    gal = p.gallery(g, "=" + versions, 67, None, None, None, height,
+                    [num, date, tag, changes, rule, end], variant="VariableHeight")
     gal["props"]["Selectable"] = "=false"
     return [
         label("NewsTitle", "Novedades", 16, bold=True),

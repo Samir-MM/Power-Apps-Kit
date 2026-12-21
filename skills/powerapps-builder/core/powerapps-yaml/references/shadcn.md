@@ -134,7 +134,7 @@ Bind real data and actions to the template; never paste sample records or sample
 - **Sidebar groups.** Give group headings 12 px inside the hover area on both sides, including the chevron, and reserve room for scrollbars.
 - **Toast.** One hidden `Timer` and three cards placed last at screen level. Each expires after five seconds. Use icons only for success, info, warning and error. Keep the event undo action specific to the app.
 - **Popover.** An anchored interactive panel with a transparent outside catcher.
-- **UserMenu.** An avatar opens an anchored `UserMenu`. Unless specified, include profile, theme switching, account settings or plan, and close. Connect the theme action to the actual palette.
+- **UserMenu.** An avatar opens an anchored `UserMenu`. Use the shared rounded identity with avatar, name, role and double chevron. The menu shows name, email, Claro, Oscuro and Salir de la app. Bind the actual role and theme in apps.
 - **Gallery and button focus.** Apply `interaction_style(node)` to custom gallery and classic button nodes.
 - **Table selection.** Use `table_target` only for records in table views (rows, lists, grids or cards). Inset it 1 px on every side inside the cell, excluding separators, and bind selection to a stable record key. A gallery or grid alone does not imply a table. KPI and dashboard summary cards have no hover or selection; keep any explicit actions.
 - **Table badges.** Center badges vertically in a full-row-height cell: `shadcn.child(badge, "Center")` with fixed height and zero `FillPortions`, and center the cell and its contents.
@@ -348,8 +348,8 @@ Generated from `shadcn.library`: 199 entries in 22 sections. Component notes ins
 
 | Name | What it is |
 |---|---|
-| `UserMenu` | Anchored user menu with profile, theme, preferences and close. |
-| `WhatsNew` | Novedades: button with the current version (top right) that opens the list of versions with their kind and changes. Bind `galSdVersions.Items` to the app's collection (Version, Fecha, Tipo, Cambios). |
+| `UserMenu` | Rounded identity, role, email, theme and exit. |
+| `WhatsNew` | Novedades: button with the current version (top right) that opens the list of versions with their kind and changes. Use `component("WhatsNew", "News", versions="latestVersions")` for ordered Version, Fecha, Tipo and Cambios. This binds the variable-height rows, separators and independent wrapped-text measurement together. |
 | `NavigationMenuDropdown` | Same top menu as NavigationMenu, as a separate entry. |
 | `SidebarCollapsible` | Compact sidebar with groups and profile. |
 | `PaginationNumbered` | Direct page numbers plus previous and next. |

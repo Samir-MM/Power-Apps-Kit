@@ -506,6 +506,8 @@ def ellipsis(text_expr, capacity):
 def _icon_layers(frame):
     """Normalize the two-child library frame after bindings, before serialization."""
     children = frame["children"]
+    if len(children) == 3 and children[0]["name"].endswith("Indicator"):
+        return children[:1] + _icon_layers(dict(frame, children=children[1:]))
     if frame["variant"] != "ManualLayout" or len(children) != 2:
         return children
     button, icon = children

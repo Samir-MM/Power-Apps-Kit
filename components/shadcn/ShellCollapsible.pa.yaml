@@ -6,7 +6,7 @@
       Y: =0
       Width: =Parent.Width
       Height: =Parent.Height
-      Fill: =RGBA(255, 255, 255, 1)
+      Fill: =If(varSdShellCollapsibleDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
       RadiusTopLeft: =0
       RadiusTopRight: =0
       RadiusBottomLeft: =0
@@ -24,7 +24,7 @@
             PaddingBottom: =2
             PaddingLeft: =20
             LayoutAlignItems: =LayoutAlignItems.Stretch
-            Fill: =RGBA(245, 245, 245, 1)
+            Fill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
             RadiusTopLeft: =0
             RadiusTopRight: =0
             RadiusBottomLeft: =0
@@ -42,7 +42,7 @@
                   Text: =Coalesce(varSdShellCollapsibleDestination,"Inicio")
                   AutoHeight: =true
                   Size: =24
-                  Color: =RGBA(10, 10, 10, 1)
+                  Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                   Font: =Font.Lato
                   FontWeight: =FontWeight.Semibold
                   Align: =Align.Left
@@ -62,7 +62,7 @@
                     =Switch(Coalesce(varSdShellCollapsibleDestination,"Inicio"),"Inicio","Consulta el estado de tus solicitudes.","Servicios","Busca un servicio o elige una opción.","Nuevo proyecto","Define el alcance del proyecto.","Miembros","Gestiona a los responsables.","Recientes","Revisa las entregas pendientes.","Espacio de trabajo · " & Coalesce(varSdShellCollapsibleDestination,"Inicio"))
                   AutoHeight: =true
                   Size: =13
-                  Color: =RGBA(115, 115, 115, 1)
+                  Color: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                   Font: =Font.Lato
                   FontWeight: =FontWeight.Normal
                   Align: =Align.Left
@@ -89,8 +89,8 @@
                   PaddingLeft: =16
                   LayoutAlignItems: =LayoutAlignItems.Stretch
                   LayoutJustifyContent: =LayoutJustifyContent.Center
-                  Fill: =RGBA(255, 255, 255, 1)
-                  BorderColor: =RGBA(229, 229, 229, 1)
+                  Fill: =If(varSdShellCollapsibleDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
+                  BorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
                   BorderThickness: =1
                   BorderStyle: =BorderStyle.Solid
                   RadiusTopLeft: =12
@@ -109,7 +109,7 @@
                         Text: ="Actividad reciente"
                         AutoHeight: =true
                         Size: =16
-                        Color: =RGBA(10, 10, 10, 1)
+                        Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
@@ -129,7 +129,7 @@
                           =Switch(Coalesce(varSdShellCollapsibleDestination,"Inicio"),"Inventario","Revisión de existencias","Compras","Solicitud de presupuesto","Logística","Asignación de rutas","Inicio","Solicitud de presupuesto","Última actualización · " & Coalesce(varSdShellCollapsibleDestination,"Inicio"))
                         AutoHeight: =true
                         Size: =13
-                        Color: =RGBA(115, 115, 115, 1)
+                        Color: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Normal
                         Align: =Align.Left
@@ -148,11 +148,11 @@
                         Text: =If(varSdShellCollapsibleShow,"Ocultar detalle","Ver detalle")
                         Width: =120
                         Height: =36
-                        Fill: =RGBA(255, 255, 255, 1)
-                        HoverFill: =RGBA(245, 245, 245, 1)
-                        PressedFill: =RGBA(245, 245, 245, 1)
-                        Color: =RGBA(10, 10, 10, 1)
-                        HoverColor: =RGBA(10, 10, 10, 1)
+                        Fill: =If(varSdShellCollapsibleDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
+                        HoverFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        PressedFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        HoverColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Size: =10.5
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
@@ -163,26 +163,27 @@
                         PaddingLeft: =0
                         PaddingRight: =0
                         OnSelect: =Set(varSdShellCollapsibleShow,!varSdShellCollapsibleShow)
-                        BorderColor: =RGBA(229, 229, 229, 1)
-                        HoverBorderColor: =RGBA(229, 229, 229, 1)
+                        BorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
+                        HoverBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
                         BorderThickness: =1
                         RadiusTopLeft: =7
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
                         RadiusBottomRight: =7
-                        PressedColor: =RGBA(10, 10, 10, 1)
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         FillPortions: =0
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.Stretch
+                        TabIndex: =0
                   - lblSdShellCollapsibleOwner:
                       Control: ModernText@1.0.2
                       Properties:
                         Text: ="Responsable · " & User().FullName
                         AutoHeight: =true
                         Size: =13
-                        Color: =RGBA(115, 115, 115, 1)
+                        Color: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Normal
                         Align: =Align.Left
@@ -219,8 +220,8 @@
             PaddingBottom: =10
             PaddingLeft: =10
             LayoutAlignItems: =LayoutAlignItems.Stretch
-            Fill: =RGBA(255, 255, 255, 1)
-            BorderColor: =RGBA(229, 229, 229, 1)
+            Fill: =If(varSdShellCollapsibleDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
+            BorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
             BorderThickness: =1
             BorderStyle: =BorderStyle.Solid
             RadiusTopLeft: =0
@@ -273,7 +274,7 @@
                               Y: =(Parent.Height - Self.Height) / 2
                               Width: =32
                               Height: =32
-                              Fill: =RGBA(23, 23, 23, 1)
+                              Fill: =If(varSdShellCollapsibleDarkMode, RGBA(22, 101, 52, 1), RGBA(23, 23, 23, 1))
                               RadiusTopLeft: =9
                               RadiusTopRight: =9
                               RadiusBottomLeft: =9
@@ -301,7 +302,7 @@
                               Width: =Max(1, Parent.Width - 80)
                               AutoHeight: =false
                               Size: =14
-                              Color: =RGBA(10, 10, 10, 1)
+                              Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                               Font: =Font.Lato
                               FontWeight: =FontWeight.Semibold
                               Align: =Align.Left
@@ -322,7 +323,7 @@
                               Width: =Max(1, Parent.Width - 80)
                               AutoHeight: =false
                               Size: =12
-                              Color: =RGBA(115, 115, 115, 1)
+                              Color: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                               Font: =Font.Lato
                               FontWeight: =FontWeight.Normal
                               Align: =Align.Left
@@ -341,7 +342,7 @@
                               BorderThickness: =0
                               FocusedBorderThickness: =0
                               Image: |-
-                                ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M8 9l4-4 4 4M8 15l4 4 4-4' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                                ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M8 9l4-4 4 4M8 15l4 4 4-4' fill='none' stroke='#737373' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
                               X: =Parent.Width - 24
                               Y: =(Parent.Height - Self.Height) / 2
                               Width: =16
@@ -380,8 +381,9 @@
                               DisabledBorderColor: =RGBA(0, 0, 0, 0)
                               DisabledColor: =RGBA(0, 0, 0, 0)
                               Tooltip: ="Cambiar espacio"
-                              FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                              FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                               PressedColor: =RGBA(0,0,0,0)
+                              TabIndex: =0
                   - conSdShellCollapsibleCollapse:
                       Control: GroupContainer@1.5.0
                       Variant: ManualLayout
@@ -405,7 +407,7 @@
                               BorderThickness: =0
                               FocusedBorderThickness: =0
                               Image: |-
-                                ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 3h16q2 0 2 2v14q0 2-2 2H4q-2 0-2-2V5q0-2 2-2 M9 3v18' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                                =If(varSdShellCollapsibleDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 3h16q2 0 2 2v14q0 2-2 2H4q-2 0-2-2V5q0-2 2-2 M9 3v18' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 3h16q2 0 2 2v14q0 2-2 2H4q-2 0-2-2V5q0-2 2-2 M9 3v18' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                               X: =(Parent.Width - Self.Width) / 2
                               Y: =(Parent.Height - Self.Height) / 2
                               Width: =20
@@ -443,8 +445,9 @@
                               DisabledBorderColor: =RGBA(0, 0, 0, 0)
                               DisabledColor: =RGBA(0, 0, 0, 0)
                               Tooltip: =If(varSdShellCollapsibleCompact, "Expandir barra", "Contraer barra")
-                              FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                              FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                               PressedColor: =RGBA(0,0,0,0)
+                              TabIndex: =0
             - conSdShellCollapsibleMini:
                 Control: GroupContainer@1.5.0
                 Variant: ManualLayout
@@ -469,7 +472,7 @@
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =32
                         Height: =32
-                        Fill: =RGBA(23, 23, 23, 1)
+                        Fill: =If(varSdShellCollapsibleDarkMode, RGBA(22, 101, 52, 1), RGBA(23, 23, 23, 1))
                         RadiusTopLeft: =9
                         RadiusTopRight: =9
                         RadiusBottomLeft: =9
@@ -520,8 +523,9 @@
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Cambiar espacio"
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         PressedColor: =RGBA(0,0,0,0)
+                        TabIndex: =0
             - conSdShellCollapsibleWorkspaceOptions:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
@@ -536,8 +540,8 @@
                   PaddingLeft: =6
                   LayoutAlignItems: =LayoutAlignItems.Stretch
                   LayoutJustifyContent: =LayoutJustifyContent.Center
-                  Fill: =RGBA(255, 255, 255, 1)
-                  BorderColor: =RGBA(229, 229, 229, 1)
+                  Fill: =If(varSdShellCollapsibleDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
+                  BorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
                   BorderThickness: =1
                   BorderStyle: =BorderStyle.Solid
                   RadiusTopLeft: =12
@@ -558,10 +562,10 @@
                         Width: =180
                         Height: =32
                         Fill: =RGBA(0,0,0,0)
-                        HoverFill: =RGBA(245, 245, 245, 1)
-                        PressedFill: =RGBA(245, 245, 245, 1)
-                        Color: =RGBA(10, 10, 10, 1)
-                        HoverColor: =RGBA(10, 10, 10, 1)
+                        HoverFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        PressedFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        HoverColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Size: =10.5
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
@@ -577,12 +581,13 @@
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
                         RadiusBottomRight: =7
-                        PressedColor: =RGBA(10, 10, 10, 1)
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         FillPortions: =0
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.Stretch
+                        TabIndex: =0
                   - btnSdShellCollapsibleWorkspace1:
                       Control: Classic/Button@2.2.0
                       Properties:
@@ -590,10 +595,10 @@
                         Width: =180
                         Height: =32
                         Fill: =RGBA(0,0,0,0)
-                        HoverFill: =RGBA(245, 245, 245, 1)
-                        PressedFill: =RGBA(245, 245, 245, 1)
-                        Color: =RGBA(10, 10, 10, 1)
-                        HoverColor: =RGBA(10, 10, 10, 1)
+                        HoverFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        PressedFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        HoverColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Size: =10.5
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
@@ -610,12 +615,13 @@
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
                         RadiusBottomRight: =7
-                        PressedColor: =RGBA(10, 10, 10, 1)
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         FillPortions: =0
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.Stretch
+                        TabIndex: =0
             - conSdShellCollapsibleSections:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
@@ -644,7 +650,7 @@
                         Text: ="Plataforma"
                         AutoHeight: =true
                         Size: =12
-                        Color: =RGBA(115, 115, 115, 1)
+                        Color: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
@@ -664,7 +670,7 @@
                       Properties:
                         Height: =38
                         Fill: |-
-                          =If(Coalesce(varSdShellCollapsibleDestination, "Inicio") = "Inicio", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                          =If(Coalesce(varSdShellCollapsibleDestination, "Inicio") = "Inicio", If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
                         RadiusTopLeft: =7
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
@@ -682,7 +688,7 @@
                               BorderThickness: =0
                               FocusedBorderThickness: =0
                               Image: |-
-                                ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 10l9-8 9 8v11h-6v-7H9v7H3z' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                                =If(varSdShellCollapsibleDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 10l9-8 9 8v11h-6v-7H9v7H3z' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 10l9-8 9 8v11h-6v-7H9v7H3z' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                               X: =If(Parent.Width < 80, (Parent.Width - Self.Width) / 2, 12)
                               Y: =(Parent.Height - Self.Height) / 2
                               Width: =18
@@ -696,7 +702,7 @@
                               Width: =Max(1, Parent.Width - 68)
                               AutoHeight: =false
                               Size: =14
-                              Color: =RGBA(10, 10, 10, 1)
+                              Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                               Font: =Font.Lato
                               FontWeight: =FontWeight.Semibold
                               Align: =Align.Left
@@ -741,15 +747,16 @@
                               DisabledBorderColor: =RGBA(0, 0, 0, 0)
                               DisabledColor: =RGBA(0, 0, 0, 0)
                               Tooltip: ="Inicio"
-                              FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                              FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                               PressedColor: =RGBA(0,0,0,0)
+                              TabIndex: =0
                   - conSdShellCollapsibleFolder:
                       Control: GroupContainer@1.5.0
                       Variant: ManualLayout
                       Properties:
                         Height: =38
                         Fill: |-
-                          =If(Coalesce(varSdShellCollapsibleDestination, "Inicio") = "Proyectos", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                          =If(Coalesce(varSdShellCollapsibleDestination, "Inicio") = "Proyectos", If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
                         RadiusTopLeft: =7
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
@@ -767,7 +774,7 @@
                               BorderThickness: =0
                               FocusedBorderThickness: =0
                               Image: |-
-                                ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M2 6q0-2 2-2h6l2 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                                =If(varSdShellCollapsibleDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M2 6q0-2 2-2h6l2 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M2 6q0-2 2-2h6l2 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                               X: =If(Parent.Width < 80, (Parent.Width - Self.Width) / 2, 12)
                               Y: =(Parent.Height - Self.Height) / 2
                               Width: =18
@@ -781,7 +788,7 @@
                               Width: =Max(1, Parent.Width - 68)
                               AutoHeight: =false
                               Size: =14
-                              Color: =RGBA(10, 10, 10, 1)
+                              Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                               Font: =Font.Lato
                               FontWeight: =FontWeight.Semibold
                               Align: =Align.Left
@@ -801,7 +808,7 @@
                               BorderThickness: =0
                               FocusedBorderThickness: =0
                               Image: |-
-                                ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l6 6-6 6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                                =If(varSdShellCollapsibleDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l6 6-6 6' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l6 6-6 6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                               X: =Parent.Width - 26
                               Y: =(Parent.Height - Self.Height) / 2
                               Width: =16
@@ -814,7 +821,7 @@
                               BorderThickness: =0
                               FocusedBorderThickness: =0
                               Image: |-
-                                ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                                =If(varSdShellCollapsibleDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                               X: =Parent.Width - 26
                               Y: =(Parent.Height - Self.Height) / 2
                               Width: =16
@@ -853,8 +860,9 @@
                               DisabledBorderColor: =RGBA(0, 0, 0, 0)
                               DisabledColor: =RGBA(0, 0, 0, 0)
                               Tooltip: ="Proyectos"
-                              FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                              FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                               PressedColor: =RGBA(0,0,0,0)
+                              TabIndex: =0
                   - conSdShellCollapsibleChildrenFolder:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
@@ -886,7 +894,7 @@
                               Height: =108
                               LayoutDirection: =LayoutDirection.Horizontal
                               LayoutGap: =0
-                              Fill: =RGBA(229, 229, 229, 1)
+                              Fill: =If(varSdShellCollapsibleDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
                               RadiusTopLeft: =0
                               RadiusTopRight: =0
                               RadiusBottomLeft: =0
@@ -926,11 +934,12 @@
                                     Text: ="Recientes"
                                     Width: =170
                                     Height: =32
-                                    Fill: =If(varSdShellCollapsibleDestination = "Recientes", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
-                                    HoverFill: =RGBA(245, 245, 245, 1)
-                                    PressedFill: =RGBA(245, 245, 245, 1)
-                                    Color: =RGBA(10, 10, 10, 1)
-                                    HoverColor: =RGBA(10, 10, 10, 1)
+                                    Fill: |-
+                                      =If(varSdShellCollapsibleDestination = "Recientes", If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                                    HoverFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                                    PressedFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                                    Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                                    HoverColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                                     Size: =10.5
                                     Font: =Font.Lato
                                     FontWeight: =FontWeight.Normal
@@ -947,23 +956,25 @@
                                     RadiusTopRight: =7
                                     RadiusBottomLeft: =7
                                     RadiusBottomRight: =7
-                                    PressedColor: =RGBA(10, 10, 10, 1)
-                                    FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                                    PressedColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                                    FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                                     FillPortions: =0
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.Stretch
+                                    TabIndex: =0
                               - btnSdShellCollapsibleSubFolder1:
                                   Control: Classic/Button@2.2.0
                                   Properties:
                                     Text: ="Favoritos"
                                     Width: =170
                                     Height: =32
-                                    Fill: =If(varSdShellCollapsibleDestination = "Favoritos", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
-                                    HoverFill: =RGBA(245, 245, 245, 1)
-                                    PressedFill: =RGBA(245, 245, 245, 1)
-                                    Color: =RGBA(10, 10, 10, 1)
-                                    HoverColor: =RGBA(10, 10, 10, 1)
+                                    Fill: |-
+                                      =If(varSdShellCollapsibleDestination = "Favoritos", If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                                    HoverFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                                    PressedFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                                    Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                                    HoverColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                                     Size: =10.5
                                     Font: =Font.Lato
                                     FontWeight: =FontWeight.Normal
@@ -980,12 +991,13 @@
                                     RadiusTopRight: =7
                                     RadiusBottomLeft: =7
                                     RadiusBottomRight: =7
-                                    PressedColor: =RGBA(10, 10, 10, 1)
-                                    FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                                    PressedColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                                    FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                                     FillPortions: =0
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.Stretch
+                                    TabIndex: =0
                               - btnSdShellCollapsibleSubFolder2:
                                   Control: Classic/Button@2.2.0
                                   Properties:
@@ -993,11 +1005,11 @@
                                     Width: =170
                                     Height: =32
                                     Fill: |-
-                                      =If(varSdShellCollapsibleDestination = "Archivados", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
-                                    HoverFill: =RGBA(245, 245, 245, 1)
-                                    PressedFill: =RGBA(245, 245, 245, 1)
-                                    Color: =RGBA(10, 10, 10, 1)
-                                    HoverColor: =RGBA(10, 10, 10, 1)
+                                      =If(varSdShellCollapsibleDestination = "Archivados", If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                                    HoverFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                                    PressedFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                                    Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                                    HoverColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                                     Size: =10.5
                                     Font: =Font.Lato
                                     FontWeight: =FontWeight.Normal
@@ -1014,19 +1026,20 @@
                                     RadiusTopRight: =7
                                     RadiusBottomLeft: =7
                                     RadiusBottomRight: =7
-                                    PressedColor: =RGBA(10, 10, 10, 1)
-                                    FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                                    PressedColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                                    FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                                     FillPortions: =0
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.Stretch
+                                    TabIndex: =0
                   - conSdShellCollapsibleTeam:
                       Control: GroupContainer@1.5.0
                       Variant: ManualLayout
                       Properties:
                         Height: =38
                         Fill: |-
-                          =If(Coalesce(varSdShellCollapsibleDestination, "Inicio") = "Equipo", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                          =If(Coalesce(varSdShellCollapsibleDestination, "Inicio") = "Equipo", If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
                         RadiusTopLeft: =7
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
@@ -1044,7 +1057,7 @@
                               BorderThickness: =0
                               FocusedBorderThickness: =0
                               Image: |-
-                                ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M2 21v-2q0-4 5-4h6q5 0 5 4v2 M17 4q6 4 0 8 M19 15q3 1 3 5' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                                =If(varSdShellCollapsibleDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M2 21v-2q0-4 5-4h6q5 0 5 4v2 M17 4q6 4 0 8 M19 15q3 1 3 5' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M2 21v-2q0-4 5-4h6q5 0 5 4v2 M17 4q6 4 0 8 M19 15q3 1 3 5' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                               X: =If(Parent.Width < 80, (Parent.Width - Self.Width) / 2, 12)
                               Y: =(Parent.Height - Self.Height) / 2
                               Width: =18
@@ -1058,7 +1071,7 @@
                               Width: =Max(1, Parent.Width - 68)
                               AutoHeight: =false
                               Size: =14
-                              Color: =RGBA(10, 10, 10, 1)
+                              Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                               Font: =Font.Lato
                               FontWeight: =FontWeight.Semibold
                               Align: =Align.Left
@@ -1078,7 +1091,7 @@
                               BorderThickness: =0
                               FocusedBorderThickness: =0
                               Image: |-
-                                ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l6 6-6 6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                                =If(varSdShellCollapsibleDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l6 6-6 6' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l6 6-6 6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                               X: =Parent.Width - 26
                               Y: =(Parent.Height - Self.Height) / 2
                               Width: =16
@@ -1091,7 +1104,7 @@
                               BorderThickness: =0
                               FocusedBorderThickness: =0
                               Image: |-
-                                ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                                =If(varSdShellCollapsibleDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                               X: =Parent.Width - 26
                               Y: =(Parent.Height - Self.Height) / 2
                               Width: =16
@@ -1130,8 +1143,9 @@
                               DisabledBorderColor: =RGBA(0, 0, 0, 0)
                               DisabledColor: =RGBA(0, 0, 0, 0)
                               Tooltip: ="Equipo"
-                              FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                              FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                               PressedColor: =RGBA(0,0,0,0)
+                              TabIndex: =0
                   - conSdShellCollapsibleChildrenTeam:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
@@ -1163,7 +1177,7 @@
                               Height: =72
                               LayoutDirection: =LayoutDirection.Horizontal
                               LayoutGap: =0
-                              Fill: =RGBA(229, 229, 229, 1)
+                              Fill: =If(varSdShellCollapsibleDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
                               RadiusTopLeft: =0
                               RadiusTopRight: =0
                               RadiusBottomLeft: =0
@@ -1203,11 +1217,12 @@
                                     Text: ="Miembros"
                                     Width: =170
                                     Height: =32
-                                    Fill: =If(varSdShellCollapsibleDestination = "Miembros", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
-                                    HoverFill: =RGBA(245, 245, 245, 1)
-                                    PressedFill: =RGBA(245, 245, 245, 1)
-                                    Color: =RGBA(10, 10, 10, 1)
-                                    HoverColor: =RGBA(10, 10, 10, 1)
+                                    Fill: |-
+                                      =If(varSdShellCollapsibleDestination = "Miembros", If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                                    HoverFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                                    PressedFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                                    Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                                    HoverColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                                     Size: =10.5
                                     Font: =Font.Lato
                                     FontWeight: =FontWeight.Normal
@@ -1224,12 +1239,13 @@
                                     RadiusTopRight: =7
                                     RadiusBottomLeft: =7
                                     RadiusBottomRight: =7
-                                    PressedColor: =RGBA(10, 10, 10, 1)
-                                    FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                                    PressedColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                                    FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                                     FillPortions: =0
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.Stretch
+                                    TabIndex: =0
                               - btnSdShellCollapsibleSubTeam1:
                                   Control: Classic/Button@2.2.0
                                   Properties:
@@ -1237,11 +1253,11 @@
                                     Width: =170
                                     Height: =32
                                     Fill: |-
-                                      =If(varSdShellCollapsibleDestination = "Invitaciones", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
-                                    HoverFill: =RGBA(245, 245, 245, 1)
-                                    PressedFill: =RGBA(245, 245, 245, 1)
-                                    Color: =RGBA(10, 10, 10, 1)
-                                    HoverColor: =RGBA(10, 10, 10, 1)
+                                      =If(varSdShellCollapsibleDestination = "Invitaciones", If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                                    HoverFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                                    PressedFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                                    Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                                    HoverColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                                     Size: =10.5
                                     Font: =Font.Lato
                                     FontWeight: =FontWeight.Normal
@@ -1258,19 +1274,20 @@
                                     RadiusTopRight: =7
                                     RadiusBottomLeft: =7
                                     RadiusBottomRight: =7
-                                    PressedColor: =RGBA(10, 10, 10, 1)
-                                    FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                                    PressedColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                                    FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                                     FillPortions: =0
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.Stretch
+                                    TabIndex: =0
                   - conSdShellCollapsibleChart:
                       Control: GroupContainer@1.5.0
                       Variant: ManualLayout
                       Properties:
                         Height: =38
                         Fill: |-
-                          =If(Coalesce(varSdShellCollapsibleDestination, "Inicio") = "Informes", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                          =If(Coalesce(varSdShellCollapsibleDestination, "Inicio") = "Informes", If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
                         RadiusTopLeft: =7
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
@@ -1288,7 +1305,7 @@
                               BorderThickness: =0
                               FocusedBorderThickness: =0
                               Image: |-
-                                ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 3v18h18 M8 16v-5 M13 16V5 M18 16V8' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                                =If(varSdShellCollapsibleDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 3v18h18 M8 16v-5 M13 16V5 M18 16V8' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 3v18h18 M8 16v-5 M13 16V5 M18 16V8' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                               X: =If(Parent.Width < 80, (Parent.Width - Self.Width) / 2, 12)
                               Y: =(Parent.Height - Self.Height) / 2
                               Width: =18
@@ -1302,7 +1319,7 @@
                               Width: =Max(1, Parent.Width - 68)
                               AutoHeight: =false
                               Size: =14
-                              Color: =RGBA(10, 10, 10, 1)
+                              Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                               Font: =Font.Lato
                               FontWeight: =FontWeight.Semibold
                               Align: =Align.Left
@@ -1348,15 +1365,16 @@
                               DisabledBorderColor: =RGBA(0, 0, 0, 0)
                               DisabledColor: =RGBA(0, 0, 0, 0)
                               Tooltip: ="Informes"
-                              FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                              FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                               PressedColor: =RGBA(0,0,0,0)
+                              TabIndex: =0
                   - lblSdShellCollapsibleTools:
                       Control: ModernText@1.0.2
                       Properties:
                         Text: ="Recursos"
                         AutoHeight: =true
                         Size: =12
-                        Color: =RGBA(115, 115, 115, 1)
+                        Color: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
@@ -1376,7 +1394,7 @@
                       Properties:
                         Height: =38
                         Fill: |-
-                          =If(Coalesce(varSdShellCollapsibleDestination, "Inicio") = "Documentación", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                          =If(Coalesce(varSdShellCollapsibleDestination, "Inicio") = "Documentación", If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
                         RadiusTopLeft: =7
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
@@ -1394,7 +1412,7 @@
                               BorderThickness: =0
                               FocusedBorderThickness: =0
                               Image: |-
-                                ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                                =If(varSdShellCollapsibleDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                               X: =If(Parent.Width < 80, (Parent.Width - Self.Width) / 2, 12)
                               Y: =(Parent.Height - Self.Height) / 2
                               Width: =18
@@ -1408,7 +1426,7 @@
                               Width: =Max(1, Parent.Width - 68)
                               AutoHeight: =false
                               Size: =14
-                              Color: =RGBA(10, 10, 10, 1)
+                              Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                               Font: =Font.Lato
                               FontWeight: =FontWeight.Semibold
                               Align: =Align.Left
@@ -1428,7 +1446,7 @@
                               BorderThickness: =0
                               FocusedBorderThickness: =0
                               Image: |-
-                                ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l6 6-6 6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                                =If(varSdShellCollapsibleDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l6 6-6 6' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l6 6-6 6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                               X: =Parent.Width - 26
                               Y: =(Parent.Height - Self.Height) / 2
                               Width: =16
@@ -1441,7 +1459,7 @@
                               BorderThickness: =0
                               FocusedBorderThickness: =0
                               Image: |-
-                                ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                                =If(varSdShellCollapsibleDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                               X: =Parent.Width - 26
                               Y: =(Parent.Height - Self.Height) / 2
                               Width: =16
@@ -1480,8 +1498,9 @@
                               DisabledBorderColor: =RGBA(0, 0, 0, 0)
                               DisabledColor: =RGBA(0, 0, 0, 0)
                               Tooltip: ="Documentación"
-                              FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                              FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                               PressedColor: =RGBA(0,0,0,0)
+                              TabIndex: =0
                   - conSdShellCollapsibleChildrenBook:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
@@ -1513,7 +1532,7 @@
                               Height: =72
                               LayoutDirection: =LayoutDirection.Horizontal
                               LayoutGap: =0
-                              Fill: =RGBA(229, 229, 229, 1)
+                              Fill: =If(varSdShellCollapsibleDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
                               RadiusTopLeft: =0
                               RadiusTopRight: =0
                               RadiusBottomLeft: =0
@@ -1553,11 +1572,12 @@
                                     Text: ="Guías"
                                     Width: =170
                                     Height: =32
-                                    Fill: =If(varSdShellCollapsibleDestination = "Guías", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
-                                    HoverFill: =RGBA(245, 245, 245, 1)
-                                    PressedFill: =RGBA(245, 245, 245, 1)
-                                    Color: =RGBA(10, 10, 10, 1)
-                                    HoverColor: =RGBA(10, 10, 10, 1)
+                                    Fill: |-
+                                      =If(varSdShellCollapsibleDestination = "Guías", If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                                    HoverFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                                    PressedFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                                    Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                                    HoverColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                                     Size: =10.5
                                     Font: =Font.Lato
                                     FontWeight: =FontWeight.Normal
@@ -1573,12 +1593,13 @@
                                     RadiusTopRight: =7
                                     RadiusBottomLeft: =7
                                     RadiusBottomRight: =7
-                                    PressedColor: =RGBA(10, 10, 10, 1)
-                                    FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                                    PressedColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                                    FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                                     FillPortions: =0
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.Stretch
+                                    TabIndex: =0
                               - btnSdShellCollapsibleSubBook1:
                                   Control: Classic/Button@2.2.0
                                   Properties:
@@ -1586,11 +1607,11 @@
                                     Width: =170
                                     Height: =32
                                     Fill: |-
-                                      =If(varSdShellCollapsibleDestination = "Referencias", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
-                                    HoverFill: =RGBA(245, 245, 245, 1)
-                                    PressedFill: =RGBA(245, 245, 245, 1)
-                                    Color: =RGBA(10, 10, 10, 1)
-                                    HoverColor: =RGBA(10, 10, 10, 1)
+                                      =If(varSdShellCollapsibleDestination = "Referencias", If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                                    HoverFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                                    PressedFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                                    Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                                    HoverColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                                     Size: =10.5
                                     Font: =Font.Lato
                                     FontWeight: =FontWeight.Normal
@@ -1607,19 +1628,20 @@
                                     RadiusTopRight: =7
                                     RadiusBottomLeft: =7
                                     RadiusBottomRight: =7
-                                    PressedColor: =RGBA(10, 10, 10, 1)
-                                    FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                                    PressedColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                                    FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                                     FillPortions: =0
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.Stretch
+                                    TabIndex: =0
                   - conSdShellCollapsibleSettings:
                       Control: GroupContainer@1.5.0
                       Variant: ManualLayout
                       Properties:
                         Height: =38
                         Fill: |-
-                          =If(Coalesce(varSdShellCollapsibleDestination, "Inicio") = "Ajustes", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                          =If(Coalesce(varSdShellCollapsibleDestination, "Inicio") = "Ajustes", If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
                         RadiusTopLeft: =7
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
@@ -1637,7 +1659,7 @@
                               BorderThickness: =0
                               FocusedBorderThickness: =0
                               Image: |-
-                                ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 7h4m4 0h10M3 17h10m4 0h4 M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                                =If(varSdShellCollapsibleDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 7h4m4 0h10M3 17h10m4 0h4 M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 7h4m4 0h10M3 17h10m4 0h4 M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                               X: =If(Parent.Width < 80, (Parent.Width - Self.Width) / 2, 12)
                               Y: =(Parent.Height - Self.Height) / 2
                               Width: =18
@@ -1651,7 +1673,7 @@
                               Width: =Max(1, Parent.Width - 68)
                               AutoHeight: =false
                               Size: =14
-                              Color: =RGBA(10, 10, 10, 1)
+                              Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                               Font: =Font.Lato
                               FontWeight: =FontWeight.Semibold
                               Align: =Align.Left
@@ -1697,24 +1719,25 @@
                               DisabledBorderColor: =RGBA(0, 0, 0, 0)
                               DisabledColor: =RGBA(0, 0, 0, 0)
                               Tooltip: ="Ajustes"
-                              FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                              FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                               PressedColor: =RGBA(0,0,0,0)
+                              TabIndex: =0
             - conSdShellCollapsibleProfileOptions:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
                 Properties:
-                  Width: =360
-                  Height: =80
+                  Width: =272
+                  Height: =Min(208, Max(120, Parent.Height - 152))
                   LayoutDirection: =LayoutDirection.Vertical
-                  LayoutGap: =2
-                  PaddingTop: =6
-                  PaddingRight: =6
-                  PaddingBottom: =6
-                  PaddingLeft: =6
+                  LayoutGap: =8
+                  PaddingTop: =12
+                  PaddingRight: =12
+                  PaddingBottom: =12
+                  PaddingLeft: =12
                   LayoutAlignItems: =LayoutAlignItems.Stretch
-                  LayoutJustifyContent: =LayoutJustifyContent.Center
-                  Fill: =RGBA(255, 255, 255, 1)
-                  BorderColor: =RGBA(229, 229, 229, 1)
+                  LayoutJustifyContent: =LayoutJustifyContent.Start
+                  Fill: =If(varSdShellCollapsibleDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
+                  BorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
                   BorderThickness: =1
                   BorderStyle: =BorderStyle.Solid
                   RadiusTopLeft: =12
@@ -1722,87 +1745,222 @@
                   RadiusBottomLeft: =12
                   RadiusBottomRight: =12
                   DropShadow: =DropShadow.None
+                  LayoutOverflowY: =LayoutOverflow.Scroll
                   Visible: =varSdShellCollapsiblePopup = "Profile"
                   FillPortions: =0
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.Stretch
                 Children:
-                  - btnSdShellCollapsibleProfile0:
-                      Control: Classic/Button@2.2.0
+                  - lblSdShellCollapsibleMeName:
+                      Control: ModernText@1.0.2
                       Properties:
-                        Text: ="Mi perfil"
-                        Width: =180
-                        Height: =32
-                        Fill: =RGBA(0,0,0,0)
-                        HoverFill: =RGBA(245, 245, 245, 1)
-                        PressedFill: =RGBA(245, 245, 245, 1)
-                        Color: =RGBA(10, 10, 10, 1)
-                        HoverColor: =RGBA(10, 10, 10, 1)
-                        Size: =10.5
+                        Text: =User().FullName
+                        AutoHeight: =true
+                        Size: =14
+                        Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - lblSdShellCollapsibleMeMail:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: =User().Email
+                        AutoHeight: =true
+                        Size: =12
+                        Color: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - conSdShellCollapsibleProfileSep:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Width: =180
+                        Height: =1
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =0
+                        Fill: =If(varSdShellCollapsibleDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - lblSdShellCollapsibleMeTheme:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Tema"
+                        AutoHeight: =true
+                        Size: =12
+                        Color: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - conSdShellCollapsibleTheme:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Width: =360
+                        Height: =40
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =4
+                        PaddingTop: =2
+                        PaddingRight: =2
+                        PaddingBottom: =2
+                        PaddingLeft: =2
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                      Children:
+                        - btnSdShellCollapsibleLight:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Text: ="Claro"
+                              Width: =92
+                              Height: =36
+                              Fill: |-
+                                =If(!varSdShellCollapsibleDarkMode, If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                              HoverFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                              PressedFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                              Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              HoverColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              Size: =10.5
+                              Font: =Font.Lato
+                              FontWeight: =FontWeight.Semibold
+                              Align: =Align.Center
+                              FocusedBorderThickness: =1
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              OnSelect: =Set(varSdShellCollapsibleDarkMode, false)
+                              BorderThickness: =0
+                              RadiusTopLeft: =7
+                              RadiusTopRight: =7
+                              RadiusBottomLeft: =7
+                              RadiusBottomRight: =7
+                              PressedColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                              FillPortions: =1
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.Center
+                              TabIndex: =0
+                        - btnSdShellCollapsibleDark:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Text: ="Oscuro"
+                              Width: =92
+                              Height: =36
+                              Fill: |-
+                                =If(varSdShellCollapsibleDarkMode, If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                              HoverFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                              PressedFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                              Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              HoverColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              Size: =10.5
+                              Font: =Font.Lato
+                              FontWeight: =FontWeight.Semibold
+                              Align: =Align.Center
+                              FocusedBorderThickness: =1
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              OnSelect: =Set(varSdShellCollapsibleDarkMode, true)
+                              BorderThickness: =0
+                              RadiusTopLeft: =7
+                              RadiusTopRight: =7
+                              RadiusBottomLeft: =7
+                              RadiusBottomRight: =7
+                              PressedColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                              FillPortions: =1
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.Center
+                              TabIndex: =0
+                  - btnSdShellCollapsibleSignOut:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Salir de la app"
+                        Width: =180
+                        Height: =36
+                        Fill: =RGBA(0,0,0,0)
+                        HoverFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        PressedFill: =If(varSdShellCollapsibleDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        Color: =If(varSdShellCollapsibleDarkMode, RGBA(248, 113, 113, 1), RGBA(185, 28, 28, 1))
+                        HoverColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
                         FocusedBorderThickness: =1
                         PaddingTop: =0
                         PaddingBottom: =0
-                        PaddingLeft: =10
+                        PaddingLeft: =0
                         PaddingRight: =0
-                        OnSelect: |-
-                          =Set(varSdShellCollapsibleDestination, "Mi perfil"); Set(varSdShellCollapsiblePopup, Blank())
+                        OnSelect: =Set(varSdShellCollapsiblePopup, Blank()); Exit()
                         BorderThickness: =0
                         RadiusTopLeft: =7
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
                         RadiusBottomRight: =7
-                        PressedColor: =RGBA(10, 10, 10, 1)
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         FillPortions: =0
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.Stretch
-                  - btnSdShellCollapsibleProfile1:
-                      Control: Classic/Button@2.2.0
-                      Properties:
-                        Text: ="Preferencias de cuenta"
-                        Width: =180
-                        Height: =32
-                        Fill: =RGBA(0,0,0,0)
-                        HoverFill: =RGBA(245, 245, 245, 1)
-                        PressedFill: =RGBA(245, 245, 245, 1)
-                        Color: =RGBA(10, 10, 10, 1)
-                        HoverColor: =RGBA(10, 10, 10, 1)
-                        Size: =10.5
-                        Font: =Font.Lato
-                        FontWeight: =FontWeight.Semibold
-                        Align: =Align.Left
-                        FocusedBorderThickness: =1
-                        PaddingTop: =0
-                        PaddingBottom: =0
-                        PaddingLeft: =10
-                        PaddingRight: =0
-                        OnSelect: |-
-                          =Set(varSdShellCollapsibleDestination, "Preferencias de cuenta"); Set(varSdShellCollapsiblePopup, Blank())
-                        BorderThickness: =0
-                        RadiusTopLeft: =7
-                        RadiusTopRight: =7
-                        RadiusBottomLeft: =7
-                        RadiusBottomRight: =7
-                        PressedColor: =RGBA(10, 10, 10, 1)
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
-                        FillPortions: =0
-                        LayoutMinWidth: =0
-                        LayoutMinHeight: =0
-                        AlignInContainer: =AlignInContainer.Stretch
+                        TabIndex: =0
             - conSdShellCollapsibleProfile:
                 Control: GroupContainer@1.5.0
                 Variant: ManualLayout
                 Properties:
                   Height: =56
-                  RadiusTopLeft: =0
-                  RadiusTopRight: =0
-                  RadiusBottomLeft: =0
-                  RadiusBottomRight: =0
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
                   DropShadow: =DropShadow.None
                   FillPortions: =0
                   LayoutMinWidth: =0
@@ -1834,7 +1992,7 @@
                         Width: =Max(1, Parent.Width - 80)
                         AutoHeight: =false
                         Size: =14
-                        Color: =RGBA(10, 10, 10, 1)
+                        Color: =If(varSdShellCollapsibleDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
@@ -1849,13 +2007,13 @@
                   - lblSdShellCollapsibleProfileDetail:
                       Control: ModernText@1.0.2
                       Properties:
-                        Text: =User().Email
+                        Text: ="Usuario"
                         X: =50
                         Y: =30
                         Width: =Max(1, Parent.Width - 80)
                         AutoHeight: =false
                         Size: =12
-                        Color: =RGBA(115, 115, 115, 1)
+                        Color: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Normal
                         Align: =Align.Left
@@ -1874,7 +2032,7 @@
                         BorderThickness: =0
                         FocusedBorderThickness: =0
                         Image: |-
-                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M8 9l4-4 4 4M8 15l4 4 4-4' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M8 9l4-4 4 4M8 15l4 4 4-4' fill='none' stroke='#737373' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
                         X: =Parent.Width - 24
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =16
@@ -1905,13 +2063,14 @@
                         OnSelect: |-
                           =Set(varSdShellCollapsibleCompact, false); Set(varSdShellCollapsiblePopup, If(varSdShellCollapsiblePopup = "Profile", Blank(), "Profile"))
                         BorderThickness: =0
-                        RadiusTopLeft: =7
-                        RadiusTopRight: =7
-                        RadiusBottomLeft: =7
-                        RadiusBottomRight: =7
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
                         DisabledFill: =RGBA(0, 0, 0, 0)
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Menú de perfil"
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FocusedBorderColor: =If(varSdShellCollapsibleDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         PressedColor: =RGBA(0,0,0,0)
+                        TabIndex: =0

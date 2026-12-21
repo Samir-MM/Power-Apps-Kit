@@ -21,6 +21,8 @@ from pathlib import Path
 
 import yaml
 
+import filter_policy
+
 CATALOG = Path(__file__).resolve().parent.parent / "catalog/catalog.json"
 # libyaml is about six times faster; both loaders give the same nodes and line marks.
 LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
@@ -402,6 +404,8 @@ def validate(path, catalog, context, require_components=False, source=None, list
         walk_list(root, None, "Screen", catalog, context, rep, names)
     check_nested_equals(root, rep)
     types = control_types(root)
+    rep.run("Contrast", check_contrast, root, types, rep)
+    rep.run("Architecture", check_screen_contract, root, types, rep)
     rep.run("Modals", check_modal_layers, root, types, rep)
     rep.run("Power Fx", check_select_targets, text, types, catalog, rep)
     check_svgs_and_icons(text, rep)
@@ -709,8 +713,23 @@ def check_performance(root, rep, path=None, source=None, lists=None):
         check_usage(formulas, startup, path, rep)
 
 
+def check_demo_admin(startup, rep):
+    """Only inspect literal local role fixtures. A connected directory must never grant demo access."""
+    for seed in _calls_inside(re.sub(r"(?i)\bclearcollect\s*\(", "ClearCollect(", startup), "ClearCollect"):
+        if not re.match(r"\s*col(?:Usuarios|Users)\s*[,;]\s*(?:(?:Filter\s*\(\s*)?Table\s*\(|\{)", seed, re.I):
+            continue
+        records = re.findall(r"\{([^{}]*)\}", seed)
+        if not any(re.search(r'\bRol\s*:\s*"', row, re.I) and re.search(r"\bCorreo\s*:", row, re.I)
+                   for row in records):
+            continue
+        required = (r"\bCorreo\s*:\s*User\(\)\.Email\b", r'\bRol\s*:\s*"Admin"', r"\bActivo\s*:\s*true\b")
+        if not any(all(re.search(pattern, row, re.I) for pattern in required) for row in records):
+            rep.warn(1, "local demo role seed missing the signed-in Admin. Use app_kit.local_demo_users(rows)")
+
+
 def check_collection_loads(formulas, startup, rep):
     """Compare executable screen events with the localized OnStart, never the guide's Copy strings."""
+    check_demo_admin(startup, rep)
     owners = {}
     target = re.compile(r"\bClearCollect\s*\(\s*(\w+)\s*[,;]", re.I)
     code = _code_only(startup)
@@ -1494,7 +1513,7 @@ def check_hover_order(seq, rep):
             # drawn after it takes the click (Usuarios rows could not be selected, 2026-12-18)
             if re.search(r"\.Width\s*$", values.get("Width") or "") and rep.number(values.get("X") or "=0") == 0:
                 for later, lctl, _v, _b in items[i + 1:]:
-                    if lctl.startswith(("ModernText@", "Image@")):
+                    if lctl.startswith(("ModernText@", "Image@")) and _v.get("Visible", "").strip().lower() != "=false":
                         rep.warn(later.start_mark.line + 1,
                                  f"'{later.value}' lies on top of the row button '{key.value}' and takes its click; "
                                  f"put '{key.value}' after the row's texts and images, before its action buttons "
@@ -1547,6 +1566,288 @@ def _control_index(root):
     return index
 
 
+def check_contrast(root, types, rep):
+    import contrast_check
+    screens = body_get(root, "Screens")
+    groups = [(body_get(s,"Children"),body_value(body_get(s,"Properties"),"Fill") or "=Color.White")
+              for _,s in screens.value] if isinstance(screens,yaml.MappingNode) else [(root,"=Color.White")]
+    roots = [([item.value[0][0].value for item in seq.value if isinstance(item,yaml.MappingNode) and item.value],fill)
+             for seq,fill in groups if isinstance(seq,yaml.SequenceNode)]
+    contrast_check.audit(_control_index(root),types,roots,rep,_split_args)
+
+
+def _filter_layout(index, types):
+    """Infer conventions from editing panels. Navigation drawers and alerts are unrelated."""
+    def describe(key):
+        props, _, kids, _ = index.get(key, ({}, None, [], None))
+        return types.get(key, ""), props, kids
+
+    panels, patterns = {}, set()
+    for name, (props, variant, kids, line) in index.items():
+        if types.get(name) != "GroupContainer":
+            continue
+        match = filter_policy.PANEL.fullmatch(name)
+        if not match and not (variant == "ManualLayout" and props.get("Height") == "=Parent.Height"
+                              and props.get("Width") == "=Parent.Width"):
+            continue
+        count = filter_policy.field_count(kids, describe)
+        if match:
+            panels[name] = (match.groups(), count)
+        elif count and not re.search(r"Nav|Sidebar|Profile|Confirm|Alert", name):
+            if name.endswith("Drawer"):
+                patterns.add("drawer")
+            elif name.endswith(("Modal", "Dialog")):
+                patterns.add("modal")
+    return panels, next(iter(patterns)) if len(patterns) == 1 else None
+
+
+def _check_filter_panel(name, index, rep, panel, pattern):
+    """Check presentation per menu, then the kit's dismissal and shared state bindings."""
+    (prefix, key, suffix), count = panel
+    props, _, kids, line = index[name]
+    anchor = "con" + prefix + key
+    card = index.get(anchor + "Card", ({},))[0]
+    outside = index.get(kids[0], ({},))[0] if kids else {}
+    transparent = {"=varTheme.Color.Transparent", "=Color.Transparent", "=RGBA(0,0,0,0)"}
+    clear = all(outside.get(k, outside.get("Fill", "")).replace(" ", "") in transparent
+                for k in ("Fill", "HoverFill", "PressedFill"))
+    anchored = all(anchor + "." + axis in card.get(axis, "") for axis in ("X", "Y"))
+    actual = {"Popup": "popover", "Popover": "popover", "Modal": "modal",
+              "Dialog": "modal", "Drawer": "drawer"}.get(suffix)
+    if actual is None:
+        actual = "popover" if anchored or clear else "drawer" if card.get("Height") == "=Parent.Height" else "modal"
+    expected = filter_policy.presentation(count, pattern or "modal")
+    if count and actual != expected and (pattern or "popover" in (actual, expected)):
+        choice = expected if pattern or expected == "popover" else "modal or drawer"
+        rep.warn(line, f"'{name}': {count} filter fields in this menu require a {choice}, found {actual}")
+    if actual == "popover":
+        if not clear:
+            rep.warn(line, f"'{name}': filter popovers need a transparent outside target in every state")
+        if (anchor not in index or anchor + "Card" not in kids or not anchored
+                or "Parent.Width" not in card.get("Width", "") or "Parent.Height" not in card.get("Height", "")
+                or card.get("LayoutOverflowY") != "=LayoutOverflow.Scroll"):
+            rep.warn(line, f"'{name}': anchor the popover to {anchor}, cap it to the viewport and allow scrolling")
+    elif card:
+        if clear or anchored or card.get("LayoutOverflowY") != "=LayoutOverflow.Scroll":
+            rep.warn(line, f"'{name}': use a scrollable {actual} with a dimmed backdrop")
+    if key not in ("Period", "Filters"):
+        return
+    mode = re.search(r'(\w+)\s*=\s*"' + key + '"', props.get("Visible", ""))
+    actions = {}
+    for part in ("Apply", "Reset"):
+        control = "btn" + prefix + part + key
+        actions[part] = index.get(control, ({},))[0].get("OnSelect", "").lstrip("= ")
+        if not actions[part] or (mode and not _dismisses(actions[part], mode[1], ('""', 'Blank()'))):
+            rep.warn(line, f"'{name}': {part} must be available and dismiss its own panel")
+    # When both groups share a record, each update must retain the other group's values.
+    other = "Filters" if key == "Period" else "Period"
+    sibling = index.get("btn" + prefix + "Apply" + other, ({},))[0].get("OnSelect", "")
+    def update(action):
+        match = re.search(r"\bSet\(\s*(\w+)\s*,\s*(?=\{)", action, re.I)
+        if not match:
+            return None, {}
+        return match[1], parse_record(action, match.end())[0]
+    variable, fields = update(sibling)
+    if variable:
+        preserve = {k for k, v in fields.items() if isinstance(v, str) and ".Selected." in v}
+        for part, action in actions.items():
+            dest, record = update(action)
+            clear_all = re.search(r"\bSet\(\s*" + re.escape(variable) + r"\s*,\s*Blank\(\)\s*\)", action, re.I)
+            if clear_all or (dest == variable and any(record.get(k) != f"{variable}.{k}" for k in preserve)):
+                rep.warn(line, f"'{name}': {part} must preserve the other filter group's fields")
+    month = "drp" + prefix + "Mes"
+    if key != "Period" or month not in index:
+        return
+    dropdown = index[month][0]
+    items = dropdown.get("Items", "")
+    if not items.startswith("=[") or dropdown.get("ItemDisplayText", "=ThisItem.Value") != "=ThisItem.Value":
+        return  # Connected sources and localized tables can render custom display fields.
+    labels = re.findall(r'"([^"]*)"', items)
+    spanish_months = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
+    if [v.casefold() for v in labels[-12:]] != spanish_months:
+        rep.warn(line, f"'{month}': display all twelve Spanish month names instead of numeric IDs")
+    elif "Switch(" in dropdown.get("Default", "") or "Switch(" + month + ".Selected.Value" in actions["Apply"]:
+        summary = index.get("lbl" + prefix + "FilterSummary", ({},))[0].get("Text", "")
+        for i, label in enumerate(labels[-12:], 1):
+            pair = f'"{i}","{label}"'
+            reverse = f'"{label}","{i}"'
+            if (pair not in dropdown.get("Default", "").replace(" ", "")
+                    or reverse not in actions["Apply"].replace(" ", "")
+                    or (summary and pair not in summary.replace(" ", ""))):
+                rep.warn(line, f"'{month}': month code {i} must round-trip through default, apply and summary")
+                break
+
+
+def _check_profile(name, index, rep):
+    """Check paired account and menu adapters without matching unrelated account controls."""
+    prefix = name[3:-len("AccountHit")]
+    _, _, kids, line = index[name]
+    if "btn" + prefix + "ProfileOpen" not in kids:
+        return
+    def prop(kind, suffix, key):
+        return index.get(kind + prefix + suffix, ({},))[0].get(key, "")
+    if (not prop("lbl", "Account", "Text") or not prop("lbl", "AccountRole", "Text")
+            or "UpDown" not in prop("img", "Chevron", "Image")):
+        rep.warn(line, f"'{name}': include the signed-in name, role and double chevron")
+    if (not prop("lbl", "MeName", "Text") or not prop("lbl", "MeMail", "Text")
+            or not all(prop("btn", suffix, "OnSelect") for suffix in ("UmLight", "UmDark", "Exit"))):
+        rep.warn(line, f"'{name}': pair profile_trigger with profile_menu including both themes and exit")
+
+
+def check_screen_contract(root, types, rep):
+    """Check reusable change rows and common drifts from the approved app surface."""
+    index = _control_index(root)
+    proposal = Path(rep.path).parent.parent / "design" / "proposal.html"
+    html = None
+    panels, pattern = _filter_layout(index, types)
+    for name, (props, variant, kids, line) in index.items():
+        kind = types.get(name)
+        if name in panels:
+            _check_filter_panel(name, index, rep, panels[name], pattern)
+        if kind == "GroupContainer" and name.endswith("AccountHit"):
+            _check_profile(name, index, rep)
+        if kind == "GroupContainer" and re.search(r"Release\d+$", name):
+            for k in kids:
+                if k in index and re.search(r"ReleaseBody\d+$", k):
+                    body = index[k][0]
+                    if (body.get("AutoHeight") != "=true" or body.get("Wrap") == "=false"
+                            or k + ".Height" not in props.get("Height", "")
+                            or props.get("LayoutGap", "=0") in ("=0", "=1", "=2")):
+                        rep.warn(line, f"'{name}': let the wrapped release body determine the row height and spacing")
+        if kind == "Gallery" and name.endswith("Queue") and props.get("ShowScrollbar") == "=false":
+            rep.warn(line, f"'{name}': expose the scrollbar so users can reach the last ticket")
+        if kind == "GroupContainer" and name.endswith("TopBar"):
+            clear = {"=varTheme.Color.Transparent", "=Color.Transparent", "=RGBA(0,0,0,0)"}
+            for link in kids:
+                if link not in index:
+                    continue
+                frame, _, layers, at = index[link]
+                for target in layers:
+                    if types.get(target) != "Classic/Button":
+                        continue
+                    bp = index[target][0]
+                    if not (bp.get("OnSelect") == "=false" or re.search(r"(Tab|Admin|NavLink)(Mini)?$", target)):
+                        continue
+                    base = frame.get("Fill", "=Color.Transparent").replace(" ", "")
+                    selected = bool(re.fullmatch(r"=RGBA\(\d+,\d+,\d+,0\.\d+\)", base))
+                    if ((base not in clear and not selected) or
+                            bp.get("Fill", "=Color.Transparent").replace(" ", "") not in clear or
+                            any(x.get("BorderThickness", "=0") != "=0" for x in (frame, bp))
+                            or any(k.endswith(("Indicator", "IconFill")) for k in layers)):
+                        rep.warn(at, f"'{link}': use flat navigation without solid fills, outlines or underlines")
+                    hover = bp.get("HoverFill", "").replace(" ", "")
+                    if not hover or hover in clear or hover == bp.get("PressedFill", "").replace(" ", ""):
+                        rep.warn(at, f"'{link}': distinguish navigation hover and pressed states")
+                    if bp.get("OnSelect") == "=false" and not selected:
+                        rep.warn(at, f"'{link}': mark the current destination with a stronger primary tint")
+        if kind == "GroupContainer" and name.endswith("Tools"):
+            title = name[:-len("Tools")] + "TitleRow"
+            if title in index and any(k.endswith("SearchRow") for k in kids):
+                if props.get("PaddingRight", "=0") != index[title][0].get("PaddingRight", "=0"):
+                    rep.warn(line, f"'{name}': align the last filter with the title action's right edge")
+            if any(k.endswith("SearchRow") for k in kids[:-1]):
+                rep.warn(line, f"'{name}': place the count before the trailing search and filters")
+        if kind == "GroupContainer" and name.endswith("SearchRow") and len(kids) >= 2:
+            gap = props.get("LayoutGap", "=0").lstrip("=")
+            adjacent = (variant != "ManualLayout"
+                        and props.get("LayoutJustifyContent") == "=LayoutJustifyContent.End"
+                        and gap.isdigit() and 4 <= int(gap) <= 12
+                        and all(index[k][0].get("FillPortions", "=0") == "=0" for k in kids if k in index))
+            if not adjacent:
+                rep.warn(line, f"'{name}': group the field and filters in trailing AutoLayout with search_toolbar")
+            if variant == "AutoLayout":
+                actions = index[kids[-1]][0] if kids[-1] in index else {}
+                if (props.get("AlignInContainer") != "=AlignInContainer.Stretch"
+                        or props.get("FillPortions", "=0") == "=0"
+                        or props.get("Width", "").lower().startswith("=min(")
+                        or actions.get("PaddingRight", "=0") != "=0"
+                        or actions.get("LayoutJustifyContent") != "=LayoutJustifyContent.End"):
+                    rep.warn(line, f"'{name}': stretch the toolbar to the content edge and bound only its children")
+        if kind == "Classic/Button" and (name.endswith("ReturnInbox") or
+                                         props.get("Text", "").lower() == '="volver a la bandeja"'):
+            plate = index.get("con" + name[3:] + "IconFill", ({},))[0]
+            image = index.get("img" + name[3:], ({},))[0]
+            if any(x.get("Fill") == "=varTheme.Color.Primary.Base" for x in (plate, props)):
+                rep.warn(line, f"'{name}': use secondary navigation so the review action remains primary")
+            if not image.get("Image") or image.get("Visible") == "=false":
+                rep.warn(line, f"'{name}': include a visible back arrow with return_button")
+        if kind == "GroupContainer" and any(
+                types.get(k) == "Classic/TextInput" and index[k][0].get("HintText", "").lower().startswith(('="buscar', '="search'))
+                for k in kids):
+            if variant == "ManualLayout":
+                for k in kids:
+                    if types.get(k) != "Classic/TextInput":
+                        continue
+                    field = index[k][0]
+                    x, y = (field.get(axis, "=0").lstrip("=") for axis in ("X", "Y"))
+                    inset = re.fullmatch(r"=Parent.Width\s*-\s*(\d+)", field.get("Width", ""))
+                    if (x.isdigit() and (int(x) < 2 or (inset and int(inset[1])-int(x) < 2))
+                            or y.isdigit() and int(y) < 2):
+                        rep.warn(line, f"'{name}': leave at least 2 px around search for keyboard focus")
+            width = props.get("Width", "").lower().replace(" ", "")
+            if (props.get("AlignInContainer") == "=AlignInContainer.Stretch"
+                    or props.get("FillPortions") == "=1" or width in ("=parent.width", "=app.width")
+                    or (width.lstrip("=").isdigit() and int(width[1:]) > 400)):
+                rep.warn(line, f"'{name}': unbounded search. Use bounded_search with a 340–360 px desktop limit")
+        if kind == "GroupContainer" and name.endswith(("SaveRow", "FormActions")):
+            if kids and props.get("Fill") != "=varTheme.Color.Soft":
+                rep.warn(line, f"'{name}': use a Soft form footer behind the secondary action")
+            if (props.get("LayoutJustifyContent") != "=LayoutJustifyContent.End" or
+                    any(index[k][0].get("FillPortions") == "=1" for k in kids if k in index)):
+                rep.warn(line, f"'{name}': use form_actions for trailing, content-sized save and cancel buttons")
+        if kind == "Classic/Button" and name.endswith("ProfileOpen"):
+            if any(props.get("Radius" + corner, "=0") == "=0"
+                   for corner in ("TopLeft", "TopRight", "BottomLeft", "BottomRight")):
+                rep.warn(line, f"'{name}': use profile_trigger with a rounded focus and pressed target")
+        if kind == "Gallery" and name.endswith("Queue") and not re.search(
+                r"(App|Parent)\.Height|FillPortions", props.get("Height", ""), re.I
+        ) and props.get("FillPortions") != "=1":
+            rep.warn(line, f"'{name}': size the queue to the available viewport height and enable scrolling")
+        if types.get(name) == "Gallery" and name.endswith("Versions"):
+            for kid in kids:
+                if kid not in index:
+                    continue
+                row = index[kid][0]
+                if "thisitem.cambios" not in row.get("Text", "").lower():
+                    continue
+                template = props.get("TemplateSize", "").lstrip("= ")
+                if (variant != "VariableHeight" or row.get("AutoHeight", "").lower() != "=true"
+                        or row.get("Wrap", "").lower() == "=false"
+                        or (template.isdecimal() and int(template) > 80)
+                        or re.fullmatch(r"=\s*CountRows\(.*\)\s*\*\s*\d+(?:\s*-\s*\d+)?", props.get("Height", ""), re.I)):
+                    rep.warn(line, f"'{name}': WhatsNew needs wrapped AutoHeight changes and a content-sized "
+                                   "VariableHeight gallery. Bind versions= on the component")
+                measure = re.search(r"(\w+NewsMeasure)\.Height", props.get("Height", ""))
+                if measure:
+                    source = props.get("Items", "").lstrip("= ")
+                    text = index.get(measure[1], ({},))[0].get("Text", "")
+                    if not text.startswith("=Concat(" + source + ","):
+                        rep.warn(line, f"'{name}': WhatsNew rows and measurement must use the same versions source")
+        if not name.endswith(("Page", "Root")) or types.get(name) != "GroupContainer":
+            continue
+        left, right = [re.sub(r"\s+", "", props.get(k, "")).lower() for k in ("PaddingLeft", "PaddingRight")]
+        if left == right and re.search(r"\((parent|app)\.width-\d{3,4}\)/2", left):
+            rep.warn(line, f"'{name}': fixed desktop page cap. Use adaptive gutters for the workspace "
+                           "and constrain only reading sections")
+    screens = body_get(root, "Screens")
+    if not isinstance(screens, yaml.MappingNode) or not proposal.is_file():
+        return
+    for screen, body in screens.value:
+        if not re.search("Welcome|Bienvenida", screen.value, re.I):
+            continue
+        for _, name, kind, props, _, _, key in _controls(body_get(body, "Children"), screen.value):
+            if kind not in ("ModernDropdown", "ModernCombobox", "Classic/DropDown", "Classic/ComboBox"):
+                continue
+            label = props.get("AccessibleLabel", (0, ""))[1].strip('= "').lower()
+            if label not in ("cuenta de ejemplo", "usuario de prueba", "simular rol", "demo account"):
+                continue
+            if html is None:
+                html = proposal.read_text(encoding="utf-8").lower()
+            if label not in html:
+                rep.warn(line_of(key), f"'{name}': demo selector missing from the approved welcome. "
+                                       "Use User() with local sample roles or document an approved selector in the HTML")
+
+
 def _modal_state(visible):
     """Recognize the kit's Boolean, selected-record and explicit text-mode gates."""
     var = r"([A-Za-z_]\w*)"
@@ -1597,6 +1898,10 @@ def check_modal_layers(root, types, rep):
         if not scrims or scrims[0] != kids[0]:
             rep.warn(line, f"'{name}': place a full-size Classic/Button first behind the modal card")
         state = _modal_state(visible)
+        if state is None and filter_policy.PANEL.fullmatch(name):
+            guarded = re.search(r'&&\s*\((\w+\s*=\s*"(?:Period|Filters)")\)\s*$', visible)
+            if guarded:
+                state = _modal_state(guarded[1])
         pending = kids.copy()
         seen = set()
         while pending:

@@ -71,3 +71,13 @@ Use `theme_choice(name="Um", labels=("Claro", "Oscuro"))` for a theme menu. Use 
 Use `expanded_gallery(gallery)` for non-scrolling KPI grids and `expanded_gallery(gallery, child_actions=True)` for fully expanded grids with reachable row buttons. Review any focus_role in the component manifest. Underlined tabs and compact switches keep keyboard stops but omit the rectangular frame, which may trigger Studio accessibility findings.
 
 Use `sample_table(rows)` for immutable sample data in App.Formulas. Color.Focus blends 80% muted text with 20% surface in each mode. Override it with the focus palette key. Keep the 1 px ring visible against the component and surrounding surface. `seed(col, rows)` writes the `ClearCollect` of one sample collection (every row gets an `ID`); `_fx` turns JSON values into Power Fx (dates, lists). Pass one seed per shared collection to `pa_build.app_startup(..., loads=[seed("colOrders", orders), ...])` for a single guarded App.OnStart load, so the pasted app works with no list connected.
+
+## List filters
+
+Use `search_toolbar(search, actions)` in the flexible trailing column. Keep the count first. Use `filter_panel(key, title, controls, apply, clear, visible, close, large_panel="modal", ancestors=...)` for each trigger, passing container names from the screen down to its parent. The default chain is Page → Tools → SearchRow → Actions. A period with year, month and week uses a shared year/month row. Use a common mode variable and separate reset actions for each group. Preserve the other group and the search term when applying or clearing.
+
+Use `MONTHS` for Spanish labels, `month_name("varFilter.Mes")` for the default and summary and `month_code("drpMes.Selected.Value")` for the reverse mapping to text identifiers 1–12. Hide the empty choice in the applied summary. Keep source-specific date comparisons in the app.
+
+Count individual editable inputs per menu, including inputs nested inside rows. Each dropdown counts once regardless of its options. Labels, action buttons and statically hidden fields do not count. Conditional fields count toward the maximum. Five inputs still use a popover. Starting at six, use a scrolling drawer if the app uses drawers for comparable forms, otherwise a scrolling modal. Set the pattern once at app level and pass it to each call. The legacy `filter_popover` entry point also enforces this threshold.
+
+For portable validation use layer names ending in `PeriodPopup`, `FiltersModal` or `FiltersDrawer` and corresponding trigger and card names. The validator checks the field count per panel and compares large panels to a single clear form convention. In a mixed or standalone file it allows either large presentation. Verify the nearest comparable flow in Studio.

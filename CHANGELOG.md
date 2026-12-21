@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.6](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v3.6) - 2026-12-21
+
+### Filter menus
+
+- Each menu with one to five fields opens in an anchored popover. From six fields onward, use a modal or drawer consistent with the app. The builder and validator count nested inputs and ignore static hidden groups.
+- Spanish month names round-trip through the selector, applied filters and summary. Clearing a group preserves other criteria.
+
+### Canvas generation and validation
+
+- Keep approved HTML unchanged when iterating on YAML unless an HTML update is explicitly requested.
+- Share responsive search toolbars, profile controls, tinted navigation, form actions and content-sized release history. Local sample apps seed the signed-in tester as Admin. Remove demo seeding before connecting live data.
+- Strict validation checks layered contrast across themes and interaction states, plus filter placement, navigation, responsive sizing and local startup. Verify dynamic colors and final behavior in Studio.
+
+### Upgrading from 3.5
+
+- Replace the full skill folder with the contents of `powerapps-builder.zip`. Existing `filter_popover` calls remain compatible. Use `filter_panel(..., large_panel="drawer")` for apps with drawer-based forms.
+
 ## [3.5](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v3.5) - 2026-12-20
 
 ### Focus by component

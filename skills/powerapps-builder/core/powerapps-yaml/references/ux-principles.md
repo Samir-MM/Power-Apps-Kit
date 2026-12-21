@@ -82,7 +82,7 @@ Keep the user's mind on the task: what is not needed right now stays out of sigh
 - A timeline bar shows what it is: phase name and duration beside the row, the date range next to the bar, and a tooltip with all three. A flow diagram draws each step as a column separated by divider lines, with its name on top and a round chevron chip on the divider. The same diagram is drawn for every box it appears in (detail and edit preview): when a column is narrow the node puts its icon on top and grows in height so its title and description are never cut.
 - A detail summary reads in one column, top to bottom: the value of the record first (a full-width before, after and result block), then the description with its fields, then repeated rows such as contacts. Side-by-side blocks of different heights leave the eye with nowhere to go; use them only for true pairs (before and after).
 - Text with a few fields (a description) needs no container: a heading, the text and the fields on the page surface. Reserve a container for repeated rows (a contact list) or a block that groups several columns (the impact block).
-- A "what's new" or version-history button sits in the screen's top-right corner. Its popover opens downward along the right edge and uses the height to the bottom of the screen. Build it from the library component `WhatsNew` (button and list of versions), with Items bound to the app's versions collection; the list ends at the last version, with no empty space below it.
+- A "what's new" or version-history button sits in the screen's top-right corner. Its popover opens downward along the right edge and grows only up to the available screen height. Build it from the library component `WhatsNew` (button and list of versions), with `versions=` bound to the app's ordered collection; the list ends at the last version, with no empty space below it.
 
 ## 8. Every state is designed
 
@@ -117,4 +117,6 @@ Avoid them unless the user asks for them:
 
 ## 12. Check before handing over
 
-Run `python3 ../../scripts/check_mock.py <workspace-root>/screens/<slug>/design/proposal.html`. For every role, screen and width it reports sideways overflow, WCAG contrast failures in the light theme and in the dark theme, delete controls that skip the confirmation, and console errors. Mark each control that needs a confirmation with `data-destructive` and the dark theme button with `data-theme-mode="dark"` so the check can find them. Then look at the screenshots yourself: a clean run does not replace judgment.
+For YAML iterations, run the strict Canvas validator and the project's YAML tests. Keep the design directory and mock sources unchanged unless explicitly requested.
+
+Only when delivering an HTML prototype, run `python3 ../../scripts/check_mock.py <workspace-root>/screens/<slug>/design/proposal.html`. For every role, screen and width it reports sideways overflow, WCAG contrast failures in the light theme and in the dark theme, delete controls that skip the confirmation, and console errors. Mark each control that needs a confirmation with `data-destructive` and the dark theme button with `data-theme-mode="dark"` so the check can find them. Then look at the screenshots yourself: a clean run does not replace judgment.

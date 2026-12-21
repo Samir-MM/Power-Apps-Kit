@@ -9,7 +9,7 @@
       LayoutDirection: =LayoutDirection.Vertical
       LayoutGap: =0
       LayoutAlignItems: =LayoutAlignItems.Stretch
-      Fill: =RGBA(255, 255, 255, 1)
+      Fill: =If(varSdShellMobileDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
       RadiusTopLeft: =0
       RadiusTopRight: =0
       RadiusBottomLeft: =0
@@ -21,13 +21,13 @@
           Variant: AutoLayout
           Properties:
             Width: =360
-            Height: =60
+            Height: =64
             LayoutDirection: =LayoutDirection.Horizontal
             LayoutGap: =8
-            PaddingTop: =10
-            PaddingRight: =10
-            PaddingBottom: =10
-            PaddingLeft: =10
+            PaddingTop: =4
+            PaddingRight: =4
+            PaddingBottom: =4
+            PaddingLeft: =4
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutJustifyContent: =LayoutJustifyContent.Center
             RadiusTopLeft: =0
@@ -70,7 +70,7 @@
                         Text: ="Espacio de trabajo"
                         AutoHeight: =true
                         Size: =16
-                        Color: =RGBA(10, 10, 10, 1)
+                        Color: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
@@ -83,24 +83,128 @@
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.Stretch
                         AccessibleLabel: =Self.Text
-            - avaSdShellMobileUser:
-                Control: ModernAvatar@1.1.2
+            - conSdShellMobileProfile:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
                 Properties:
-                  Width: =36
-                  Height: =36
-                  Name: =User().FullName
-                  Fill: =RGBA(245, 245, 245, 1)
-                  Color: =RGBA(10, 10, 10, 1)
-                  Badge: =PresenceBadge.None
-                  RadiusTopLeft: =22
-                  RadiusTopRight: =22
-                  RadiusBottomLeft: =22
-                  RadiusBottomRight: =22
-                  AccessibleLabel: =User().FullName
+                  Height: =56
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DropShadow: =DropShadow.None
                   FillPortions: =0
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.Center
+                  Width: =If(Parent.Width<500,76,208)
+                Children:
+                  - imgSdShellMobileAvatar:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: ="Perfil"
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: =User().Image
+                        X: =8
+                        Y: =12
+                        Width: =32
+                        Height: =32
+                        ImagePosition: =ImagePosition.Fill
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                  - lblSdShellMobileProfileTitle:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: =User().FullName
+                        X: =50
+                        Y: =7
+                        Width: =Max(1, Parent.Width - 80)
+                        AutoHeight: =false
+                        Size: =14
+                        Color: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        Visible: =Parent.Width > 80
+                        Height: =22
+                        Wrap: =false
+                        AccessibleLabel: =Self.Text
+                  - lblSdShellMobileProfileDetail:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Usuario"
+                        X: =50
+                        Y: =30
+                        Width: =Max(1, Parent.Width - 80)
+                        AutoHeight: =false
+                        Size: =12
+                        Color: =If(varSdShellMobileDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        Visible: =Parent.Width > 80
+                        Height: =20
+                        Wrap: =false
+                        AccessibleLabel: =Self.Text
+                  - imgSdShellMobileProfile:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =""
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: |-
+                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M8 9l4-4 4 4M8 15l4 4 4-4' fill='none' stroke='#737373' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                        X: =Parent.Width - 24
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =16
+                        Height: =16
+                        Visible: =Parent.Width > 80
+                  - btnSdShellMobileProfile:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Menú de perfil"
+                        X: =2
+                        Y: =2
+                        Width: =Parent.Width - 4
+                        Height: =Parent.Height - 4
+                        Fill: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(100,100,100,0.09)
+                        PressedFill: =RGBA(100,100,100,0.16)
+                        Color: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(0, 0, 0, 0)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellMobileOpen,true)
+                        BorderThickness: =0
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =RGBA(0, 0, 0, 0)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(0, 0, 0, 0)
+                        Tooltip: ="Menú de perfil"
+                        FocusedBorderColor: =If(varSdShellMobileDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                        PressedColor: =RGBA(0,0,0,0)
+                        TabIndex: =0
       - conSdShellMobileContent:
           Control: GroupContainer@1.5.0
           Variant: AutoLayout
@@ -112,7 +216,7 @@
             PaddingBottom: =2
             PaddingLeft: =20
             LayoutAlignItems: =LayoutAlignItems.Stretch
-            Fill: =RGBA(245, 245, 245, 1)
+            Fill: =If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
             RadiusTopLeft: =0
             RadiusTopRight: =0
             RadiusBottomLeft: =0
@@ -130,7 +234,7 @@
                   Text: =Switch(Coalesce(varSdShellMobilePage,0),0,"Inicio",1,"Proyectos","Equipo")
                   AutoHeight: =true
                   Size: =24
-                  Color: =RGBA(10, 10, 10, 1)
+                  Color: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                   Font: =Font.Lato
                   FontWeight: =FontWeight.Semibold
                   Align: =Align.Left
@@ -150,7 +254,7 @@
                     =Switch(Switch(Coalesce(varSdShellMobilePage,0),0,"Inicio",1,"Proyectos","Equipo"),"Inicio","Consulta el estado de tus solicitudes.","Servicios","Busca un servicio o elige una opción.","Nuevo proyecto","Define el alcance del proyecto.","Miembros","Gestiona a los responsables.","Recientes","Revisa las entregas pendientes.","Espacio de trabajo · " & Switch(Coalesce(varSdShellMobilePage,0),0,"Inicio",1,"Proyectos","Equipo"))
                   AutoHeight: =true
                   Size: =13
-                  Color: =RGBA(115, 115, 115, 1)
+                  Color: =If(varSdShellMobileDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                   Font: =Font.Lato
                   FontWeight: =FontWeight.Normal
                   Align: =Align.Left
@@ -177,8 +281,8 @@
                   PaddingLeft: =16
                   LayoutAlignItems: =LayoutAlignItems.Stretch
                   LayoutJustifyContent: =LayoutJustifyContent.Center
-                  Fill: =RGBA(255, 255, 255, 1)
-                  BorderColor: =RGBA(229, 229, 229, 1)
+                  Fill: =If(varSdShellMobileDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
+                  BorderColor: =If(varSdShellMobileDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
                   BorderThickness: =1
                   BorderStyle: =BorderStyle.Solid
                   RadiusTopLeft: =12
@@ -197,7 +301,7 @@
                         Text: ="Actividad reciente"
                         AutoHeight: =true
                         Size: =16
-                        Color: =RGBA(10, 10, 10, 1)
+                        Color: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
@@ -217,7 +321,7 @@
                           =Switch(Switch(Coalesce(varSdShellMobilePage,0),0,"Inicio",1,"Proyectos","Equipo"),"Inventario","Revisión de existencias","Compras","Solicitud de presupuesto","Logística","Asignación de rutas","Inicio","Solicitud de presupuesto","Última actualización · " & Switch(Coalesce(varSdShellMobilePage,0),0,"Inicio",1,"Proyectos","Equipo"))
                         AutoHeight: =true
                         Size: =13
-                        Color: =RGBA(115, 115, 115, 1)
+                        Color: =If(varSdShellMobileDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Normal
                         Align: =Align.Left
@@ -236,11 +340,11 @@
                         Text: =If(varSdShellMobileShow,"Ocultar detalle","Ver detalle")
                         Width: =120
                         Height: =36
-                        Fill: =RGBA(255, 255, 255, 1)
-                        HoverFill: =RGBA(245, 245, 245, 1)
-                        PressedFill: =RGBA(245, 245, 245, 1)
-                        Color: =RGBA(10, 10, 10, 1)
-                        HoverColor: =RGBA(10, 10, 10, 1)
+                        Fill: =If(varSdShellMobileDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
+                        HoverFill: =If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        PressedFill: =If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        Color: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        HoverColor: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Size: =10.5
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
@@ -251,26 +355,27 @@
                         PaddingLeft: =0
                         PaddingRight: =0
                         OnSelect: =Set(varSdShellMobileShow,!varSdShellMobileShow)
-                        BorderColor: =RGBA(229, 229, 229, 1)
-                        HoverBorderColor: =RGBA(229, 229, 229, 1)
+                        BorderColor: =If(varSdShellMobileDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
+                        HoverBorderColor: =If(varSdShellMobileDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
                         BorderThickness: =1
                         RadiusTopLeft: =7
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
                         RadiusBottomRight: =7
-                        PressedColor: =RGBA(10, 10, 10, 1)
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        FocusedBorderColor: =If(varSdShellMobileDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         FillPortions: =0
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.Stretch
+                        TabIndex: =0
                   - lblSdShellMobileOwner:
                       Control: ModernText@1.0.2
                       Properties:
                         Text: ="Responsable · " & User().FullName
                         AutoHeight: =true
                         Size: =13
-                        Color: =RGBA(115, 115, 115, 1)
+                        Color: =If(varSdShellMobileDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Normal
                         Align: =Align.Left
@@ -322,11 +427,13 @@
                   Text: ="Inicio"
                   Width: =100
                   Height: =36
-                  Fill: =If(Coalesce(varSdShellMobilePage,0)=0,RGBA(10, 10, 10, 1),RGBA(245, 245, 245, 1))
-                  HoverFill: =RGBA(245, 245, 245, 1)
-                  PressedFill: =RGBA(245, 245, 245, 1)
-                  Color: =If(Coalesce(varSdShellMobilePage,0)=0,RGBA(255, 255, 255, 1),RGBA(10, 10, 10, 1))
-                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Fill: |-
+                    =If(Coalesce(varSdShellMobilePage,0)=0,If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1)),If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)))
+                  HoverFill: =If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                  PressedFill: =If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                  Color: |-
+                    =If(Coalesce(varSdShellMobilePage,0)=0,If(varSdShellMobileDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1)),If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1)))
+                  HoverColor: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                   Size: =10.5
                   Font: =Font.Lato
                   FontWeight: =FontWeight.Semibold
@@ -342,23 +449,26 @@
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
-                  PressedColor: =RGBA(10, 10, 10, 1)
-                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  PressedColor: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                  FocusedBorderColor: =If(varSdShellMobileDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.Center
+                  TabIndex: =0
             - btnSdShellMobileChoice1:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: ="Proyectos"
                   Width: =100
                   Height: =36
-                  Fill: =If(Coalesce(varSdShellMobilePage,0)=1,RGBA(10, 10, 10, 1),RGBA(245, 245, 245, 1))
-                  HoverFill: =RGBA(245, 245, 245, 1)
-                  PressedFill: =RGBA(245, 245, 245, 1)
-                  Color: =If(Coalesce(varSdShellMobilePage,0)=1,RGBA(255, 255, 255, 1),RGBA(10, 10, 10, 1))
-                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Fill: |-
+                    =If(Coalesce(varSdShellMobilePage,0)=1,If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1)),If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)))
+                  HoverFill: =If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                  PressedFill: =If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                  Color: |-
+                    =If(Coalesce(varSdShellMobilePage,0)=1,If(varSdShellMobileDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1)),If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1)))
+                  HoverColor: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                   Size: =10.5
                   Font: =Font.Lato
                   FontWeight: =FontWeight.Semibold
@@ -374,23 +484,26 @@
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
-                  PressedColor: =RGBA(10, 10, 10, 1)
-                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  PressedColor: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                  FocusedBorderColor: =If(varSdShellMobileDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.Center
+                  TabIndex: =0
             - btnSdShellMobileChoice2:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: ="Equipo"
                   Width: =100
                   Height: =36
-                  Fill: =If(Coalesce(varSdShellMobilePage,0)=2,RGBA(10, 10, 10, 1),RGBA(245, 245, 245, 1))
-                  HoverFill: =RGBA(245, 245, 245, 1)
-                  PressedFill: =RGBA(245, 245, 245, 1)
-                  Color: =If(Coalesce(varSdShellMobilePage,0)=2,RGBA(255, 255, 255, 1),RGBA(10, 10, 10, 1))
-                  HoverColor: =RGBA(10, 10, 10, 1)
+                  Fill: |-
+                    =If(Coalesce(varSdShellMobilePage,0)=2,If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1)),If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)))
+                  HoverFill: =If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                  PressedFill: =If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                  Color: |-
+                    =If(Coalesce(varSdShellMobilePage,0)=2,If(varSdShellMobileDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1)),If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1)))
+                  HoverColor: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                   Size: =10.5
                   Font: =Font.Lato
                   FontWeight: =FontWeight.Semibold
@@ -406,9 +519,286 @@
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
-                  PressedColor: =RGBA(10, 10, 10, 1)
-                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  PressedColor: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                  FocusedBorderColor: =If(varSdShellMobileDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.Center
+                  TabIndex: =0
+- conSdShellMobileOverlay:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      X: =0
+      Y: =0
+      Width: =Parent.Width
+      Height: =Parent.Height
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      DropShadow: =DropShadow.None
+      Visible: =varSdShellMobileOpen
+    Children:
+      - btnSdShellMobileOutside:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            Fill: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0,0,0,0)
+            PressedFill: =RGBA(0,0,0,0)
+            Color: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(0, 0, 0, 0)
+            Size: =10.5
+            Font: =Font.Lato
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            FocusedBorderThickness: =1
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            OnSelect: =Set(varSdShellMobileOpen,false)
+            BorderThickness: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(0, 0, 0, 0)
+            Tooltip: ="Cerrar menú"
+            TabIndex: =0
+            FocusedBorderColor: =If(varSdShellMobileDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+      - conSdShellMobileProfileOptions:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =Min(272,Parent.Width-24)
+            Height: =Min(208,Max(80,Parent.Height-76))
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =8
+            PaddingTop: =12
+            PaddingRight: =12
+            PaddingBottom: =12
+            PaddingLeft: =12
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Start
+            Fill: =If(varSdShellMobileDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
+            BorderColor: =If(varSdShellMobileDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
+            BorderThickness: =1
+            BorderStyle: =BorderStyle.Solid
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            DropShadow: =DropShadow.Regular
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            X: =Parent.Width-Self.Width-12
+            Y: =68
+          Children:
+            - lblSdShellMobileMeName:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: =User().FullName
+                  AutoHeight: =true
+                  Size: =14
+                  Color: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - lblSdShellMobileMeMail:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: =User().Email
+                  AutoHeight: =true
+                  Size: =12
+                  Color: =If(varSdShellMobileDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Normal
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - conSdShellMobileProfileSep:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =180
+                  Height: =1
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =0
+                  Fill: =If(varSdShellMobileDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+            - lblSdShellMobileMeTheme:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: ="Tema"
+                  AutoHeight: =true
+                  Size: =12
+                  Color: =If(varSdShellMobileDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Normal
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - conSdShellMobileTheme:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =360
+                  Height: =40
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =4
+                  PaddingTop: =2
+                  PaddingRight: =2
+                  PaddingBottom: =2
+                  PaddingLeft: =2
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                Children:
+                  - btnSdShellMobileLight:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Claro"
+                        Width: =92
+                        Height: =36
+                        Fill: |-
+                          =If(!varSdShellMobileDarkMode, If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                        HoverFill: =If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        PressedFill: =If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        Color: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        HoverColor: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellMobileDarkMode, false)
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        FocusedBorderColor: =If(varSdShellMobileDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                        FillPortions: =1
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Center
+                        TabIndex: =0
+                  - btnSdShellMobileDark:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Oscuro"
+                        Width: =92
+                        Height: =36
+                        Fill: |-
+                          =If(varSdShellMobileDarkMode, If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                        HoverFill: =If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        PressedFill: =If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        Color: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        HoverColor: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellMobileDarkMode, true)
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        FocusedBorderColor: =If(varSdShellMobileDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                        FillPortions: =1
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Center
+                        TabIndex: =0
+            - btnSdShellMobileSignOut:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Salir de la app"
+                  Width: =180
+                  Height: =36
+                  Fill: =RGBA(0,0,0,0)
+                  HoverFill: =If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                  PressedFill: =If(varSdShellMobileDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                  Color: =If(varSdShellMobileDarkMode, RGBA(248, 113, 113, 1), RGBA(185, 28, 28, 1))
+                  HoverColor: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdShellMobileOpen,false); Exit()
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =If(varSdShellMobileDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                  FocusedBorderColor: =If(varSdShellMobileDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  TabIndex: =0

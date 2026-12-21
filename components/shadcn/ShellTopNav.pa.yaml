@@ -6,7 +6,7 @@
       Y: =0
       Width: =Parent.Width
       Height: =Parent.Height
-      Fill: =RGBA(255, 255, 255, 1)
+      Fill: =If(varSdShellTopNavDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
       RadiusTopLeft: =0
       RadiusTopRight: =0
       RadiusBottomLeft: =0
@@ -24,7 +24,7 @@
             PaddingBottom: =2
             PaddingLeft: =20
             LayoutAlignItems: =LayoutAlignItems.Stretch
-            Fill: =RGBA(245, 245, 245, 1)
+            Fill: =If(varSdShellTopNavDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
             RadiusTopLeft: =0
             RadiusTopRight: =0
             RadiusBottomLeft: =0
@@ -42,7 +42,7 @@
                   Text: =Coalesce(varSdShellTopNavDestination,"Inicio")
                   AutoHeight: =true
                   Size: =24
-                  Color: =RGBA(10, 10, 10, 1)
+                  Color: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                   Font: =Font.Lato
                   FontWeight: =FontWeight.Semibold
                   Align: =Align.Left
@@ -62,7 +62,7 @@
                     =Switch(Coalesce(varSdShellTopNavDestination,"Inicio"),"Inicio","Consulta el estado de tus solicitudes.","Servicios","Busca un servicio o elige una opción.","Nuevo proyecto","Define el alcance del proyecto.","Miembros","Gestiona a los responsables.","Recientes","Revisa las entregas pendientes.","Espacio de trabajo · " & Coalesce(varSdShellTopNavDestination,"Inicio"))
                   AutoHeight: =true
                   Size: =13
-                  Color: =RGBA(115, 115, 115, 1)
+                  Color: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                   Font: =Font.Lato
                   FontWeight: =FontWeight.Normal
                   Align: =Align.Left
@@ -89,8 +89,8 @@
                   PaddingLeft: =16
                   LayoutAlignItems: =LayoutAlignItems.Stretch
                   LayoutJustifyContent: =LayoutJustifyContent.Center
-                  Fill: =RGBA(255, 255, 255, 1)
-                  BorderColor: =RGBA(229, 229, 229, 1)
+                  Fill: =If(varSdShellTopNavDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
+                  BorderColor: =If(varSdShellTopNavDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
                   BorderThickness: =1
                   BorderStyle: =BorderStyle.Solid
                   RadiusTopLeft: =12
@@ -109,7 +109,7 @@
                         Text: ="Actividad reciente"
                         AutoHeight: =true
                         Size: =16
-                        Color: =RGBA(10, 10, 10, 1)
+                        Color: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
@@ -129,7 +129,7 @@
                           =Switch(Coalesce(varSdShellTopNavDestination,"Inicio"),"Inventario","Revisión de existencias","Compras","Solicitud de presupuesto","Logística","Asignación de rutas","Inicio","Solicitud de presupuesto","Última actualización · " & Coalesce(varSdShellTopNavDestination,"Inicio"))
                         AutoHeight: =true
                         Size: =13
-                        Color: =RGBA(115, 115, 115, 1)
+                        Color: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Normal
                         Align: =Align.Left
@@ -148,11 +148,11 @@
                         Text: =If(varSdShellTopNavShow,"Ocultar detalle","Ver detalle")
                         Width: =120
                         Height: =36
-                        Fill: =RGBA(255, 255, 255, 1)
-                        HoverFill: =RGBA(245, 245, 245, 1)
-                        PressedFill: =RGBA(245, 245, 245, 1)
-                        Color: =RGBA(10, 10, 10, 1)
-                        HoverColor: =RGBA(10, 10, 10, 1)
+                        Fill: =If(varSdShellTopNavDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
+                        HoverFill: =If(varSdShellTopNavDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        PressedFill: =If(varSdShellTopNavDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        Color: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        HoverColor: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Size: =10.5
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
@@ -163,26 +163,27 @@
                         PaddingLeft: =0
                         PaddingRight: =0
                         OnSelect: =Set(varSdShellTopNavShow,!varSdShellTopNavShow)
-                        BorderColor: =RGBA(229, 229, 229, 1)
-                        HoverBorderColor: =RGBA(229, 229, 229, 1)
+                        BorderColor: =If(varSdShellTopNavDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
+                        HoverBorderColor: =If(varSdShellTopNavDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
                         BorderThickness: =1
                         RadiusTopLeft: =7
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
                         RadiusBottomRight: =7
-                        PressedColor: =RGBA(10, 10, 10, 1)
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        FocusedBorderColor: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         FillPortions: =0
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.Stretch
+                        TabIndex: =0
                   - lblSdShellTopNavOwner:
                       Control: ModernText@1.0.2
                       Properties:
                         Text: ="Responsable · " & User().FullName
                         AutoHeight: =true
                         Size: =13
-                        Color: =RGBA(115, 115, 115, 1)
+                        Color: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Normal
                         Align: =Align.Left
@@ -214,13 +215,13 @@
             Height: =68
             LayoutDirection: =LayoutDirection.Horizontal
             LayoutGap: =4
-            PaddingTop: =8
+            PaddingTop: =6
             PaddingRight: =14
-            PaddingBottom: =8
+            PaddingBottom: =6
             PaddingLeft: =14
             LayoutAlignItems: =LayoutAlignItems.Center
-            Fill: =RGBA(255, 255, 255, 1)
-            BorderColor: =RGBA(229, 229, 229, 1)
+            Fill: =If(varSdShellTopNavDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
+            BorderColor: =If(varSdShellTopNavDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
             BorderThickness: =1
             BorderStyle: =BorderStyle.Solid
             RadiusTopLeft: =0
@@ -233,7 +234,7 @@
                 Control: GroupContainer@1.5.0
                 Variant: ManualLayout
                 Properties:
-                  Width: =If(conSdShellTopNavHeader.Width < 820, 48, 146)
+                  Width: =If(conSdShellTopNavHeader.Width < 1060, 48, 146)
                   Height: =46
                   RadiusTopLeft: =0
                   RadiusTopRight: =0
@@ -253,7 +254,7 @@
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =32
                         Height: =32
-                        Fill: =RGBA(23, 23, 23, 1)
+                        Fill: =If(varSdShellTopNavDarkMode, RGBA(22, 101, 52, 1), RGBA(23, 23, 23, 1))
                         RadiusTopLeft: =9
                         RadiusTopRight: =9
                         RadiusBottomLeft: =9
@@ -281,7 +282,7 @@
                         Width: =100
                         AutoHeight: =true
                         Size: =16
-                        Color: =RGBA(10, 10, 10, 1)
+                        Color: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
@@ -323,8 +324,9 @@
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Inicio"
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FocusedBorderColor: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         PressedColor: =RGBA(0,0,0,0)
+                        TabIndex: =0
             - conSdShellTopNavMobile:
                 Control: GroupContainer@1.5.0
                 Variant: ManualLayout
@@ -340,7 +342,7 @@
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.Center
-                  Visible: =conSdShellTopNavHeader.Width < 820
+                  Visible: =conSdShellTopNavHeader.Width < 1060
                 Children:
                   - imgSdShellTopNavMobile:
                       Control: Image@2.2.3
@@ -349,7 +351,7 @@
                         BorderThickness: =0
                         FocusedBorderThickness: =0
                         Image: |-
-                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 6h18 M3 12h18 M3 18h18' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                          =If(varSdShellTopNavDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 6h18 M3 12h18 M3 18h18' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 6h18 M3 12h18 M3 18h18' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                         X: =(Parent.Width - Self.Width) / 2
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =20
@@ -386,8 +388,9 @@
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Menú"
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FocusedBorderColor: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         PressedColor: =RGBA(0,0,0,0)
+                        TabIndex: =0
             - conSdShellTopNavHome:
                 Control: GroupContainer@1.5.0
                 Variant: ManualLayout
@@ -395,13 +398,13 @@
                   Width: =72
                   Height: =40
                   Fill: |-
-                    =If(varSdShellTopNavMenu = "Inicio" || varSdShellTopNavDestination = "Inicio", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                    =If(varSdShellTopNavMenu = "Inicio" || varSdShellTopNavDestination = "Inicio", If(varSdShellTopNavDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
                   RadiusTopLeft: =7
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
                   DropShadow: =DropShadow.None
-                  Visible: =! (conSdShellTopNavHeader.Width < 820)
+                  Visible: =! (conSdShellTopNavHeader.Width < 1060)
                   FillPortions: =0
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -416,7 +419,7 @@
                         Width: =58
                         AutoHeight: =true
                         Size: =14
-                        Color: =RGBA(10, 10, 10, 1)
+                        Color: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
@@ -457,8 +460,9 @@
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Inicio"
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FocusedBorderColor: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         PressedColor: =RGBA(0,0,0,0)
+                        TabIndex: =0
             - conSdShellTopNavProjects:
                 Control: GroupContainer@1.5.0
                 Variant: ManualLayout
@@ -466,13 +470,13 @@
                   Width: =120
                   Height: =40
                   Fill: |-
-                    =If(varSdShellTopNavMenu = "Proyectos" || varSdShellTopNavDestination = "Proyectos", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                    =If(varSdShellTopNavMenu = "Proyectos" || varSdShellTopNavDestination = "Proyectos", If(varSdShellTopNavDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
                   RadiusTopLeft: =7
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
                   DropShadow: =DropShadow.None
-                  Visible: =! (conSdShellTopNavHeader.Width < 820)
+                  Visible: =! (conSdShellTopNavHeader.Width < 1060)
                   FillPortions: =0
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -487,7 +491,7 @@
                         Width: =106
                         AutoHeight: =true
                         Size: =14
-                        Color: =RGBA(10, 10, 10, 1)
+                        Color: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
@@ -503,7 +507,7 @@
                         BorderThickness: =0
                         FocusedBorderThickness: =0
                         Image: |-
-                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                          =If(varSdShellTopNavDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                         X: =Parent.Width - 26
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =15
@@ -540,8 +544,9 @@
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Proyectos"
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FocusedBorderColor: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         PressedColor: =RGBA(0,0,0,0)
+                        TabIndex: =0
             - conSdShellTopNavTeam:
                 Control: GroupContainer@1.5.0
                 Variant: ManualLayout
@@ -549,13 +554,13 @@
                   Width: =94
                   Height: =40
                   Fill: |-
-                    =If(varSdShellTopNavMenu = "Equipo" || varSdShellTopNavDestination = "Equipo", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                    =If(varSdShellTopNavMenu = "Equipo" || varSdShellTopNavDestination = "Equipo", If(varSdShellTopNavDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
                   RadiusTopLeft: =7
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
                   DropShadow: =DropShadow.None
-                  Visible: =! (conSdShellTopNavHeader.Width < 820)
+                  Visible: =! (conSdShellTopNavHeader.Width < 1060)
                   FillPortions: =0
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -570,7 +575,7 @@
                         Width: =80
                         AutoHeight: =true
                         Size: =14
-                        Color: =RGBA(10, 10, 10, 1)
+                        Color: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
@@ -586,7 +591,7 @@
                         BorderThickness: =0
                         FocusedBorderThickness: =0
                         Image: |-
-                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                          =If(varSdShellTopNavDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                         X: =Parent.Width - 26
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =15
@@ -623,8 +628,9 @@
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Equipo"
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FocusedBorderColor: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         PressedColor: =RGBA(0,0,0,0)
+                        TabIndex: =0
             - conSdShellTopNavDocs:
                 Control: GroupContainer@1.5.0
                 Variant: ManualLayout
@@ -632,13 +638,13 @@
                   Width: =138
                   Height: =40
                   Fill: |-
-                    =If(varSdShellTopNavMenu = "Documentación" || varSdShellTopNavDestination = "Documentación", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                    =If(varSdShellTopNavMenu = "Documentación" || varSdShellTopNavDestination = "Documentación", If(varSdShellTopNavDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
                   RadiusTopLeft: =7
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
                   DropShadow: =DropShadow.None
-                  Visible: =! (conSdShellTopNavHeader.Width < 820)
+                  Visible: =! (conSdShellTopNavHeader.Width < 1060)
                   FillPortions: =0
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -653,7 +659,7 @@
                         Width: =124
                         AutoHeight: =true
                         Size: =14
-                        Color: =RGBA(10, 10, 10, 1)
+                        Color: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
@@ -694,8 +700,9 @@
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Documentación"
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FocusedBorderColor: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         PressedColor: =RGBA(0,0,0,0)
+                        TabIndex: =0
             - conSdShellTopNavSpace:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
@@ -737,7 +744,7 @@
                         BorderThickness: =0
                         FocusedBorderThickness: =0
                         Image: |-
-                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 10a7 7 0 0 1 14 0q0 5 2 7H3q2-2 2-7 M10 20q2 3 4 0' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                          =If(varSdShellTopNavDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 10a7 7 0 0 1 14 0q0 5 2 7H3q2-2 2-7 M10 20q2 3 4 0' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 10a7 7 0 0 1 14 0q0 5 2 7H3q2-2 2-7 M10 20q2 3 4 0' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                         X: =(Parent.Width - Self.Width) / 2
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =20
@@ -774,17 +781,18 @@
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Notificaciones"
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FocusedBorderColor: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         PressedColor: =RGBA(0,0,0,0)
+                        TabIndex: =0
             - btnSdShellTopNavCreate:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: =If(conSdShellTopNavHeader.Width < 420, "Crear", "Nuevo proyecto")
                   Width: =If(conSdShellTopNavHeader.Width < 420, 70, 144)
                   Height: =36
-                  Fill: =RGBA(23, 23, 23, 1)
-                  HoverFill: =RGBA(48, 48, 48, 1)
-                  PressedFill: =RGBA(48, 48, 48, 1)
+                  Fill: =If(varSdShellTopNavDarkMode, RGBA(22, 101, 52, 1), RGBA(23, 23, 23, 1))
+                  HoverFill: =If(varSdShellTopNavDarkMode, RGBA(20, 83, 45, 1), RGBA(48, 48, 48, 1))
+                  PressedFill: =If(varSdShellTopNavDarkMode, RGBA(20, 83, 45, 1), RGBA(48, 48, 48, 1))
                   Color: =RGBA(255, 255, 255, 1)
                   HoverColor: =RGBA(255, 255, 255, 1)
                   Size: =10.5
@@ -803,11 +811,135 @@
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
                   PressedColor: =RGBA(255, 255, 255, 1)
-                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FocusedBorderColor: =RGBA(255,255,255,1)
                   FillPortions: =0
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.Center
+                  Visible: =conSdShellTopNavHeader.Width >= 460
+                  TabIndex: =0
+            - conSdShellTopNavProfile:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Height: =56
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Center
+                  Width: =If(conSdShellTopNavHeader.Width < 640, 76, 208)
+                Children:
+                  - imgSdShellTopNavAvatar:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: ="Perfil"
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: =User().Image
+                        X: =8
+                        Y: =12
+                        Width: =32
+                        Height: =32
+                        ImagePosition: =ImagePosition.Fill
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                  - lblSdShellTopNavProfileTitle:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: =User().FullName
+                        X: =50
+                        Y: =7
+                        Width: =Max(1, Parent.Width - 80)
+                        AutoHeight: =false
+                        Size: =14
+                        Color: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        Visible: =Parent.Width > 80
+                        Height: =22
+                        Wrap: =false
+                        AccessibleLabel: =Self.Text
+                  - lblSdShellTopNavProfileDetail:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: ="Usuario"
+                        X: =50
+                        Y: =30
+                        Width: =Max(1, Parent.Width - 80)
+                        AutoHeight: =false
+                        Size: =12
+                        Color: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        Visible: =Parent.Width > 80
+                        Height: =20
+                        Wrap: =false
+                        AccessibleLabel: =Self.Text
+                  - imgSdShellTopNavProfile:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =""
+                        BorderThickness: =0
+                        FocusedBorderThickness: =0
+                        Image: |-
+                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M8 9l4-4 4 4M8 15l4 4 4-4' fill='none' stroke='#737373' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                        X: =Parent.Width - 24
+                        Y: =(Parent.Height - Self.Height) / 2
+                        Width: =16
+                        Height: =16
+                        Visible: =Parent.Width > 80
+                  - btnSdShellTopNavProfile:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Menú de perfil"
+                        X: =2
+                        Y: =2
+                        Width: =Parent.Width - 4
+                        Height: =Parent.Height - 4
+                        Fill: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(100,100,100,0.09)
+                        PressedFill: =RGBA(100,100,100,0.16)
+                        Color: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(0, 0, 0, 0)
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellTopNavMenu, If(varSdShellTopNavMenu = "Perfil", Blank(), "Perfil"))
+                        BorderThickness: =0
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =RGBA(0, 0, 0, 0)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(0, 0, 0, 0)
+                        Tooltip: ="Menú de perfil"
+                        FocusedBorderColor: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                        PressedColor: =RGBA(0,0,0,0)
+                        TabIndex: =0
       - btnSdShellTopNavOutside:
           Control: Classic/Button@2.2.0
           Properties:
@@ -825,7 +957,7 @@
             Font: =Font.Lato
             FontWeight: =FontWeight.Semibold
             Align: =Align.Center
-            FocusedBorderThickness: =0
+            FocusedBorderThickness: =1
             PaddingTop: =0
             PaddingBottom: =0
             PaddingLeft: =0
@@ -841,7 +973,8 @@
             DisabledColor: =RGBA(0, 0, 0, 0)
             Tooltip: ="Cerrar menú"
             Visible: =!IsBlank(varSdShellTopNavMenu)
-            FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+            TabIndex: =0
+            FocusedBorderColor: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
       - conSdShellTopNavOptions:
           Control: GroupContainer@1.5.0
           Variant: AutoLayout
@@ -856,8 +989,8 @@
             PaddingLeft: =8
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutJustifyContent: =LayoutJustifyContent.Center
-            Fill: =RGBA(255, 255, 255, 1)
-            BorderColor: =RGBA(229, 229, 229, 1)
+            Fill: =If(varSdShellTopNavDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
+            BorderColor: =If(varSdShellTopNavDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
             BorderThickness: =1
             BorderStyle: =BorderStyle.Solid
             RadiusTopLeft: =12
@@ -866,9 +999,9 @@
             RadiusBottomRight: =12
             DropShadow: =DropShadow.Regular
             X: |-
-              =Max(4, Min(Parent.Width - Self.Width - 4, conSdShellTopNavHeader.X + If(conSdShellTopNavHeader.Width < 820, 12, Switch(varSdShellTopNavMenu, "Proyectos", conSdShellTopNavProjects.X, "Equipo", conSdShellTopNavTeam.X, conSdShellTopNavBell.X + 40 - Self.Width))))
+              =Max(4, Min(Parent.Width - Self.Width - 4, conSdShellTopNavHeader.X + If(conSdShellTopNavHeader.Width < 1060, 12, Switch(varSdShellTopNavMenu, "Proyectos", conSdShellTopNavProjects.X, "Equipo", conSdShellTopNavTeam.X, conSdShellTopNavBell.X + 40 - Self.Width))))
             Y: =conSdShellTopNavHeader.Y + conSdShellTopNavHeader.Height + 4
-            Visible: =!IsBlank(varSdShellTopNavMenu)
+            Visible: =!IsBlank(varSdShellTopNavMenu) && varSdShellTopNavMenu <> "Perfil"
           Children:
             - galSdShellTopNavMenu:
                 Control: Gallery@2.15.0
@@ -888,8 +1021,9 @@
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.Stretch
                   AccessibleLabel: ="Opciones"
-                  FocusedBorderThickness: =0
-                  TabIndex: =-1
+                  FocusedBorderThickness: =1
+                  TabIndex: =0
+                  FocusedBorderColor: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                 Children:
                   - btnSdShellTopNavItem:
                       Control: Classic/Button@2.2.0
@@ -898,10 +1032,10 @@
                         Width: =Parent.TemplateWidth - 8
                         Height: =36
                         Fill: =RGBA(0,0,0,0)
-                        HoverFill: =RGBA(245, 245, 245, 1)
-                        PressedFill: =RGBA(245, 245, 245, 1)
-                        Color: =RGBA(10, 10, 10, 1)
-                        HoverColor: =RGBA(10, 10, 10, 1)
+                        HoverFill: =If(varSdShellTopNavDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        PressedFill: =If(varSdShellTopNavDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        Color: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        HoverColor: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Size: =10.5
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
@@ -918,7 +1052,236 @@
                         RadiusTopRight: =7
                         RadiusBottomLeft: =7
                         RadiusBottomRight: =7
-                        PressedColor: =RGBA(10, 10, 10, 1)
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        PressedColor: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        FocusedBorderColor: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         X: =4
                         Y: =4
+                        TabIndex: =0
+      - conSdShellTopNavProfileOptions:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Width: =Min(272,Parent.Width-24)
+            Height: =Min(208,Max(80,Parent.Height-Self.Y-8))
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =8
+            PaddingTop: =12
+            PaddingRight: =12
+            PaddingBottom: =12
+            PaddingLeft: =12
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Start
+            Fill: =If(varSdShellTopNavDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
+            BorderColor: =If(varSdShellTopNavDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
+            BorderThickness: =1
+            BorderStyle: =BorderStyle.Solid
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            DropShadow: =DropShadow.Regular
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            Visible: =varSdShellTopNavMenu = "Perfil"
+            X: =Parent.Width-Self.Width-12
+            Y: =conSdShellTopNavHeader.Y+conSdShellTopNavHeader.Height+4
+          Children:
+            - lblSdShellTopNavMeName:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: =User().FullName
+                  AutoHeight: =true
+                  Size: =14
+                  Color: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - lblSdShellTopNavMeMail:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: =User().Email
+                  AutoHeight: =true
+                  Size: =12
+                  Color: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Normal
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - conSdShellTopNavProfileSep:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =180
+                  Height: =1
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =0
+                  Fill: =If(varSdShellTopNavDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+            - lblSdShellTopNavMeTheme:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: ="Tema"
+                  AutoHeight: =true
+                  Size: =12
+                  Color: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Normal
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - conSdShellTopNavTheme:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =360
+                  Height: =40
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =4
+                  PaddingTop: =2
+                  PaddingRight: =2
+                  PaddingBottom: =2
+                  PaddingLeft: =2
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                Children:
+                  - btnSdShellTopNavLight:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Claro"
+                        Width: =92
+                        Height: =36
+                        Fill: |-
+                          =If(!varSdShellTopNavDarkMode, If(varSdShellTopNavDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                        HoverFill: =If(varSdShellTopNavDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        PressedFill: =If(varSdShellTopNavDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        Color: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        HoverColor: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellTopNavDarkMode, false)
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        FocusedBorderColor: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                        FillPortions: =1
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Center
+                        TabIndex: =0
+                  - btnSdShellTopNavDark:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Oscuro"
+                        Width: =92
+                        Height: =36
+                        Fill: |-
+                          =If(varSdShellTopNavDarkMode, If(varSdShellTopNavDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                        HoverFill: =If(varSdShellTopNavDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        PressedFill: =If(varSdShellTopNavDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        Color: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        HoverColor: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdShellTopNavDarkMode, true)
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        FocusedBorderColor: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                        FillPortions: =1
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Center
+                        TabIndex: =0
+            - btnSdShellTopNavSignOut:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Salir de la app"
+                  Width: =180
+                  Height: =36
+                  Fill: =RGBA(0,0,0,0)
+                  HoverFill: =If(varSdShellTopNavDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                  PressedFill: =If(varSdShellTopNavDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                  Color: =If(varSdShellTopNavDarkMode, RGBA(248, 113, 113, 1), RGBA(185, 28, 28, 1))
+                  HoverColor: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  FocusedBorderThickness: =1
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  OnSelect: =Set(varSdShellTopNavMenu, Blank()); Exit()
+                  BorderThickness: =0
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  PressedColor: =If(varSdShellTopNavDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                  FocusedBorderColor: =If(varSdShellTopNavDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  TabIndex: =0

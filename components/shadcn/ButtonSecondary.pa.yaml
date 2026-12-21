@@ -25,6 +25,7 @@
       RadiusBottomLeft: =7
       RadiusBottomRight: =7
       PressedColor: =RGBA(10, 10, 10, 1)
-      FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+      FocusedBorderColor: =RGBA(115, 115, 115, 1)
       X: =(Parent.Width - Self.Width) / 2
       Y: =Max(8, (Parent.Height - Self.Height) / 2)
+      TabIndex: =0

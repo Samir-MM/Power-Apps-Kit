@@ -13,6 +13,7 @@ Built for catalogo-iniciativas (2026-12-18/19) and verified in Studio there.
 import re
 
 import pa_build as pb
+import filter_policy
 
 WIDE = "App.Width >= 1024"        # sidebar beside the page
 NARROW = "App.Width < 640"        # phone: one column
@@ -191,6 +192,17 @@ def sample_table(rows):
 
 def seed(col, rows):
     return f"ClearCollect(\n    {col},\n    {sample_table(rows)}\n)"
+
+
+def local_demo_users(rows, collection="colUsuarios"):
+    """Seed local test roles, including the current Power Apps player as Admin. Never use for live data."""
+    if not re.fullmatch(r"col[A-Z][A-Za-z0-9]*", collection):
+        raise ValueError("Expected a local collection name")
+    next_id = max((r.get("Id", r.get("ID", i)) for i, r in enumerate(rows, 1)), default=0) + 1
+    fixtures = (f"Filter({sample_table(rows)}, Lower(Trim(Correo)) <> Lower(Trim(User().Email))), "
+                if rows else "")
+    return (f'ClearCollect({collection}, {fixtures}{{ID: {next_id}, Nombre: User().FullName, '
+            'Correo: User().Email, Rol: "Admin", Activo: true})')
 
 
 def initials(name):
@@ -593,10 +605,10 @@ def search_box(name, hint, label, w=None, h=40):
     t = _unplace(lib("SearchInput", "txt" + name)[0])
     p = t["props"]
     p.update({"HintText": f'="{hint}"', "AccessibleLabel": f'="{label}"', "DelayOutput": "=true",
-              "X": "=1", "Y": "=1", "Width": "=Parent.Width - 2", "Height": f"={h}", "PaddingLeft": "=38"})
+              "X": "=3", "Y": "=2", "Width": "=Parent.Width - 6", "Height": f"={h}", "PaddingLeft": "=38"})
     ico = icon("img" + name + "Icon", "Search", 16)
-    ico["props"].update({"X": "=14", "Y": f"={(h + 2 - 16) / 2:g}"})
-    c = pb.manual("con" + name, [t, ico], w=w or "Parent.Width", h=h + 2)
+    ico["props"].update({"X": "=16", "Y": f"={(h + 4 - 16) / 2:g}"})
+    c = pb.manual("con" + name, [t, ico], w=w or "Parent.Width", h=h + 4)
     if not w:
         c["props"].pop("Width")   # an auto-layout parent sizes it (Stretch or FillPortions)
     return c
@@ -657,7 +669,7 @@ def layer(name, visible, kids, scrim=True, close=None):
     tint = "=varTheme.Color.Scrim" if scrim else "=varTheme.Color.Transparent"
     catch = pb.button("btn" + name + "Scrim", "", 0, 0, "Parent.Width", "Parent.Height", 14,
                       "=varTheme.Color.Transparent", tint, close, r=0)
-    catch["props"].update({"HoverFill": tint, "PressedFill": tint, "TabIndex": "=-1"})
+    catch["props"].update({"HoverFill": tint, "PressedFill": tint, "TabIndex": "=-1", "Tooltip": '="Cerrar ventana"'})
     pb.custom(catch, "scrim behind a modal or popover layer; tried: AlertDialog, Dialog and Popover ship their own outside button inside a fixed overlay, and these layers hold app content")
     l = pb.manual("con" + name, [catch, *kids], x=0, y=0, w="Parent.Width", h="Parent.Height")
     l["props"]["Visible"] = "=" + visible
@@ -703,6 +715,266 @@ def alert_dialog(name, visible, title_fx, body_fx, confirm_label, confirm, cance
                              "HoverFill": "=varTheme.Color.Scrim", "PressedFill": "=varTheme.Color.Scrim"})
     ttl["props"]["Text"] = "=" + title_fx
     body["props"]["Text"] = "=" + body_fx
-    ok["props"].update({"Text": f'="{confirm_label}"', "OnSelect": "=" + confirm})
+    ok["props"].update({"Text": f'="{confirm_label}"', "OnSelect": "=" + confirm,
+                        "Fill": "=RGBA(185,28,28,1)", "FocusedBorderColor": "=varTheme.Color.White"})
     no["props"]["OnSelect"] = "=" + cancel
     return layer_
+
+
+def bounded_search(node, *, limit=360, inset=4, align="Start"):
+    """Size the outer search container. Keep the text input stretched inside it."""
+    return child(node, 0, align, w=f"Min({limit}, Max(0, Parent.Width - {inset}))")
+
+
+def form_actions(cancel_text, cancel, save_text, save):
+    """Trailing, content-sized actions. Stack on narrow screens, retaining tab order."""
+    secondary = button("btnCancel", cancel_text, cancel, "outline", min(200,int(text_width(cancel_text))+38))
+    secondary["props"].update(BorderColor="=varTheme.Color.BorderStrong", HoverFill="=varTheme.Color.Hover", PressedFill="=varTheme.Color.Pressed")
+    primary = icon_button("Save", "CheckWhite", save_text, save, w=min(208,int(text_width(save_text))+56))
+    vertical = "App.Width<460"
+    return child(pb.auto("conSaveRow", [child(secondary),child(primary)],
+        f"=If({vertical},LayoutDirection.Vertical,LayoutDirection.Horizontal)",8,
+        h=f"If({vertical},104,60)",pad=(12,16,12,16),align="End",justify="End",fill="=varTheme.Color.Soft"),0,"Stretch")
+
+
+def themed_glyph(node, svg, tone, light_override=None):
+    """Embed both SVG branches so replacing screens cannot retain a stale icon record."""
+    image = next(k for k in node["children"] if k["control"].startswith("Image"))
+    dark = pb.svg_colored(svg, DARK_HEX[tone])
+    light = pb.svg_colored(svg, light_override or LIGHT_HEX[tone])
+    image["props"]["Image"] = f"=If(varDarkMode,{dark},{light})"
+    return node
+
+
+def return_button(name, label, action, width=194):
+    node = icon_button(name, "Back", label, action, "outline", width, 40)
+    return themed_glyph(node, lucide("<path d='M19 12H5M12 5l-7 7 7 7'/>"), "Ink")
+
+
+def nav_item(name, symbol, label, action, active, width, compact=False):
+    """Flat top navigation with a persistent selected tint and a separate focus ring."""
+    node = (icon_only(name, symbol, label, action, "ghost", 36) if compact
+            else icon_button(name, symbol, label, action, "ghost", width))
+    themed_glyph(node, ICONS[symbol][0], "PrimaryText" if active else "Ink", "#005A28" if active else None)
+    node["props"].update(Fill="=varTheme.Color.Transparent", BorderThickness="=0")
+    target = next(k["props"] for k in node["children"] if k["control"].startswith("Classic/Button"))
+    target.update(Fill="=varTheme.Color.Transparent", BorderThickness="=0",
+                  FocusedBorderColor="=varTheme.Color.Ink", FocusedBorderThickness="=1",
+                  HoverFill="=RGBA(0,132,58,0.10)",
+                  PressedFill="=RGBA(0,132,58,0.16)")
+    if not compact:
+        ink = "=If(varDarkMode,varTheme.Color.Primary.Text,RGBA(0,90,40,1))" if active else "=varTheme.Color.Ink"
+        target.update(Color=ink, HoverColor=ink, PressedColor=ink)
+    if active:
+        node["props"].update(pb.radius(8), Fill="=RGBA(0,132,58,0.18)")
+        target.update(HoverFill="=RGBA(0,132,58,0.05)", PressedFill="=RGBA(0,132,58,0.10)")
+        if not compact:
+            target["FontWeight"] = "=FontWeight.Bold"
+    return child(node, 0, "Center")
+
+
+MONTHS = ("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+          "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre")
+
+
+def month_name(value):
+    pairs = ",".join(f'"{i}","{name}"' for i, name in enumerate(MONTHS, 1))
+    return f'Switch({value},{pairs},"Todos")'
+
+
+def month_code(value):
+    pairs = ",".join(f'"{name}","{i}"' for i, name in enumerate(MONTHS, 1))
+    return f'Switch({value},{pairs},"")'
+
+
+def filter_panel(key, title, controls, apply, clear, visible, close, *, large_panel="modal",
+                   ancestors=("conPage", "conTools", "conSearchRow", "conActions")):
+    """Count individual inputs before composing rows. Pass the app's established large panel."""
+    controls = list(controls)
+    count = filter_policy.field_count(controls, lambda n: (n["control"], n["props"], n["children"]))
+    style = filter_policy.presentation(count, large_panel)
+
+    def row(name, kids, h=40):
+        return child(H("con" + name, kids, 8, h=h, pad=(2, 2, 2, 2)), 0, "Stretch")
+
+    if style == "popover" and key == "Period" and len(controls) == 3:
+        year, month, week = controls
+        controls = [row("YearMonth", [child(year, 2), child(month, 3)], h=78), week]
+    footer = row(key + "Footer", [
+        child(button("btnReset" + key, "Limpiar", clear, "ghost", 88)),
+        spacer("con" + key + "Space"),
+        child(button("btnApply" + key, "Aplicar", apply, w=108)),
+    ])
+    content = [dialog_head(key + "Dialog", title, None, close), *controls, rule("rct" + key + "Line"), footer]
+    if style == "modal":
+        card = dialog_card(key + "Card", content, w=480, gap=12)
+        return layer(key + "Modal", visible, [card], True, close)
+    if style == "drawer":
+        content.append(pb.scroll_end("rct" + key + "DrawerEnd", 8))
+        card = card_props(V("con" + key + "Card", content, 12, pad=(20, 20, 0, 20)), border=None)
+        card["props"].update(X="=Parent.Width-Self.Width", Y="=0", Width="=Min(420,Parent.Width)",
+                             Height="=Parent.Height", LayoutOverflowY="=LayoutOverflow.Scroll",
+                             DropShadow="=DropShadow.Regular", **pb.radius(0))
+        return layer(key + "Drawer", visible, [card], True, close)
+    card = card_props(V("con" + key + "Card", content, 10, pad=(14, 16, 14, 16)))
+    fit(card, "Parent.Height - 24")
+    # The screen-level layer must include each ancestor's offset from the toolbar.
+    trigger = "con" + key
+    path = [*ancestors, trigger]
+    right, bottom = ("+".join(n + "." + axis for n in path) for axis in ("X", "Y"))
+    card["props"].update(Width="=Min(348,Parent.Width-24)",
+          X=f"=Max(12,Min(Parent.Width-Self.Width-12,{right}+{trigger}.Width-Self.Width))",
+          Y=f"=Max(12,Min(Parent.Height-Self.Height-12,{bottom}+{trigger}.Height+8))",
+          DropShadow="=DropShadow.Regular", LayoutOverflowY="=LayoutOverflow.Scroll")
+    return layer(key + "Popup", visible, [card], False, close)
+
+
+def filter_popover(*args, **kwargs):
+    """Compatibility entry point for earlier app sources. Apply the same field threshold."""
+    return filter_panel(*args, **kwargs)
+
+
+def search_toolbar(search, actions):
+    """Let the row consume the available space. Bound only the field and actions."""
+    child(search, 0, "End", w="Min(360,Parent.Width)")
+    child(actions, 0, "End", w="Min(274,Parent.Width)")
+    actions["props"].update(PaddingRight="=0", LayoutJustifyContent="=LayoutJustifyContent.End")
+    return pb.auto("conSearchRow", [search, actions],
+                   "=If(App.Width<720,LayoutDirection.Vertical,LayoutDirection.Horizontal)",
+                   gap=5, h="If(App.Width<720,93,44)", align="End", justify="End")
+
+
+def profile_trigger(compact="App.Width < 720"):
+    """Shared account target for top navigation and sidebars."""
+    identity = V(
+        "conAccount",
+        [T("lblAccount", "=varMe.FullName", "Label"), T("lblAccountRole", "=varRole", "Caption")],
+        0,
+        h=44,
+    )
+    identity["children"][0]["props"].update(
+        Text=pb.ellipsis("varMe.FullName", "Self.Width/8"), AccessibleLabel="=varMe.FullName"
+    )
+    person = H(
+        "conAccountRow",
+        [
+            child(avatar("Account", "varMe.FullName")),
+            child(identity, 1),
+            child(icon("imgChevron", "UpDown")),
+        ],
+        8,
+        x=0,
+        y=0,
+        w="Parent.Width",
+        h=48,
+        pad=(2, 4, 2, 4),
+    )
+    trigger = overlay("btnProfileOpen", "Set(varUserMenu,true)", r=8, hover="varTheme.Color.Hover", pressed="varTheme.Color.Pressed", tip="Abrir menú de perfil")
+    inset_target(trigger)
+    identity["props"]["Visible"] = f"=!({compact})"
+    hit = pb.manual("conAccountHit", [person, trigger], w=f"If({compact},76,206)", h=48, r=8)
+    hit["props"]["Fill"] = "=If(varUserMenu,varTheme.Color.Hover,varTheme.Color.Transparent)"
+    return child(hit)
+
+
+def profile_menu(exit_action="Navigate(scrWelcome)", *, sidebar=False, gutter="16"):
+    """Pair with profile_trigger in any app shell. Keep the caller’s unsaved-change guard."""
+    close = "Set(varUserMenu,false)"
+    name = V(
+        "conMeInfo", [T("lblMeName", "=varMe.FullName", "Label"), T("lblMeMail", "=varMe.Email", "Caption")], 2, h=44
+    )
+    for txt, expr in zip(name["children"], ["varMe.FullName", "varMe.Email"]):
+        txt["props"].update(Text=pb.ellipsis(expr, "Self.Width/7"), AccessibleLabel="=" + expr)
+    head = child(H("conMeHead", [child(avatar("MeAv", "varMe.FullName"), 0), child(name, 1)], gap=8, h=50), 0, "Stretch")
+    out = icon_button("Exit", "Exit", "Salir de la app", close + "; " + exit_action, "dangerGhost", 216)
+    exit_btn = next(n for n in out["children"] if n["name"]=="btnExit")
+    exit_btn["props"].update(HoverColor="=If(varDarkMode, varTheme.Color.Danger.Base, RGBA(153,27,27,1))",
+                             PressedColor="=If(varDarkMode, varTheme.Color.Danger.Base, RGBA(153,27,27,1))")
+    choices = theme_choice()
+    for option in choices["children"]:
+        option["children"][0]["props"]["OnSelect"] += "; " + close
+    card = V(
+        "conProfileCard",
+        [
+            head,
+            rule("rctSepTheme"),
+            T("lblTheme", "Tema", "Caption"),
+            choices,
+            rule("rctSepExit"),
+            child(out, 0, "Stretch"),
+        ],
+        8,
+        pad=(12,12,12,12),
+    )
+    fit(card_props(card))
+    for k in ["AlignInContainer", "FillPortions", "LayoutMinHeight", "LayoutMinWidth"]:
+        card["props"].pop(k, None)
+    card["props"].update(
+        X="=12" if sidebar else f"=Parent.Width-Self.Width-{gutter}",
+        Y="=Max(4,Parent.Height-68-Self.Height)" if sidebar else "=66",
+        Width="=Min(288,Parent.Width-32)",
+        DropShadow="=DropShadow.Regular",
+    )
+    return layer("Profile", "varUserMenu", [card], False, close)
+
+
+def release_history(count):
+    """Novedades: the library WhatsNew (button top right, list of versions) bound to appVersions."""
+
+    rows = "latestVersions"
+    launch, pop = lib("WhatsNew", "conNews", versions=rows)
+    ver = 'If(IsEmpty(appVersions), "", " v" & First(' + rows + ").Version)"
+    label = '="Novedades" & ' + ver
+    btn = next(n for n in launch["children"] if n["name"] == "btnNewsLaunch")
+    btn["props"]["Text"] = label
+    mark = next(n for n in launch["children"] if n["control"].startswith("Image@"))
+    svg = mark["props"]["Image"][1:]
+    mark["props"]["Image"] = f'=If(varDarkMode,{svg.replace("#171717","#FAFAFA")},{svg})'
+    launch["props"].update(
+        {
+            "Visible": "=varLoaded",
+            "X": "=Parent.Width - Self.Width - 20",
+            "Y": "=20",
+            "Width": "=" + text_width(label, 14) + " + 56",
+        }
+    )
+    # Keep the library trigger, panel and dismissal. Auto-layout owns all vertical spacing:
+    # Studio compressed absolute Y positions inside the variable-height template on paste.
+    panel = next(n for n in pop["children"] if n["name"] == "conNewsPanel")
+    pop["children"] = [n for n in pop["children"] if not n["name"].endswith("NewsMeasure")]
+    panel["props"].update(
+        X="=Max(16, conNews.X + conNews.Width - Self.Width)",
+        LayoutGap="=12",
+        PaddingLeft="=16",
+        PaddingRight="=16",
+        PaddingBottom="=2",
+        DropShadow="=DropShadow.Regular",
+    )
+    heading = panel["children"][0]
+    heading["props"]["Text"] = '="Historial de cambios"'
+    items = [
+        child(
+            H("conNewsHeader", [child(heading, 1), close_button("NewsDismiss", "Set(varNewsOpen, false)")], 8, h=36),
+            0,
+            "Stretch",
+        )
+    ]
+    for i in range(1, count + 1):
+        rec = f"Index(latestVersions,{i})"
+        kind = rec + ".Tipo"
+
+        def tone(part):
+            return f'=Switch({kind},"Nuevo",varTheme.Color.Primary.{"Soft" if part=="Fill" else part},"Corregido",varTheme.Color.Warning.{part},varTheme.Color.Info.{part})'
+
+        tag = badge(f"ReleaseKind{i}", kind, tone("Text"), tone("Fill"), tone("Edge"), w=86, h=24)
+        number = T(f"lblReleaseNumber{i}", '="Versión " & ' + rec + ".Version", "Label")
+        date = T(f"lblReleaseDate{i}", "=Text(" + rec + '.Fecha,"[$-es-ES]d mmm yyyy","es-ES")', "Caption")
+        body = P(f"lblReleaseBody{i}", '="• " & Substitute(' + rec + '.Cambios,Char(10),Char(10) & "• ")', "Body")
+        body["props"].update(Size="=13", Wrap="=true")
+        row = child(H(f"conReleaseTitle{i}", [child(number, 1), child(tag,0,"Center")], 8, h=28,pad=(2,2,2,2)), 0, "Stretch")
+        if i > 1:
+            items.append(rule(f"rctReleaseDivider{i}"))
+        items.append(child(fit(V(f"conRelease{i}", [row, date, body], 6)), 0, "Stretch"))
+    panel["children"] = [*items, pb.scroll_end("rctNewsEnd", 0)]
+    fit(panel, "Parent.Height - conNews.Y - conNews.Height - 10")
+    return launch, pop

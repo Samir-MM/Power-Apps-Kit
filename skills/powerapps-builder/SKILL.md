@@ -3,12 +3,30 @@ name: powerapps-builder
 description: "Build Power Apps canvas apps, screens, forms, dashboards and HTML mockups from a brief or reference image. Also use for direct .pa.yaml generation, review, validation, Studio paste errors, control properties, Power Fx, delegation and performance."
 metadata:
   author: "montalvansamir5"
-  version: "3.5"
+  version: "3.6"
 ---
 
 ## Activation Contract
 
 Choose the workflow from the request. Only new builds need discovery. For technical requests, skip design approval and mockups. Read [the YAML guide](core/powerapps-yaml/GUIDE.md) before generating or editing YAML and load only the relevant references from its decision table.
+
+## YAML iteration boundary
+
+Once the user starts YAML generation, stay in YAML for later fixes, reviews and improvements. The approved HTML is a read-only historical reference. Later user instructions and Studio observations take precedence. Change only relevant Canvas sources, generated YAML, required companion properties and YAML tests. Do not edit HTML, CSS, JS or mock generators, run mock builds or browser checks, capture new HTML previews or deliver HTML links unless the user explicitly requests HTML work. A UI change, screenshot or request for visual parity does not reopen the HTML stage. If a combined build also rewrites mocks, run only its YAML entry point. When maintaining the local builder, work in the repository copy.
+
+## Fidelity across builds
+
+Use approved HTML for the initial conversion. Compare controls, actions, role states, navigation and layout at phone, tablet, laptop and wide desktop sizes. Keep preview tools outside Canvas. Never add a demo account or role selector unless approved. Reuse the shared WhatsNew with its versions binding. Fix recurring defects in the reusable template and add validator regression tests when maintaining this builder.
+
+Use the shared profile and action adapters in every navigation shell. Follow the YAML guide’s navigation and sizing defaults for bounded searches, trailing form actions and viewport-sized queues.
+
+In local sample apps with roles, always seed the signed-in tester as active Admin with User().Email via `app_kit.local_demo_users`. Keep this strictly local. Use Welcome as the profile exit destination, and put administration in the navigation bar.
+
+Use flat top-bar destinations with a rounded primary selection tint slightly stronger than hover, no underline, and separate press and keyboard focus feedback. Group search, period and filters at the right edge with the count on the left. Use a flexible AutoLayout toolbar justified to End and check its last visible button against the title action. Match the selected navigation icon to its label in both themes and tint hover and press with the brand primary. Keep back navigation secondary with a visible arrow when a primary action exists. Use a gray themed action footer on forms. Verify emitted Canvas constraints and compare Studio screenshots when available.
+
+Count filter fields separately for each menu, including Period. Use an anchored popover for one to five fields. For six or more, follow the app's existing pattern for comparable forms: drawer in drawer-based apps, modal in modal-based apps. When both exist, follow the nearest comparable workflow. Default to a modal if there is no precedent. Use `app_kit.filter_panel`, display month names and preserve independent selections.
+
+Always run the local YAML contrast check through strict validation. Review layered backgrounds and every interactive state in both themes, resolve measurable failures and report anything requiring Studio verification.
 
 ## Portable use
 
@@ -63,7 +81,7 @@ Build a screen (`references/flow-a-build.md`):
 3. Convert it using the internal YAML guide, in this order: reference → design tokens (`varTheme`, `varIcons`) → library components → `pa_build` for layout and structure → `validate.py --strict`. Every interactive control is a library component (`shadcn.component(...)`), customized only with the app's theme, variant, size, text, data and actions (hard rule, `core/powerapps-yaml/GUIDE.md`, "Library components only"); a control is built by hand only when no component can be used, composed, adapted or customized for its role, marked `pa_build.custom(node, reason)` with the components tried. Then use the layout table, catalog, patterns and `core/powerapps-yaml/scripts/pa_build.py` (shadcn builds on it) for the rest; one `.pa.yaml` per app. Share the design system across screens.
 4. Run `core/powerapps-yaml/scripts/validate.py --strict <file>` and copy to the clipboard only after zero errors and zero warnings.
 5. Check every section against the enlarged reference with the checklist in `references/flow-a-build.md` step 6.
-6. The user pastes; compare their screenshot with the reference, approved mock or stated requirements, list every difference, fix, repeat.
+6. After paste, compare Studio with the latest requirements. Fix and revalidate YAML only. Report any rendering checks still pending.
 
 ## Output Contract
 

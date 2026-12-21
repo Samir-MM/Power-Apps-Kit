@@ -13,8 +13,8 @@
       PaddingBottom: =10
       PaddingLeft: =10
       LayoutAlignItems: =LayoutAlignItems.Stretch
-      Fill: =RGBA(255, 255, 255, 1)
-      BorderColor: =RGBA(229, 229, 229, 1)
+      Fill: =If(varSdSidebarDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
+      BorderColor: =If(varSdSidebarDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
       BorderThickness: =1
       BorderStyle: =BorderStyle.Solid
       RadiusTopLeft: =0
@@ -67,7 +67,7 @@
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =32
                         Height: =32
-                        Fill: =RGBA(23, 23, 23, 1)
+                        Fill: =If(varSdSidebarDarkMode, RGBA(22, 101, 52, 1), RGBA(23, 23, 23, 1))
                         RadiusTopLeft: =9
                         RadiusTopRight: =9
                         RadiusBottomLeft: =9
@@ -95,7 +95,7 @@
                         Width: =Max(1, Parent.Width - 80)
                         AutoHeight: =false
                         Size: =14
-                        Color: =RGBA(10, 10, 10, 1)
+                        Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
@@ -116,7 +116,7 @@
                         Width: =Max(1, Parent.Width - 80)
                         AutoHeight: =false
                         Size: =12
-                        Color: =RGBA(115, 115, 115, 1)
+                        Color: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Normal
                         Align: =Align.Left
@@ -135,7 +135,7 @@
                         BorderThickness: =0
                         FocusedBorderThickness: =0
                         Image: |-
-                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M8 9l4-4 4 4M8 15l4 4 4-4' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M8 9l4-4 4 4M8 15l4 4 4-4' fill='none' stroke='#737373' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
                         X: =Parent.Width - 24
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =16
@@ -174,8 +174,9 @@
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Cambiar espacio"
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         PressedColor: =RGBA(0,0,0,0)
+                        TabIndex: =0
             - conSdSidebarCollapse:
                 Control: GroupContainer@1.5.0
                 Variant: ManualLayout
@@ -199,7 +200,7 @@
                         BorderThickness: =0
                         FocusedBorderThickness: =0
                         Image: |-
-                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 3h16q2 0 2 2v14q0 2-2 2H4q-2 0-2-2V5q0-2 2-2 M9 3v18' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                          =If(varSdSidebarDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 3h16q2 0 2 2v14q0 2-2 2H4q-2 0-2-2V5q0-2 2-2 M9 3v18' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 3h16q2 0 2 2v14q0 2-2 2H4q-2 0-2-2V5q0-2 2-2 M9 3v18' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                         X: =(Parent.Width - Self.Width) / 2
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =20
@@ -237,8 +238,9 @@
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: =If(varSdSidebarCompact, "Expandir barra", "Contraer barra")
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         PressedColor: =RGBA(0,0,0,0)
+                        TabIndex: =0
       - conSdSidebarMini:
           Control: GroupContainer@1.5.0
           Variant: ManualLayout
@@ -263,7 +265,7 @@
                   Y: =(Parent.Height - Self.Height) / 2
                   Width: =32
                   Height: =32
-                  Fill: =RGBA(23, 23, 23, 1)
+                  Fill: =If(varSdSidebarDarkMode, RGBA(22, 101, 52, 1), RGBA(23, 23, 23, 1))
                   RadiusTopLeft: =9
                   RadiusTopRight: =9
                   RadiusBottomLeft: =9
@@ -314,8 +316,9 @@
                   DisabledBorderColor: =RGBA(0, 0, 0, 0)
                   DisabledColor: =RGBA(0, 0, 0, 0)
                   Tooltip: ="Cambiar espacio"
-                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                   PressedColor: =RGBA(0,0,0,0)
+                  TabIndex: =0
       - conSdSidebarWorkspaceOptions:
           Control: GroupContainer@1.5.0
           Variant: AutoLayout
@@ -330,8 +333,8 @@
             PaddingLeft: =6
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutJustifyContent: =LayoutJustifyContent.Center
-            Fill: =RGBA(255, 255, 255, 1)
-            BorderColor: =RGBA(229, 229, 229, 1)
+            Fill: =If(varSdSidebarDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
+            BorderColor: =If(varSdSidebarDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
             BorderThickness: =1
             BorderStyle: =BorderStyle.Solid
             RadiusTopLeft: =12
@@ -352,10 +355,10 @@
                   Width: =180
                   Height: =32
                   Fill: =RGBA(0,0,0,0)
-                  HoverFill: =RGBA(245, 245, 245, 1)
-                  PressedFill: =RGBA(245, 245, 245, 1)
-                  Color: =RGBA(10, 10, 10, 1)
-                  HoverColor: =RGBA(10, 10, 10, 1)
+                  HoverFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                  PressedFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                  Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                  HoverColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                   Size: =10.5
                   Font: =Font.Lato
                   FontWeight: =FontWeight.Semibold
@@ -371,12 +374,13 @@
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
-                  PressedColor: =RGBA(10, 10, 10, 1)
-                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  PressedColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                  FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                   FillPortions: =0
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.Stretch
+                  TabIndex: =0
             - btnSdSidebarWorkspace1:
                 Control: Classic/Button@2.2.0
                 Properties:
@@ -384,10 +388,10 @@
                   Width: =180
                   Height: =32
                   Fill: =RGBA(0,0,0,0)
-                  HoverFill: =RGBA(245, 245, 245, 1)
-                  PressedFill: =RGBA(245, 245, 245, 1)
-                  Color: =RGBA(10, 10, 10, 1)
-                  HoverColor: =RGBA(10, 10, 10, 1)
+                  HoverFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                  PressedFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                  Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                  HoverColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                   Size: =10.5
                   Font: =Font.Lato
                   FontWeight: =FontWeight.Semibold
@@ -403,12 +407,13 @@
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
-                  PressedColor: =RGBA(10, 10, 10, 1)
-                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  PressedColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                  FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                   FillPortions: =0
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.Stretch
+                  TabIndex: =0
       - conSdSidebarSections:
           Control: GroupContainer@1.5.0
           Variant: AutoLayout
@@ -437,7 +442,7 @@
                   Text: ="Plataforma"
                   AutoHeight: =true
                   Size: =12
-                  Color: =RGBA(115, 115, 115, 1)
+                  Color: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                   Font: =Font.Lato
                   FontWeight: =FontWeight.Semibold
                   Align: =Align.Left
@@ -457,7 +462,7 @@
                 Properties:
                   Height: =38
                   Fill: |-
-                    =If(Coalesce(varSdSidebarDestination, "Inicio") = "Inicio", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                    =If(Coalesce(varSdSidebarDestination, "Inicio") = "Inicio", If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
                   RadiusTopLeft: =7
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
@@ -475,7 +480,7 @@
                         BorderThickness: =0
                         FocusedBorderThickness: =0
                         Image: |-
-                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 10l9-8 9 8v11h-6v-7H9v7H3z' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                          =If(varSdSidebarDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 10l9-8 9 8v11h-6v-7H9v7H3z' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 10l9-8 9 8v11h-6v-7H9v7H3z' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                         X: =If(Parent.Width < 80, (Parent.Width - Self.Width) / 2, 12)
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =18
@@ -489,7 +494,7 @@
                         Width: =Max(1, Parent.Width - 68)
                         AutoHeight: =false
                         Size: =14
-                        Color: =RGBA(10, 10, 10, 1)
+                        Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
@@ -534,15 +539,16 @@
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Inicio"
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         PressedColor: =RGBA(0,0,0,0)
+                        TabIndex: =0
             - conSdSidebarFolder:
                 Control: GroupContainer@1.5.0
                 Variant: ManualLayout
                 Properties:
                   Height: =38
                   Fill: |-
-                    =If(Coalesce(varSdSidebarDestination, "Inicio") = "Proyectos", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                    =If(Coalesce(varSdSidebarDestination, "Inicio") = "Proyectos", If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
                   RadiusTopLeft: =7
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
@@ -560,7 +566,7 @@
                         BorderThickness: =0
                         FocusedBorderThickness: =0
                         Image: |-
-                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M2 6q0-2 2-2h6l2 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                          =If(varSdSidebarDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M2 6q0-2 2-2h6l2 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M2 6q0-2 2-2h6l2 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                         X: =If(Parent.Width < 80, (Parent.Width - Self.Width) / 2, 12)
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =18
@@ -574,7 +580,7 @@
                         Width: =Max(1, Parent.Width - 68)
                         AutoHeight: =false
                         Size: =14
-                        Color: =RGBA(10, 10, 10, 1)
+                        Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
@@ -594,7 +600,7 @@
                         BorderThickness: =0
                         FocusedBorderThickness: =0
                         Image: |-
-                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l6 6-6 6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                          =If(varSdSidebarDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l6 6-6 6' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l6 6-6 6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                         X: =Parent.Width - 26
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =16
@@ -607,7 +613,7 @@
                         BorderThickness: =0
                         FocusedBorderThickness: =0
                         Image: |-
-                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                          =If(varSdSidebarDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                         X: =Parent.Width - 26
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =16
@@ -646,8 +652,9 @@
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Proyectos"
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         PressedColor: =RGBA(0,0,0,0)
+                        TabIndex: =0
             - conSdSidebarChildrenFolder:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
@@ -679,7 +686,7 @@
                         Height: =108
                         LayoutDirection: =LayoutDirection.Horizontal
                         LayoutGap: =0
-                        Fill: =RGBA(229, 229, 229, 1)
+                        Fill: =If(varSdSidebarDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
                         RadiusTopLeft: =0
                         RadiusTopRight: =0
                         RadiusBottomLeft: =0
@@ -719,11 +726,12 @@
                               Text: ="Recientes"
                               Width: =170
                               Height: =32
-                              Fill: =If(varSdSidebarDestination = "Recientes", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
-                              HoverFill: =RGBA(245, 245, 245, 1)
-                              PressedFill: =RGBA(245, 245, 245, 1)
-                              Color: =RGBA(10, 10, 10, 1)
-                              HoverColor: =RGBA(10, 10, 10, 1)
+                              Fill: |-
+                                =If(varSdSidebarDestination = "Recientes", If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                              HoverFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                              PressedFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                              Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              HoverColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                               Size: =10.5
                               Font: =Font.Lato
                               FontWeight: =FontWeight.Normal
@@ -739,23 +747,25 @@
                               RadiusTopRight: =7
                               RadiusBottomLeft: =7
                               RadiusBottomRight: =7
-                              PressedColor: =RGBA(10, 10, 10, 1)
-                              FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                              PressedColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                               FillPortions: =0
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =AlignInContainer.Stretch
+                              TabIndex: =0
                         - btnSdSidebarSubFolder1:
                             Control: Classic/Button@2.2.0
                             Properties:
                               Text: ="Favoritos"
                               Width: =170
                               Height: =32
-                              Fill: =If(varSdSidebarDestination = "Favoritos", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
-                              HoverFill: =RGBA(245, 245, 245, 1)
-                              PressedFill: =RGBA(245, 245, 245, 1)
-                              Color: =RGBA(10, 10, 10, 1)
-                              HoverColor: =RGBA(10, 10, 10, 1)
+                              Fill: |-
+                                =If(varSdSidebarDestination = "Favoritos", If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                              HoverFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                              PressedFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                              Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              HoverColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                               Size: =10.5
                               Font: =Font.Lato
                               FontWeight: =FontWeight.Normal
@@ -771,23 +781,25 @@
                               RadiusTopRight: =7
                               RadiusBottomLeft: =7
                               RadiusBottomRight: =7
-                              PressedColor: =RGBA(10, 10, 10, 1)
-                              FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                              PressedColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                               FillPortions: =0
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =AlignInContainer.Stretch
+                              TabIndex: =0
                         - btnSdSidebarSubFolder2:
                             Control: Classic/Button@2.2.0
                             Properties:
                               Text: ="Archivados"
                               Width: =170
                               Height: =32
-                              Fill: =If(varSdSidebarDestination = "Archivados", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
-                              HoverFill: =RGBA(245, 245, 245, 1)
-                              PressedFill: =RGBA(245, 245, 245, 1)
-                              Color: =RGBA(10, 10, 10, 1)
-                              HoverColor: =RGBA(10, 10, 10, 1)
+                              Fill: |-
+                                =If(varSdSidebarDestination = "Archivados", If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                              HoverFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                              PressedFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                              Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              HoverColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                               Size: =10.5
                               Font: =Font.Lato
                               FontWeight: =FontWeight.Normal
@@ -803,19 +815,20 @@
                               RadiusTopRight: =7
                               RadiusBottomLeft: =7
                               RadiusBottomRight: =7
-                              PressedColor: =RGBA(10, 10, 10, 1)
-                              FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                              PressedColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                               FillPortions: =0
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =AlignInContainer.Stretch
+                              TabIndex: =0
             - conSdSidebarTeam:
                 Control: GroupContainer@1.5.0
                 Variant: ManualLayout
                 Properties:
                   Height: =38
                   Fill: |-
-                    =If(Coalesce(varSdSidebarDestination, "Inicio") = "Equipo", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                    =If(Coalesce(varSdSidebarDestination, "Inicio") = "Equipo", If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
                   RadiusTopLeft: =7
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
@@ -833,7 +846,7 @@
                         BorderThickness: =0
                         FocusedBorderThickness: =0
                         Image: |-
-                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M2 21v-2q0-4 5-4h6q5 0 5 4v2 M17 4q6 4 0 8 M19 15q3 1 3 5' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                          =If(varSdSidebarDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M2 21v-2q0-4 5-4h6q5 0 5 4v2 M17 4q6 4 0 8 M19 15q3 1 3 5' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M2 21v-2q0-4 5-4h6q5 0 5 4v2 M17 4q6 4 0 8 M19 15q3 1 3 5' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                         X: =If(Parent.Width < 80, (Parent.Width - Self.Width) / 2, 12)
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =18
@@ -847,7 +860,7 @@
                         Width: =Max(1, Parent.Width - 68)
                         AutoHeight: =false
                         Size: =14
-                        Color: =RGBA(10, 10, 10, 1)
+                        Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
@@ -867,7 +880,7 @@
                         BorderThickness: =0
                         FocusedBorderThickness: =0
                         Image: |-
-                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l6 6-6 6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                          =If(varSdSidebarDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l6 6-6 6' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l6 6-6 6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                         X: =Parent.Width - 26
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =16
@@ -880,7 +893,7 @@
                         BorderThickness: =0
                         FocusedBorderThickness: =0
                         Image: |-
-                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                          =If(varSdSidebarDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                         X: =Parent.Width - 26
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =16
@@ -919,8 +932,9 @@
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Equipo"
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         PressedColor: =RGBA(0,0,0,0)
+                        TabIndex: =0
             - conSdSidebarChildrenTeam:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
@@ -952,7 +966,7 @@
                         Height: =72
                         LayoutDirection: =LayoutDirection.Horizontal
                         LayoutGap: =0
-                        Fill: =RGBA(229, 229, 229, 1)
+                        Fill: =If(varSdSidebarDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
                         RadiusTopLeft: =0
                         RadiusTopRight: =0
                         RadiusBottomLeft: =0
@@ -992,11 +1006,12 @@
                               Text: ="Miembros"
                               Width: =170
                               Height: =32
-                              Fill: =If(varSdSidebarDestination = "Miembros", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
-                              HoverFill: =RGBA(245, 245, 245, 1)
-                              PressedFill: =RGBA(245, 245, 245, 1)
-                              Color: =RGBA(10, 10, 10, 1)
-                              HoverColor: =RGBA(10, 10, 10, 1)
+                              Fill: |-
+                                =If(varSdSidebarDestination = "Miembros", If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                              HoverFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                              PressedFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                              Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              HoverColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                               Size: =10.5
                               Font: =Font.Lato
                               FontWeight: =FontWeight.Normal
@@ -1012,23 +1027,25 @@
                               RadiusTopRight: =7
                               RadiusBottomLeft: =7
                               RadiusBottomRight: =7
-                              PressedColor: =RGBA(10, 10, 10, 1)
-                              FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                              PressedColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                               FillPortions: =0
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =AlignInContainer.Stretch
+                              TabIndex: =0
                         - btnSdSidebarSubTeam1:
                             Control: Classic/Button@2.2.0
                             Properties:
                               Text: ="Invitaciones"
                               Width: =170
                               Height: =32
-                              Fill: =If(varSdSidebarDestination = "Invitaciones", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
-                              HoverFill: =RGBA(245, 245, 245, 1)
-                              PressedFill: =RGBA(245, 245, 245, 1)
-                              Color: =RGBA(10, 10, 10, 1)
-                              HoverColor: =RGBA(10, 10, 10, 1)
+                              Fill: |-
+                                =If(varSdSidebarDestination = "Invitaciones", If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                              HoverFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                              PressedFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                              Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              HoverColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                               Size: =10.5
                               Font: =Font.Lato
                               FontWeight: =FontWeight.Normal
@@ -1044,19 +1061,20 @@
                               RadiusTopRight: =7
                               RadiusBottomLeft: =7
                               RadiusBottomRight: =7
-                              PressedColor: =RGBA(10, 10, 10, 1)
-                              FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                              PressedColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                               FillPortions: =0
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =AlignInContainer.Stretch
+                              TabIndex: =0
             - conSdSidebarChart:
                 Control: GroupContainer@1.5.0
                 Variant: ManualLayout
                 Properties:
                   Height: =38
                   Fill: |-
-                    =If(Coalesce(varSdSidebarDestination, "Inicio") = "Informes", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                    =If(Coalesce(varSdSidebarDestination, "Inicio") = "Informes", If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
                   RadiusTopLeft: =7
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
@@ -1074,7 +1092,7 @@
                         BorderThickness: =0
                         FocusedBorderThickness: =0
                         Image: |-
-                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 3v18h18 M8 16v-5 M13 16V5 M18 16V8' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                          =If(varSdSidebarDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 3v18h18 M8 16v-5 M13 16V5 M18 16V8' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 3v18h18 M8 16v-5 M13 16V5 M18 16V8' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                         X: =If(Parent.Width < 80, (Parent.Width - Self.Width) / 2, 12)
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =18
@@ -1088,7 +1106,7 @@
                         Width: =Max(1, Parent.Width - 68)
                         AutoHeight: =false
                         Size: =14
-                        Color: =RGBA(10, 10, 10, 1)
+                        Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
@@ -1133,15 +1151,16 @@
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Informes"
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         PressedColor: =RGBA(0,0,0,0)
+                        TabIndex: =0
             - lblSdSidebarTools:
                 Control: ModernText@1.0.2
                 Properties:
                   Text: ="Recursos"
                   AutoHeight: =true
                   Size: =12
-                  Color: =RGBA(115, 115, 115, 1)
+                  Color: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                   Font: =Font.Lato
                   FontWeight: =FontWeight.Semibold
                   Align: =Align.Left
@@ -1161,7 +1180,7 @@
                 Properties:
                   Height: =38
                   Fill: |-
-                    =If(Coalesce(varSdSidebarDestination, "Inicio") = "Documentación", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                    =If(Coalesce(varSdSidebarDestination, "Inicio") = "Documentación", If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
                   RadiusTopLeft: =7
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
@@ -1179,7 +1198,7 @@
                         BorderThickness: =0
                         FocusedBorderThickness: =0
                         Image: |-
-                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                          =If(varSdSidebarDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                         X: =If(Parent.Width < 80, (Parent.Width - Self.Width) / 2, 12)
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =18
@@ -1193,7 +1212,7 @@
                         Width: =Max(1, Parent.Width - 68)
                         AutoHeight: =false
                         Size: =14
-                        Color: =RGBA(10, 10, 10, 1)
+                        Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
@@ -1213,7 +1232,7 @@
                         BorderThickness: =0
                         FocusedBorderThickness: =0
                         Image: |-
-                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l6 6-6 6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                          =If(varSdSidebarDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l6 6-6 6' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l6 6-6 6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                         X: =Parent.Width - 26
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =16
@@ -1226,7 +1245,7 @@
                         BorderThickness: =0
                         FocusedBorderThickness: =0
                         Image: |-
-                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                          =If(varSdSidebarDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                         X: =Parent.Width - 26
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =16
@@ -1265,8 +1284,9 @@
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Documentación"
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         PressedColor: =RGBA(0,0,0,0)
+                        TabIndex: =0
             - conSdSidebarChildrenBook:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
@@ -1298,7 +1318,7 @@
                         Height: =72
                         LayoutDirection: =LayoutDirection.Horizontal
                         LayoutGap: =0
-                        Fill: =RGBA(229, 229, 229, 1)
+                        Fill: =If(varSdSidebarDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
                         RadiusTopLeft: =0
                         RadiusTopRight: =0
                         RadiusBottomLeft: =0
@@ -1338,11 +1358,12 @@
                               Text: ="Guías"
                               Width: =170
                               Height: =32
-                              Fill: =If(varSdSidebarDestination = "Guías", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
-                              HoverFill: =RGBA(245, 245, 245, 1)
-                              PressedFill: =RGBA(245, 245, 245, 1)
-                              Color: =RGBA(10, 10, 10, 1)
-                              HoverColor: =RGBA(10, 10, 10, 1)
+                              Fill: |-
+                                =If(varSdSidebarDestination = "Guías", If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                              HoverFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                              PressedFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                              Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              HoverColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                               Size: =10.5
                               Font: =Font.Lato
                               FontWeight: =FontWeight.Normal
@@ -1358,23 +1379,25 @@
                               RadiusTopRight: =7
                               RadiusBottomLeft: =7
                               RadiusBottomRight: =7
-                              PressedColor: =RGBA(10, 10, 10, 1)
-                              FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                              PressedColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                               FillPortions: =0
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =AlignInContainer.Stretch
+                              TabIndex: =0
                         - btnSdSidebarSubBook1:
                             Control: Classic/Button@2.2.0
                             Properties:
                               Text: ="Referencias"
                               Width: =170
                               Height: =32
-                              Fill: =If(varSdSidebarDestination = "Referencias", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
-                              HoverFill: =RGBA(245, 245, 245, 1)
-                              PressedFill: =RGBA(245, 245, 245, 1)
-                              Color: =RGBA(10, 10, 10, 1)
-                              HoverColor: =RGBA(10, 10, 10, 1)
+                              Fill: |-
+                                =If(varSdSidebarDestination = "Referencias", If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                              HoverFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                              PressedFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                              Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              HoverColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                               Size: =10.5
                               Font: =Font.Lato
                               FontWeight: =FontWeight.Normal
@@ -1390,19 +1413,20 @@
                               RadiusTopRight: =7
                               RadiusBottomLeft: =7
                               RadiusBottomRight: =7
-                              PressedColor: =RGBA(10, 10, 10, 1)
-                              FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                              PressedColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                              FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                               FillPortions: =0
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =AlignInContainer.Stretch
+                              TabIndex: =0
             - conSdSidebarSettings:
                 Control: GroupContainer@1.5.0
                 Variant: ManualLayout
                 Properties:
                   Height: =38
                   Fill: |-
-                    =If(Coalesce(varSdSidebarDestination, "Inicio") = "Ajustes", RGBA(245, 245, 245, 1), RGBA(0,0,0,0))
+                    =If(Coalesce(varSdSidebarDestination, "Inicio") = "Ajustes", If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
                   RadiusTopLeft: =7
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
@@ -1420,7 +1444,7 @@
                         BorderThickness: =0
                         FocusedBorderThickness: =0
                         Image: |-
-                          ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 7h4m4 0h10M3 17h10m4 0h4 M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                          =If(varSdSidebarDarkMode, "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 7h4m4 0h10M3 17h10m4 0h4 M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0' fill='none' stroke='#FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 7h4m4 0h10M3 17h10m4 0h4 M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
                         X: =If(Parent.Width < 80, (Parent.Width - Self.Width) / 2, 12)
                         Y: =(Parent.Height - Self.Height) / 2
                         Width: =18
@@ -1434,7 +1458,7 @@
                         Width: =Max(1, Parent.Width - 68)
                         AutoHeight: =false
                         Size: =14
-                        Color: =RGBA(10, 10, 10, 1)
+                        Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                         Font: =Font.Lato
                         FontWeight: =FontWeight.Semibold
                         Align: =Align.Left
@@ -1479,24 +1503,25 @@
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(0, 0, 0, 0)
                         Tooltip: ="Ajustes"
-                        FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                        FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                         PressedColor: =RGBA(0,0,0,0)
+                        TabIndex: =0
       - conSdSidebarProfileOptions:
           Control: GroupContainer@1.5.0
           Variant: AutoLayout
           Properties:
-            Width: =360
-            Height: =80
+            Width: =272
+            Height: =Min(208, Max(120, Parent.Height - 152))
             LayoutDirection: =LayoutDirection.Vertical
-            LayoutGap: =2
-            PaddingTop: =6
-            PaddingRight: =6
-            PaddingBottom: =6
-            PaddingLeft: =6
+            LayoutGap: =8
+            PaddingTop: =12
+            PaddingRight: =12
+            PaddingBottom: =12
+            PaddingLeft: =12
             LayoutAlignItems: =LayoutAlignItems.Stretch
-            LayoutJustifyContent: =LayoutJustifyContent.Center
-            Fill: =RGBA(255, 255, 255, 1)
-            BorderColor: =RGBA(229, 229, 229, 1)
+            LayoutJustifyContent: =LayoutJustifyContent.Start
+            Fill: =If(varSdSidebarDarkMode, RGBA(23, 23, 23, 1), RGBA(255, 255, 255, 1))
+            BorderColor: =If(varSdSidebarDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
             BorderThickness: =1
             BorderStyle: =BorderStyle.Solid
             RadiusTopLeft: =12
@@ -1504,85 +1529,222 @@
             RadiusBottomLeft: =12
             RadiusBottomRight: =12
             DropShadow: =DropShadow.None
+            LayoutOverflowY: =LayoutOverflow.Scroll
             Visible: =varSdSidebarPopup = "Profile"
             FillPortions: =0
             LayoutMinWidth: =0
             LayoutMinHeight: =0
             AlignInContainer: =AlignInContainer.Stretch
           Children:
-            - btnSdSidebarProfile0:
-                Control: Classic/Button@2.2.0
+            - lblSdSidebarMeName:
+                Control: ModernText@1.0.2
                 Properties:
-                  Text: ="Mi perfil"
-                  Width: =180
-                  Height: =32
-                  Fill: =RGBA(0,0,0,0)
-                  HoverFill: =RGBA(245, 245, 245, 1)
-                  PressedFill: =RGBA(245, 245, 245, 1)
-                  Color: =RGBA(10, 10, 10, 1)
-                  HoverColor: =RGBA(10, 10, 10, 1)
-                  Size: =10.5
+                  Text: =User().FullName
+                  AutoHeight: =true
+                  Size: =14
+                  Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                   Font: =Font.Lato
                   FontWeight: =FontWeight.Semibold
                   Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - lblSdSidebarMeMail:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: =User().Email
+                  AutoHeight: =true
+                  Size: =12
+                  Color: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Normal
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - conSdSidebarProfileSep:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =180
+                  Height: =1
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =0
+                  Fill: =If(varSdSidebarDarkMode, RGBA(71, 71, 71, 1), RGBA(229, 229, 229, 1))
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+            - lblSdSidebarMeTheme:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: ="Tema"
+                  AutoHeight: =true
+                  Size: =12
+                  Color: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Normal
+                  Align: =Align.Left
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AccessibleLabel: =Self.Text
+            - conSdSidebarTheme:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Width: =360
+                  Height: =40
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =4
+                  PaddingTop: =2
+                  PaddingRight: =2
+                  PaddingBottom: =2
+                  PaddingLeft: =2
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                Children:
+                  - btnSdSidebarLight:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Claro"
+                        Width: =92
+                        Height: =36
+                        Fill: |-
+                          =If(!varSdSidebarDarkMode, If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                        HoverFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        PressedFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        HoverColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdSidebarDarkMode, false)
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                        FillPortions: =1
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Center
+                        TabIndex: =0
+                  - btnSdSidebarDark:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Oscuro"
+                        Width: =92
+                        Height: =36
+                        Fill: |-
+                          =If(varSdSidebarDarkMode, If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1)), RGBA(0,0,0,0))
+                        HoverFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        PressedFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                        Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        HoverColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        Size: =10.5
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        FocusedBorderThickness: =1
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Set(varSdSidebarDarkMode, true)
+                        BorderThickness: =0
+                        RadiusTopLeft: =7
+                        RadiusTopRight: =7
+                        RadiusBottomLeft: =7
+                        RadiusBottomRight: =7
+                        PressedColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                        FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
+                        FillPortions: =1
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Center
+                        TabIndex: =0
+            - btnSdSidebarSignOut:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Salir de la app"
+                  Width: =180
+                  Height: =36
+                  Fill: =RGBA(0,0,0,0)
+                  HoverFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                  PressedFill: =If(varSdSidebarDarkMode, RGBA(48, 48, 48, 1), RGBA(245, 245, 245, 1))
+                  Color: =If(varSdSidebarDarkMode, RGBA(248, 113, 113, 1), RGBA(185, 28, 28, 1))
+                  HoverColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                  Size: =10.5
+                  Font: =Font.Lato
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
                   FocusedBorderThickness: =1
                   PaddingTop: =0
                   PaddingBottom: =0
-                  PaddingLeft: =10
+                  PaddingLeft: =0
                   PaddingRight: =0
-                  OnSelect: =Set(varSdSidebarDestination, "Mi perfil"); Set(varSdSidebarPopup, Blank())
+                  OnSelect: =Set(varSdSidebarPopup, Blank()); Exit()
                   BorderThickness: =0
                   RadiusTopLeft: =7
                   RadiusTopRight: =7
                   RadiusBottomLeft: =7
                   RadiusBottomRight: =7
-                  PressedColor: =RGBA(10, 10, 10, 1)
-                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  PressedColor: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
+                  FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                   FillPortions: =0
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.Stretch
-            - btnSdSidebarProfile1:
-                Control: Classic/Button@2.2.0
-                Properties:
-                  Text: ="Preferencias de cuenta"
-                  Width: =180
-                  Height: =32
-                  Fill: =RGBA(0,0,0,0)
-                  HoverFill: =RGBA(245, 245, 245, 1)
-                  PressedFill: =RGBA(245, 245, 245, 1)
-                  Color: =RGBA(10, 10, 10, 1)
-                  HoverColor: =RGBA(10, 10, 10, 1)
-                  Size: =10.5
-                  Font: =Font.Lato
-                  FontWeight: =FontWeight.Semibold
-                  Align: =Align.Left
-                  FocusedBorderThickness: =1
-                  PaddingTop: =0
-                  PaddingBottom: =0
-                  PaddingLeft: =10
-                  PaddingRight: =0
-                  OnSelect: =Set(varSdSidebarDestination, "Preferencias de cuenta"); Set(varSdSidebarPopup, Blank())
-                  BorderThickness: =0
-                  RadiusTopLeft: =7
-                  RadiusTopRight: =7
-                  RadiusBottomLeft: =7
-                  RadiusBottomRight: =7
-                  PressedColor: =RGBA(10, 10, 10, 1)
-                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
-                  FillPortions: =0
-                  LayoutMinWidth: =0
-                  LayoutMinHeight: =0
-                  AlignInContainer: =AlignInContainer.Stretch
+                  TabIndex: =0
       - conSdSidebarProfile:
           Control: GroupContainer@1.5.0
           Variant: ManualLayout
           Properties:
             Height: =56
-            RadiusTopLeft: =0
-            RadiusTopRight: =0
-            RadiusBottomLeft: =0
-            RadiusBottomRight: =0
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
             DropShadow: =DropShadow.None
             FillPortions: =0
             LayoutMinWidth: =0
@@ -1614,7 +1776,7 @@
                   Width: =Max(1, Parent.Width - 80)
                   AutoHeight: =false
                   Size: =14
-                  Color: =RGBA(10, 10, 10, 1)
+                  Color: =If(varSdSidebarDarkMode, RGBA(250, 250, 250, 1), RGBA(10, 10, 10, 1))
                   Font: =Font.Lato
                   FontWeight: =FontWeight.Semibold
                   Align: =Align.Left
@@ -1629,13 +1791,13 @@
             - lblSdSidebarProfileDetail:
                 Control: ModernText@1.0.2
                 Properties:
-                  Text: =User().Email
+                  Text: ="Usuario"
                   X: =50
                   Y: =30
                   Width: =Max(1, Parent.Width - 80)
                   AutoHeight: =false
                   Size: =12
-                  Color: =RGBA(115, 115, 115, 1)
+                  Color: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                   Font: =Font.Lato
                   FontWeight: =FontWeight.Normal
                   Align: =Align.Left
@@ -1654,7 +1816,7 @@
                   BorderThickness: =0
                   FocusedBorderThickness: =0
                   Image: |-
-                    ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M8 9l4-4 4 4M8 15l4 4 4-4' fill='none' stroke='#262626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+                    ="data:image/svg+xml;utf8, "&EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M8 9l4-4 4 4M8 15l4 4 4-4' fill='none' stroke='#737373' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
                   X: =Parent.Width - 24
                   Y: =(Parent.Height - Self.Height) / 2
                   Width: =16
@@ -1685,13 +1847,14 @@
                   OnSelect: |-
                     =Set(varSdSidebarCompact, false); Set(varSdSidebarPopup, If(varSdSidebarPopup = "Profile", Blank(), "Profile"))
                   BorderThickness: =0
-                  RadiusTopLeft: =7
-                  RadiusTopRight: =7
-                  RadiusBottomLeft: =7
-                  RadiusBottomRight: =7
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
                   DisabledFill: =RGBA(0, 0, 0, 0)
                   DisabledBorderColor: =RGBA(0, 0, 0, 0)
                   DisabledColor: =RGBA(0, 0, 0, 0)
                   Tooltip: ="Menú de perfil"
-                  FocusedBorderColor: =RGBA(110, 128, 160, 0.65)
+                  FocusedBorderColor: =If(varSdSidebarDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
                   PressedColor: =RGBA(0,0,0,0)
+                  TabIndex: =0

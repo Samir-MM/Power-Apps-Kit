@@ -24,7 +24,11 @@ Read the project README first. Load only the files needed for the current step. 
 
 Use stable names. Preserve a prior version only for an approved milestone or on explicit request, in a named milestone subdirectory of the relevant folder. No automatic version suffixes. Direct YAML creates no HTML or mock script. HTML-only creates no YAML. Never commit private project contents by default.
 
-## Mock assembly
+## YAML maintenance
+
+Freeze the approved design and mock sources at handoff to YAML. Use the project’s YAML builder and strict validator. Keep historical design files and previews untouched during Canvas iterations. Only an explicit request to change HTML authorizes rebuilding the requested HTML stage.
+
+## Mock assembly (HTML stage only)
 
 Run the project's src/build_mock.py from any directory. Resolve the installed scripts path explicitly for portable installations. Example for a workspace with a local skills/ directory:
 

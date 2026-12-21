@@ -1289,15 +1289,17 @@ def register(u):
                 choices.append(child(item, "Center", 1))
             bar = child(row("Tabs", choices, 50, pad=5))
         if mobile:
+            profile = u.account_target("Set(varSdOpen,true)")
+            edit(profile, Width="=If(Parent.Width<500,76,208)")
             head = child(
                 row(
                     "Header",
                     [
                         child(box("Brand", [title("Espacio de trabajo")], 40), "Center", 1),
-                        child(avatar("User().FullName"), "Center"),
+                        profile,
                     ],
-                    60,
-                    pad=10,
+                    64,
+                    pad=4,
                 )
             )
         if split or mobile:
@@ -1471,6 +1473,7 @@ def register(u):
             shell,
             "Estructura adaptable de pantalla. Sustituye el contenido y los destinos de ejemplo.",
             root,
+            *([u.user_menu()[1]] if mobile else []),
         )
 
 

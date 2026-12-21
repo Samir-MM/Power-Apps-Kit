@@ -198,7 +198,7 @@ Referencias de diseño de [shadcn/ui](https://ui.shadcn.com/docs/components). La
 
 | Nº | Componente | Prueba |
 |---|---|---|
-| 136 | [UserMenu](UserMenu.pa.yaml) | scrKitTest13 · Abre el menú de usuario. Perfil y Preferencias simulan destinos. |
+| 136 | [UserMenu](UserMenu.pa.yaml) | scrKitTest13 · Perfil con rol, correo, tema claro u oscuro y salida de la aplicación. |
 | 137 | [WhatsNew](WhatsNew.pa.yaml) | scrKitTest13 · Botón de novedades con la versión actual; abre la lista de versiones con sus cambios. Va arriba a la derecha. |
 | 138 | [NavigationMenuDropdown](NavigationMenuDropdown.pa.yaml) | scrKitTest13 · Mismo menú superior que NavigationMenu (submenús, avisos y acción principal); existe como entrada aparte para el caso con desplegables. |
 | 139 | [SidebarCollapsible](SidebarCollapsible.pa.yaml) | scrKitTest13 · Barra lateral compacta con grupos y perfil. |
