@@ -464,6 +464,38 @@ def icon_only(name, key, tip, action, kind="ghost", size=32, icon_size=16, visib
     return con
 
 
+def expanded_gallery(gallery, *, child_actions=False):
+    """For content-height galleries only. Keep labels and the individual actions in the tab order."""
+    gallery["props"]["Selectable"] = "=false"
+    gallery["focus_role"] = "child-actions" if child_actions else "read-only"
+    return gallery
+
+
+def inset_target(node, *, gutter=0):
+    """Inset a full-size hit area by 2 px per edge, plus any right scrollbar gutter."""
+    p = node["props"]
+    p.update(X="=2", Y="=2", Width=f"=Max(0, ({p['Width'][1:]}) - {4 + gutter})",
+             Height=f"=Max(0, ({p['Height'][1:]}) - 4)")
+    return node
+
+
+def theme_choice(name="Um", labels=("Claro", "Oscuro")):
+    """Bind both the active pill and its action to the same mode variable."""
+    light, dark = labels
+    modes = []
+    for key, label, ico, value in (("Light", light, "Sun", "false"), ("Dark", dark, "Moon", "true")):
+        selected = f"Coalesce({pb.MODE}, false) = {value}"
+        b = icon_button(name + key, ico, label, pb.apply_mode(value), "ghost", 114, 32, 13, 14)
+        b["children"][0]["props"].update(
+            Fill=f"=If({selected}, varTheme.Color.Surface, varTheme.Color.Transparent)",
+            BorderThickness=f"=If({selected}, 1, 0)", BorderColor="=varTheme.Color.Border",
+            Tooltip=pb._q(label))
+        modes.append(child(b, 1))
+    seg = H("con" + name + "Theme", modes, 2, h=40, pad=(4, 4, 4, 4), r=8)
+    seg["props"]["Fill"] = "=varTheme.Color.Soft"
+    return child(seg, 0)
+
+
 def overlay(name, action, w="Parent.Width", h="Parent.Height", x=0, y=0, hover="varTheme.Color.RowHover",
             pressed="varTheme.Color.RowSel", r=0, tip=None):
     """Transparent hit target placed over a composed row or card (the library's table_target, themed)."""
@@ -547,6 +579,8 @@ def toggle(name, default, label, onchange, *, external_label=False):
     t = _unplace(lib("Switch", name)[0])
     t["props"].update({"Default": "=" + default, "AccessibleLabel": pb._q(label), "OnChange": "=" + onchange,
                        "Width": "=54", "Height": "=32"})
+    if external_label:
+        t["focus_role"] = "compact-switch"
     t["props"]["ShowLabel"] = "=false" if external_label else "=true"
     if not external_label:
         t["props"].update(Width="=146", TrueText='="Sí"', FalseText='="No"')
@@ -594,7 +628,8 @@ def tab_bar(name, tabs, current, select):
         on = f'{current} = "{t}"'
         w = round(len(t) * 14 * 0.52) + 32
         b = button(f"btn{name}{i}", t, select(t), "ghost", "Parent.Width", "Parent.Height - 2", 14)
-        b["props"].update({"X": "=0", "Y": "=0", "FocusedBorderThickness": "=1",
+        b["focus_role"] = "underline-tab"
+        b["props"].update({"X": "=0", "Y": "=0", "FocusedBorderThickness": "=0",
                            "Color": f"=If({on}, varTheme.Color.Ink, varTheme.Color.Muted)",
                            "HoverColor": "=varTheme.Color.Ink", "PressedColor": "=varTheme.Color.Ink"})
         bar = pb.rect(f"rct{name}{i}", 8, "Parent.Height - 2", "Parent.Width - 16", 2, "#000000")

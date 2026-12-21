@@ -3,7 +3,7 @@ name: powerapps-builder
 description: "Build Power Apps canvas apps, screens, forms, dashboards and HTML mockups from a brief or reference image. Also use for direct .pa.yaml generation, review, validation, Studio paste errors, control properties, Power Fx, delegation and performance."
 metadata:
   author: "montalvansamir5"
-  version: "3.4"
+  version: "3.5"
 ---
 
 ## Activation Contract
@@ -28,6 +28,7 @@ For new apps, include onboarding with App.Formulas and App.OnStart → welcome/l
 
 - Preserve the approved visual design, interaction, responsive behavior and professional finish before optimizing control counts. Never flatten containers, remove layout markers, shrink targets or split flows just to reduce a score. Compare both themes and all breakpoints before accepting a structural change.
 - Follow GUIDE.md, “Accessibility and Studio checks”. Give actions meaningful names, a visible, subtle 1 px keyboard focus indicator matched to the component and theme and one keyboard stop per action. Review every REVIEW section. In Studio rerun App Checker, inspect Accessibility and Performance, and record results separately from strict validation. Report any untested paths.
+- Theme menus offer Light and Dark only. Inset profile and picker targets to keep all four focus edges visible. Follow GUIDE.md for explicit focus exceptions on expanded galleries, underlined tabs and compact switches. Disclose keyboard visibility tradeoffs and retest in Studio.
 - Use pa_build.ellipsis for width-dependent truncation. Never let a negative count reach Left. Render compound icons as decorative images under a single keyboard-accessible button. Check the icon center, button edge and keyboard in Studio Play.
 - Put read-only sample tables and reused pure expressions in App.Formulas. Keep mutable collections in guarded loads. Check actual consumers before removing unused state or moving a data source.
 

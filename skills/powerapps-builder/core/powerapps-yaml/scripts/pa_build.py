@@ -585,9 +585,18 @@ def accessible_props(n, siblings=()):
     elif kind not in ("Classic/Button", "Classic/Toggle", "Gallery", "Classic/TextInput", "Classic/Radio",
                       "Classic/CheckBox", "Classic/ComboBox", "Classic/DropDown", "Classic/DatePicker", "Classic/Slider"):
         return props
-    if props.get("TabIndex") in (None, "=-1"):
+    role = n.get("focus_role")
+    if role in ("read-only", "child-actions") and kind == "Gallery":
+        if props.get("Selectable") != "=false" or props.get("OnSelect") or props.get("ShowScrollbar") != "=false":
+            raise ValueError("Only a fully expanded non-selectable gallery can omit group focus")
+        props.update(TabIndex="=-1", FocusedBorderThickness="=0")
+    elif (kind, role) in (("Classic/Button", "underline-tab"), ("Classic/Toggle", "compact-switch")):
+        props.update(TabIndex="=0", FocusedBorderThickness="=0")
+    elif role:
+        raise ValueError(f"Invalid focus role {role} on {kind}")
+    elif props.get("TabIndex") in (None, "=-1"):
         props["TabIndex"] = "=0"
-    if props.get("FocusedBorderThickness") in (None, "=0"):
+    if not role and props.get("FocusedBorderThickness") in (None, "=0"):
         props["FocusedBorderThickness"] = "=1"
     if isinstance(THEME.get("Color"), dict) and "Focus" in THEME["Color"]:
         props.setdefault("FocusedBorderColor", f"={THEME_VAR}.Color.Focus")
@@ -645,6 +654,8 @@ def _scoped(name, subject):
 
 def _manifest(n, subject, out):
     entry = {"lib": n["lib"]} if n.get("lib") else {"custom": n["custom"]} if n.get("custom") else None
+    if n.get("focus_role"):
+        entry = dict(entry or {}, focus_role=n["focus_role"])
     if entry:
         out[_scoped(n["name"], subject)] = dict(entry, control=n["control"])
     for c in n["children"]:

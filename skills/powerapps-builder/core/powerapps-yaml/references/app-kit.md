@@ -53,7 +53,7 @@ Each one builds the library component, renames it to the app's names (`lib`) and
 | `icon_only` | `ButtonIcon` | A ghost button goes over its icon with a translucent hover, so the icon stays visible and the whole button takes the click |
 | `text_input`, `dropdown`, `date_input`, `toggle`, `search_box` | `Input`/`Textarea`, `Select`, `DatePicker`, `Switch`, `SearchInput` | Stretch to the column; search icon inside; `Switch` keeps 54 × 32 with external_label=True, otherwise reserves state text |
 | `field(name, label, control)` | label over a control | No own alignment: it stretches with its siblings and keeps 2 px for the border |
-| `tab_bar` | ghost `Button` per tab | Drawn 2 px indicator; visible keyboard focus |
+| `tab_bar` | ghost `Button` per tab | 2 px selection underline, TabIndex 0, no rectangular frame. Check focus in Play |
 | `badge`, `avatar` | `Badge`/`Status`, `Avatar` | Width from the text |
 | `overlay` | `table_target` | Whole row or card clickable, visible keyboard focus |
 | `layer`, `dialog_card`, `dialog_head`, `close_button` | modal layer and card | Height from content, capped at the screen; scroll only when needed |
@@ -65,5 +65,9 @@ Adapters return a node without auto-layout placement. Inside an `AutoLayout` par
 A new adapter goes here, not in an app: build it from the library component, add a test for it, and add its row to this table.
 
 ## Data
+
+Use `theme_choice(name="Um", labels=("Claro", "Oscuro"))` for a theme menu. Use `inset_target(button, gutter=14)` on a full-size picker hit target to leave 2 px around its focus border plus room for the scrollbar. Align the selected background to the same width. Use gutter=0 on profile buttons.
+
+Use `expanded_gallery(gallery)` for non-scrolling KPI grids and `expanded_gallery(gallery, child_actions=True)` for fully expanded grids with reachable row buttons. Review any focus_role in the component manifest. Underlined tabs and compact switches keep keyboard stops but omit the rectangular frame, which may trigger Studio accessibility findings.
 
 Use `sample_table(rows)` for immutable sample data in App.Formulas. Color.Focus blends 80% muted text with 20% surface in each mode. Override it with the focus palette key. Keep the 1 px ring visible against the component and surrounding surface. `seed(col, rows)` writes the `ClearCollect` of one sample collection (every row gets an `ID`); `_fx` turns JSON values into Power Fx (dates, lists). Pass one seed per shared collection to `pa_build.app_startup(..., loads=[seed("colOrders", orders), ...])` for a single guarded App.OnStart load, so the pasted app works with no list connected.

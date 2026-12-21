@@ -84,8 +84,7 @@ varIcons = If(varDarkMode, varIconSets.Dark, varIconSets.Light);
 - Controls keep reading `varTheme.<path>` and `varIcons.<name>`; nothing in a control mentions the mode.
 - Each mode stores its icons with that mode's colors in the SVG.
 - Dropdowns and comboboxes read `varTheme.Field.*` for `Fill` and `Color`: their open list is always white, so the field text is dark in both modes and the dark-mode box is light (`Field.Fill` #E9E9F2, `Field.Text` #0A0A0A).
-- A theme choice in a menu is a segmented row of three icon buttons (System, Light, Dark: monitor, sun, moon), the selected one on a surface-colored pill, never a radio list . Power Apps cannot read the device theme, so System shows Light.
-- Every theme control works: a sun/moon button (`OnSelect`: `Set(varDarkMode, !varDarkMode)`), and the System / Dark / Light choice, which is the three-button row above, never a radio list (each button runs `Set(varDarkMode, <is Dark>)` then the same `Set`s; System shows Light). `pa_build.apply_mode()` writes that formula.
+- A theme menu uses two equal segments with sun and moon icons. Use app_kit.theme_choice(), with the active surface and both actions driven by the same mode flag. Omit System. Do not offer an automatic preference backed by a fixed light or dark mode.
 - Translucent tints (`Hover`, `Pressed`, `RowHover`, `RowSel`, `Scrim`) live in `Color` per mode: dark ink at 5-10 % on light, white at 7-12 % on dark.
 - `validate.py` errors when a key exists in only one mode and warns on a single fixed `Set(varTheme, {...})`.
 

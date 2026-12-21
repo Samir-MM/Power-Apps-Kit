@@ -43,6 +43,7 @@ class Report:
         # Design-system records set in a screen's OnVisible: {"varTheme": {"Text": {"Title": {"Size": "24"}}}}
         self.tokens = {}
         self.reviews = {}
+        self.focus_roles = {}
         self.results = {}
 
     def review(self, section, reason, name):
@@ -352,6 +353,8 @@ def check_components(path, types, rep, required):
     except (OSError, ValueError) as err:
         rep.error(0, f"{manifest_path.name} does not parse ({err})")
         return
+    rep.focus_roles = {n: entry["focus_role"] for n, entry in manifest.items()
+                       if isinstance(entry, dict) and "focus_role" in entry}
     custom = []
     for name, ctype in sorted(types.items()):
         if not INTERACTIVE.match(ctype):
@@ -412,9 +415,9 @@ def validate(path, catalog, context, require_components=False, source=None, list
     rep.run("Power Fx", check_studio_reads, text, types, rep)
     check_forms_and_grids(text, rep)
     check_theme_modes(text, rep)
-    rep.run("Performance", check_performance, root, rep, path, source, lists)
     whole_app = isinstance(root, yaml.MappingNode) and body_get(root, "Screens") is not None
     rep.run("Architecture", check_components, path, types, rep, require_components or whole_app)
+    rep.run("Performance", check_performance, root, rep, path, source, lists)
     return rep
 
 
@@ -495,6 +498,12 @@ def check_accessibility(ctls, rep):
                if kind == "Classic/Button" and "OnSelect" in props
                and props.get("Visible", (0, "=true"))[1].lower() != "=false"
                and rep.number(props.get("TabIndex", (0, "=0"))[1]) != -1}
+    interactive_rows = {gallery for _, _, kind, props, gallery, *_ in ctls
+                        if gallery and ("OnSelect" in props or "OnChange" in props or kind in classic_inputs)}
+    underlines = {n[3:] for _, n, kind, props, *_ in ctls
+                  if kind == "Rectangle" and "Visible" in props and "Fill" in props and n.startswith("rct")}
+    scrollable = {n for _, n, kind, props, *_ in ctls if kind == "Gallery"
+                  and props.get("ShowScrollbar", (0, "=true"))[1] != "=false"}
     for _, name, kind, props, gallery, _, key in ctls:
         p = {k: v.strip() for k, (_, v) in props.items()}
         def empty(k):
@@ -503,6 +512,13 @@ def check_accessibility(ctls, rep):
         def issue(prop, reason):
             rep.warn(props.get(prop, (line_of(key),))[0], f"{name}.{prop}: {reason}")
 
+        if kind == "Classic/Button" and p.get("Text", "").lower() in ('="system"', '="sistema"'):
+            if re.search(r"(theme|darkmode)", name + p.get("OnSelect", ""), re.I):
+                issue("OnSelect", "offer Light and Dark only, avoid a simulated System theme")
+        if kind == "Classic/Button" and gallery in scrollable and p.get("Width") in (
+                f"={gallery}.Width", "=Parent.Width", "=Parent.TemplateWidth"):
+            if rep.number(p.get("FocusedBorderThickness")):
+                rep.review("Accessibility", "full-width row near scrollbar: reserve a right gutter", name)
         image = kind in ("Image", "Rectangle", "Classic/Icon")
         action = image and not empty("OnSelect") and p.get("OnSelect") != "=false"
         if action:
@@ -523,11 +539,28 @@ def check_accessibility(ctls, rep):
             rep.review("Accessibility", "ShowLabel=false: verify an adjacent visible label and announced state", name)
         if action or kind in classic_inputs or kind in ("Gallery", "Classic/Button", "Classic/CheckBox"):
             tab = p.get("TabIndex", "=-1" if action or kind == "Gallery" else "=0")
+            role = rep.focus_roles.get(name)
+            no_frame = rep.number(p.get("FocusedBorderThickness")) == 0
+            if kind == "Gallery" and role in ("read-only", "child-actions"):
+                if (no_frame and rep.number(tab) == -1 and p.get("Selectable") == "=false"
+                        and not p.get("OnSelect") and name not in scrollable
+                        and (name in interactive_rows) == (role == "child-actions")
+                        and (role == "read-only" or any(g == name for _, g in buttons))):
+                    rep.review("Accessibility", "unframed gallery: check all rows fit and actions remain reachable", name)
+                    continue
+                issue("TabIndex", "gallery focus exception requires expanded content and matching child actions")
             if rep.number(tab) == -1:
                 issue("TabIndex", "missing keyboard stop")
             elif (rep.number(tab) or 0) > 0:
                 issue("TabIndex", "use natural keyboard order (0)")
-            if rep.number(p.get("FocusedBorderThickness")) == 0 or re.fullmatch(
+            if no_frame and (
+                    (kind == "Classic/Button" and role == "underline-tab" and name[3:] in underlines
+                     and not empty("OnSelect") and not empty("Text")) or
+                    (kind == "Classic/Toggle" and role == "compact-switch" and p.get("ShowLabel") == "=false"
+                     and not empty("OnChange") and not empty("AccessibleLabel"))):
+                rep.review("Accessibility", "intentional borderless control: test keyboard focus in Studio", name)
+                continue
+            if no_frame or re.fullmatch(
                     r"=(?:Color\.Transparent|RGBA\([^)]*,\s*0\s*\))", p.get("FocusedBorderColor", ""), re.I):
                 issue("FocusedBorderThickness", "invisible keyboard focus")
 

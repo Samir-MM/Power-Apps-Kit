@@ -15,9 +15,10 @@ import validate as val
 
 
 class QualityTests(unittest.TestCase):
-    def inspect_controls(self, controls):
+    def inspect_controls(self, controls, roles=None):
         root = yaml.compose(yaml.safe_dump(controls))
         rep = val.Report("demo")
+        rep.focus_roles = roles or {}
         capture = StringIO()
         with redirect_stdout(capture):
             val.check_performance(root, rep)
@@ -104,6 +105,46 @@ class QualityTests(unittest.TestCase):
         table = kit.sample_table([{"Id": 7, "Fecha": "2026-12-01"}])
         self.assertIn("ID: 7, Fecha: Date(2026, 12, 1)", table)
         self.assertNotIn("Collect", table)
+
+    def test_expanded_gallery_exception_is_scoped(self):
+        gal = kit.expanded_gallery(pb.gallery("galStats", "=colStats", 40, 0, 0, 300, 120, [], label="Stats"))
+        props = pb.accessible_props(gal)
+        self.assertEqual((props["TabIndex"], props["FocusedBorderThickness"]), ("=-1", "=0"))
+        controls = [{"galStats": {"Control": "Gallery", "Properties": props}}]
+        roles = {"galStats": "read-only"}
+        self.assertEqual(self.inspect_controls(controls, roles)[0].warnings, 0)
+        self.assertGreater(self.inspect_controls(controls)[0].warnings, 0)
+        props["ShowScrollbar"] = "=true"
+        self.assertGreater(self.inspect_controls(controls, roles)[0].warnings, 0)
+        gal["props"]["OnSelect"] = "=Set(varX, true)"
+        with self.assertRaises(ValueError):
+            pb.accessible_props(gal)
+
+    def test_only_real_theme_choices(self):
+        seg = kit.theme_choice()
+        buttons = [item["children"][0]["props"] for item in seg["children"]]
+        self.assertEqual([p["Text"] for p in buttons], ['="Claro"', '="Oscuro"'])
+        for button, mode in zip(buttons, ("false", "true")):
+            self.assertIn(f"Set(varDarkMode, {mode})", button["OnSelect"])
+            self.assertIn(f"= {mode}", button["Fill"])
+        _, log = self.inspect_controls([{"btnThemeSystem": {"Control": "Classic/Button", "Properties":
+            {"Text": '="Sistema"', "OnSelect": "=Set(varDarkMode, false)"}}}])
+        self.assertIn("simulated System", log)
+
+    def test_borderless_tabs_keep_keyboard_navigation(self):
+        tab = kit.tab_bar("Test", ["Overview"], "varTab", lambda _: 'Set(varTab, "Overview")')
+        button, bar = tab["children"][0]["children"]
+        props = pb.accessible_props(button)
+        self.assertEqual((props["FocusedBorderThickness"], props["TabIndex"]), ("=0", "=0"))
+        controls = [{button["name"]: {"Control": "Classic/Button", "Properties": props}},
+                    {bar["name"]: {"Control": "Rectangle", "Properties": bar["props"]}}]
+        roles = {button["name"]: button["focus_role"]}
+        rep, log = self.inspect_controls(controls, roles)
+        self.assertEqual(rep.warnings, 0, log)
+        self.assertIn("intentional borderless", log)
+        self.assertGreater(self.inspect_controls(controls[:1], roles)[0].warnings, 0)
+        props["TabIndex"] = "=-1"
+        self.assertGreater(self.inspect_controls(controls, roles)[0].warnings, 0)
 
     def test_usage_ignores_quoted_and_commented_code(self):
         rep = val.Report("demo")

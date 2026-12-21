@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.5](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v3.5) - 2026-12-20
+
+### Focus by component
+
+- Underlined tabs and compact switches with external labels keep their keyboard stops and omit the rectangular focus border. This can make keyboard focus harder to see. Test Tab and Shift+Tab in Studio Play and use an inset ring where needed.
+- Fully expanded KPI and card galleries can omit the outer focus frame. Keep card actions keyboard accessible. Scrollable galleries retain their own focus target.
+- Use `app_kit.inset_target` to leave room for profile and row borders. The optional gutter reserves space for a scrollbar.
+
+### Theme menu and validation
+
+- `app_kit.theme_choice` offers Light and Dark. Both the selection and the action use the same mode flag.
+- The component manifest records focus exceptions. The validator checks their conditions, reports keyboard review items and flags simulated System theme choices.
+
+### Upgrading from 3.4
+
+- Replace the installed `powerapps-builder` folder with the one in `powerapps-builder.zip`. Regenerate screens and their component manifest together. Run strict validation and check the result in Studio.
+- These component changes require no new App.Formulas or App.OnStart definitions for apps already using the current 3.4 theme.
+
 ## [3.4](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v3.4) - 2026-12-20
 
 ### Accessibility and keyboard navigation
