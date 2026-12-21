@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.7](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v3.7) - 2026-12-21
+
+### Release history that survives the paste
+
+- `WhatsNew` no longer uses a variable-height gallery. Studio compressed its fixed vertical positions on paste, so dates, changes and versions overlapped. Each version is now an auto-layout row sized by its own text, newest first, up to eight, and the panel scrolls.
+- Strict validation fails any gallery of versions (texts reading `ThisItem.Cambios`) and points to the `WhatsNew` component or `app_kit.release_history`.
+
+### Contrast and local startup
+
+- Layered contrast ignores a label and an overlay button that are never visible together, such as section and item rows in one navigation gallery.
+- `app_kit.local_demo_users(rows, extra=...)` adds literal fields the user table has and adds `Activo: true` only when the fixtures have an `Activo` column. The demo Admin check follows the same rule.
+
+### Upgrading from 3.6
+
+- Replace the full skill folder with the contents of `powerapps-builder.zip`. Apps that customized the old `galNewsVersions` gallery must style the new `conNewsRelease<N>` rows instead; regenerate and paste their screens again.
+
 ## [3.6](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v3.6) - 2026-12-21
 
 ### Filter menus

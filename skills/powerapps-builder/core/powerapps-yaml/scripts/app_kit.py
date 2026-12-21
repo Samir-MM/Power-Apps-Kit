@@ -194,15 +194,19 @@ def seed(col, rows):
     return f"ClearCollect(\n    {col},\n    {sample_table(rows)}\n)"
 
 
-def local_demo_users(rows, collection="colUsuarios"):
-    """Seed local test roles, including the current Power Apps player as Admin. Never use for live data."""
+def local_demo_users(rows, collection="colUsuarios", extra=None):
+    """Seed local test roles, including the current Power Apps player as Admin. Never use for live data.
+    extra adds literal fields the fixture schema has (e.g. Area). Activo: true is added only when the fixtures
+    have an Activo column, so the tester's record keeps the collection's schema."""
     if not re.fullmatch(r"col[A-Z][A-Za-z0-9]*", collection):
         raise ValueError("Expected a local collection name")
     next_id = max((r.get("Id", r.get("ID", i)) for i, r in enumerate(rows, 1)), default=0) + 1
     fixtures = (f"Filter({sample_table(rows)}, Lower(Trim(Correo)) <> Lower(Trim(User().Email))), "
                 if rows else "")
+    fields = "".join(f", {k}: {_fx(v)}" for k, v in (extra or {}).items())
+    active = ", Activo: true" if not rows or any("Activo" in r for r in rows) else ""
     return (f'ClearCollect({collection}, {fixtures}{{ID: {next_id}, Nombre: User().FullName, '
-            'Correo: User().Email, Rol: "Admin", Activo: true})')
+            f'Correo: User().Email{fields}, Rol: "Admin"{active}}})')
 
 
 def initials(name):

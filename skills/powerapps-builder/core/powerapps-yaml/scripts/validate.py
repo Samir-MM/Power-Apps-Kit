@@ -725,7 +725,9 @@ def check_demo_admin(startup, rep):
         if not any(re.search(r'\bRol\s*:\s*"', row, re.I) and re.search(r"\bCorreo\s*:", row, re.I)
                    for row in records):
             continue
-        required = (r"\bCorreo\s*:\s*User\(\)\.Email\b", r'\bRol\s*:\s*"Admin"', r"\bActivo\s*:\s*true\b")
+        required = (r"\bCorreo\s*:\s*User\(\)\.Email\b", r'\bRol\s*:\s*"Admin"')
+        if any(re.search(r"\bActivo\s*:", row, re.I) for row in records):
+            required += (r"\bActivo\s*:\s*true\b",)   # only schemas with an Activo column
         if not any(all(re.search(pattern, row, re.I) for pattern in required) for row in records):
             rep.warn(1, "local demo role seed missing the signed-in Admin. Use app_kit.local_demo_users(rows)")
 
@@ -1806,26 +1808,12 @@ def check_screen_contract(root, types, rep):
                 r"(App|Parent)\.Height|FillPortions", props.get("Height", ""), re.I
         ) and props.get("FillPortions") != "=1":
             rep.warn(line, f"'{name}': size the queue to the available viewport height and enable scrolling")
-        if types.get(name) == "Gallery" and name.endswith("Versions"):
-            for kid in kids:
-                if kid not in index:
-                    continue
-                row = index[kid][0]
-                if "thisitem.cambios" not in row.get("Text", "").lower():
-                    continue
-                template = props.get("TemplateSize", "").lstrip("= ")
-                if (variant != "VariableHeight" or row.get("AutoHeight", "").lower() != "=true"
-                        or row.get("Wrap", "").lower() == "=false"
-                        or (template.isdecimal() and int(template) > 80)
-                        or re.fullmatch(r"=\s*CountRows\(.*\)\s*\*\s*\d+(?:\s*-\s*\d+)?", props.get("Height", ""), re.I)):
-                    rep.warn(line, f"'{name}': WhatsNew needs wrapped AutoHeight changes and a content-sized "
-                                   "VariableHeight gallery. Bind versions= on the component")
-                measure = re.search(r"(\w+NewsMeasure)\.Height", props.get("Height", ""))
-                if measure:
-                    source = props.get("Items", "").lstrip("= ")
-                    text = index.get(measure[1], ({},))[0].get("Text", "")
-                    if not text.startswith("=Concat(" + source + ","):
-                        rep.warn(line, f"'{name}': WhatsNew rows and measurement must use the same versions source")
+        if types.get(name) == "Gallery" and any(
+                "thisitem.cambios" in index[k][0].get("Text", "").lower() for k in kids if k in index):
+            # Studio compressed the absolute Y of the texts in a variable-height version gallery on paste: dates
+            # and changes overlapped (catalogo-iniciativas, 2026-12-21). Versions are auto-layout rows.
+            rep.error(line, f"'{name}': a gallery of versions overlaps in Studio. Use the WhatsNew component "
+                            "(auto-layout rows, versions=) or app_kit.release_history")
         if not name.endswith(("Page", "Root")) or types.get(name) != "GroupContainer":
             continue
         left, right = [re.sub(r"\s+", "", props.get(k, "")).lower() for k in ("PaddingLeft", "PaddingRight")]

@@ -23,19 +23,35 @@ class ScreenContract(unittest.TestCase):
             root = yaml.compose(text)
             rep = Mock(path=path)
             validate.check_screen_contract(root, validate.control_types(root), rep)
-            return [call.args[1] for call in rep.warn.call_args_list]
+            return [call.args[1] for call in rep.warn.call_args_list + rep.error.call_args_list]
 
     def test_versions(self):
         text = shadcn.emit(shadcn.component("WhatsNew", "Welcome", versions="latestVersions"))
         self.assertNotIn("Filtros por estado", text)
-        self.assertIn("=Concat(latestVersions,", text)
-        self.assertIn("lblWelcomeChanges.Height", text)
-        self.assertIn("CountRows(latestVersions) * 74 - 24", text)
+        self.assertNotIn("Gallery@", text)   # Studio compressed a variable-height version gallery on paste
+        self.assertIn("Last(FirstN(latestVersions, 1)).Version", text)
+        self.assertIn("Visible: =CountRows(latestVersions) >= 8", text)
+        self.assertIn("lblWelcomeReleaseBody2.Height", text)
+        self.assertIn("If(CountRows(latestVersions) >= 2, (7 + 28 + 6 + lblWelcomeReleaseDate2.Height", text)
         self.assertEqual(self.findings(text), [])
-        self.assertTrue(self.findings(text.replace("VariableHeight", "Vertical")))
-        self.assertTrue(self.findings(text.replace("Concat(latestVersions,", "Concat(other,")))
-        self.assertTrue(self.findings(text.replace("TemplateSize: =67", "TemplateSize: =152")))
-        self.assertTrue(self.findings(text.replace("AutoHeight: =true", "AutoHeight: =false")))
+
+    def test_version_gallery_is_an_error(self):
+        text = """Screens:
+  scr1Welcome:
+    Children:
+      - galWelcomeVersions:
+          Control: Gallery@2.15.0
+          Variant: VariableHeight
+          Properties:
+            Items: =latestVersions
+          Children:
+            - lblWelcomeChanges:
+                Control: ModernText@1.0.2
+                Properties:
+                  Text: =ThisItem.Cambios
+                  Y: =50
+"""
+        self.assertTrue(any("gallery of versions overlaps" in f for f in self.findings(text)))
 
     def test_export(self):
         actual = (ROOT / "components/shadcn/WhatsNew.pa.yaml").read_text()

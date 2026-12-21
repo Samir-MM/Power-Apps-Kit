@@ -77,6 +77,13 @@ def resolve(expr, tokens, mode, selected, split, props, depth=0):
     return expr
 
 
+def exclusive(a, b):
+    """True when two Visible formulas test one expression against different literals (=X = "a" vs =X = "b")."""
+    pattern = re.compile(r'=\s*([\w.]+)\s*=\s*"([^"]*)"\s*')
+    ma, mb = pattern.fullmatch(a.strip()), pattern.fullmatch(b.strip())
+    return bool(ma and mb and ma[1] == mb[1] and ma[2] != mb[2])
+
+
 def audit(index, types, roots, rep, split):
     """Walk paint order. In manual groups, carry the backing plate and the last transparent hit target."""
     counts = Counter()
@@ -265,6 +272,8 @@ def audit(index, types, roots, rep, split):
                     target = index[other][0]
                     if target.get("Visible") == "=false" or ".Width" not in target.get("Width", ""):
                         continue
+                    if exclusive(p.get("Visible", ""), target.get("Visible", "")):
+                        continue   # never shown together (gallery section row vs. item row)
                     if color("Fill", source=target) != CLEAR:
                         continue
                     for prefix in ("Hover", "Pressed"):

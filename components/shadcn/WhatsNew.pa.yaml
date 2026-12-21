@@ -126,7 +126,7 @@
           Properties:
             Width: =Min(380, Parent.Width - 32)
             Height: |-
-              =Min(Self.PaddingTop + lblSdWhatsNewNewsTitle.Height + lblSdWhatsNewNewsSub.Height + galSdWhatsNewVersions.Height + 2 * Self.LayoutGap + Self.PaddingBottom, Parent.Height - conSdWhatsNewLaunchIcon.Y - conSdWhatsNewLaunchIcon.Height - 10)
+              =Min(Self.PaddingTop + lblSdWhatsNewNewsTitle.Height + lblSdWhatsNewNewsSub.Height + 1 * Self.LayoutGap + If(CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)) >= 1, (0 + 28 + 6 + lblSdWhatsNewReleaseDate1.Height + 6 + lblSdWhatsNewReleaseBody1.Height) + Self.LayoutGap, 0) + If(CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)) >= 2, (7 + 28 + 6 + lblSdWhatsNewReleaseDate2.Height + 6 + lblSdWhatsNewReleaseBody2.Height) + Self.LayoutGap, 0) + If(CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)) >= 3, (7 + 28 + 6 + lblSdWhatsNewReleaseDate3.Height + 6 + lblSdWhatsNewReleaseBody3.Height) + Self.LayoutGap, 0) + If(CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)) >= 4, (7 + 28 + 6 + lblSdWhatsNewReleaseDate4.Height + 6 + lblSdWhatsNewReleaseBody4.Height) + Self.LayoutGap, 0) + If(CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)) >= 5, (7 + 28 + 6 + lblSdWhatsNewReleaseDate5.Height + 6 + lblSdWhatsNewReleaseBody5.Height) + Self.LayoutGap, 0) + If(CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)) >= 6, (7 + 28 + 6 + lblSdWhatsNewReleaseDate6.Height + 6 + lblSdWhatsNewReleaseBody6.Height) + Self.LayoutGap, 0) + If(CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)) >= 7, (7 + 28 + 6 + lblSdWhatsNewReleaseDate7.Height + 6 + lblSdWhatsNewReleaseBody7.Height) + Self.LayoutGap, 0) + If(CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)) >= 8, (7 + 28 + 6 + lblSdWhatsNewReleaseDate8.Height + 6 + lblSdWhatsNewReleaseBody8.Height) + Self.LayoutGap, 0) + Self.PaddingBottom, Parent.Height - conSdWhatsNewLaunchIcon.Y - conSdWhatsNewLaunchIcon.Height - 10)
             LayoutDirection: =LayoutDirection.Vertical
             LayoutGap: =12
             PaddingTop: =12
@@ -186,54 +186,114 @@
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.Stretch
                   AccessibleLabel: =Self.Text
-            - galSdWhatsNewVersions:
-                Control: Gallery@2.15.0
-                Variant: VariableHeight
+            - conSdWhatsNewRelease1:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
                 Properties:
-                  Items: |-
-                    =Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)
-                  TemplateSize: =67
-                  TemplatePadding: =0
-                  ShowScrollbar: =false
-                  ShowNavigation: =false
-                  BorderThickness: =0
-                  Height: |-
-                    =If(IsEmpty(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)), 0, CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)) * 74 - 24 + lblSdWhatsNewNewsMeasure.Height)
-                  Selectable: =false
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =6
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
                   FillPortions: =0
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.Stretch
-                  AccessibleLabel: ="Versiones"
-                  FocusedBorderThickness: =1
-                  TabIndex: =0
-                  FocusedBorderColor: =RGBA(115, 115, 115, 1)
+                  Height: =0 + 28 + 6 + lblSdWhatsNewReleaseDate1.Height + 6 + lblSdWhatsNewReleaseBody1.Height
+                  Visible: |-
+                    =CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)) >= 1
                 Children:
-                  - lblSdWhatsNewVersion:
+                  - conSdWhatsNewReleaseTitle1:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Height: =28
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        PaddingTop: =2
+                        PaddingRight: =2
+                        PaddingBottom: =2
+                        PaddingLeft: =2
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                      Children:
+                        - lblSdWhatsNewReleaseNumber1:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              Text: |-
+                                ="Versión " & Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 1)).Version
+                              AutoHeight: =true
+                              Size: =14
+                              Color: =RGBA(10, 10, 10, 1)
+                              Font: =Font.Lato
+                              FontWeight: =FontWeight.Semibold
+                              Align: =Align.Left
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              FillPortions: =1
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.Center
+                              AccessibleLabel: =Self.Text
+                        - conSdWhatsNewReleaseKind1:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              Width: =84
+                              Height: =22
+                              Fill: =RGBA(245, 245, 245, 1)
+                              BorderColor: =RGBA(229, 229, 229, 1)
+                              BorderThickness: =1
+                              BorderStyle: =BorderStyle.Solid
+                              RadiusTopLeft: =11
+                              RadiusTopRight: =11
+                              RadiusBottomLeft: =11
+                              RadiusBottomRight: =11
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.Center
+                            Children:
+                              - lblSdWhatsNewReleaseKind1:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    Text: |-
+                                      =Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 1)).Tipo
+                                    X: =0
+                                    Y: =0
+                                    Width: =Parent.Width
+                                    AutoHeight: =false
+                                    Size: =12
+                                    Color: =RGBA(10, 10, 10, 1)
+                                    Font: =Font.Lato
+                                    FontWeight: =FontWeight.Semibold
+                                    Align: =Align.Center
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    Height: =22
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    AccessibleLabel: =Self.Text
+                  - lblSdWhatsNewReleaseDate1:
                       Control: ModernText@1.0.2
                       Properties:
-                        Text: ="Versión " & ThisItem.Version
-                        X: =0
-                        Y: =0
-                        Width: =galSdWhatsNewVersions.Width - 100
-                        AutoHeight: =true
-                        Size: =14
-                        Color: =RGBA(10, 10, 10, 1)
-                        Font: =Font.Lato
-                        FontWeight: =FontWeight.Semibold
-                        Align: =Align.Left
-                        PaddingTop: =0
-                        PaddingBottom: =0
-                        PaddingLeft: =0
-                        PaddingRight: =0
-                        AccessibleLabel: =Self.Text
-                  - lblSdWhatsNewDate:
-                      Control: ModernText@1.0.2
-                      Properties:
-                        Text: =Text(ThisItem.Fecha, "d mmm yyyy")
-                        X: =0
-                        Y: =26
-                        Width: =galSdWhatsNewVersions.Width - 100
+                        Text: |-
+                          =Text(Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 1)).Fecha, "d mmm yyyy")
                         AutoHeight: =true
                         Size: =12
                         Color: =RGBA(115, 115, 115, 1)
@@ -244,53 +304,16 @@
                         PaddingBottom: =0
                         PaddingLeft: =0
                         PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
                         AccessibleLabel: =Self.Text
-                  - conSdWhatsNewKind:
-                      Control: GroupContainer@1.5.0
-                      Variant: ManualLayout
-                      Properties:
-                        X: =galSdWhatsNewVersions.Width - 86
-                        Y: =2
-                        Width: =84
-                        Height: =22
-                        Fill: =RGBA(245, 245, 245, 1)
-                        BorderColor: =RGBA(229, 229, 229, 1)
-                        BorderThickness: =1
-                        BorderStyle: =BorderStyle.Solid
-                        RadiusTopLeft: =11
-                        RadiusTopRight: =11
-                        RadiusBottomLeft: =11
-                        RadiusBottomRight: =11
-                        DropShadow: =DropShadow.None
-                      Children:
-                        - lblSdWhatsNewKind:
-                            Control: ModernText@1.0.2
-                            Properties:
-                              Text: =ThisItem.Tipo
-                              X: =0
-                              Y: =0
-                              Width: =Parent.Width
-                              AutoHeight: =false
-                              Size: =12
-                              Color: =RGBA(10, 10, 10, 1)
-                              Font: =Font.Lato
-                              FontWeight: =FontWeight.Semibold
-                              Align: =Align.Center
-                              PaddingTop: =0
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              Height: =22
-                              VerticalAlign: =VerticalAlign.Middle
-                              Wrap: =false
-                              AccessibleLabel: =Self.Text
-                  - lblSdWhatsNewChanges:
+                  - lblSdWhatsNewReleaseBody1:
                       Control: ModernText@1.0.2
                       Properties:
-                        Text: ="• " & Substitute(Trim(ThisItem.Cambios), Char(10), Char(10) & "• ")
-                        X: =0
-                        Y: =50
-                        Width: =galSdWhatsNewVersions.Width
+                        Text: |-
+                          ="• " & Substitute(Trim(Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 1)).Cambios), Char(10), Char(10) & "• ")
                         AutoHeight: =true
                         Size: =13
                         Color: =RGBA(10, 10, 10, 1)
@@ -301,46 +324,1080 @@
                         PaddingBottom: =0
                         PaddingLeft: =0
                         PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
                         Wrap: =true
                         AccessibleLabel: =Self.Text
-                  - rctSdWhatsNewVersionRule:
+            - conSdWhatsNewRelease2:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =6
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Height: =7 + 28 + 6 + lblSdWhatsNewReleaseDate2.Height + 6 + lblSdWhatsNewReleaseBody2.Height
+                  Visible: |-
+                    =CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)) >= 2
+                Children:
+                  - rctSdWhatsNewReleaseRule2:
                       Control: Rectangle@2.3.0
                       Properties:
                         Fill: =RGBA(229, 229, 229, 1)
-                        X: =0
-                        Y: |-
-                          =lblSdWhatsNewChanges.Y + lblSdWhatsNewChanges.Height + If(ThisItem.Version <> Last(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)).Version, 10, -1)
-                        Width: =galSdWhatsNewVersions.Width
                         Height: =1
-                        Visible: |-
-                          =ThisItem.Version <> Last(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)).Version
-                  - rctSdWhatsNewVersionEnd:
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - conSdWhatsNewReleaseTitle2:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Height: =28
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        PaddingTop: =2
+                        PaddingRight: =2
+                        PaddingBottom: =2
+                        PaddingLeft: =2
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                      Children:
+                        - lblSdWhatsNewReleaseNumber2:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              Text: |-
+                                ="Versión " & Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 2)).Version
+                              AutoHeight: =true
+                              Size: =14
+                              Color: =RGBA(10, 10, 10, 1)
+                              Font: =Font.Lato
+                              FontWeight: =FontWeight.Semibold
+                              Align: =Align.Left
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              FillPortions: =1
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.Center
+                              AccessibleLabel: =Self.Text
+                        - conSdWhatsNewReleaseKind2:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              Width: =84
+                              Height: =22
+                              Fill: =RGBA(245, 245, 245, 1)
+                              BorderColor: =RGBA(229, 229, 229, 1)
+                              BorderThickness: =1
+                              BorderStyle: =BorderStyle.Solid
+                              RadiusTopLeft: =11
+                              RadiusTopRight: =11
+                              RadiusBottomLeft: =11
+                              RadiusBottomRight: =11
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.Center
+                            Children:
+                              - lblSdWhatsNewReleaseKind2:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    Text: |-
+                                      =Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 2)).Tipo
+                                    X: =0
+                                    Y: =0
+                                    Width: =Parent.Width
+                                    AutoHeight: =false
+                                    Size: =12
+                                    Color: =RGBA(10, 10, 10, 1)
+                                    Font: =Font.Lato
+                                    FontWeight: =FontWeight.Semibold
+                                    Align: =Align.Center
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    Height: =22
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    AccessibleLabel: =Self.Text
+                  - lblSdWhatsNewReleaseDate2:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          =Text(Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 2)).Fecha, "d mmm yyyy")
+                        AutoHeight: =true
+                        Size: =12
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - lblSdWhatsNewReleaseBody2:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          ="• " & Substitute(Trim(Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 2)).Cambios), Char(10), Char(10) & "• ")
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Wrap: =true
+                        AccessibleLabel: =Self.Text
+            - conSdWhatsNewRelease3:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =6
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Height: =7 + 28 + 6 + lblSdWhatsNewReleaseDate3.Height + 6 + lblSdWhatsNewReleaseBody3.Height
+                  Visible: |-
+                    =CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)) >= 3
+                Children:
+                  - rctSdWhatsNewReleaseRule3:
                       Control: Rectangle@2.3.0
                       Properties:
-                        Fill: =RGBA(0,0,0,0)
-                        X: =0
-                        Y: |-
-                          =lblSdWhatsNewChanges.Y + lblSdWhatsNewChanges.Height + If(ThisItem.Version <> Last(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)).Version, 23, -1)
-                        Width: =1
+                        Fill: =RGBA(229, 229, 229, 1)
                         Height: =1
-      - lblSdWhatsNewNewsMeasure:
-          Control: ModernText@1.0.2
-          Properties:
-            Text: |-
-              =Concat(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), "• " & Substitute(Trim(Cambios), Char(10), Char(10) & "• "), Char(10))
-            X: =0
-            Y: =0
-            Width: =galSdWhatsNewVersions.Width
-            AutoHeight: =true
-            Size: =13
-            Color: =RGBA(10, 10, 10, 1)
-            Font: =Font.Lato
-            FontWeight: =FontWeight.Normal
-            Align: =Align.Left
-            PaddingTop: =0
-            PaddingBottom: =0
-            PaddingLeft: =0
-            PaddingRight: =0
-            Visible: =false
-            Wrap: =true
-            AccessibleLabel: =Self.Text
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - conSdWhatsNewReleaseTitle3:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Height: =28
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        PaddingTop: =2
+                        PaddingRight: =2
+                        PaddingBottom: =2
+                        PaddingLeft: =2
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                      Children:
+                        - lblSdWhatsNewReleaseNumber3:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              Text: |-
+                                ="Versión " & Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 3)).Version
+                              AutoHeight: =true
+                              Size: =14
+                              Color: =RGBA(10, 10, 10, 1)
+                              Font: =Font.Lato
+                              FontWeight: =FontWeight.Semibold
+                              Align: =Align.Left
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              FillPortions: =1
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.Center
+                              AccessibleLabel: =Self.Text
+                        - conSdWhatsNewReleaseKind3:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              Width: =84
+                              Height: =22
+                              Fill: =RGBA(245, 245, 245, 1)
+                              BorderColor: =RGBA(229, 229, 229, 1)
+                              BorderThickness: =1
+                              BorderStyle: =BorderStyle.Solid
+                              RadiusTopLeft: =11
+                              RadiusTopRight: =11
+                              RadiusBottomLeft: =11
+                              RadiusBottomRight: =11
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.Center
+                            Children:
+                              - lblSdWhatsNewReleaseKind3:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    Text: |-
+                                      =Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 3)).Tipo
+                                    X: =0
+                                    Y: =0
+                                    Width: =Parent.Width
+                                    AutoHeight: =false
+                                    Size: =12
+                                    Color: =RGBA(10, 10, 10, 1)
+                                    Font: =Font.Lato
+                                    FontWeight: =FontWeight.Semibold
+                                    Align: =Align.Center
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    Height: =22
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    AccessibleLabel: =Self.Text
+                  - lblSdWhatsNewReleaseDate3:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          =Text(Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 3)).Fecha, "d mmm yyyy")
+                        AutoHeight: =true
+                        Size: =12
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - lblSdWhatsNewReleaseBody3:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          ="• " & Substitute(Trim(Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 3)).Cambios), Char(10), Char(10) & "• ")
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Wrap: =true
+                        AccessibleLabel: =Self.Text
+            - conSdWhatsNewRelease4:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =6
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Height: =7 + 28 + 6 + lblSdWhatsNewReleaseDate4.Height + 6 + lblSdWhatsNewReleaseBody4.Height
+                  Visible: |-
+                    =CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)) >= 4
+                Children:
+                  - rctSdWhatsNewReleaseRule4:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =RGBA(229, 229, 229, 1)
+                        Height: =1
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - conSdWhatsNewReleaseTitle4:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Height: =28
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        PaddingTop: =2
+                        PaddingRight: =2
+                        PaddingBottom: =2
+                        PaddingLeft: =2
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                      Children:
+                        - lblSdWhatsNewReleaseNumber4:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              Text: |-
+                                ="Versión " & Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 4)).Version
+                              AutoHeight: =true
+                              Size: =14
+                              Color: =RGBA(10, 10, 10, 1)
+                              Font: =Font.Lato
+                              FontWeight: =FontWeight.Semibold
+                              Align: =Align.Left
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              FillPortions: =1
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.Center
+                              AccessibleLabel: =Self.Text
+                        - conSdWhatsNewReleaseKind4:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              Width: =84
+                              Height: =22
+                              Fill: =RGBA(245, 245, 245, 1)
+                              BorderColor: =RGBA(229, 229, 229, 1)
+                              BorderThickness: =1
+                              BorderStyle: =BorderStyle.Solid
+                              RadiusTopLeft: =11
+                              RadiusTopRight: =11
+                              RadiusBottomLeft: =11
+                              RadiusBottomRight: =11
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.Center
+                            Children:
+                              - lblSdWhatsNewReleaseKind4:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    Text: |-
+                                      =Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 4)).Tipo
+                                    X: =0
+                                    Y: =0
+                                    Width: =Parent.Width
+                                    AutoHeight: =false
+                                    Size: =12
+                                    Color: =RGBA(10, 10, 10, 1)
+                                    Font: =Font.Lato
+                                    FontWeight: =FontWeight.Semibold
+                                    Align: =Align.Center
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    Height: =22
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    AccessibleLabel: =Self.Text
+                  - lblSdWhatsNewReleaseDate4:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          =Text(Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 4)).Fecha, "d mmm yyyy")
+                        AutoHeight: =true
+                        Size: =12
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - lblSdWhatsNewReleaseBody4:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          ="• " & Substitute(Trim(Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 4)).Cambios), Char(10), Char(10) & "• ")
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Wrap: =true
+                        AccessibleLabel: =Self.Text
+            - conSdWhatsNewRelease5:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =6
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Height: =7 + 28 + 6 + lblSdWhatsNewReleaseDate5.Height + 6 + lblSdWhatsNewReleaseBody5.Height
+                  Visible: |-
+                    =CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)) >= 5
+                Children:
+                  - rctSdWhatsNewReleaseRule5:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =RGBA(229, 229, 229, 1)
+                        Height: =1
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - conSdWhatsNewReleaseTitle5:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Height: =28
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        PaddingTop: =2
+                        PaddingRight: =2
+                        PaddingBottom: =2
+                        PaddingLeft: =2
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                      Children:
+                        - lblSdWhatsNewReleaseNumber5:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              Text: |-
+                                ="Versión " & Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 5)).Version
+                              AutoHeight: =true
+                              Size: =14
+                              Color: =RGBA(10, 10, 10, 1)
+                              Font: =Font.Lato
+                              FontWeight: =FontWeight.Semibold
+                              Align: =Align.Left
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              FillPortions: =1
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.Center
+                              AccessibleLabel: =Self.Text
+                        - conSdWhatsNewReleaseKind5:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              Width: =84
+                              Height: =22
+                              Fill: =RGBA(245, 245, 245, 1)
+                              BorderColor: =RGBA(229, 229, 229, 1)
+                              BorderThickness: =1
+                              BorderStyle: =BorderStyle.Solid
+                              RadiusTopLeft: =11
+                              RadiusTopRight: =11
+                              RadiusBottomLeft: =11
+                              RadiusBottomRight: =11
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.Center
+                            Children:
+                              - lblSdWhatsNewReleaseKind5:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    Text: |-
+                                      =Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 5)).Tipo
+                                    X: =0
+                                    Y: =0
+                                    Width: =Parent.Width
+                                    AutoHeight: =false
+                                    Size: =12
+                                    Color: =RGBA(10, 10, 10, 1)
+                                    Font: =Font.Lato
+                                    FontWeight: =FontWeight.Semibold
+                                    Align: =Align.Center
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    Height: =22
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    AccessibleLabel: =Self.Text
+                  - lblSdWhatsNewReleaseDate5:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          =Text(Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 5)).Fecha, "d mmm yyyy")
+                        AutoHeight: =true
+                        Size: =12
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - lblSdWhatsNewReleaseBody5:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          ="• " & Substitute(Trim(Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 5)).Cambios), Char(10), Char(10) & "• ")
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Wrap: =true
+                        AccessibleLabel: =Self.Text
+            - conSdWhatsNewRelease6:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =6
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Height: =7 + 28 + 6 + lblSdWhatsNewReleaseDate6.Height + 6 + lblSdWhatsNewReleaseBody6.Height
+                  Visible: |-
+                    =CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)) >= 6
+                Children:
+                  - rctSdWhatsNewReleaseRule6:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =RGBA(229, 229, 229, 1)
+                        Height: =1
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - conSdWhatsNewReleaseTitle6:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Height: =28
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        PaddingTop: =2
+                        PaddingRight: =2
+                        PaddingBottom: =2
+                        PaddingLeft: =2
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                      Children:
+                        - lblSdWhatsNewReleaseNumber6:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              Text: |-
+                                ="Versión " & Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 6)).Version
+                              AutoHeight: =true
+                              Size: =14
+                              Color: =RGBA(10, 10, 10, 1)
+                              Font: =Font.Lato
+                              FontWeight: =FontWeight.Semibold
+                              Align: =Align.Left
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              FillPortions: =1
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.Center
+                              AccessibleLabel: =Self.Text
+                        - conSdWhatsNewReleaseKind6:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              Width: =84
+                              Height: =22
+                              Fill: =RGBA(245, 245, 245, 1)
+                              BorderColor: =RGBA(229, 229, 229, 1)
+                              BorderThickness: =1
+                              BorderStyle: =BorderStyle.Solid
+                              RadiusTopLeft: =11
+                              RadiusTopRight: =11
+                              RadiusBottomLeft: =11
+                              RadiusBottomRight: =11
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.Center
+                            Children:
+                              - lblSdWhatsNewReleaseKind6:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    Text: |-
+                                      =Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 6)).Tipo
+                                    X: =0
+                                    Y: =0
+                                    Width: =Parent.Width
+                                    AutoHeight: =false
+                                    Size: =12
+                                    Color: =RGBA(10, 10, 10, 1)
+                                    Font: =Font.Lato
+                                    FontWeight: =FontWeight.Semibold
+                                    Align: =Align.Center
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    Height: =22
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    AccessibleLabel: =Self.Text
+                  - lblSdWhatsNewReleaseDate6:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          =Text(Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 6)).Fecha, "d mmm yyyy")
+                        AutoHeight: =true
+                        Size: =12
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - lblSdWhatsNewReleaseBody6:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          ="• " & Substitute(Trim(Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 6)).Cambios), Char(10), Char(10) & "• ")
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Wrap: =true
+                        AccessibleLabel: =Self.Text
+            - conSdWhatsNewRelease7:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =6
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Height: =7 + 28 + 6 + lblSdWhatsNewReleaseDate7.Height + 6 + lblSdWhatsNewReleaseBody7.Height
+                  Visible: |-
+                    =CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)) >= 7
+                Children:
+                  - rctSdWhatsNewReleaseRule7:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =RGBA(229, 229, 229, 1)
+                        Height: =1
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - conSdWhatsNewReleaseTitle7:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Height: =28
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        PaddingTop: =2
+                        PaddingRight: =2
+                        PaddingBottom: =2
+                        PaddingLeft: =2
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                      Children:
+                        - lblSdWhatsNewReleaseNumber7:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              Text: |-
+                                ="Versión " & Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 7)).Version
+                              AutoHeight: =true
+                              Size: =14
+                              Color: =RGBA(10, 10, 10, 1)
+                              Font: =Font.Lato
+                              FontWeight: =FontWeight.Semibold
+                              Align: =Align.Left
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              FillPortions: =1
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.Center
+                              AccessibleLabel: =Self.Text
+                        - conSdWhatsNewReleaseKind7:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              Width: =84
+                              Height: =22
+                              Fill: =RGBA(245, 245, 245, 1)
+                              BorderColor: =RGBA(229, 229, 229, 1)
+                              BorderThickness: =1
+                              BorderStyle: =BorderStyle.Solid
+                              RadiusTopLeft: =11
+                              RadiusTopRight: =11
+                              RadiusBottomLeft: =11
+                              RadiusBottomRight: =11
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.Center
+                            Children:
+                              - lblSdWhatsNewReleaseKind7:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    Text: |-
+                                      =Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 7)).Tipo
+                                    X: =0
+                                    Y: =0
+                                    Width: =Parent.Width
+                                    AutoHeight: =false
+                                    Size: =12
+                                    Color: =RGBA(10, 10, 10, 1)
+                                    Font: =Font.Lato
+                                    FontWeight: =FontWeight.Semibold
+                                    Align: =Align.Center
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    Height: =22
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    AccessibleLabel: =Self.Text
+                  - lblSdWhatsNewReleaseDate7:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          =Text(Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 7)).Fecha, "d mmm yyyy")
+                        AutoHeight: =true
+                        Size: =12
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - lblSdWhatsNewReleaseBody7:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          ="• " & Substitute(Trim(Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 7)).Cambios), Char(10), Char(10) & "• ")
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Wrap: =true
+                        AccessibleLabel: =Self.Text
+            - conSdWhatsNewRelease8:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =6
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Height: =7 + 28 + 6 + lblSdWhatsNewReleaseDate8.Height + 6 + lblSdWhatsNewReleaseBody8.Height
+                  Visible: |-
+                    =CountRows(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending)) >= 8
+                Children:
+                  - rctSdWhatsNewReleaseRule8:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =RGBA(229, 229, 229, 1)
+                        Height: =1
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - conSdWhatsNewReleaseTitle8:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Height: =28
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        PaddingTop: =2
+                        PaddingRight: =2
+                        PaddingBottom: =2
+                        PaddingLeft: =2
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                      Children:
+                        - lblSdWhatsNewReleaseNumber8:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              Text: |-
+                                ="Versión " & Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 8)).Version
+                              AutoHeight: =true
+                              Size: =14
+                              Color: =RGBA(10, 10, 10, 1)
+                              Font: =Font.Lato
+                              FontWeight: =FontWeight.Semibold
+                              Align: =Align.Left
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              FillPortions: =1
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.Center
+                              AccessibleLabel: =Self.Text
+                        - conSdWhatsNewReleaseKind8:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              Width: =84
+                              Height: =22
+                              Fill: =RGBA(245, 245, 245, 1)
+                              BorderColor: =RGBA(229, 229, 229, 1)
+                              BorderThickness: =1
+                              BorderStyle: =BorderStyle.Solid
+                              RadiusTopLeft: =11
+                              RadiusTopRight: =11
+                              RadiusBottomLeft: =11
+                              RadiusBottomRight: =11
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.Center
+                            Children:
+                              - lblSdWhatsNewReleaseKind8:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    Text: |-
+                                      =Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 8)).Tipo
+                                    X: =0
+                                    Y: =0
+                                    Width: =Parent.Width
+                                    AutoHeight: =false
+                                    Size: =12
+                                    Color: =RGBA(10, 10, 10, 1)
+                                    Font: =Font.Lato
+                                    FontWeight: =FontWeight.Semibold
+                                    Align: =Align.Center
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    Height: =22
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    AccessibleLabel: =Self.Text
+                  - lblSdWhatsNewReleaseDate8:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          =Text(Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 8)).Fecha, "d mmm yyyy")
+                        AutoHeight: =true
+                        Size: =12
+                        Color: =RGBA(115, 115, 115, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AccessibleLabel: =Self.Text
+                  - lblSdWhatsNewReleaseBody8:
+                      Control: ModernText@1.0.2
+                      Properties:
+                        Text: |-
+                          ="• " & Substitute(Trim(Last(FirstN(Sort(Table({Version: "1.1", Fecha: Date(2026, 12, 18), Tipo: "Mejorado", Cambios: "Filtros por estado" & Char(10) & "Exportar a Excel"}, {Version: "1.0", Fecha: Date(2026, 12, 1), Tipo: "Nuevo", Cambios: "Primera versión"}), Fecha, SortOrder.Descending), 8)).Cambios), Char(10), Char(10) & "• ")
+                        AutoHeight: =true
+                        Size: =13
+                        Color: =RGBA(10, 10, 10, 1)
+                        Font: =Font.Lato
+                        FontWeight: =FontWeight.Normal
+                        Align: =Align.Left
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Wrap: =true
+                        AccessibleLabel: =Self.Text

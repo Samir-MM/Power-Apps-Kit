@@ -1834,9 +1834,20 @@ section = "Ventanas y menús"
 
 
 def content_height(kids):
-    """Fixed and auto-height children must be independent of panel height."""
-    heights = " + ".join(k["name"] + ".Height" for k in kids)
-    return f"Self.PaddingTop + {heights} + {len(kids)-1} * Self.LayoutGap + Self.PaddingBottom"
+    """Fixed and auto-height children must be independent of panel height. A child with a Visible formula adds
+    its height and gap only while shown. A container's own Height formula is inlined when it reads only its
+    children: Studio can collapse an AutoLayout container whose Height reads a nested container's Height."""
+    def height(k):
+        own = k["props"].get("Height", "").lstrip("=")
+        if k["control"].startswith("GroupContainer") and own and not re.search(r"\b(Self|Parent)\.", own):
+            return "(" + own + ")"
+        return k["name"] + ".Height"
+    fixed = [k for k in kids if k["props"].get("Visible", "=true") == "=true"]
+    shown = [k for k in kids if k not in fixed]
+    heights = " + ".join(height(k) for k in fixed) or "0"
+    extra = "".join(f" + If({k['props']['Visible'].lstrip('=')}, {height(k)} + Self.LayoutGap, 0)" for k in shown)
+    return (f"Self.PaddingTop + {heights} + {max(len(fixed) - 1, 0)} * Self.LayoutGap{extra} "
+            "+ Self.PaddingBottom")
 
 
 def popup(name, title, kids, height, note, placement="center", width=384):
@@ -1890,12 +1901,6 @@ def popup(name, title, kids, height, note, placement="center", width=384):
         "Parent.Height",
         extra={"Visible": "=varSdOpen"},
     )
-    if name == "WhatsNew":
-        # Measure the same wrapped lines independently of virtualized AllItems and gallery height.
-        lines = NEWS_LINE.replace("ThisItem.Cambios", "Cambios")
-        measure = p.text("lblSdNewsMeasure", f"=Concat({NEWS_SAMPLE}, {lines}, Char(10))",
-                         0, 0, "galSdVersions.Width", 13, INK, extra={"Visible": "=false", "Wrap": "=true"})
-        layer["children"].append(measure)
     add(name, note, trigger, layer)
 
 
@@ -2959,32 +2964,40 @@ NEWS_SAMPLE = (
     'Cambios: "Primera versión"}), Fecha, SortOrder.Descending)'
 )
 NEWS_LINE = '"• " & Substitute(Trim(ThisItem.Cambios), Char(10), Char(10) & "• ")'
+NEWS_MAX = 8   # versions shown, newest first; the panel scrolls
 
 
 def whats_new():
-    """Bind with component(..., versions="latestVersions") to update both rows and measurement."""
+    """Bind with component(..., versions="latestVersions"). One auto-layout row per version, newest first, at most
+    NEWS_MAX. No gallery: a VariableHeight gallery positions its texts with absolute Y, and Studio compressed those
+    rows on paste, so dates and changes overlapped (catalogo-iniciativas, 2026-12-21). Each row's height reads only
+    its own texts, and rows past the table's end are hidden."""
     versions = NEWS_SAMPLE
-    g = "galSdVersions"
-    num = p.text("lblSdVersion", '="Versión " & ThisItem.Version', 0, 0, g + ".Width - 100", 14, INK, "Semibold")
-    date = p.text("lblSdDate", '=Text(ThisItem.Fecha, "d mmm yyyy")', 0, 26, g + ".Width - 100", 12, MUTED)
-    tag_text = p.label_mid("lblSdKind", "=ThisItem.Tipo", 0, 0, "Parent.Width", 22, 12, INK, "Semibold", "Center")
-    tag = p.manual("conSdKind", [tag_text], g + ".Width - 86", 2, 84, 22, SOFT, 11, EDGE)
-    changes = p.text("lblSdChanges", "=" + NEWS_LINE, 0, 50, g + ".Width", 13, INK, extra={"Wrap": "=true"})
-    more = f"ThisItem.Version <> Last({versions}).Version"
-    bottom = "lblSdChanges.Y + lblSdChanges.Height"
-    rule = p.rect("rctSdVersionRule", 0, f"{bottom} + If({more}, 10, -1)", g + ".Width", 1, EDGE)
-    rule["props"]["Visible"] = "=" + more
-    # The final row gets only the panel padding. Keep even hidden separators within its bounds.
-    end = p.rect("rctSdVersionEnd", 0, f"{bottom} + If({more}, 23, -1)", 1, 1, "=RGBA(0,0,0,0)")
-    height = f"If(IsEmpty({versions}), 0, CountRows({versions}) * 74 - 24 + lblSdNewsMeasure.Height)"
-    gal = p.gallery(g, "=" + versions, 67, None, None, None, height,
-                    [num, date, tag, changes, rule, end], variant="VariableHeight")
-    gal["props"]["Selectable"] = "=false"
-    return [
-        label("NewsTitle", "Novedades", 16, bold=True),
-        label("NewsSub", "Lo nuevo de cada versión.", 13, MUTED),
-        child(gal),
-    ]
+    kids = [label("NewsTitle", "Novedades", 16, bold=True), label("NewsSub", "Lo nuevo de cada versión.", 13, MUTED)]
+    for i in range(1, NEWS_MAX + 1):
+        rec = f"Last(FirstN({versions}, {i}))"
+        num = child(p.line(f"lblSdReleaseNumber{i}", f'="Versión " & {rec}.Version', 14, INK, "Semibold", "Left"),
+                    "Center", 1)
+        tag_text = p.label_mid(f"lblSdReleaseKind{i}", f"={rec}.Tipo", 0, 0, "Parent.Width", 22, 12, INK,
+                               "Semibold", "Center")
+        tag = child(p.manual(f"conSdReleaseKind{i}", [tag_text], None, None, 84, 22, SOFT, 11, EDGE), "Center")
+        head = child(p.auto(f"conSdReleaseTitle{i}", [num, tag], "H", 8, h=28, pad=(2, 2, 2, 2), align="Center"))
+        date = child(p.line(f"lblSdReleaseDate{i}", f'=Text({rec}.Fecha, "d mmm yyyy")', 12, MUTED, "Normal", "Left"))
+        body = child(p.line(f"lblSdReleaseBody{i}", "=" + NEWS_LINE.replace("ThisItem", rec), 13, INK, "Normal",
+                            "Left"))
+        body["props"].update(AutoHeight="=true", Wrap="=true")
+        body["props"].pop("Height", None)
+        rows = [head, date, body]
+        top = 0
+        if i > 1:
+            rows.insert(0, child(p.rect(f"rctSdReleaseRule{i}", None, None, None, 1, EDGE)))
+            top = 1 + 6
+        row = child(p.auto(f"conSdRelease{i}", rows, "V", 6))
+        row["props"].update(
+            Height=f"={top} + 28 + 6 + lblSdReleaseDate{i}.Height + 6 + lblSdReleaseBody{i}.Height",
+            Visible=f"=CountRows({versions}) >= {i}")
+        kids.append(row)
+    return kids
 
 
 anchored_names.add("WhatsNew")
