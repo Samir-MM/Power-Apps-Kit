@@ -27,7 +27,7 @@ For new apps, include onboarding with App.Formulas and App.OnStart → welcome/l
 ## Hard Rules
 
 - Preserve the approved visual design, interaction, responsive behavior and professional finish before optimizing control counts. Never flatten containers, remove layout markers, shrink targets or split flows just to reduce a score. Compare both themes and all breakpoints before accepting a structural change.
-- Follow GUIDE.md, “Accessibility and Studio checks”. Give actions meaningful names, a visible keyboard focus indicator and one keyboard stop per action. Review every REVIEW section. In Studio rerun App Checker, inspect Accessibility and Performance, and record results separately from strict validation. Report any untested paths.
+- Follow GUIDE.md, “Accessibility and Studio checks”. Give actions meaningful names, a visible, subtle 1 px keyboard focus indicator matched to the component and theme and one keyboard stop per action. Review every REVIEW section. In Studio rerun App Checker, inspect Accessibility and Performance, and record results separately from strict validation. Report any untested paths.
 - Use pa_build.ellipsis for width-dependent truncation. Never let a negative count reach Left. Render compound icons as decorative images under a single keyboard-accessible button. Check the icon center, button edge and keyboard in Studio Play.
 - Put read-only sample tables and reused pure expressions in App.Formulas. Keep mutable collections in guarded loads. Check actual consumers before removing unused state or moving a data source.
 

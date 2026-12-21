@@ -155,7 +155,7 @@ def original(out=None):
         )
         b["props"].update(
             PressedColor=fg,
-            FocusedBorderThickness="=2",
+            FocusedBorderThickness="=1",
             FocusedBorderColor=color("Muted"),
             FillPortions="=0",
             LayoutMinWidth="=0",

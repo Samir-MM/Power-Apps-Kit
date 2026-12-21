@@ -81,7 +81,7 @@ def btn(key, s, action, w=120, style="primary", h=36):
         border=EDGE if style == "outline" else None,
         hover=over,
     )
-    b["props"].update(PressedColor=fg, FocusedBorderColor=MUTED, FocusedBorderThickness="=2")
+    b["props"].update(PressedColor=fg, FocusedBorderColor=MUTED, FocusedBorderThickness="=1")
     return b
 
 
@@ -105,7 +105,7 @@ def field(key="Input", hint="Escribe aquí", mode="SingleLine", h=40):
         HoverFill=WHITE,
         HoverColor=INK,
         FocusedBorderColor=PRIMARY,
-        FocusedBorderThickness="=2",
+        FocusedBorderThickness="=1",
         PaddingLeft="=12",
         PaddingRight="=10",
         **p.radius(7),
@@ -820,8 +820,9 @@ def apply_styles(kind, props, theme, background):
 def interaction_style(node):
     """Give galleries and actions a visible keyboard focus indicator."""
     if node["control"].split("@")[0] in ("Gallery", "Classic/Button"):
-        node["props"].update(FocusedBorderThickness="=2", TabIndex="=0",
-                             FocusedBorderColor="=RGBA(35, 110, 210, 1)")
+        props = node["props"]
+        props.update(FocusedBorderThickness="=1", TabIndex="=0")
+        props.setdefault("FocusedBorderColor", MUTED)
     return node
 
 
@@ -1087,7 +1088,7 @@ def tap(key, tip, action):
         tip,
     )
     target["props"].update(
-        FocusedBorderThickness="=2",
+        FocusedBorderThickness="=1",
         FocusedBorderColor=MUTED,
         Text=target["props"]["Tooltip"],
         PressedColor=CLEAR,
@@ -2296,7 +2297,7 @@ def picture_button():
         Size="=12",
         BorderThickness="=0",
         FocusedBorderColor=MUTED,
-        FocusedBorderThickness="=2",
+        FocusedBorderThickness="=1",
     )
     return p.manual(
         "conSdPicker", [icon, title, picker], w="Min(184, Parent.Width - 28)", h=36, fill=PRIMARY, r=7

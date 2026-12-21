@@ -375,7 +375,7 @@ def button(name, s, x, y, w, h, px, color, fill, onselect, r=None, border=None, 
     p.update({"Fill": _color(fill), "HoverFill": _color(hover or fill), "PressedFill": _color(hover or fill),
               "Color": _color(color), "HoverColor": _color(color),
               "Size": f"={px} * 0.75" if isinstance(px, Tok) else _f(round(px * 0.75, 2)), "Font": font or FONT,
-              "FontWeight": _weight(weight), "Align": f"=Align.{align}", "FocusedBorderThickness": "=2",
+              "FontWeight": _weight(weight), "Align": f"=Align.{align}", "FocusedBorderThickness": "=1",
               "PaddingTop": "=0", "PaddingBottom": "=0", "PaddingLeft": "=0", "PaddingRight": "=0",
               "OnSelect": _fx(onselect)})
     if border:
@@ -394,14 +394,14 @@ def overlay_button(name, x, y, w, h, onselect, hover, pressed=None, r=0, tip=Non
     b["props"]["PressedFill"] = _color(pressed or hover)
     # A disabled overlay keeps Studio's grey DisabledFill unless it is cleared, and that grey box hides the content.
     b["props"].update({"DisabledFill": "=RGBA(0, 0, 0, 0)", "DisabledBorderColor": "=RGBA(0, 0, 0, 0)",
-                       "DisabledColor": "=RGBA(0, 0, 0, 0)", "FocusedBorderThickness": "=2"})
+                       "DisabledColor": "=RGBA(0, 0, 0, 0)", "FocusedBorderThickness": "=1"})
     if tip:
         b["props"]["Tooltip"] = _q(tip)
     return b
 
 
 def image(name, value, x, y, w, h, alt, r=0, position=None, onselect=None):
-    p = _place({"AccessibleLabel": _q(alt), "BorderThickness": "=0", "FocusedBorderThickness": "=2" if onselect else "=0",
+    p = _place({"AccessibleLabel": _q(alt), "BorderThickness": "=0", "FocusedBorderThickness": "=1" if onselect else "=0",
                 "Image": value}, x, y, w, h)
     if position:
         p["ImagePosition"] = f"=ImagePosition.{position}"
@@ -587,12 +587,12 @@ def accessible_props(n, siblings=()):
         return props
     if props.get("TabIndex") in (None, "=-1"):
         props["TabIndex"] = "=0"
-    if props.get("FocusedBorderThickness") in (None, "=0", "=1"):
-        props["FocusedBorderThickness"] = "=2"
+    if props.get("FocusedBorderThickness") in (None, "=0"):
+        props["FocusedBorderThickness"] = "=1"
     if isinstance(THEME.get("Color"), dict) and "Focus" in THEME["Color"]:
         props.setdefault("FocusedBorderColor", f"={THEME_VAR}.Color.Focus")
     else:
-        props.setdefault("FocusedBorderColor", "=RGBA(35, 110, 210, 1)")
+        props.setdefault("FocusedBorderColor", "=RGBA(128, 128, 128, 1)")
     return props
 
 
@@ -874,6 +874,7 @@ def installation_guide(payload, target=None, preview=None, *, palette, formulas=
         pr.update({"Width": f"={width}" if width else "=Parent.Width - 36", "Fill": _color(bg), "Color": _color(color),
                    "HoverFill": _color(hover), "PressedFill": _color(hover), "HoverColor": _color(color),
                    "PressedColor": _color(color), "Size": "=12", "Font": font,
+                   "FocusedBorderColor": _color(_mix(bg, color, .78)),
                    **{"Radius" + c: "=12" for c in ("TopLeft", "TopRight", "BottomLeft", "BottomRight")}})
         return item(n)
 

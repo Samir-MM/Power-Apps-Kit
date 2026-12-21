@@ -45,7 +45,7 @@ class QualityTests(unittest.TestCase):
         p = pb.accessible_props(gallery)
         self.assertEqual(p["AccessibleLabel"], '="Pedidos"')
         self.assertEqual(p["TabIndex"], "=0")
-        self.assertEqual(p["FocusedBorderThickness"], "=2")
+        self.assertEqual(p["FocusedBorderThickness"], "=1")
         self.assertEqual(gallery["props"], original)
 
     def test_one_stop_per_action(self):
@@ -83,6 +83,17 @@ class QualityTests(unittest.TestCase):
         self.assertIn("OnSelect", icon["props"])
         button["props"]["Fill"] = "=RGBA(0,0,0,0)"
         self.assertEqual(len(pb._icon_layers(frame)), 2)
+
+    def test_focus_uses_palette_and_preserves_custom_style(self):
+        for palette in (kit.LIGHT_PALETTE, kit.DARK_PALETTE):
+            focus = kit.theme_mode(palette)["Color"]["Focus"]
+            self.assertEqual(focus, kit.rgba(pb._mix(palette["muted"], palette["surface"], .2)))
+            self.assertEqual(kit.theme_mode(dict(palette, focus="#123456"))["Color"]["Focus"], kit.rgba("#123456"))
+        node = pb.button("btnCheck", "Check", 0, 0, 80, 32, 14, "#FFFFFF", "#111111", "Set(varOk,true)")
+        self.assertEqual(pb.accessible_props(node)["FocusedBorderThickness"], "=1")
+        node["props"].update(FocusedBorderThickness="=3", FocusedBorderColor="=Color.Red")
+        self.assertEqual(pb.accessible_props(node)["FocusedBorderThickness"], "=3")
+        self.assertEqual(pb.accessible_props(node)["FocusedBorderColor"], "=Color.Red")
 
     def test_toggle_and_pure_table(self):
         for external, show in [(True, "=false"), (False, "=true")]:

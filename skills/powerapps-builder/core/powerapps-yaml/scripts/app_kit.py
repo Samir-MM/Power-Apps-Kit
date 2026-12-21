@@ -50,7 +50,7 @@ def theme_mode(c):
             "Button": _style(14, "Semibold", "#FFFFFF"),
         },
         "Color": {
-            "Focus": rgba(c.get("focus", c["ink"])),
+            "Focus": rgba(c.get("focus") or pb._mix(c["muted"], c["surface"], .20)),
             "Background": rgba(c["surface"]), "Surface": rgba(c["surface"]), "Sidebar": rgba(c["sidebar"]),
             "Soft": rgba(c["soft"]), "Subtle": rgba(c["subtle"]), "Border": rgba(c["edge"]),
             "BorderStrong": rgba(c["edgeStrong"]), "Ink": rgba(c["ink"]), "Text2": rgba(c["text2"]),
@@ -77,7 +77,7 @@ def theme_mode(c):
 
 
 # Default palettes (neutral shadcn grays, green primary). Override the brand keys: dict(LIGHT_PALETTE, primary=...).
-LIGHT_PALETTE = dict(focus="#0F4CA4", ink="#0A0A0A", text2="#404040", muted="#666666", surface="#FFFFFF", sidebar="#F5F5F5", soft="#F5F5F5",
+LIGHT_PALETTE = dict(ink="#0A0A0A", text2="#404040", muted="#666666", surface="#FFFFFF", sidebar="#F5F5F5", soft="#F5F5F5",
                subtle="#FAFAFA", edge="#E5E5E5", edgeStrong="#D4D4D4", onInk="#FFFFFF", grid="#F0F0F0",
                hover="RGBA(100, 100, 100, 0.09)", pressed="RGBA(100, 100, 100, 0.16)",
                rowHover="RGBA(0, 132, 58, 0.07)", rowSel="RGBA(0, 132, 58, 0.11)",
@@ -87,7 +87,7 @@ LIGHT_PALETTE = dict(focus="#0F4CA4", ink="#0A0A0A", text2="#404040", muted="#66
                success="#166534", successSoft="#F0FDF4", successEdge="#BBF7D0", warning="#92400E",
                warningSoft="#FFFBEB", warningEdge="#FDE68A", info="#5B21B6", infoSoft="#F5F3FF", infoEdge="#DDD6FE",
                result="#EAF8EF", fieldFill="#FFFFFF", fieldEdge="#E5E5E5")
-DARK_PALETTE = dict(focus="#8ED0FF", ink="#FAFAFA", text2="#D4D4D4", muted="#A3A3A3", surface="#0A0A0A", sidebar="#111111", soft="#171717",
+DARK_PALETTE = dict(ink="#FAFAFA", text2="#D4D4D4", muted="#A3A3A3", surface="#0A0A0A", sidebar="#111111", soft="#171717",
               subtle="#111111", edge="#262626", edgeStrong="#404040", onInk="#0A0A0A", grid="#1C1C1C",
               hover="RGBA(255, 255, 255, 0.07)", pressed="RGBA(255, 255, 255, 0.12)",
               rowHover="RGBA(74, 222, 128, 0.07)", rowSel="RGBA(74, 222, 128, 0.12)",
@@ -393,6 +393,12 @@ def button(name, label, action, kind="primary", w=120, h=36, size=14, align="Cen
     p = b["props"]
     p.update({"Text": _q_or_fx(label), "OnSelect": "=" + action, "Width": f"={w}", "Height": f"={h}",
               "Size": f"={round(size * 0.75, 2)}"})
+    if kind in ("primary", "danger"):
+        p["FocusedBorderColor"] = "=varTheme.Color.White"
+    elif kind.startswith("danger"):
+        p["FocusedBorderColor"] = "=varTheme.Color.Danger.Base"
+    else:
+        p["FocusedBorderColor"] = "=varTheme.Color.Focus"
     if align != "Center" or pad_left:
         p.update({"Align": f"=Align.{align}", "PaddingLeft": f"={pad_left}"})
     if tip:
@@ -408,7 +414,7 @@ def text_width(label, size=14, k=0.52):
     return str(round(len(label) * size * k))
 
 
-_COLORS = ("Fill", "HoverFill", "PressedFill", "Color", "HoverColor", "PressedColor", "BorderThickness",
+_COLORS = ("FocusedBorderColor", "Fill", "HoverFill", "PressedFill", "Color", "HoverColor", "PressedColor", "BorderThickness",
            "BorderColor", "HoverBorderColor")
 
 
@@ -438,7 +444,7 @@ def icon_only(name, key, tip, action, kind="ghost", size=32, icon_size=16, visib
     _rename([con], {btn["name"]: "btn" + name, ico["name"]: "img" + name})
     look = button("btn" + name, tip, action, kind)["props"]
     bp = btn["props"]
-    for k in ("Fill", "HoverFill", "PressedFill", "BorderThickness", "BorderColor", "HoverBorderColor"):
+    for k in ("FocusedBorderColor", "Fill", "HoverFill", "PressedFill", "BorderThickness", "BorderColor", "HoverBorderColor"):
         if k in look:
             bp[k] = look[k]
     bp.update({"Text": f'="{tip}"', "Tooltip": f'="{tip}"', "OnSelect": "=" + action})
@@ -588,7 +594,7 @@ def tab_bar(name, tabs, current, select):
         on = f'{current} = "{t}"'
         w = round(len(t) * 14 * 0.52) + 32
         b = button(f"btn{name}{i}", t, select(t), "ghost", "Parent.Width", "Parent.Height - 2", 14)
-        b["props"].update({"X": "=0", "Y": "=0", "FocusedBorderThickness": "=2",
+        b["props"].update({"X": "=0", "Y": "=0", "FocusedBorderThickness": "=1",
                            "Color": f"=If({on}, varTheme.Color.Ink, varTheme.Color.Muted)",
                            "HoverColor": "=varTheme.Color.Ink", "PressedColor": "=varTheme.Color.Ink"})
         bar = pb.rect(f"rct{name}{i}", 8, "Parent.Height - 2", "Parent.Width - 16", 2, "#000000")

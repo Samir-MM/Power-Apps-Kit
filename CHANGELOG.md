@@ -4,6 +4,7 @@
 
 ### Accessibility and keyboard navigation
 
+- Focus borders now default to 1 px. Neutral filters use a muted color derived from each theme, while primary and destructive buttons use contrasting component colors. To apply this update to an existing v3.4 app, regenerate the screens and refresh App.Formulas. This styling change leaves App.OnStart unchanged.
 - Generated screens now include accessible text and gallery labels, visible focus indicators for both themes and keyboard support for interactive controls.
 - Compound buttons place decorative icons beneath one keyboard target. The original button keeps its bounds and action. Opaque fills use a separate background when needed.
 - Compact toggles can retain an external caption with `external_label=True`.

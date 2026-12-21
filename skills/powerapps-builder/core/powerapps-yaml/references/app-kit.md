@@ -66,4 +66,4 @@ A new adapter goes here, not in an app: build it from the library component, add
 
 ## Data
 
-Use `sample_table(rows)` for immutable sample data in App.Formulas. Set Color.Focus through the focus palette key in each theme. `seed(col, rows)` writes the `ClearCollect` of one sample collection (every row gets an `ID`); `_fx` turns JSON values into Power Fx (dates, lists). Pass one seed per shared collection to `pa_build.app_startup(..., loads=[seed("colOrders", orders), ...])` for a single guarded App.OnStart load, so the pasted app works with no list connected.
+Use `sample_table(rows)` for immutable sample data in App.Formulas. Color.Focus blends 80% muted text with 20% surface in each mode. Override it with the focus palette key. Keep the 1 px ring visible against the component and surrounding surface. `seed(col, rows)` writes the `ClearCollect` of one sample collection (every row gets an `ID`); `_fx` turns JSON values into Power Fx (dates, lists). Pass one seed per shared collection to `pa_build.app_startup(..., loads=[seed("colOrders", orders), ...])` for a single guarded App.OnStart load, so the pasted app works with no list connected.
