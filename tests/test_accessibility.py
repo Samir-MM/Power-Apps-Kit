@@ -165,5 +165,79 @@ class QualityTests(unittest.TestCase):
         self.assertIn("repeated layouts", log)
 
 
+
+class BrandBlockTests(unittest.TestCase):
+    """The logo and app title in a top bar, nav bar or sidebar are decorative unless the user asks otherwise."""
+
+    def brand(self, action=None, text='=""'):
+        kids = [
+            {"imgBrand": {"Control": "Image@2.2.3", "Properties": {"Image": "=varIcons.LogoMark"}}},
+            {"lblBrand": {"Control": "Text@0.0.51", "Properties": {"Text": '="Incidentes relevantes"'}}},
+        ]
+        if action:
+            kids.append({"btnHome": {"Control": "Classic/Button@2.2.0", "Properties": {
+                "Text": text, "Width": "=Parent.Width - 4", "OnSelect": action}}})
+        return [{"conHome": {"Control": "GroupContainer@1.5.0", "Variant": "ManualLayout", "Children": kids}}]
+
+    def check(self, controls, allowed=()):
+        rep = val.Report("demo")
+        rep.brand_actions = set(allowed)
+        with redirect_stdout(StringIO()) as log:
+            val.check_brand_targets(yaml.compose(yaml.safe_dump(controls)), rep)
+        return rep, log.getvalue()
+
+    def test_overlay_over_brand_is_an_error(self):
+        rep, log = self.check(self.brand('=Navigate(scrWelcome)'))
+        self.assertEqual(rep.errors, 1, log)
+        self.assertIn("'btnHome': the brand block", log)
+
+    def test_overlay_with_transparent_tip_text_is_an_error(self):
+        controls = self.brand('=Navigate(scrWelcome)', text='="Inicio"')
+        controls[0]["conHome"]["Children"][-1]["btnHome"]["Properties"]["Color"] = "=RGBA(0, 0, 0, 0)"
+        self.assertEqual(self.check(controls)[0].errors, 1)
+
+    def test_clickable_logo_is_an_error(self):
+        controls = self.brand()
+        controls[0]["conHome"]["Children"][0]["imgBrand"]["Properties"]["OnSelect"] = "=Navigate(scrWelcome)"
+        self.assertEqual(self.check(controls)[0].errors, 1)
+
+    def test_decorative_brand_passes(self):
+        self.assertEqual(self.check(self.brand())[0].errors, 0)
+
+    def test_requested_brand_action_passes(self):
+        rep, _ = self.check(self.brand('=Set(varPopup, "Workspace")'), allowed={"btnHome"})
+        self.assertEqual(rep.errors, 0)
+
+    def test_labeled_button_beside_brand_is_kept(self):
+        self.assertEqual(self.check(self.brand('=Navigate(scrNew)', text='="Nuevo"'))[0].errors, 0)
+
+    def test_manifest_carries_brand_action(self):
+        node = pb.brand_action(pb.overlay_button("btnHome", 0, 0, 10, 10, "Back()", "=Color.Transparent",
+                                                 "=Color.Transparent", 0, "Inicio"), "workspace switcher requested")
+        out = {}
+        pb._manifest(dict(node, control="Classic/Button"), None, out)
+        self.assertEqual(out["btnHome"]["brand_action"], "workspace switcher requested")
+        with self.assertRaises(ValueError):
+            pb.brand_action(node, "")
+
+    def test_library_brand_blocks_are_decorative(self):
+        import shadcn as ui
+        names = []
+
+        def walk(n):
+            names.append(n["name"])
+            for c in n.get("children", []):
+                walk(c)
+        for n in ui.navigation():
+            walk(n)
+        walk(ui.sidebar())
+        self.assertNotIn("btnSdBrand", names)
+        self.assertNotIn("btnSdWorkspace", names)
+        self.assertNotIn("btnSdMiniSpace", names)
+        names.clear()
+        walk(ui.sidebar(switcher=True))
+        self.assertIn("btnSdWorkspace", names)
+
+
 if __name__ == "__main__":
     unittest.main()

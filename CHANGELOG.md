@@ -13,6 +13,11 @@
 - Share responsive search toolbars, profile controls, tinted navigation, form actions and content-sized release history. Local sample apps seed the signed-in tester as Admin. Remove demo seeding before connecting live data.
 - Strict validation checks layered contrast across themes and interaction states, plus filter placement, navigation, responsive sizing and local startup. Verify dynamic colors and final behavior in Studio.
 
+### Decorative brand block
+
+- The logo, app title and subtitle in top bars, nav bars and sidebars are visual only by default: no button, hover or keyboard stop. `Sidebar`, `NavigationMenu` and every shell drop their brand buttons; `sidebar(switcher=True)` keeps the workspace switcher when requested.
+- Strict validation fails an action over the brand block unless it is marked with `pa_build.brand_action(node, reason)` after the user asks for it.
+
 ### Upgrading from 3.5
 
 - Replace the full skill folder with the contents of `powerapps-builder.zip`. Existing `filter_popover` calls remain compatible. Use `filter_panel(..., large_panel="drawer")` for apps with drawer-based forms.

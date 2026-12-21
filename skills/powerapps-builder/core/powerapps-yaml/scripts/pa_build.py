@@ -646,6 +646,15 @@ def custom(n, reason):
     return n
 
 
+def brand_action(n, reason):
+    """Allow a click on the brand block (logo, app title, subtitle) only when the user asked for it, such as a
+    workspace switcher. By default that block is decorative and validate.py rejects any action beside it."""
+    if not reason:
+        raise ValueError("brand_action() needs the reason: what the user asked the brand block to do")
+    n["brand_action"] = reason
+    return n
+
+
 def _scoped(name, subject):
     import re
     if not subject or subject in name:
@@ -658,6 +667,8 @@ def _manifest(n, subject, out):
     entry = {"lib": n["lib"]} if n.get("lib") else {"custom": n["custom"]} if n.get("custom") else None
     if n.get("focus_role"):
         entry = dict(entry or {}, focus_role=n["focus_role"])
+    if n.get("brand_action"):
+        entry = dict(entry or {}, brand_action=n["brand_action"])
     if entry:
         out[_scoped(n["name"], subject)] = dict(entry, control=n["control"])
     for c in n["children"]:

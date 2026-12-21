@@ -131,6 +131,7 @@ Bind real data and actions to the template; never paste sample records or sample
 - **Accordion.** Three entries by default. Test switching and collapsing after paste.
 - **Navigation.** `Sidebar` on the left, `NavigationMenu` at the top. Keep their anchored dimensions and put dropdown layers above the screen content. Bind menu destinations to real screens. Reuse `Sidebar` and `SidebarCollapsible` on side screens. In `ShellTopNav`, `ShellPortal` and `ShellSplit` keep `NavigationMenu` with its close and option layers above the content, on the theme's primary brand background. Keep global navigation distinct from record rows.
 - **Control budget.** `Sidebar` and `SidebarCollapsible` hold 77 controls and `ShellSidebar` and `ShellCollapsible` 87, because each menu item is its own set of controls: about a quarter of the 300 per screen that Microsoft suggests. Keep the rest of the screen lean. Rebuilding the menu as one gallery is pending until it is tested in Studio.
+- **Brand block.** The logo, app title and subtitle in `Sidebar`, `NavigationMenu` and every shell are visual only: no button, hover, chevron or keyboard stop. Add an action there only when the user asks, marked with `pa_build.brand_action(node, reason)`; `validate.py --strict` fails any other.
 - **Sidebar groups.** Give group headings 12 px inside the hover area on both sides, including the chevron, and reserve room for scrollbars.
 - **Toast.** One hidden `Timer` and three cards placed last at screen level. Each expires after five seconds. Use icons only for success, info, warning and error. Keep the event undo action specific to the app.
 - **Popover.** An anchored interactive panel with a transparent outside catcher.
@@ -225,7 +226,7 @@ Generated from `shadcn.library`: 199 entries in 22 sections. Component notes ins
 | `Breadcrumb` | Clickable path. |
 | `Tabs` | Tab list that switches the content below. |
 | `TabsSegmented` | Segmented control that switches a scale or view. |
-| `Sidebar` | Left navigation with workspace switcher, expandable projects and profile. |
+| `Sidebar` | Left navigation with a decorative brand row, expandable projects and profile. `sidebar(switcher=True)` adds the workspace switcher only when requested. |
 | `ScrollArea` | Scrollable list. |
 | `NavigationMenu` | Top bar with logo, links, submenus, notifications and a primary action. |
 | `Collapsible` | Independent expandable sections. |

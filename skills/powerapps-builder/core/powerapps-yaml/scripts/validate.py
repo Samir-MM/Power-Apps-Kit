@@ -46,6 +46,7 @@ class Report:
         self.tokens = {}
         self.reviews = {}
         self.focus_roles = {}
+        self.brand_actions = set()
         self.results = {}
 
     def review(self, section, reason, name):
@@ -357,6 +358,7 @@ def check_components(path, types, rep, required):
         return
     rep.focus_roles = {n: entry["focus_role"] for n, entry in manifest.items()
                        if isinstance(entry, dict) and "focus_role" in entry}
+    rep.brand_actions = {n for n, entry in manifest.items() if isinstance(entry, dict) and entry.get("brand_action")}
     custom = []
     for name, ctype in sorted(types.items()):
         if not INTERACTIVE.match(ctype):
@@ -421,6 +423,7 @@ def validate(path, catalog, context, require_components=False, source=None, list
     check_theme_modes(text, rep)
     whole_app = isinstance(root, yaml.MappingNode) and body_get(root, "Screens") is not None
     rep.run("Architecture", check_components, path, types, rep, require_components or whole_app)
+    rep.run("Accessibility", check_brand_targets, root, rep)
     rep.run("Performance", check_performance, root, rep, path, source, lists)
     return rep
 
@@ -2104,6 +2107,74 @@ def check_auto_height_dependencies(name, body, rep):
         rep.warn(line_of(height), f"'{name}': AutoLayout Height depends on nested containers "
                  f"({', '.join(risky)}). The section may collapse. Choose an independent height "
                  "per breakpoint and allow parent scrolling (references/layout.md, Responsive)")
+
+
+BRAND = re.compile(r"logo(?!ut)|brand", re.I)
+
+
+def check_brand_targets(root, rep):
+    """The brand block (logo, app title, subtitle) in a top bar, nav bar or sidebar is decorative by default
+    (incidentes-relevantes, 2026-12-21: a transparent button over the logo and title opened the welcome screen,
+    so the block showed a hover and a keyboard stop the user did not ask for). An action there needs
+    pa_build.brand_action(node, reason) after the user asks for it, such as a workspace switcher."""
+
+    def items(seq):
+        if isinstance(seq, yaml.SequenceNode):
+            for item in seq.value:
+                if isinstance(item, yaml.MappingNode) and item.value:
+                    yield item.value[0]
+
+    def is_logo(key, body):
+        control = body_value(body, "Control") or ""
+        image = body_value(body_get(body, "Properties"), "Image") or ""
+        return control.startswith("Image@") and bool(BRAND.search(key.value) or BRAND.search(image))
+
+    def holds_logo(key, body):
+        return is_logo(key, body) or any(holds_logo(k, b) for k, b in items(body_get(body, "Children")))
+
+    def has_action(body):
+        return action(body) or any(has_action(b) for _, b in items(body_get(body, "Children")))
+
+    def brand_only(key, body):
+        # The brand group itself: a logo with no actions inside (a drawer or page that also holds a logo is not).
+        return holds_logo(key, body) and not has_action(body)
+
+    def action(body):
+        value = (body_value(body_get(body, "Properties"), "OnSelect") or "").strip()
+        return value not in ("", "=", "=false", "=Blank()")
+
+    def overlay(body):
+        props = body_get(body, "Properties")
+        text = (body_value(props, "Text") or '=""').replace(" ", "")
+        color = (body_value(props, "Color") or "").replace(" ", "")
+        hidden = text in ('=""', "=") or color == "=Color.Transparent" or re.fullmatch(r"=RGBA\([^)]*,0\)", color)
+        return bool(hidden) and "Parent.Width" in (body_value(props, "Width") or "")
+
+    def walk(node):
+        if isinstance(node, yaml.MappingNode):
+            for k, v in node.value:
+                if k.value == "Children":
+                    siblings = list(items(v))
+                    still = [(key, body) for key, body in siblings if not action(body)]
+                    # A brand group holds the logo, its title and subtitle and decorative icons, nothing else
+                    # (a promo card or a drawer that also shows the logo is a different target).
+                    logo = any(brand_only(key, body) for key, body in still) and all(
+                        brand_only(key, body) or (body_value(body, "Control") or "").startswith(("ModernText@", "Text@", "Label@", "Classic/Label@", "Image@", "Classic/Icon@"))
+                        for key, body in still)
+                    for key, body in siblings:
+                        if not action(body) or key.value in rep.brand_actions:
+                            continue
+                        if is_logo(key, body) or (logo and overlay(body)):
+                            rep.error(line_of(key), f"'{key.value}': the brand block (logo, app title, subtitle) "
+                                      "is decorative by default; remove this action, or mark it with "
+                                      "pa_build.brand_action(node, reason) only when the user asked for it "
+                                      "(references/ux-principles.md, section 3)")
+                walk(v)
+        elif isinstance(node, yaml.SequenceNode):
+            for v in node.value:
+                walk(v)
+
+    walk(root)
 
 
 def check_row_pills(body, rep):

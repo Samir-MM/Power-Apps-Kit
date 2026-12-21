@@ -85,41 +85,6 @@
                   PaddingRight: =0
                   Visible: =Parent.Width > 90
                   AccessibleLabel: =Self.Text
-            - btnSdNavigationMenuBrand:
-                Control: Classic/Button@2.2.0
-                Properties:
-                  Text: ="Inicio"
-                  X: =2
-                  Y: =2
-                  Width: =Parent.Width - 4
-                  Height: =Parent.Height - 4
-                  Fill: =RGBA(0, 0, 0, 0)
-                  HoverFill: =RGBA(100,100,100,0.09)
-                  PressedFill: =RGBA(100,100,100,0.16)
-                  Color: =RGBA(0, 0, 0, 0)
-                  HoverColor: =RGBA(0, 0, 0, 0)
-                  Size: =10.5
-                  Font: =Font.Lato
-                  FontWeight: =FontWeight.Semibold
-                  Align: =Align.Center
-                  FocusedBorderThickness: =1
-                  PaddingTop: =0
-                  PaddingBottom: =0
-                  PaddingLeft: =0
-                  PaddingRight: =0
-                  OnSelect: =Set(varSdNavigationMenuMenu, Blank()); Set(varSdNavigationMenuDestination, "Inicio")
-                  BorderThickness: =0
-                  RadiusTopLeft: =7
-                  RadiusTopRight: =7
-                  RadiusBottomLeft: =7
-                  RadiusBottomRight: =7
-                  DisabledFill: =RGBA(0, 0, 0, 0)
-                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                  DisabledColor: =RGBA(0, 0, 0, 0)
-                  Tooltip: ="Inicio"
-                  FocusedBorderColor: =If(varSdNavigationMenuDarkMode, RGBA(189, 189, 189, 1), RGBA(85, 85, 85, 1))
-                  PressedColor: =RGBA(0,0,0,0)
-                  TabIndex: =0
       - conSdNavigationMenuMobile:
           Control: GroupContainer@1.5.0
           Variant: ManualLayout

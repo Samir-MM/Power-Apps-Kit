@@ -1139,7 +1139,9 @@ def mark(key):
     )
 
 
-def side_identity(profile=False):
+def side_identity(profile=False, switcher=False):
+    """Profile row (opens the user menu) or brand row. The brand row (logo, app title, subtitle) is
+    decorative by default: no button, no chevron. switcher=True adds the workspace menu when requested."""
     key = "Profile" if profile else "Workspace"
     title = "=User().FullName" if profile else '=Coalesce(varSdSpace, "Acme Inc")'
     detail = '="Usuario"' if profile else "Enterprise"
@@ -1172,18 +1174,17 @@ def side_identity(profile=False):
                 },
             )
         )
-    arrow = glyph(key, "More", "Parent.Width - 24", 16, "#737373")
-    arrow["props"]["Visible"] = "=Parent.Width > 80"
-    kids.extend(
-        [
-            arrow,
-            tap(
-                key,
-                "Menú de perfil" if profile else "Cambiar espacio",
-                f'Set(varSdCompact, false); Set(varSdPopup, If(varSdPopup = "{key}", Blank(), "{key}"))',
-            ),
-        ]
-    )
+    if profile or switcher:
+        arrow = glyph(key, "More", "Parent.Width - 24", 16, "#737373")
+        arrow["props"]["Visible"] = "=Parent.Width > 80"
+        target = tap(
+            key,
+            "Menú de perfil" if profile else "Cambiar espacio",
+            f'Set(varSdCompact, false); Set(varSdPopup, If(varSdPopup = "{key}", Blank(), "{key}"))',
+        )
+        if not profile:
+            p.brand_action(target, "workspace switcher requested")
+        kids.extend([arrow, target])
     if profile:
         kids[-1]["props"].update(p.radius(8))
     return child(p.manual("conSd" + key, kids, h=56, r=8 if profile else 0))
@@ -1288,24 +1289,26 @@ def side_link(key, title, subitems=()):
     return result
 
 
-def sidebar(compact=False):
+def sidebar(compact=False, switcher=False):
+    """Sidebar. The brand row is decorative; switcher=True turns it into a workspace menu (only on request)."""
     toggle = icon_action(
         "Collapse",
         "Panel",
         '=If(varSdCompact, "Expandir barra", "Contraer barra")',
         "Set(varSdPopup, Blank()); Set(varSdCompact, !Coalesce(varSdCompact, false))",
     )
-    header = side_identity()
+    header = side_identity(switcher=switcher)
     header["props"].update(
         Visible="=!varSdCompact", FillPortions="=1", AlignInContainer="=AlignInContainer.Center"
     )
     top = child(row("Head", [header, toggle], 60, gap=0, pad=0))
     mini = side_identity()
     mini["name"] = "conSdMini"
-    mini["children"] = [
-        mark("MiniLogo"),
-        tap("MiniSpace", "Cambiar espacio", 'Set(varSdCompact, false); Set(varSdPopup, "Workspace")'),
-    ]
+    mini["children"] = [mark("MiniLogo")]
+    if switcher:
+        mini_tap = tap("MiniSpace", "Cambiar espacio", 'Set(varSdCompact, false); Set(varSdPopup, "Workspace")')
+        p.brand_action(mini_tap, "workspace switcher requested")
+        mini["children"].append(mini_tap)
     mini["props"].update(Visible="=varSdCompact", Height="=48")
     links = []
     for key, title, items in [
@@ -1348,10 +1351,7 @@ def sidebar(compact=False):
         flex=1,
     )
     children = [top, mini]
-    for key, items, variable in [
-        ("Workspace", ["Acme Inc", "Estudio Norte"], "Space"),
-
-    ]:
+    for key, items, variable in [("Workspace", ["Acme Inc", "Estudio Norte"], "Space")] if switcher else []:
         options = []
         for i, t in enumerate(items):
             opt = btn(
@@ -1416,7 +1416,6 @@ def navigation():
                     "Semibold",
                     extra={"Visible": "=Parent.Width > 90"},
                 ),
-                tap("Brand", "Inicio", 'Set(varSdMenu, Blank()); Set(varSdDestination, "Inicio")'),
             ],
             w=f"If({narrow}, 48, 146)",
             h=46,
@@ -1527,7 +1526,7 @@ def navigation():
     return header, outside, panel, profile
 
 
-add("Sidebar", "Cambia de espacio, despliega proyectos y abre tu perfil.", sidebar())
+add("Sidebar", "Muestra la marca, despliega proyectos y abre tu perfil.", sidebar())
 add(
     "ScrollArea",
     "Desplázate por las ocho opciones.",

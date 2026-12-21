@@ -42,6 +42,7 @@ Keep the user's mind on the task: what is not needed right now stays out of sigh
 ## 3. Nothing looks clickable without doing something
 
 - Every chevron, icon or row that looks interactive works. If it does nothing, remove it.
+- The brand block (logo, app title, subtitle) in a top bar, nav bar or sidebar is visual only: no button, hover, chevron or keyboard stop over it. Make it act (a workspace switcher, a link home) only when the user asks, and mark that button with `pa_build.brand_action(node, reason)`; `validate.py` fails any other action there (incidentes-relevantes, 2026-12-21).
 - The user row at the bottom of the sidebar opens the `UserMenu`: avatar, name and email, the theme choice (Light, Dark) and "Exit app" at least.
 - On phones the menu button opens the sidebar as a drawer.
 - Every create or edit action has a working form, even with a single field: the user must be able to try it in the demo. Create adds the record to the list; edit opens the same form filled with the record, titled "Edit …", with Cancel and Save changes, and Cancel leaves the record as it was. One form serves both: the form above a list adds, and the row's pencil loads that row into it. Required fields show their error in place and keep the form open.
