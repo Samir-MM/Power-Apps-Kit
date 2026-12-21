@@ -7,8 +7,9 @@ import unittest
 
 import yaml
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "skills/powerapps-builder/core/powerapps-yaml/scripts"
-sys.path.insert(0, str(SCRIPTS))
+CORE = Path(__file__).resolve().parents[1] / "skills/powerapps-builder/core/powerapps-yaml"
+sys.path.insert(0, str(CORE))
+import kit_paths  # noqa: E402,F401
 import pa_build as pb
 import app_kit as kit
 import validate as val

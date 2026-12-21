@@ -95,4 +95,4 @@ Use a lowercase type prefix plus a PascalCase name, in English, unique across th
 | Red X "El nombre no es válido" | An unknown name or enum member |
 | Red X "Se esperaba un valor Record" (or another type) | Wrong type, for example text where a record goes |
 
-`scripts/validate.py` catches all of these offline except type mismatches.
+`validate/validate.py` catches all of these offline except type mismatches.

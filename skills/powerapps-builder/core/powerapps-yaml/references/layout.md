@@ -143,7 +143,7 @@ A replica copied at the mock's pixel sizes (8–10 px text, 10–12 px icons) lo
 | List row height (two lines of text) | 56 px | 60–72 |
 | Card padding | 16 px | 20–24 |
 
-Sizes are px for `ModernText`, `ModernTextInput` and `ModernDatePicker`; classic controls take points, so write `px * 0.75` (14 px → 10.5). `scripts/validate.py` warns below these minimums.
+Sizes are px for `ModernText`, `ModernTextInput` and `ModernDatePicker`; classic controls take points, so write `px * 0.75` (14 px → 10.5). `validate/validate.py` warns below these minimums.
 
 ## Collapsible navigation
 

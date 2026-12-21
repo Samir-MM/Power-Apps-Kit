@@ -7,8 +7,9 @@ import sys
 import unittest
 import yaml
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "skills/powerapps-builder/core/powerapps-yaml/scripts"
-sys.path.insert(0, str(SCRIPTS))
+CORE = Path(__file__).resolve().parents[1] / "skills/powerapps-builder/core/powerapps-yaml"
+sys.path.insert(0, str(CORE))
+import kit_paths  # noqa: E402,F401
 import contrast_check as contrast
 import validate
 
@@ -28,6 +29,23 @@ class ContrastTests(unittest.TestCase):
         props = dict(Text='="Open"', Color="=Color.Black", Fill="=Color.White")
         props.update(changes)
         return {"btnExample": {"Control": "Classic/Button", "Properties": props}}
+
+    def test_text_without_color_is_reviewed_not_failed(self):
+        # Studio paints a default text color the catalog does not record; it used to be measured as transparent
+        label = [{"lblPlain": {"Control": "Label", "Properties": {"Text": '="One"'}}}]
+        out = self.inspect(label)
+        self.assertNotIn("contrast lblPlain", out)
+        self.assertIn("unresolved backgrounds, formulas or images: inspect in Studio (1): lblPlain", out)
+        clear = [{"lblClear": {"Control": "Label", "Properties": {"Text": '="One"', "Color": "=Color.Transparent"}}}]
+        self.assertIn("contrast lblClear text normal", self.inspect(clear))
+
+    def test_filled_buttons_ring_in_their_foreground(self):
+        import shadcn
+        for name in ("Button", "ButtonDestructive"):
+            props = shadcn.component(name, "Ring" + name)[0]["props"]
+            self.assertEqual(props["FocusedBorderColor"], props["Color"], name)
+        self.assertEqual(shadcn.component("ButtonOutline", "RingOutline")[0]["props"]["FocusedBorderColor"],
+                         "=RGBA(115, 115, 115, 1)")
 
     def test_active_icon_and_brand_tint(self):
         tokens = {"varTheme": {"Color": {"Primary": {"Base": "#00843A"}}}}

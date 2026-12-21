@@ -1,10 +1,11 @@
 # App kit
 
-`scripts/app_kit.py` holds the building blocks every app shares: the theme structure, the Lucide icons, the layout primitives and one adapter per library component. Each piece carries a fix Studio taught. Import it; never copy it into an app or rewrite it.
+`library/components/app_kit.py` holds the building blocks every app shares: the theme structure, the Lucide icons, the layout primitives and one adapter per library component. Each piece carries a fix Studio taught. Import it; never copy it into an app or rewrite it.
 
 ```python
 import sys
-sys.path.insert(0, "<skill-root>/core/powerapps-yaml/scripts")
+sys.path.insert(0, "<skill-root>/core/powerapps-yaml")
+import kit_paths  # puts build/, validate/ and library/ on sys.path
 import pa_build as pb
 from app_kit import *                       # T, P, V, H, child, fit, button, field, dialog_card, ...
 from app_kit import LIGHT_PALETTE, DARK_PALETTE, LIGHT_HEX, DARK_HEX, ICONS, theme_mode, seed
@@ -33,7 +34,7 @@ Start from `LIGHT_PALETTE` and `DARK_PALETTE` and override only the brand keys. 
 
 ## Icons
 
-`ICONS` maps a name to `(svg, palette color)`; one icon in two colors is two entries (`Edit`, `EditOn`). Add icons with `lucide(LUCIDE["Name"])` or your own path. Every `varIcons.Key` a control reads must be in the set: `validate.py` errors otherwise.
+`ICONS` maps a name to `(svg, palette color)`; one icon in two colors is two entries (`Edit`, `EditOn`). Add icons from the library with `lucide_icon("lucide-name")` (`python3 library/icons/icons.py search <word>` finds the name); `LUCIDE["Key"]` keeps the kit's short keys. Never pass a hand-drawn path to `lucide()`: `validate.py` errors on any icon that is not a library icon. Every `varIcons.Key` a control reads must be in the set: `validate.py` errors otherwise.
 
 ## Layout primitives
 

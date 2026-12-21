@@ -3,7 +3,7 @@ name: powerapps-builder
 description: "Build Power Apps canvas apps, screens, forms, dashboards and HTML mockups from a brief or reference image. Also use for direct .pa.yaml generation, review, validation, Studio paste errors, control properties, Power Fx, delegation and performance."
 metadata:
   author: "montalvansamir5"
-  version: "3.7"
+  version: "4.0"
 ---
 
 ## Activation Contract
@@ -60,6 +60,7 @@ For new apps, include onboarding with App.Formulas and App.OnStart → welcome/l
 - Every proposal follows `core/powerapps-yaml/references/ux-principles.md` and passes `scripts/check_mock.py` with 0 problems before it is shown for approval.
 - Copy YAML on macOS with `LC_ALL=en_US.UTF-8 pbcopy < file`; check an accented word with `pbpaste`.
 - Record unresolved Studio issues in the work folder.
+- Every icon comes from the Lucide icon library (`core/powerapps-yaml/library/icons/icons.py`) or is a Power Apps control's native icon. Never draw one by hand; `validate.py` rejects it.
 - A control or property not in the catalog is not used. Report it so the maintainer verifies it in Studio and adds it to the catalog.
 
 ## Decision Gates
@@ -69,7 +70,7 @@ For new apps, include onboarding with App.Formulas and App.OnStart → welcome/l
 | "Build / design a screen, dashboard, form" | Run discovery, then follow the chosen route |
 | A control, property or version is missing or wrong in the catalog | Do not use it; report it to the maintainer, then continue with verified controls |
 | Generate YAML from a specification or image | For new builds complete discovery first. Direct YAML skips HTML and visual approvals. Measure any reference before conversion |
-| Validate or review existing YAML | Run `python3 core/powerapps-yaml/scripts/validate.py --strict <file>` and report findings without editing |
+| Validate or review existing YAML | Run `python3 core/powerapps-yaml/validate/validate.py --strict <file>` and report findings without editing |
 | Fix YAML or a Studio paste error | Diagnose the failing control or formula, make the requested correction and rerun strict validation. Report unresolved Studio issues |
 | Review Power Fx, delegation or performance | Read `core/powerapps-yaml/references/powerfx.md` or `core/powerapps-yaml/references/layout.md` as needed. For YAML with a known source, add `--source sharepoint`, `--source dataverse` or `--source sql` to validation |
 
@@ -78,8 +79,8 @@ For new apps, include onboarding with App.Formulas and App.OnStart → welcome/l
 Build a screen (`references/flow-a-build.md`):
 1. Inspect the request and references (steps 1–2). Interview in dependency order and confirm the brief. Direct YAML goes to conversion (flow A step 4).
 2. HTML only (step 3). Validate A/B, present both and stop. Once selected, reuse the winner for all agreed screens, validate and stop for review. End here for HTML-only work.
-3. Convert it using the internal YAML guide, in this order: reference → design tokens (`varTheme`, `varIcons`) → library components → `pa_build` for layout and structure → `validate.py --strict`. Every interactive control is a library component (`shadcn.component(...)`), customized only with the app's theme, variant, size, text, data and actions (hard rule, `core/powerapps-yaml/GUIDE.md`, "Library components only"); a control is built by hand only when no component can be used, composed, adapted or customized for its role, marked `pa_build.custom(node, reason)` with the components tried. Then use the layout table, catalog, patterns and `core/powerapps-yaml/scripts/pa_build.py` (shadcn builds on it) for the rest; one `.pa.yaml` per app. Share the design system across screens.
-4. Run `core/powerapps-yaml/scripts/validate.py --strict <file>` and copy to the clipboard only after zero errors and zero warnings.
+3. Convert it using the internal YAML guide, in this order: reference → design tokens (`varTheme`, `varIcons`) → library components → `pa_build` for layout and structure → `validate.py --strict`. Every interactive control is a library component (`shadcn.component(...)`), customized only with the app's theme, variant, size, text, data and actions (hard rule, `core/powerapps-yaml/GUIDE.md`, "Library components only"); a control is built by hand only when no component can be used, composed, adapted or customized for its role, marked `pa_build.custom(node, reason)` with the components tried. Then use the layout table, catalog, patterns and `core/powerapps-yaml/build/pa_build.py` (shadcn builds on it) for the rest; one `.pa.yaml` per app. Share the design system across screens.
+4. Run `core/powerapps-yaml/validate/validate.py --strict <file>` and copy to the clipboard only after zero errors and zero warnings.
 5. Check every section against the enlarged reference with the checklist in `references/flow-a-build.md` step 6.
 6. After paste, compare Studio with the latest requirements. Fix and revalidate YAML only. Report any rendering checks still pending.
 

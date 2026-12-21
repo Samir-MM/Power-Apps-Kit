@@ -42,13 +42,13 @@ Every YAML validation runs `contrast_check.py` through `validate.py`. Read the C
 
 ## Library components only
 
-**Hard rule: every control comes from the component library (`scripts/shadcn.py`), customized only to the app's style: colors, font and radius through `theme`, plus `variant`, `size`, text, data and actions.** Never draw a button, input, select, date picker, switch, check box, badge, avatar, tab, dialog or row action by hand. A control is built by hand only when no library component can be used, composed, adapted or customized for that role; it is built with `pa_build`, marked `pa_build.custom(node, "reason")`, and the reason names the library components tried and why none fits. `pa_build.write_app` / `write_screens` write `<app>.components.json` (each control's library component, or its custom reason). `validate.py --strict` requires that manifest for a whole app (`Screens:`), fails on an interactive control missing from it, lists every custom control, and fails on a custom control of a type the library covers when its reason does not name what was tried (catalogo-iniciativas, 2026-12-18: a hand-made kit drew toggles, tabs and buttons wrong in Studio).
+**Hard rule: every control comes from the component library (`library/components/shadcn.py`), customized only to the app's style: colors, font and radius through `theme`, plus `variant`, `size`, text, data and actions.** Never draw a button, input, select, date picker, switch, check box, badge, avatar, tab, dialog or row action by hand. A control is built by hand only when no library component can be used, composed, adapted or customized for that role; it is built with `pa_build`, marked `pa_build.custom(node, "reason")`, and the reason names the library components tried and why none fits. `pa_build.write_app` / `write_screens` write `<app>.components.json` (each control's library component, or its custom reason). `validate.py --strict` requires that manifest for a whole app (`Screens:`), fails on an interactive control missing from it, lists every custom control, and fails on a custom control of a type the library covers when its reason does not name what was tried (catalogo-iniciativas, 2026-12-18: a hand-made kit drew toggles, tabs and buttons wrong in Studio).
 
-The library (`scripts/shadcn.py`, reference `references/shadcn.md`) is Studio-tested: every template is validated and customizable in color, size and style. Instantiate each element with `shadcn.component(name, instance, theme={...})`, themed with the screen tokens. Containers, galleries and layout come from `pa_build`; every control inside them comes from the library. The same naming, layout and strict validation rules apply to the assembled screen.
+The library (`library/components/shadcn.py`, reference `references/shadcn.md`) is Studio-tested: every template is validated and customizable in color, size and style. Instantiate each element with `shadcn.component(name, instance, theme={...})`, themed with the screen tokens. Containers, galleries and layout come from `pa_build`; every control inside them comes from the library. The same naming, layout and strict validation rules apply to the assembled screen.
 
-- `python3 scripts/shadcn.py` lists the components; `python3 scripts/shadcn.py NAME --describe` shows one template's tree.
-- Build an app on `scripts/app_kit.py` (`references/app-kit.md`): the theme structure, icons, layout primitives and one adapter per library component, each with the fixes Studio taught. Import it, never copy it; the app keeps only its palette, icons, data and roles. A new adapter goes into `app_kit.py` with a test.
-- Import it from a work script (`sys.path.insert(0, "<skill-root>/core/powerapps-yaml/scripts"); import shadcn`) and give each instance a unique screen + role prefix (`ScrOrdersSave`). Bind the theme, dimensions, data and actions; never paste sample business actions or records into a working app.
+- `python3 library/components/shadcn.py` lists the components; `python3 library/components/shadcn.py NAME --describe` shows one template's tree.
+- Build an app on `library/components/app_kit.py` (`references/app-kit.md`): the theme structure, icons, layout primitives and one adapter per library component, each with the fixes Studio taught. Import it, never copy it; the app keeps only its palette, icons, data and roles. A new adapter goes into `app_kit.py` with a test.
+- Import it from a work script (`sys.path.insert(0, "<skill-root>/core/powerapps-yaml"); import kit_paths; import shadcn`) and give each instance a unique screen + role prefix (`ScrOrdersSave`). Bind the theme, dimensions, data and actions; never paste sample business actions or records into a working app.
 - Pick a variant with `--variant` or `shadcn.component(variant=...)`. Create a shared `shadcn.design(...)` factory for colors, fonts and radii before composing several controls.
 - Component behavior (dialogs, drawers, accordion, navigation, toast, popover, user menu, table selection, records, specialized inputs, email) is in `references/shadcn.md`, "Behavior and composition notes". Preserve the user's requested design and accessibility.
 
@@ -146,13 +146,13 @@ The library (`scripts/shadcn.py`, reference `references/shadcn.md`) is Studio-te
 
 - UI minimums (`references/layout.md`, "UI sizes"): text 12 px or larger (body 14), icons 16 px or larger, click targets 32 px or taller. Classic controls take `Size` in points (px × 0.75).
 - A fixed-width label is wide enough for its text in its font (0.6 em per glyph monospace, 0.55 proportional, +8 % bold, +8 px); stacked texts in one column start at least `Size + 10` px apart (`references/layout.md`, "Text width" and "Text spacing").
-- A standalone icon (not inside a button) is an `Image` with an SVG data URI from `scripts/svg_to_image.py`, never `Classic/Icon`. Use the SVG that matches the design and set its color with `--color` (`currentColor` renders black).
+- **Icon library only (hard rule).** Every icon comes from the Lucide icon library (`library/icons/icons.py`, all of https://lucide.dev, ISC license in `library/icons/LICENSE`) or is the native icon of a Power Apps control (the `Icon` property of a modern Button, Badge or Icon). Never draw or copy an icon path by hand: `validate.py` errors on an icon-sized SVG (square viewBox of 32 units or less) that is not a library icon. Find one with `python3 library/icons/icons.py search <word>`; use `icons.svg(name)` or `app_kit.lucide_icon(name)` in a build, or `python3 library/icons/icons.py image <name> --name imgX --color '#RRGGBB'` for one control. Color and stroke width may change; the shapes may not. A standalone icon is an `Image`, never `Classic/Icon`; set its color (`currentColor` renders black). Logos, charts and illustrations use their own larger canvas.
 - A gradient that fills a card is an `Image` with a stretched SVG gradient, never an `HtmlViewer` (it shows a scrollbar there). A real photo is an `Image` with a URL checked with `curl`.
 
 **Hand-over**
 
 - The flow is: design system, YAML, `validate.py`, hand the YAML over for the user to paste. The skill never depends on a browser: do not open one on your own initiative; the catalog notes and validator checks already carry what Studio proved. Only when the user explicitly asks you to test it in Studio, and a browser tool is available, paste it into a blank app, read the App checker and fix what it lists.
-- Run `python3 scripts/validate.py --strict <file>` before copying or handing YAML over. Resolve errors and warnings first. When a section depends on a nested height, change the sizing formula and rerun the check. It checks catalog names, house rules, containment, text width and spacing, borders at edges, repeated rows, `Select()` targets, reserved column names and Microsoft's performance guidance (controls per screen, nested galleries, `TemplateSize` 0, delayed loading and output, `ForAll` writes, calls per gallery row, reads across screens, flows that load data, `Navigate` in the `.OnStart.txt`). It also checks the Power Fx guidance in `references/powerfx.md` (reserved or retyped variables, prefixes, `Concurrent`, unchecked writes, save buttons that stay clickable, `Clear` then `Collect`, nested `ForAll`, `LoadData` without `Clear`). Before the switch to a data source run it with `--source sharepoint`, `dataverse` or `sql` to list the formulas that would stop delegating.
+- Run `python3 validate/validate.py --strict <file>` before copying or handing YAML over. Resolve errors and warnings first. When a section depends on a nested height, change the sizing formula and rerun the check. It checks catalog names, house rules, containment, text width and spacing, borders at edges, repeated rows, `Select()` targets, reserved column names and Microsoft's performance guidance (controls per screen, nested galleries, `TemplateSize` 0, delayed loading and output, `ForAll` writes, calls per gallery row, reads across screens, flows that load data, `Navigate` in the `.OnStart.txt`). It also checks the Power Fx guidance in `references/powerfx.md` (reserved or retyped variables, prefixes, `Concurrent`, unchecked writes, save buttons that stay clickable, `Clear` then `Collect`, nested `ForAll`, `LoadData` without `Clear`). Before the switch to a data source run it with `--source sharepoint`, `dataverse` or `sql` to list the formulas that would stop delegating.
 
 ## Decision Gates
 
@@ -163,10 +163,11 @@ The library (`scripts/shadcn.py`, reference `references/shadcn.md`) is Studio-te
 | Which control for an element; a control's properties, enums, defaults, notes | `references/catalog.md`, `catalog/catalog.json` → `controls["<Type>"]` |
 | Formulas, navigation, delegation, reserved names | `references/powerfx.md` |
 | Theme tokens, icon set, centering, where the design system lives | `references/design-system.md` |
-| Reusable components, fields, menus, dialogs, tables, charts | `references/shadcn.md`, `scripts/shadcn.py` |
+| Reusable components, fields, menus, dialogs, tables, charts | `references/shadcn.md`, `library/components/shadcn.py` |
 | A starting point | `patterns/charts.pa.yaml`, `gradient-card.pa.yaml`, `svg-icons.pa.yaml` (each pasted with zero errors and passing `validate.py --strict`); an app shell starts from a library `Shell*` component |
-| An icon or illustration from an SVG file | `python3 scripts/svg_to_image.py file.svg --name imgX` |
-| A screen with more than a few dozen controls | `scripts/pa_build.py` (helpers with the house rules; `write_screen` emits a `Screens:` block) |
+| An icon | `python3 library/icons/icons.py search <word>`, then `icons.py image <name> --name imgX --color '#RRGGBB'` |
+| A logo or illustration from an SVG file | `python3 build/svg_to_image.py file.svg --name imgX` |
+| A screen with more than a few dozen controls | `build/pa_build.py` (helpers with the house rules; `write_screen` emits a `Screens:` block) |
 | A Studio error | `references/yaml-format.md` (Studio messages), then the Studio error details and the relevant control notes |
 
 ## Execution Steps
@@ -175,8 +176,8 @@ The library (`scripts/shadcn.py`, reference `references/shadcn.md`) is Studio-te
 2. Reuse an existing app’s global definitions when adding screens. For a new app write one design system first (`references/design-system.md`): text styles, colors, radii, spacing and the icon set, from the reference.
 3. Classify the elements (roles, repeated rows → galleries, interactive states → variables) and pick the library component for each role (`references/shadcn.md`); a role with no usable component is a custom control with its reason.
 4. Lay out with `GroupContainer` from `references/layout.md`; start from a pattern or a confirmed screen when one fits.
-5. For each control, look up its exact type in `catalog/catalog.json` under `controls`, read `notes`, and copy property names and enum members from it. For a long screen write a short script with `scripts/pa_build.py`.
-6. Write the file, run `python3 scripts/validate.py --strict <file>`, and fix until it reports zero errors and zero warnings.
+5. For each control, look up its exact type in `catalog/catalog.json` under `controls`, read `notes`, and copy property names and enum members from it. For a long screen write a short script with `build/pa_build.py`.
+6. Write the file, run `python3 validate/validate.py --strict <file>`, and fix until it reports zero errors and zero warnings.
 7. For responsive screens, tell the user to set Settings > Display > App layout = Adaptable.
 
 ## Output Contract
@@ -189,8 +190,9 @@ Return the `.pa.yaml` file path and both generated .txt paths when applicable, t
 - `references/yaml-format.md`, `references/layout.md`, `references/catalog.md`, `references/powerfx.md`, `references/design-system.md`
 - `references/ux-principles.md` — how a generated app behaves and reads: consistency, destructive actions, contrast, layout, states, copy
 - `patterns/` — verified pieces: charts, SVG icons, gradient card. `responsive-shell.pa.yaml` and `screen-navigation.pa.yaml` are Studio evidence from before the component library (layout and screen properties); they draw controls by hand and fail `--strict` for lack of a components manifest, so never start an app from them
-- `scripts/validate.py` — offline paste validator
-- `scripts/pa_build.py` — Python helpers that emit valid YAML
-- `scripts/app_kit.py` (`references/app-kit.md`) — the shared app kit: theme structure, icons, layout primitives and one adapter per library component; an app imports it
-- `scripts/shadcn.py` (`references/shadcn.md`) — the component library
-- `scripts/svg_to_image.py` — any SVG file → a pasteable `Image` control with an inline data URI
+- `validate/validate.py` — offline paste validator
+- `build/pa_build.py` — Python helpers that emit valid YAML
+- `library/components/app_kit.py` (`references/app-kit.md`) — the shared app kit: theme structure, icons, layout primitives and one adapter per library component; an app imports it
+- `library/components/shadcn.py` (`references/shadcn.md`) — the component library
+- `library/icons/icons.py` and `library/icons/lucide.json` — the icon library: every Lucide icon, search, SVG and `Image` output, and the recognition `validate.py` uses
+- `build/svg_to_image.py` — any SVG file (logo, illustration) → a pasteable `Image` control with an inline data URI

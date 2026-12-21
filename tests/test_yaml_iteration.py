@@ -9,7 +9,8 @@ from unittest.mock import Mock, patch
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "skills/powerapps-builder/core/powerapps-yaml/scripts"))
+sys.path.insert(0, str(ROOT / "skills/powerapps-builder/core/powerapps-yaml"))
+import kit_paths  # noqa: E402,F401
 import app_kit as kit
 import shadcn
 import validate

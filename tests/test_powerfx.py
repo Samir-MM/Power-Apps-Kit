@@ -9,10 +9,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "skills/powerapps-builder/core/powerapps-yaml/scripts/validate.py"
+SCRIPT = ROOT / "skills/powerapps-builder/core/powerapps-yaml/validate/validate.py"
 spec = importlib.util.spec_from_file_location("powerfx_validator", SCRIPT)
 validator = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(validator)
+import shadcn  # noqa: E402  (validate.py put the kit folders on sys.path)
 
 
 def diagnostics(formula, source=None, prop="OnSelect"):
@@ -96,8 +97,7 @@ class PowerFx(unittest.TestCase):
         self.assertIn("behavior", diagnostics("Concurrent(A(), B())", prop="Text"))
 
     def test_strict_button_and_sharepoint_alias(self):
-        button = ROOT / "components/shadcn/ButtonSecondary.pa.yaml"
-        template = button.read_text()
+        template = shadcn.emit(shadcn.component("ButtonSecondary", "SdButtonSecondary"))
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "button.pa.yaml"
 

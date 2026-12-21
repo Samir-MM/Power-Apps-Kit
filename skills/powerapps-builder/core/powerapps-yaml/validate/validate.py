@@ -1,0 +1,2445 @@
+#!/usr/bin/env python3
+"""Check Power Apps paste YAML against the verified catalog before pasting it in Studio.
+
+Usage: python3 validate.py [--strict] FILE [FILE ...]
+Use --strict before copying to reject warnings as well as errors.
+Uses libyaml when PyYAML has it, which parses about six times faster.
+
+Accepts both paste formats: a list of controls, or a `Screens:` block.
+Prints `file:line: error|warning: message` and exits 1 when any error is found.
+Errors are things Studio rejects or shows as a red X; warnings break house rules
+(layout rules, naming) that Studio accepts.
+Needs PyYAML (pip install pyyaml).
+"""
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+import kit_paths  # noqa: E402,F401  every code folder of the kit on sys.path
+import argparse
+import ast
+import json
+import operator
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+import filter_policy
+import icons as icon_library
+
+CATALOG = Path(__file__).resolve().parent.parent / "catalog/catalog.json"
+# libyaml is about six times faster; both loaders give the same nodes and line marks.
+LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+# Identifiers that look valid but do not exist; each was a real mistake.
+KNOWN_BAD = {
+    "App.ActiveScreenSize": "does not exist; read the screen's Size (scrName.Size) and compare with ScreenSize.Small..ExtraLarge",
+}
+NODE_KEYS = {"Control", "Variant", "Properties", "Children", "Layout", "IsLocked", "Group", "ComponentName", "ComponentLibraryUniqueName"}
+PLAIN_FORMULA = re.compile(r"^(\s*)([A-Za-z][\w.]*): (=.*)$")
+SIMPLE_ENUM = re.compile(r"^=('?[A-Za-z][\w.]*'?)\.([A-Za-z0-9]\w*)$")
+NAME = re.compile(r"^[a-z][a-z0-9]*[A-Z0-9][A-Za-z0-9]*$")
+AUTOLAYOUT_VARIANTS = {"AutoLayout"}
+GRID_VARIANTS = {"GridLayout"}
+
+
+class Report:
+    def __init__(self, path):
+        self.path, self.errors, self.warnings = path, 0, 0
+        # Design-system records set in a screen's OnVisible: {"varTheme": {"Text": {"Title": {"Size": "24"}}}}
+        self.tokens = {}
+        self.reviews = {}
+        self.focus_roles = {}
+        self.brand_actions = set()
+        self.results = {}
+
+    def review(self, section, reason, name):
+        self.reviews.setdefault((section, reason), []).append(name)
+
+    def run(self, section, check, *args):
+        # Exclude findings already assigned by a nested section.
+        def unassigned():
+            return self.errors + self.warnings - sum(self.results.values())
+        before = unassigned()
+        check(*args)
+        self.results[section] = self.results.get(section, 0) + unassigned() - before
+
+    def summary(self):
+        for (section, reason), names in self.reviews.items():
+            self.note(0, f"{section}: {reason} ({len(names)}): " + ", ".join(names))
+        other = self.errors + self.warnings - sum(self.results.values())
+        status = {"YAML/layout": "FAIL" if other else "PASS"}
+        for section, count in self.results.items():
+            status[section] = "FAIL" if count else "REVIEW" if any(k == section for k, _ in self.reviews) else "PASS"
+        print(" | ".join(f"{k}: {v}" for k, v in status.items()) + " | Studio: PENDING")
+
+    def number(self, value):
+        return _literal(value, self.tokens)
+
+    def error(self, line, msg):
+        self.errors += 1
+        print(f"{self.path}:{line}: error: {msg}")
+
+    def warn(self, line, msg):
+        self.warnings += 1
+        print(f"{self.path}:{line}: warning: {msg}")
+
+    def note(self, line, msg):
+        """Information that never fails a check, even with --strict."""
+        print(f"{self.path}:{line}: note: {msg}")
+
+
+def load_catalog():
+    catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    return catalog["controls"], catalog["context"]
+
+
+def line_of(node):
+    return node.start_mark.line + 1
+
+
+def mapping(node, rep, what):
+    """Return [(key, key_node, value_node)] and report duplicate keys (Studio: PA1001)."""
+    if not isinstance(node, yaml.MappingNode):
+        rep.error(line_of(node), f"{what} must be a mapping")
+        return []
+    seen, items = {}, []
+    for k, v in node.value:
+        if k.value in seen:
+            rep.error(line_of(k), f"duplicate key '{k.value}' (first at line {seen[k.value]}); Studio rejects the paste with PA1001")
+        seen[k.value] = line_of(k)
+        items.append((k.value, k, v))
+    return items
+
+
+EXIT_SIGNOUT = re.compile(r"\bExit\s*\(\s*true\s*\)", re.IGNORECASE)
+
+
+def check_raw_lines(text, rep):
+    """One-line formulas that YAML misreads: ': ' breaks parsing, ' #' starts a comment.
+    Also: Exit(true) is forbidden because it signs the user out of Microsoft on the device."""
+    for i, line in enumerate(text.splitlines(), 1):
+        if EXIT_SIGNOUT.search(line):
+            rep.error(i, "Exit(true) signs the user out of Microsoft on this device; use Exit() to close the app")
+        m = PLAIN_FORMULA.match(line)
+        if not m:
+            continue
+        value = m.group(3)
+        if " #" in value:
+            rep.error(i, f"'{m.group(2)}' contains ' #', which YAML reads as a comment; write the formula as a |- block")
+        elif ": " in value:
+            rep.error(i, f"'{m.group(2)}' contains ': ' on one line; write the formula as a |- block")
+
+
+def check_value(prop, spec, value_node, rep, where):
+    value = value_node.value if isinstance(value_node, yaml.ScalarNode) else None
+    line = line_of(value_node)
+    if value is None:
+        rep.error(line, f"{where}.{prop} must be a formula string")
+        return
+    if not value.startswith("="):
+        rep.error(line, f"{where}.{prop} must start with '=' (got {value[:30]!r})")
+        return
+    for bad, why in KNOWN_BAD.items():
+        if bad in value:
+            rep.error(line, f"{where}.{prop}: {bad} {why}")
+    if spec and spec.get("enum"):
+        m = SIMPLE_ENUM.match(value.strip())
+        if m and m.group(1).strip("'").split(".")[0] == spec["enum"].strip("'").split(".")[0]:
+            if spec.get("values") and m.group(2) not in [str(v) for v in spec["values"]]:
+                rep.error(line, f"{where}.{prop}: {m.group(2)} is not a member of {spec['enum']} ({', '.join(map(str, spec['values']))})")
+
+
+def allowed_props(entry, variant, parent_kind, context):
+    props = {}
+    for name, spec in entry["properties"].items():
+        if spec.get("variants") and variant not in spec["variants"]:
+            continue
+        props[name] = spec
+    # Studio accepts parent-context properties under any parent and drops the ones
+    # that do not apply, so all are allowed; the parent decides which take effect.
+    for ctx in entry.get("parent_context") or []:
+        props.update(context["parent_context_properties"][ctx])
+    return props
+
+
+def check_control(name, key_node, node, parent_kind, parent_type, catalog, context, rep, names):
+    controls = catalog
+    if name in names:
+        rep.error(line_of(key_node), f"control name '{name}' is already used at line {names[name]}; names are unique in the whole app")
+    names[name] = line_of(key_node)
+    if not NAME.match(name):
+        rep.warn(line_of(key_node), f"'{name}' does not follow the naming rule: lowercase type prefix + PascalCase name, for example btnSave")
+    fields = {k: (kn, v) for k, kn, v in mapping(node, rep, f"control '{name}'")}
+    for k, (kn, _) in fields.items():
+        if k not in NODE_KEYS:
+            rep.error(line_of(kn), f"'{name}': unknown node key '{k}' (did you mean to put it under Properties?)")
+    if "Control" not in fields:
+        rep.error(line_of(key_node), f"'{name}' has no Control key")
+        return
+    ctl_node = fields["Control"][1]
+    ctl = ctl_node.value
+    ctype, _, version = ctl.partition("@")
+    entry = controls.get(ctype)
+    if entry is None:
+        rep.error(line_of(ctl_node), f"'{name}': control type '{ctype}' is not in the verified catalog")
+        return
+    want = entry["yaml"].partition("@")[2]
+    if version != want:
+        rep.error(line_of(ctl_node), f"'{name}': {ctype} version is {version or 'missing'}, the verified version is {want}")
+    if entry.get("status") == "preview":
+        rep.warn(line_of(ctl_node), f"'{name}': {ctype} is a preview control; its name or properties may change")
+    variant = fields["Variant"][1].value if "Variant" in fields else None
+    if variant is not None and entry.get("variants") and variant not in entry["variants"]:
+        rep.error(line_of(fields["Variant"][1]), f"'{name}': Variant '{variant}' is not one of {', '.join(entry['variants'])}")
+    for key, value in (entry.get("node_keys") or {}).items():
+        if key not in fields:
+            rep.error(line_of(key_node), f"'{name}': {ctype} needs the node key {key}: {value} next to Control (Studio: PA1011)")
+    props = allowed_props(entry, variant, parent_kind, context)
+    set_props = {}
+    if "Properties" in fields:
+        for prop, kn, vn in mapping(fields["Properties"][1], rep, f"'{name}'.Properties"):
+            set_props[prop] = vn
+            base = prop.split(".")[0]
+            if prop not in props and not ("." in prop and base in props and props[base]["type"] in ("Table", "DataSource")):
+                rep.error(line_of(kn), f"'{name}': {ctype} has no property '{prop}' here (Studio: PA2108)")
+                continue
+            own = entry["properties"].get(prop)
+            if own is not None and not own.get("verified"):
+                rep.warn(line_of(kn), f"'{name}': {ctype}.{prop} is not verified in Studio (needs a connected data source); set it in Studio instead")
+            check_value(prop, props.get(prop), vn, rep, name)
+    check_house_rules(name, ctype, variant, set_props, parent_kind, fields, rep, key_node)
+    kind = "auto" if variant in AUTOLAYOUT_VARIANTS else "grid" if variant in GRID_VARIANTS else None
+    if "Children" in fields:
+        children = fields["Children"][1]
+        if entry.get("children") is None and ctype not in ("GroupContainer", "Gallery", "Form", "FormViewer", "ModernCardGallery"):
+            rep.warn(line_of(children), f"'{name}': {ctype} is not known to hold children")
+        walk_list(children, kind, ctype, catalog, context, rep, names)
+
+
+def text_width(text, size, font="", bold=False):
+    """Rough one-line width in px. Monospace glyphs are 0.6 em; proportional ones average about 0.55 em."""
+    per_char = 0.6 if "Courier" in font else 0.55
+    return len(text) * size * per_char * (1.08 if bold else 1)
+
+
+RESERVED_NAMES = {"Parent", "Self", "ThisItem", "ThisRecord", "And", "Or", "Not", "In", "Exactin", "As"}
+
+
+def check_reserved_columns(name, props, rep, line):
+    """A record column named Parent, Self, ThisItem... clashes with the Power Fx keyword (menu gallery, 2026-12-15:
+    Filter(Table({..., Parent: ""}), Parent = "") compared the parent control with text and every row showed errors)."""
+    for prop, node in props.items():
+        formula = re.sub(r'"(?:[^"]|"")*"', '""', str(node.value))
+        for column in set(re.findall(r"[{,]\s*([A-Za-z_]\w*)\s*:", formula)) & RESERVED_NAMES:
+            rep.error(line, f"'{name}'.{prop}: a column named '{column}' clashes with the Power Fx keyword {column}; rename it (for example Section, Owner, Item)")
+
+
+def check_text_fits(name, ctype, props, rep, line):
+    """A fixed-width one-line text whose string is wider than its Width wraps onto a second line."""
+    if ctype != "ModernText":
+        return
+    raw = {k: str(props[k].value).strip() for k in ("Text", "Width", "Size") if k in props}
+    text = re.fullmatch(r'="((?:[^"]|"")*)"', raw.get("Text", ""))
+    width, size = rep.number(raw.get("Width")), rep.number(raw.get("Size"))
+    if not (text and width and size):
+        return
+    font = str(props["Font"].value) if "Font" in props else ""
+    bold = "Bold" in str(props["FontWeight"].value) if "FontWeight" in props else False
+    pads = sum(float(str(props[k].value).strip("= ")) for k in ("PaddingLeft", "PaddingRight")
+               if k in props and re.fullmatch(r"=\s*\d+(\.\d+)?\s*", str(props[k].value)))
+    need = text_width(text.group(1).replace('""', '"'), size, font, bold) + pads + 8
+    if need > width:
+        rep.warn(line, f"'{name}': \"{text.group(1)}\" at Size {size:g} needs about {need:.0f} px but Width is {width:g}; it wraps onto a second line (references/layout.md, Text width)")
+
+
+def check_house_rules(name, ctype, variant, props, parent_kind, fields, rep, key_node):
+    line = line_of(key_node)
+    if ctype == "GroupContainer":
+        missing = [p for p in ("RadiusTopLeft", "RadiusTopRight", "RadiusBottomLeft", "RadiusBottomRight", "DropShadow") if p not in props]
+        if missing:
+            rep.warn(line, f"'{name}': containers should set {', '.join(missing)} (Studio's defaults add rounding and a shadow)")
+        if parent_kind == "auto" and not {"LayoutMinHeight", "LayoutMinWidth"} <= props.keys():
+            rep.warn(line, f"'{name}': a container inside an auto-layout container needs LayoutMinHeight: =0 and LayoutMinWidth: =0")
+    image = props.get("Image")
+    if ctype == "Image" and image is not None and "data:image/svg+xml" in str(image.value) and "EncodeUrl(" not in str(image.value):
+        rep.warn(line, f"'{name}': an SVG data URI without EncodeUrl breaks at the first '#' (colors); use build/svg_to_image.py")
+    if ctype == "ModernText" and "Height" in props and props.get("AutoHeight") is not None and props["AutoHeight"].value.strip() == "=true":
+        rep.warn(line, f"'{name}': AutoHeight=true ignores Height; remove Height")
+    if (ctype == "ModernText" and props.get("AutoHeight") is not None and props["AutoHeight"].value.strip() == "=true"
+            and "Size" in props and "varTheme" in str(props["Size"].value)):
+        rep.error(line, f"'{name}': AutoHeight=true with a token Size: the token is blank while Studio lays out the "
+                        "pasted screen, so the text clips or scrolls. Give a wrapping text a literal Size "
+                        "(references/design-system.md)")
+    value = rep.number(props["Size"].value) if "Size" in props else None
+    if value is not None:
+        floor = 9 if ctype.startswith("Classic/") else 12
+        if value < floor:
+            unit = "pt (12 px)" if floor == 9 else "px"
+            rep.warn(line, f"'{name}': Size {value:g} is below the {floor} {unit} minimum for readable UI text (references/layout.md, UI sizes)")
+    check_text_fits(name, ctype, props, rep, line)
+    check_reserved_columns(name, props, rep, line)
+    if parent_kind == "auto" and ctype == "GroupContainer" and "Width" in props and "FillPortions" not in props:
+        rep.warn(line, f"'{name}': a container inside an auto-layout container defaults to FillPortions 1, which ignores Width; add FillPortions: =0")
+
+
+def walk_list(node, parent_kind, parent_type, catalog, context, rep, names):
+    if not isinstance(node, yaml.SequenceNode):
+        rep.error(line_of(node), "Children must be a list of '- name:' items")
+        return
+    for item in node.value:
+        items = mapping(item, rep, "list item")
+        if len(items) != 1:
+            rep.error(line_of(item), "each list item must hold exactly one control: '- name:'")
+            continue
+        name, kn, vn = items[0]
+        check_control(name, kn, vn, parent_kind, parent_type, catalog, context, rep, names)
+
+
+def check_screens(node, catalog, context, rep, names):
+    screen_props = context["screen"]["properties"]
+    for sname, kn, sn in mapping(node, rep, "Screens"):
+        if sname in names:
+            rep.error(line_of(kn), f"screen name '{sname}' is already used at line {names[sname]}")
+        names[sname] = line_of(kn)
+        if not sname.startswith("scr"):
+            rep.warn(line_of(kn), f"screen '{sname}' should be named scrSomething")
+        if isinstance(sn, yaml.ScalarNode) or (isinstance(sn, yaml.MappingNode) and not sn.value):
+            continue
+        fields = {k: (k2, v) for k, k2, v in mapping(sn, rep, f"screen '{sname}'")}
+        for k, (k2, _) in fields.items():
+            if k not in ("Properties", "Children"):
+                rep.error(line_of(k2), f"screen '{sname}': unknown key '{k}'")
+        if "Properties" in fields:
+            for prop, pk, pv in mapping(fields["Properties"][1], rep, f"'{sname}'.Properties"):
+                if prop not in screen_props:
+                    rep.error(line_of(pk), f"screen '{sname}' has no property '{prop}' (screen properties: {', '.join(screen_props)})")
+                    continue
+                check_value(prop, screen_props[prop], pv, rep, sname)
+        if "Children" in fields:
+            walk_list(fields["Children"][1], None, "Screen", catalog, context, rep, names)
+
+
+UNPARSED = object()
+
+
+def parse(text, rep):
+    """Compose the document once; every check reads this tree. Returns UNPARSED after reporting a parse error."""
+    try:
+        return yaml.compose(text, Loader=LOADER)
+    except yaml.YAMLError:
+        pass
+    try:  # the pure-Python parser words its errors the same way on every machine
+        return yaml.compose(text, Loader=yaml.SafeLoader)
+    except yaml.YAMLError as err:
+        mark = getattr(err, "problem_mark", None)
+        rep.error(mark.line + 1 if mark else 0, f"YAML does not parse: {getattr(err, 'problem', err)}")
+    return UNPARSED
+
+
+INTERACTIVE = re.compile(r"^(Classic/(Button|TextInput|Toggle|DropDown|ComboBox|Radio|CheckBox|Slider|DatePicker)"
+                         r"|Modern(Button|TextInput|NumberInput|Dropdown|Combobox|DatePicker|Toggle|Checkbox|Radio|"
+                         r"TabList|Avatar|Slider))$")
+
+
+def check_components(path, types, rep, required):
+    """Every control comes from the component library (library/components/shadcn.py), customized through theme, variant, size
+    and overrides. pa_build.write_screens writes <app>.components.json with each library control and each custom one
+    with its reason. A whole app (Screens:) must have it; a control in neither is invented by hand, and a custom
+    interactive control must name the library components tried ("tried: ...") (catalogo-iniciativas, 2026-12-18:
+    hand-made toggles, tabs and buttons that Studio drew wrong)."""
+    manifest_path = Path(path).with_suffix("").with_suffix(".components.json")
+    if not manifest_path.exists():
+        if required:
+            rep.error(0, f"no components manifest ({manifest_path.name}): build the app with pa_build.write_app or "
+                         "write_screens from library components (shadcn.component) so the manifest proves every "
+                         "control comes from the library")
+        return
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as err:
+        rep.error(0, f"{manifest_path.name} does not parse ({err})")
+        return
+    rep.focus_roles = {n: entry["focus_role"] for n, entry in manifest.items()
+                       if isinstance(entry, dict) and "focus_role" in entry}
+    rep.brand_actions = {n for n, entry in manifest.items() if isinstance(entry, dict) and entry.get("brand_action")}
+    custom = []
+    for name, ctype in sorted(types.items()):
+        if not INTERACTIVE.match(ctype):
+            continue
+        entry = manifest.get(name) or {}
+        if entry.get("lib"):
+            continue
+        reason = entry.get("custom")
+        if not reason:
+            rep.error(0, f"'{name}' ({ctype}) is not a component-library control: build it with shadcn.component(...) "
+                         "and customize only its theme, variant, size and overrides (GUIDE.md, Library components only)")
+        elif "tried:" not in reason:
+            rep.error(0, f"custom control '{name}' ({ctype}): the library covers this type; use its component, or "
+                         "name the components tried and why none fits in the reason ('tried: ...')")
+        else:
+            custom.append((name, ctype, reason))
+    for name, ctype, reason in custom:
+        print(f"{rep.path}:0: note: custom control '{name}' ({ctype}): {reason}")
+
+
+def validate(path, catalog, context, require_components=False, source=None, lists=None):
+    rep = Report(path)
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as err:
+        rep.error(0, f"cannot read file ({getattr(err, 'strerror', None) or err})")
+        return rep
+    check_raw_lines(text, rep)
+    root = parse(text, rep)
+    if root is UNPARSED:
+        return rep
+    load_tokens(root, rep)
+    rep.run("Startup", check_startup, path, text, rep, source, lists)
+    names = {}
+    if root is None:
+        rep.error(1, "file is empty")
+    elif isinstance(root, yaml.MappingNode):
+        top = mapping(root, rep, "document")
+        if [k for k, _, _ in top] != ["Screens"]:
+            rep.error(1, "a mapping document must have the single top key 'Screens:'")
+        for k, _, v in top:
+            if k == "Screens":
+                check_screens(v, catalog, context, rep, names)
+    else:
+        walk_list(root, None, "Screen", catalog, context, rep, names)
+    check_nested_equals(root, rep)
+    types = control_types(root)
+    rep.run("Contrast", check_contrast, root, types, rep)
+    rep.run("Architecture", check_screen_contract, root, types, rep)
+    rep.run("Modals", check_modal_layers, root, types, rep)
+    rep.run("Power Fx", check_select_targets, text, types, catalog, rep)
+    check_svgs_and_icons(text, rep)
+    check_library_icons(text, rep)
+    check_containment(root, rep)
+    check_children_fit(root, rep)
+    check_scroll_end(root, rep)
+    check_bottom_space(root, rep)
+    check_cross_size(root, rep)
+    check_token_refs(text, rep)
+    check_app_names(path, text, rep)
+    rep.run("Power Fx", check_studio_reads, text, types, rep)
+    check_forms_and_grids(text, rep)
+    check_theme_modes(text, rep)
+    whole_app = isinstance(root, yaml.MappingNode) and body_get(root, "Screens") is not None
+    rep.run("Architecture", check_components, path, types, rep, require_components or whole_app)
+    rep.run("Accessibility", check_brand_targets, root, rep)
+    rep.run("Performance", check_performance, root, rep, path, source, lists)
+    return rep
+
+
+MAX_SCREEN_CONTROLS = 300  # App Checker's performance tip; Microsoft calls it guidance, not a hard limit
+MAX_APP_CONTROLS = 500  # community figure only: reported as a note
+MAX_FORMULA = 100_000  # house threshold; Microsoft says almost every app with a slow Studio has a formula over 256,000
+WRITES = ("Collect(", "ClearCollect(", "Remove(")  # Patch( is checked apart: its record form writes nothing
+RECORD_PATCH = re.compile(r"(ThisItem|ThisRecord|Self|Parent|(var|loc)[A-Z]\w*)\b|[{(]|\w+\(")
+LOCAL_SOURCE = re.compile(r"(col|var|loc)[A-Z]|Table\(|Sequence\(|ThisItem|ThisRecord|Self\b|Parent\b|\[")
+LOCAL_WRAPPERS = {"Table", "Sequence"}
+# The first argument, with any wrapping calls: Filter(Sort(Tareas, ...)) gives wrappers ['Sort'] and source 'Tareas'
+PER_ROW_CALL = re.compile(r"\b(LookUp|Filter|First|CountIf|Sum)\(\s*((?:\w+\(\s*)*)([^,()]*)")
+SEARCH_INPUTS = {"Classic/TextInput": ("DelayOutput", "=true"), "ModernCombobox": ("DelayOutput", "=true"),
+                 "ModernTextInput": ("TriggerOutput", "=TriggerOutput.Delayed")}
+
+
+def _writes_per_row(body):
+    """True when a ForAll body writes to a source: Collect, Remove or Patch on a source.
+    Patch(Index(rows, Value), {N: Value}) or Patch(ThisRecord, {...}) only merges records."""
+    if any(w in body for w in WRITES):
+        return True
+    for m in re.finditer(r"\bPatch\(\s*", body):
+        if not RECORD_PATCH.match(body, m.end()):
+            return True
+    return False
+
+
+def _per_row_source(m):
+    """(source, is_local) of a PER_ROW_CALL match, looking through wrapping calls."""
+    wrappers = re.findall(r"\w+", m.group(2))
+    source = m.group(3).strip() or (wrappers[-1] if wrappers else "")
+    local = any(w in LOCAL_WRAPPERS for w in wrappers) or bool(LOCAL_SOURCE.match(source))
+    return source, local
+
+
+def _calls_inside(formula, fname):
+    """Bodies of every fname( ... ) call, with balanced parentheses."""
+    out, i = [], 0
+    while (i := formula.find(fname + "(", i)) >= 0:
+        depth, j = 0, i + len(fname)
+        while j < len(formula):
+            depth += formula[j] == "("
+            depth -= formula[j] == ")"
+            if depth == 0:
+                break
+            j += 1
+        out.append(formula[i + len(fname) + 1:j])
+        i = j
+    return out
+
+
+def _controls(children, screen, in_gallery=None):
+    """(screen, name, type, {prop: (line, formula)}, nearest gallery name or None, gallery depth, key node)."""
+    pending = [(children, in_gallery, 0)]
+    while pending:
+        node, gal, depth = pending.pop()
+        if not isinstance(node, yaml.SequenceNode):
+            continue
+        for item in node.value:
+            if not (isinstance(item, yaml.MappingNode) and len(item.value) == 1):
+                continue
+            key, body = item.value[0]
+            ctype = (body_value(body, "Control") or "").partition("@")[0]
+            props = {}
+            pn = body_get(body, "Properties")
+            if isinstance(pn, yaml.MappingNode):
+                props = {k.value: (line_of(k), v.value) for k, v in pn.value if isinstance(v, yaml.ScalarNode)}
+            level = depth + (ctype == "Gallery")
+            yield screen, key.value, ctype, props, gal, level, key
+            pending.append((body_get(body, "Children"), key.value if ctype == "Gallery" else gal, level))
+
+
+def check_accessibility(ctls, rep):
+    """Check literal omissions. Runtime visibility and actual keyboard order need Studio."""
+    classic_inputs = {"Classic/TextInput", "Classic/Toggle", "Classic/ComboBox", "Classic/DatePicker",
+                      "Classic/DropDown", "Classic/Radio", "Classic/Slider"}
+    buttons = {(name, gallery) for _, name, kind, props, gallery, *_ in ctls
+               if kind == "Classic/Button" and "OnSelect" in props
+               and props.get("Visible", (0, "=true"))[1].lower() != "=false"
+               and rep.number(props.get("TabIndex", (0, "=0"))[1]) != -1}
+    interactive_rows = {gallery for _, _, kind, props, gallery, *_ in ctls
+                        if gallery and ("OnSelect" in props or "OnChange" in props or kind in classic_inputs)}
+    underlines = {n[3:] for _, n, kind, props, *_ in ctls
+                  if kind == "Rectangle" and "Visible" in props and "Fill" in props and n.startswith("rct")}
+    scrollable = {n for _, n, kind, props, *_ in ctls if kind == "Gallery"
+                  and props.get("ShowScrollbar", (0, "=true"))[1] != "=false"}
+    for _, name, kind, props, gallery, _, key in ctls:
+        p = {k: v.strip() for k, (_, v) in props.items()}
+        def empty(k):
+            return bool(re.fullmatch(r'(?:=\s*(?:"\s*"|Blank\(\))?)?', p.get(k, ""), re.I))
+
+        def issue(prop, reason):
+            rep.warn(props.get(prop, (line_of(key),))[0], f"{name}.{prop}: {reason}")
+
+        if kind == "Classic/Button" and p.get("Text", "").lower() in ('="system"', '="sistema"'):
+            if re.search(r"(theme|darkmode)", name + p.get("OnSelect", ""), re.I):
+                issue("OnSelect", "offer Light and Dark only, avoid a simulated System theme")
+        if kind == "Classic/Button" and gallery in scrollable and p.get("Width") in (
+                f"={gallery}.Width", "=Parent.Width", "=Parent.TemplateWidth"):
+            if rep.number(p.get("FocusedBorderThickness")):
+                rep.review("Accessibility", "full-width row near scrollbar: reserve a right gutter", name)
+        image = kind in ("Image", "Rectangle", "Classic/Icon")
+        action = image and not empty("OnSelect") and p.get("OnSelect") != "=false"
+        if action:
+            proxy = re.fullmatch(r"=\s*Select\s*\(\s*(\w+)\s*\)", p["OnSelect"], re.I)
+            if proxy and (proxy[1], gallery) in buttons:
+                if (rep.number(p.get("TabIndex", "=-1")) or 0) >= 0:
+                    issue("TabIndex", "duplicate keyboard stop for the same button")
+                else:
+                    issue("OnSelect", "forwarded icon lacks keyboard access. Place a decorative image under one transparent button")
+                continue
+        if kind in ("Classic/Button", "Classic/CheckBox") and empty("Text") and empty("Tooltip"):
+            issue("Tooltip", "name the transparent action, preferably with record context")
+        if (kind in classic_inputs or kind in ("ModernText", "Gallery", "ModernDropdown",
+                     "ModernCombobox", "ModernDatePicker", "ModernTextInput") or action) and empty("AccessibleLabel"):
+            if kind != "ModernText" or not empty("Text"):
+                issue("AccessibleLabel", "missing accessible name")
+        if kind == "Classic/Toggle" and p.get("ShowLabel", "").lower() == "=false":
+            rep.review("Accessibility", "ShowLabel=false: verify an adjacent visible label and announced state", name)
+        if action or kind in classic_inputs or kind in ("Gallery", "Classic/Button", "Classic/CheckBox"):
+            tab = p.get("TabIndex", "=-1" if action or kind == "Gallery" else "=0")
+            role = rep.focus_roles.get(name)
+            no_frame = rep.number(p.get("FocusedBorderThickness")) == 0
+            if kind == "Gallery" and role in ("read-only", "child-actions"):
+                if (no_frame and rep.number(tab) == -1 and p.get("Selectable") == "=false"
+                        and not p.get("OnSelect") and name not in scrollable
+                        and (name in interactive_rows) == (role == "child-actions")
+                        and (role == "read-only" or any(g == name for _, g in buttons))):
+                    rep.review("Accessibility", "unframed gallery: check all rows fit and actions remain reachable", name)
+                    continue
+                issue("TabIndex", "gallery focus exception requires expanded content and matching child actions")
+            if rep.number(tab) == -1:
+                issue("TabIndex", "missing keyboard stop")
+            elif (rep.number(tab) or 0) > 0:
+                issue("TabIndex", "use natural keyboard order (0)")
+            if no_frame and (
+                    (kind == "Classic/Button" and role == "underline-tab" and name[3:] in underlines
+                     and not empty("OnSelect") and not empty("Text")) or
+                    (kind == "Classic/Toggle" and role == "compact-switch" and p.get("ShowLabel") == "=false"
+                     and not empty("OnChange") and not empty("AccessibleLabel"))):
+                rep.review("Accessibility", "intentional borderless control: test keyboard focus in Studio", name)
+                continue
+            if no_frame or re.fullmatch(
+                    r"=(?:Color\.Transparent|RGBA\([^)]*,\s*0\s*\))", p.get("FocusedBorderColor", ""), re.I):
+                issue("FocusedBorderThickness", "invisible keyboard focus")
+
+
+def check_usage(formulas, startup, path, rep):
+    # App properties outside the paste package can consume variables. Report candidates only.
+    exprs = [startup, *(f for *_, f, _ in formulas)]
+    if path and "// App.Formulas required" in startup:
+        sidecar = Path(path).with_suffix("").with_suffix(".Formulas.txt")
+        if sidecar.is_file():
+            exprs.append(sidecar.read_text(encoding="utf-8", errors="replace"))
+    code = "\n".join(_code_only(f) for f in exprs)
+    writes = re.compile(r"\bSet\s*\(\s*(\w+)\s*[,;]", re.I)
+    reads = set(re.findall(r"\b\w+\b", writes.sub("", code).lower()))
+    for name in sorted(set(writes.findall(code))):
+        if name.lower() not in reads:
+            rep.review("Performance", "Set without a visible read: check other App properties", name)
+    initial = re.findall(r"\b(?:ClearCollect|Collect)\s*\(\s*(\w+)\s*[,;]", _code_only(startup), re.I)
+    for name in sorted(set(initial)):
+        writes_to = re.findall(r"\b(?:ClearCollect|Collect|Clear|Patch|RemoveIf|Remove|UpdateIf|Update|LoadData)"
+                               rf"\s*\(\s*{re.escape(name)}\s*[,;)]", code, re.I)
+        if len(writes_to) == 1:
+            rep.review("Performance", "single initialization: consider App.Formulas for immutable local data", name)
+
+
+def check_structure(groups, rep):
+    """Find repeated large subtrees by type/variant and ordered children, independent of scope prefixes."""
+    shapes = {}
+    def visit(children, screen):
+        shape, size = [], 0
+        if isinstance(children, yaml.SequenceNode):
+            for item in children.value:
+                if not isinstance(item, yaml.MappingNode) or len(item.value) != 1:
+                    continue
+                key, body = item.value[0]
+                nested, count = visit(body_get(body, "Children"), screen)
+                sig = (body_value(body, "Control"), body_value(body, "Variant"), nested)
+                if count >= 9:
+                    shapes.setdefault(sig, []).append((screen, key.value, count + 1))
+                shape.append(sig)
+                size += count + 1
+        return tuple(shape), size
+    for screen, _, children, _ in groups:
+        visit(children, screen)
+    for occurrences in shapes.values():
+        if len(occurrences) > 1:
+            rep.review("Architecture", "repeated layouts: compare before reuse, preserve visual fidelity",
+                       f"{occurrences[0][1]} ({occurrences[0][2]} controls x {len(occurrences)})")
+
+
+def check_performance(root, rep, path=None, source=None, lists=None):
+    """Microsoft's canvas performance guidance (references/layout.md, Performance)."""
+    screens = body_get(root, "Screens")
+    if isinstance(screens, yaml.MappingNode):
+        groups = [(k.value, line_of(k), body_get(s, "Children"), s) for k, s in screens.value]
+    else:
+        groups = [("this snippet", 1, root, None)]
+    rep.run("Architecture", check_structure, groups, rep)
+    owner, all_controls, total = {}, [], 0
+    for sname, sline, children, snode in groups:
+        ctls = list(_controls(children, sname))
+        rep.run("Accessibility", check_accessibility, ctls, rep)
+        if re.fullmatch(r"(?:Screen|Pantalla)\d+", sname, re.I):
+            rep.review("Accessibility", "rename or remove unused default screen", sname)
+        # Studio flagged even 181 controls in Catalog. Use a review band, never claim its score.
+        templates = sum(gal is not None for _, _, _, _, gal, *_ in ctls)
+        # A reproducible stress scenario, counting each template descendant once per row.
+        expanded = len(ctls) + 4 * templates
+        if len(ctls) >= 180 or expanded > MAX_SCREEN_CONTROLS:
+            rep.review("Performance", "complexity risk: raw / five-row scenario, verify in Studio",
+                       f"{sname} {len(ctls)}/{expanded}")
+        all_controls += ctls
+        total += len(ctls)
+        for c in ctls:
+            owner[c[1]] = sname
+        if len(ctls) > MAX_SCREEN_CONTROLS:
+            rep.warn(sline, f"{sname}: {len(ctls)} controls, above {MAX_SCREEN_CONTROLS}. Verify Studio complexity "
+                     "and profile repeated layouts. Preserve the approved UI and interactions.")
+        if snode is not None:
+            sp = body_get(snode, "Properties")
+            if isinstance(sp, yaml.MappingNode):
+                for k, v in sp.value:
+                    if isinstance(v, yaml.ScalarNode):
+                        all_controls.append((sname, sname, "Screen", {k.value: (line_of(k), v.value)}, None, 0, k))
+    if total > MAX_APP_CONTROLS and len(groups) > 1:
+        rep.note(1, f"{total} controls in the app; community articles suggest about {MAX_APP_CONTROLS} (no Microsoft source)")
+    formulas = [(s, n, ct, prop, line, f, gal) for s, n, ct, props, gal, _, _ in all_controls for prop, (line, f) in props.items()]
+    every = "\n".join(f for *_, f, _ in formulas)
+    for s, n, ct, props, gal, level, key in all_controls:
+        if ct == "Gallery" and level > 2:
+            rep.error(line_of(key), f"'{n}': a gallery nested {level} levels deep; Power Apps allows two levels (references/layout.md, Performance)")
+        if ct == "Gallery":
+            size = props.get("TemplateSize", (None, ""))[1].replace(" ", "")
+            if re.fullmatch(r"=0(\.0+)?", size):
+                rep.error(props["TemplateSize"][0], f"'{n}': TemplateSize 0 makes the gallery draw every row; give it the row height")
+            if props.get("DelayItemLoading", (None, ""))[1].replace(" ", "").lower() == "=false":
+                rep.warn(props["DelayItemLoading"][0], f"'{n}': DelayItemLoading off loads every row before the screen shows; keep the default true")
+        if ct in SEARCH_INPUTS:
+            want_prop, want = SEARCH_INPUTS[ct]
+            if props.get(want_prop, (None, ""))[1].replace(" ", "") != want.replace(" ", ""):
+                reads = re.findall(rf"\b{re.escape(n)}\.(?:Text|SearchText|Value)\b", every)
+                filters = re.search(rf"(Filter|Search|LookUp|StartsWith)\([^\n]*\b{re.escape(n)}\.(?:Text|SearchText|Value)\b", every)
+                if filters or len(reads) >= 20:
+                    rep.warn(line_of(key), f"'{n}': its text filters data on every key press; set {want_prop}: {want} (references/layout.md, Performance)")
+        if ct == "Image" and gal:
+            img = props.get("Image", (None, ""))[1]
+            if re.match(r'\s*="https?://', img) or re.search(r"ThisItem\.\w*(Image|Photo|Picture|Foto|Imagen)\b", img):
+                rep.warn(props["Image"][0], f"'{n}': a remote or source image in every gallery row; use thumbnails (references/layout.md, Performance)")
+    for s, n, ct, prop, line, f, gal in formulas:
+        if len(f) > MAX_FORMULA:
+            rep.warn(line, f"'{n}'.{prop}: a formula of {len(f):,} characters; split it (Microsoft finds formulas near 256,000 characters in almost every app with a slow Studio)")
+        for body in _calls_inside(f, "ForAll"):
+            if _writes_per_row(body):
+                rep.warn(line, f"'{n}'.{prop}: ForAll writes once per row; use Collect(colY, ForAll(...)) or Patch(source, ForAll(...))")
+                break
+        if re.search(r"CountRows\(\s*\w+\.AllItems\s*\)", f):
+            rep.warn(line, f"'{n}'.{prop}: CountRows(gallery.AllItems) loads every row; use gallery.AllItemsCount")
+        if gal:
+            for m in PER_ROW_CALL.finditer(f):
+                row_source, local = _per_row_source(m)
+                if not local:
+                    rep.warn(line, f"'{n}'.{prop}: {m.group(1)} on {row_source} inside a gallery runs once per row; load it once into a collection")
+                    break
+        if (prop == "OnVisible" or prop == "Items" or "ForAll(" in f) and re.search(r"\b\w+\.Run\(", f):
+            rep.warn(line, f"'{n}'.{prop}: a Power Automate flow that loads data costs about 0.6 s per call; read the source directly")
+        if isinstance(screens, yaml.MappingNode):
+            for m in re.finditer(r"\b([a-z]{2,4}[A-Z]\w*)\.", f):
+                other = owner.get(m.group(1))
+                if other and other != s:
+                    rep.warn(line, f"'{n}'.{prop} reads '{m.group(1)}' on {other}; pass the value with Navigate's context record or a global variable")
+                    break
+    sources = {n: _source_of(props.get("Items", (None, ""))[1]) for _, n, ct, props, *_ in all_controls if ct == "Gallery"}
+    for s, n, ct, prop, line, f, gal in formulas:
+        if gal and prop == "OnChange" and sources.get(gal):
+            src = sources[gal]
+            if re.search(rf"\b(Patch|Collect|Remove|ClearCollect)\(\s*{re.escape(src)}\b", f):
+                rep.warn(line, f"'{n}'.OnChange writes to {src}, the source of {gal}: every change reloads the gallery and can loop; "
+                         "save from a button or after the row loses focus")
+    rep.run("Power Fx", check_powerfx, formulas, all_controls, rep)
+    if source:
+        check_source(formulas, source, lists or [], rep)
+    onstart = Path(path).with_suffix("").with_suffix(".OnStart.txt") if path else None
+    startup = onstart.read_text(encoding="utf-8", errors="replace") if onstart and onstart.is_file() else ""
+    rep.run("Startup", check_collection_loads, formulas, startup, rep)
+    if isinstance(screens, yaml.MappingNode):
+        check_usage(formulas, startup, path, rep)
+
+
+def check_demo_admin(startup, rep):
+    """Only inspect literal local role fixtures. A connected directory must never grant demo access."""
+    for seed in _calls_inside(re.sub(r"(?i)\bclearcollect\s*\(", "ClearCollect(", startup), "ClearCollect"):
+        if not re.match(r"\s*col(?:Usuarios|Users)\s*[,;]\s*(?:(?:Filter\s*\(\s*)?Table\s*\(|\{)", seed, re.I):
+            continue
+        records = re.findall(r"\{([^{}]*)\}", seed)
+        if not any(re.search(r'\bRol\s*:\s*"', row, re.I) and re.search(r"\bCorreo\s*:", row, re.I)
+                   for row in records):
+            continue
+        required = (r"\bCorreo\s*:\s*User\(\)\.Email\b", r'\bRol\s*:\s*"Admin"')
+        if any(re.search(r"\bActivo\s*:", row, re.I) for row in records):
+            required += (r"\bActivo\s*:\s*true\b",)   # only schemas with an Activo column
+        if not any(all(re.search(pattern, row, re.I) for pattern in required) for row in records):
+            rep.warn(1, "local demo role seed missing the signed-in Admin. Use app_kit.local_demo_users(rows)")
+
+
+def check_collection_loads(formulas, startup, rep):
+    """Compare executable screen events with the localized OnStart, never the guide's Copy strings."""
+    check_demo_admin(startup, rep)
+    owners = {}
+    target = re.compile(r"\bClearCollect\s*\(\s*(\w+)\s*[,;]", re.I)
+    code = _code_only(startup)
+    if re.search(r"\bNavigate\s*\(", code, re.I):
+        rep.error(1, "Navigate in OnStart; set App.StartScreen instead")
+    if re.search(r"\b\w+\.Run\s*\(", code):
+        rep.warn(1, "OnStart calls a flow; defer it to the feature that needs it")
+    if re.search(r"\b(?:ClearCollect|Collect)\s*\(", code, re.I):
+        if not re.search(r"\bIfError\s*\(", code, re.I):
+            rep.warn(1, "OnStart loads collections without IfError; handle failure before enabling access")
+        if not re.search(r"\bIf\s*\(\s*(?:!|Not\s*\(|IsBlank\s*\(|IsEmpty\s*\()", code, re.I):
+            rep.warn(1, "OnStart can overwrite session data on rerun; guard shared initialization")
+    for match in target.finditer(code):
+        key = match[1].lower()
+        if key in owners:
+            rep.warn(1, f"OnStart initializes {match[1]} more than once")
+        owners[key] = "App.OnStart"
+        if re.match(r"\s*\w+\s*\)", code[match.end():]):
+            rep.warn(1, f"OnStart copies a whole source into {match[1]}; check row limits and use delegable Items for large lists")
+
+    shared = set(owners)
+    for screen, _, kind, prop, line, formula, _ in formulas:
+        if kind != "Screen" or prop != "OnVisible":
+            continue
+        for visible in _split_args(_code_only(formula).lstrip("="), separator=";"):
+            for match in target.finditer(visible):
+                key = match[1].lower()
+                previous = owners.setdefault(key, screen)
+                if previous != screen:
+                    rep.warn(line, f"{screen}.OnVisible resets {match[1]} already initialized by {previous}; "
+                             "give shared collections one owner and preserve edits on navigation")
+                elif re.match(r"\s*(?:Table\s*\(|\{|\[)", visible[match.end():], re.I) and not re.search(
+                        r"\bIf\s*\(", visible[:match.start()], re.I):
+                    rep.warn(line, f"{screen}.OnVisible reseeds {match[1]} on every visit; guard local samples or move shared data to OnStart")
+            # Imperative reads do not automatically recalculate when OnStart finishes.
+            if shared and not re.search(r"^If\s*\(\s*(?:Coalesce\s*\(\s*)?varLoaded\b", visible, re.I):
+                for name in re.findall(r"\b(?:First|Last|LookUp|Filter|CountRows|IsEmpty|Max|Min|Sort|SortByColumns)\s*\(\s*(\w+)\s*(?=[,)])", visible, re.I):
+                    if name.lower() in shared:
+                        rep.warn(line, f"{screen}.OnVisible reads {name} from OnStart; guard with varLoaded or use a reactive formula")
+                        break
+
+
+def _source_of(items):
+    """The collection or list a gallery's Items reads first: =colX, =Filter(colX, ...), =Sort(colX, ...)."""
+    m = re.match(r"\s*=\s*(?:(?:Filter|Sort|SortByColumns|Search|FirstN|ShowColumns|AddColumns)\(\s*)*([A-Za-z_]\w*)", items or "")
+    return m.group(1) if m and m.group(1) not in ("Table", "Sequence", "ForAll") else None
+
+
+RESERVED_VARIABLES = {"ActiveScreen", "DesignHeight", "DesignWidth", "Height", "MinScreenHeight", "MinScreenWidth",
+                      "SizeBreakpoints", "StudioVersion", "TestCaseId", "Testing", "TestSuiteId", "Theme", "Width"}
+SOURCE_WRITE = re.compile(r"\b(Patch|Remove|RemoveIf|UpdateIf|SubmitForm)\(\s*([A-Za-z_][\w.]*)")
+
+
+def _split_args(body, separator=","):
+    """Top-level arguments of a call body, splitting on the separator outside (), {}, [] and strings."""
+    args, depth, cur, quote = [], 0, [], False
+    for ch in body:
+        if ch == '"':
+            quote = not quote
+        elif not quote and ch in "({[":
+            depth += 1
+        elif not quote and ch in ")}]":
+            depth -= 1
+        if ch == separator and depth == 0 and not quote:
+            args.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+    if "".join(cur).strip():
+        args.append("".join(cur))
+    return [a.strip() for a in args]
+
+
+
+def _code_only(formula):
+    """Hide executable-looking text but keep distinct literals distinct for call comparisons."""
+    literals = {}
+
+    def mask(match):
+        return '"%d"' % literals.setdefault(match.group(), len(literals))
+
+    return re.sub(r'"(?:[^"]|"")*"', mask, _strip_comments(formula))
+
+
+def _unchecked_writes(formula):
+    """Check each write in masked code. Errors(source) covers only that source's latest write."""
+    writes = {m.start(): m for m in SOURCE_WRITE.finditer(formula) if _is_source(m.group(2))}
+    if not writes:
+        return
+    checked, latest, stack = set(), {}, []
+    # Only value arguments of IfError are protected, never the replacement or default.
+    for token in re.finditer(r"\b(\w+)\s*\(|[({\[)}\],]", formula):
+        pos, name = token.start(), token.group(1)
+        if pos in writes:
+            latest[writes[pos].group(2)] = pos
+            for func, arg, pending in stack:
+                if func == "IsError":
+                    checked.add(pos)
+                elif func == "IfError" and arg % 2 == 0:
+                    pending.append(pos)
+        if name == "Errors":
+            source = re.match(r"\s*([A-Za-z_][\w.]*)\s*[,)]", formula[token.end():])
+            if source and source.group(1) in latest:
+                checked.add(latest[source.group(1)])
+        if name or token.group() in "([{":
+            stack.append((name, 0, []))
+        elif stack and token.group() == ",":
+            func, arg, pending = stack[-1]
+            # A following comma confirms this value has a replacement.
+            checked.update(pending)
+            stack[-1] = (func, arg + 1, [])
+        elif stack:
+            stack.pop()
+    for pos, write in writes.items():
+        if pos not in checked:
+            yield write
+
+
+def _literal_type(value):
+    v = value.strip()
+    if re.fullmatch(r"-?\d+(\.\d+)?", v):
+        return "number"
+    if re.fullmatch(r'"(?:[^"]|"")*"', v):
+        return "text"
+    if v in ("true", "false"):
+        return "boolean"
+    if v.startswith("{"):
+        return "record"
+    if v.startswith("Table(") or v.startswith("["):
+        return "table"
+    return None
+
+
+def _is_source(name):
+    """A data source rather than a collection, variable, record or control property."""
+    return not LOCAL_SOURCE.match(name) and "." not in name and name not in ("Defaults", "First", "LookUp", "Last", "Index")
+
+
+def check_left_counts(code, name, line, rep):
+    """Inspect nested invariant calls after masking strings and comments."""
+    for match in re.finditer(r"\bLeft\s*\(", code, re.I):
+        depth = 1
+        start = match.end()
+        for end in range(start, len(code)):
+            depth += (code[end] == "(") - (code[end] == ")")
+            if depth == 0:
+                break
+        if depth:
+            continue
+        args = _split_args(code[start:end])
+        if len(args) != 2:
+            continue
+        count = args[1]
+        if re.fullmatch(r"\+?\d+(?:\.\d+)?", count):
+            continue
+        guard = re.fullmatch(r"Max\s*\((.*)\)", count, re.I | re.S)
+        if guard and _calls_inside("Max(" + guard[1] + ")", "Max") == [guard[1]]:
+            if any(re.fullmatch(r"\d+(?:\.\d+)?", arg) for arg in _split_args(guard[1])):
+                continue
+        if "-" in count or re.search(r"\b(?:Width|Height|TemplateWidth|TemplateHeight)\b", count, re.I):
+            rep.warn(line, f"{name}: Left length may become negative during layout. Use Max(0, count) or pa_build.ellipsis")
+
+
+def check_powerfx(formulas, controls, rep):
+    """Microsoft's Power Fx guidance (references/powerfx.md, Writing Power Fx and Concurrency)."""
+    set_types, set_names, context_names = {}, {}, {}
+    formulas = [(s, n, ct, prop, line, _code_only(f), gal) for s, n, ct, prop, line, f, gal in formulas]
+    for s, n, ct, prop, line, f, gal in formulas:
+        check_left_counts(f, f"{n}.{prop}", line, rep)
+        for body in _calls_inside(f, "Set"):
+            args = _split_args(body)
+            if not args:
+                continue
+            name = args[0]
+            set_names.setdefault(name, line)
+            if name in RESERVED_VARIABLES:
+                rep.error(line, f"'{n}'.{prop}: '{name}' is a reserved name and cannot be a variable")
+            elif not re.match(r"(var|gbl)[A-Z]", name):
+                rep.warn(line, f"'{n}'.{prop}: global variable '{name}' needs the var prefix (references/powerfx.md, Writing Power Fx)")
+            kind = _literal_type(args[1]) if len(args) > 1 else None
+            if kind:
+                seen = set_types.setdefault(name, (kind, line))
+                if seen[0] != kind:
+                    rep.error(line, f"'{n}'.{prop}: '{name}' was set to a {seen[0]} at line {seen[1]} and to a {kind} here; a variable keeps one type")
+        for func, index in (("UpdateContext", 0), ("Navigate", 2)):
+            for body in _calls_inside(f, func):
+                args = _split_args(body)
+                if len(args) <= index or not args[index].startswith("{"):
+                    continue
+                record, _ = parse_record(args[index])
+                for name in record:
+                    context_names.setdefault(name, line)
+                    if name in RESERVED_VARIABLES:
+                        rep.error(line, f"'{n}'.{prop}: '{name}' is a reserved name and cannot be a variable")
+                    elif func == "UpdateContext" and not name.startswith("loc"):
+                        rep.warn(line, f"'{n}'.{prop}: context variable '{name}' needs the loc prefix")
+        for m in re.finditer(r"\bClearCollect\(\s*([A-Za-z_]\w*)", f):
+            if not m.group(1).startswith("col"):
+                rep.warn(line, f"'{n}'.{prop}: collection '{m.group(1)}' needs the col prefix")
+        for body in _calls_inside(f, "Concurrent"):
+            if not prop.startswith("On"):
+                rep.error(line, f"'{n}'.{prop}: Concurrent runs only in behavior formulas (On...)")
+            args = _split_args(body)
+            if len(args) < 2:
+                rep.warn(line, f"'{n}'.{prop}: Concurrent with one argument runs nothing in parallel")
+            for i, a in enumerate(args):
+                for name in re.findall(r"\b(?:Set|ClearCollect|Collect)\(\s*([A-Za-z_]\w*)", a):
+                    if any(re.search(rf"\b{re.escape(name)}\b", b) for j, b in enumerate(args) if j != i):
+                        rep.error(line, f"'{n}'.{prop}: '{name}' is set in one Concurrent argument and read in another; "
+                                  "chain dependent steps with ; inside one argument")
+                        break
+        for m in re.finditer(r"\bClear\(\s*(\w+)\s*\)\s*;\s*Collect\(\s*(\w+)", f):
+            if m.group(1) == m.group(2):
+                rep.warn(line, f"'{n}'.{prop}: Clear({m.group(1)}); Collect({m.group(1)}, ...) is ClearCollect({m.group(1)}, ...)")
+        for body in _calls_inside(f, "ForAll"):
+            if "ForAll(" in body:
+                rep.warn(line, f"'{n}'.{prop}: ForAll inside a ForAll; flatten it or prepare the inner table first")
+                break
+        if re.search(r"\bIf\(\s*IsBlank\(\s*([^()]+?)\s*\)\s*,\s*[^,]+,\s*\1\s*\)|\bIf\(\s*(?:!|Not\()\s*IsBlank\(\s*([^()]+?)\s*\)\)?\s*,\s*\2\s*,", f):
+            rep.warn(line, f"'{n}'.{prop}: If(IsBlank(x), ...) that falls back to a value is Coalesce(x, fallback)")
+        calls = re.findall(r"\b(?:LookUp|Filter)\([^()]*\)", f)
+        repeated = {c for c in calls if calls.count(c) > 1}
+        if repeated:
+            rep.warn(line, f"'{n}'.{prop}: {sorted(repeated)[0].split('(')[0]} repeats in one formula; name it once with With({{x: ...}}, ...)")
+        fields = re.findall(r"\bSet\(\s*\w+\s*,\s*([\w.]+\([^()]*\))\.\w+", f)
+        if any(fields.count(c) > 1 for c in fields):
+            rep.warn(line, f"'{n}'.{prop}: several Set calls read fields of the same call; store the record once and read its fields")
+        if re.search(r"\bCountRows\(\s*Filter\(\s*col[A-Z]", f):
+            rep.note(line, f"'{n}'.{prop}: CountRows(Filter(col...)) reads better as CountIf(col..., condition)")
+        for m in re.finditer(r"\bLoadData\(\s*(\w+)", f):
+            if not re.search(rf"\bClear\(\s*{re.escape(m.group(1))}\s*\)", f[:m.start()]):
+                rep.warn(line, f"'{n}'.{prop}: LoadData adds to {m.group(1)}; run Clear({m.group(1)}) first or rows repeat")
+        for write in _unchecked_writes(f):
+            rep.warn(line, f"'{n}'.{prop}: {write.group(1)} on {write.group(2)} is not checked; keep the result and handle it with "
+                     "IfError, and refresh and retry on ErrorKind.Conflict (references/powerfx.md, Concurrency)")
+    for name, line in context_names.items():
+        if name in set_names:
+            rep.warn(line, f"context variable '{name}' has the name of a global variable and hides it on that screen")
+    for s, n, ct, props, gal, level, key in controls:
+        onselect = _code_only(props.get("OnSelect", (None, ""))[1])
+        writes = [m for m in SOURCE_WRITE.finditer(onselect) if _is_source(m.group(2))]
+        if not writes:
+            continue
+        flags = [v for v in re.findall(r"\bSet\(\s*(\w+)\s*,\s*true\s*\)", onselect)
+                 if re.search(rf"\bSet\(\s*{v}\s*,\s*false\s*\)", onselect)]
+        mode = props.get("DisplayMode", (None, ""))[1]
+        if not any(re.search(rf"\b{v}\b", mode) for v in flags):
+            rep.warn(line_of(key), f"'{n}': it writes to {writes[0].group(2)} and stays clickable while saving; set a flag around the write "
+                     "and disable the button with it (references/powerfx.md, Concurrency)")
+
+
+DELEGATION = {
+    "sharepoint": [
+        (re.compile(r"\bEndsWith\("), "EndsWith"),
+        (re.compile(r"\s+in\s+|\bexactin\b", re.I), "in"),
+        (re.compile(r"\bNot\(|!\s*[A-Za-z(]"), "Not"),
+        (re.compile(r"\bIsBlank\("), "IsBlank (write col = Blank())"),
+        (re.compile(r"\bID\s*(<>|<=|>=|<|>)"), "ID with a comparison other than ="),
+        (re.compile(r"\bStartsWith\(\s*[\w.]*\.Value\b"), "StartsWith on a Choice or Lookup subfield"),
+    ],
+    "dataverse": [],
+    "sql": [
+        (re.compile(r"\bIsBlank\("), "IsBlank (use col = Blank() for NULL only; check empty strings separately)"),
+        (re.compile(r"\b[A-Za-z_]\w*\s+in\s+\""), "col in \"x\" (only \"x\" in col delegates)"),
+        (re.compile(r"\bStartsWith\(\s*\""), "StartsWith with the text first (write StartsWith(col, \"x\"))"),
+    ],
+}
+ANY_SOURCE = [
+    (re.compile(r"\b(Text|Value|Lower|Upper|Len|Mid|Left|If|Rand)\("), "a function inside the predicate"),
+    (re.compile(r"(?<![<>=!])&(?!&)"), "& inside the predicate"),
+    (re.compile(r"(^|,)\s*(\"[^\"]*\"|\d+(\.\d+)?)\s*(=|<>|<=|>=|<|>)\s*[A-Za-z_]"), "the column on the right of the comparison"),
+]
+SOURCE_LABEL = {"sharepoint": "SharePoint", "dataverse": "Dataverse", "sql": "SQL Server"}
+
+
+def check_source(formulas, kind, lists, rep):
+    """--source: formulas that stop delegating once these collections become lists or tables of that source."""
+    label = SOURCE_LABEL[kind]
+    counted = set()
+
+    def is_list(name):
+        return name in lists if lists else re.match(r"col[A-Z]", name or "") is not None
+    for s, n, ct, prop, line, f, gal in formulas:
+        f = _code_only(f)
+        if kind == "sharepoint":
+            for m in re.finditer(r"\bSearch\(\s*([A-Za-z_]\w*)", f):
+                if is_list(m.group(1)):
+                    rep.warn(line, f"'{n}'.{prop}: Search on {m.group(1)} does not delegate to SharePoint; use StartsWith in a Filter")
+            for m in re.finditer(r"\bMax\(\s*([A-Za-z_]\w*)\s*,\s*ID\s*\)", f):
+                if is_list(m.group(1)):
+                    rep.warn(line, f"'{n}'.{prop}: Max({m.group(1)}, ID) does not delegate and gives two people the same ID; "
+                             "use Patch(List, Defaults(List), {...}) and read the ID from its result")
+        if kind == "dataverse":
+            for m in re.finditer(r"\bCountRows\(\s*([A-Za-z_]\w*)\s*\)", f):
+                if is_list(m.group(1)) and m.group(1) not in counted:
+                    counted.add(m.group(1))
+                    rep.warn(line, f"'{n}'.{prop}: CountRows({m.group(1)}) returns a cached count in Dataverse; use CountIf({m.group(1)}, true) under 50,000 rows")
+        for fname in ("Filter", "LookUp", "CountIf", "RemoveIf"):
+            for body in _calls_inside(f, fname):
+                args = _split_args(body)
+                if not (args and is_list(args[0])):
+                    continue
+                predicate = ", ".join(args[1:])
+                for pattern, what in DELEGATION[kind] + ANY_SOURCE:
+                    if pattern.search(predicate):
+                        rep.warn(line, f"'{n}'.{prop}: {fname} on {args[0]} with {what} does not delegate to {label} "
+                                 "(references/powerfx.md, Delegation)")
+                        break
+        for m in re.finditer(r"\bClearCollect\(\s*(\w+)\s*,\s*([A-Za-z_]\w*)\s*\)", f):
+            if LOCAL_SOURCE.match(m.group(2)):
+                continue
+            rep.warn(line, f"'{n}'.{prop}: ClearCollect({m.group(1)}, {m.group(2)}) loads only the first 500 rows (the data row limit) "
+                     f"of a {label} source; read a large one through a delegable gallery Items")
+
+
+NESTED_EQUALS = re.compile(r"[{,]\s*('(?:[^']|'')+'|[A-Za-z_]\w*)\s*:\s*=")
+
+
+EMBEDDED_EQUALS = re.compile(r"[(,&]\s*=(?![=>])")
+SVG_NUMBER = re.compile(r"\b(x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height)='\" & (?!Text\()")
+
+
+def check_nested_equals(root, rep):
+    """Only the start of a formula takes '='. A record field written as `Color: =RGBA(...)` (a helper that returns a
+    whole property value, pasted inside a record) is a syntax error that breaks the whole formula; in OnVisible it
+    leaves the theme unset and every control shows a red X (scrInvoice, 2026-12-18)."""
+    pending = [(None, root)]
+    while pending:
+        key, node = pending.pop()
+        if isinstance(node, yaml.MappingNode):
+            pending.extend((k.value, v) for k, v in node.value)
+        elif isinstance(node, yaml.SequenceNode):
+            pending.extend((None, v) for v in node.value)
+        elif isinstance(node, yaml.ScalarNode) and key and node.value.startswith("=="):
+            rep.error(line_of(node), f"'{key}': starts with '=='; a formula takes one '=' (a helper that already "
+                                     "returns '=...' was prefixed again)")
+        elif isinstance(node, yaml.ScalarNode) and key and node.value.startswith("="):
+            formula = re.sub(r'"(?:[^"]|"")*"', '""', _strip_comments(node.value[1:]))
+            m = NESTED_EQUALS.search(formula)
+            if m:
+                rep.error(line_of(node), f"'{key}': '{m.group(1)}: =' inside the formula; only the formula itself "
+                                         f"starts with '=', write '{m.group(1)}: value'")
+            elif EMBEDDED_EQUALS.search(formula):
+                rep.error(line_of(node), f"'{key}': a '=' right after '(', ',' or '&' inside the formula: a value that "
+                                         "already starts with '=' was pasted into another formula (Studio: invalid "
+                                         "number of arguments, Len(=\"...\"), 2026-12-18); drop that '='")
+            quotes = _strip_comments(node.value[1:]).replace('""', "").count('"')
+            unbalanced = [f"{a}{b}" for a, b in ("()", "[]", "{}") if formula.count(a) != formula.count(b)]
+            if quotes % 2 or unbalanced:
+                rep.error(line_of(node), f"'{key}': the formula is cut or unbalanced ("
+                          + ("an unclosed string" if quotes % 2 else "unbalanced " + ", ".join(unbalanced))
+                          + "); Studio shows it cut and in red (2026-12-18: a '#' inside a Python string ended the "
+                            "generator's line and dropped the rest of the formula)")
+            if key == "OnVisible" and re.search(r"\bNavigate\s*\(", formula):
+                rep.error(line_of(node), "'OnVisible': Navigate in OnVisible is refused by Studio (navigation would "
+                                         "always leave the screen). Gate access in the buttons and menu that open the "
+                                         "screen, and use ScreenTransition.Fade there (2026-12-18)")
+            if "data:image/svg" in node.value:
+                m = SVG_NUMBER.search(node.value)
+                if m:
+                    rep.warn(line_of(node), f"'{key}': SVG attribute {m.group(1)}= takes a number joined as text; with "
+                                            "a decimal-comma locale it becomes '12,5' and the drawing breaks (text "
+                                            "letters scattered, bars missing). Write Text(n, \"0.#\", \"en-US\") "
+                                            "(2026-12-18)")
+
+
+def control_types(root):
+    """{control name: type without version} for every control in the tree, at any depth."""
+    screens = body_get(root, "Screens")
+    pending = [body_get(s, "Children") for _, s in screens.value] if isinstance(screens, yaml.MappingNode) else [root]
+    types = {}
+    while pending:
+        node = pending.pop()
+        if not isinstance(node, yaml.SequenceNode):
+            continue
+        for item in node.value:
+            if isinstance(item, yaml.MappingNode) and len(item.value) == 1:
+                key, body = item.value[0]
+                ctl = body_value(body, "Control")
+                if isinstance(key.value, str) and ctl:
+                    types[key.value] = ctl.partition("@")[0]
+                pending.append(body_get(body, "Children"))
+    return types
+
+
+def check_studio_reads(text, types, rep):
+    """Formulas Studio rejects or rewrites (seen 2026-12-15 pasting scrProjects into a clean app):
+    - ModernTextInput gives what the user typed as .Text; .Value is "El nombre no es válido".
+    - A Gallery's WrapCount and TemplateSize cannot be read in a formula; repeat the formula instead.
+    - A Gallery's TemplateSize must not read varTheme: when the screen is pasted, OnVisible has not run,
+      TemplateSize is 0 and Studio fits every template child inside it, rewriting their Y to a constant."""
+    lines = text.split("\n")
+    inputs = {name for name, ctype in types.items() if ctype == "ModernTextInput"}
+    current, control = None, None
+    for i, line in enumerate(lines, 1):
+        m = re.match(r"^\s*- (\w+):\s*$", line)
+        if m:
+            current = m.group(1)
+            continue
+        c = re.match(r"^\s*Control: (\S+)", line)
+        if c:
+            control = c.group(1)
+            continue
+        for name in inputs:
+            if re.search(rf"\b{name}\.Value\b", line):
+                rep.error(i, f"'{name}.Value': a ModernTextInput gives what was typed as '{name}.Text'")
+        if current in inputs and re.search(r"\bSelf\.Value\b", line):
+            rep.error(i, f"'Self.Value' in {current}: a ModernTextInput gives what was typed as 'Self.Text'")
+        for m2 in re.finditer(r"\b(\w+)\.(WrapCount|TemplateSize)\b", line):
+            rep.error(i, f"'{m2.group(0)}' cannot be read in a formula; write the {m2.group(2)} formula itself")
+        if (control or "").startswith("Gallery") and re.match(r"^\s*TemplateSize:", line) and "varTheme" in line:
+            rep.error(i, "Gallery TemplateSize reads varTheme: it is 0 when the screen is pasted and Studio rewrites "
+                         "every template child's Y to fit; use numbers for gallery geometry")
+
+
+def _shape_diff(a, b, path):
+    if not (isinstance(a, dict) and isinstance(b, dict)):
+        return []
+    out = [f"{path}.{k}" for k in sorted(set(a) ^ set(b))]
+    for k in set(a) & set(b):
+        out += _shape_diff(a[k], b[k], f"{path}.{k}")
+    return out
+
+
+def check_theme_modes(text, rep):
+    """Every design system has a Light and a Dark set with the same keys (user rule, 2026-12-15): the theme button
+    then switches with Set(varTheme, If(varDarkMode, varThemes.Dark, varThemes.Light)) and no control changes."""
+    for i, line in enumerate(text.split("\n"), 1):
+        if re.search(r"Set\(\s*varTheme\s*,\s*$", line) or re.search(r"Set\(\s*varTheme\s*,\s*\{", line):
+            rep.warn(i, "varTheme is one fixed record: write Set(varThemes, {Light: {...}, Dark: {...}}) and "
+                        "Set(varTheme, If(varDarkMode, varThemes.Dark, varThemes.Light)) (references/design-system.md)")
+    for var, rec in rep.tokens.items():
+        if isinstance(rec, dict) and "Light" in rec and "Dark" in rec:
+            for path in _shape_diff(rec["Light"], rec["Dark"], var):
+                rep.error(0, f"'{path}' exists in only one of Light and Dark: both modes need the same keys")
+
+
+def check_forms_and_grids(text, rep):
+    """House choices confirmed on the TalentSync replica (2026-12-15):
+    - Data entry is plain inputs + Patch; a Form/FormViewer only when the user asks for one by name.
+    - A wrapped gallery does not shrink tiles below a minimum width (WrapCount 29 drew 11 columns)."""
+    for i, line in enumerate(text.split("\n"), 1):
+        if re.match(r"^\s*Control: (Form|FormViewer)@", line):
+            rep.warn(i, "Form control: build data entry from inputs saved with Patch unless the user asked for a "
+                        "Form by name (references/layout.md, 'Modals and forms')")
+        if re.match(r"^\s*Control: Classic/DropDown@", line):
+            rep.warn(i, "Classic/DropDown: use ModernDropdown (one pick) or ModernCombobox (several) unless the user "
+                        "asked for the classic one; its open list has no border or shadow (references/catalog.md)")
+        m = re.match(r"^\s*WrapCount: =(\d+)\s*$", line)
+        if m and int(m.group(1)) > 10:
+            rep.warn(i, f"WrapCount {m.group(1)}: Studio draws fewer columns than asked when tiles get narrow "
+                        "(29 drew 11); draw a dense grid as one SVG Image built with Concat")
+
+
+def check_app_names(path, text, rep):
+    """Control names are unique across the whole app. Studio renames a pasted duplicate to name_1 and every formula
+    that says name then reads the other screen's control (2026-12-15: galProjects and txtSearch of scrProjects
+    pointed at scrProject and scrHuddly, the grid vanished). Other .pa.yaml files in the same folder stand in for
+    the rest of the app."""
+    mine = {m.group(1): text.count("\n", 0, m.start()) + 1 for m in APP_NAME.finditer(text)}
+    here = Path(path).resolve()
+    for other in sorted(here.parent.glob("*.pa.yaml")):
+        if other == here:
+            continue
+        for name in sorted(set(mine) & names_in(other)):
+            rep.warn(mine[name], f"'{name}' also exists in {other.name}; Studio renames the pasted one to {name}_1 and formulas that use '{name}' read the other screen's control. Include the screen's subject in the name (for example galProjectsGrid)")
+
+
+APP_NAME = re.compile(r"^\s*- ([A-Za-z_]\w*):\s*$", re.M)
+_NAMES = {}  # sibling file -> control names; each sibling is read once per run, however many files are checked
+
+
+def names_in(path):
+    if path not in _NAMES:
+        try:
+            _NAMES[path] = set(APP_NAME.findall(path.read_text(encoding="utf-8")))
+        except (OSError, UnicodeDecodeError):
+            _NAMES[path] = set()
+    return _NAMES[path]
+
+
+def _strip_comments(formula):
+    out, i, n = [], 0, len(formula)
+    while i < n:
+        if formula[i] == '"':
+            j = i + 1
+            while j < n and not (formula[j] == '"' and formula[j + 1:j + 2] != '"'):
+                j += 2 if formula[j] == '"' else 1
+            out.append(formula[i:j + 1])
+            i = j + 1
+        elif formula.startswith("//", i):
+            i = formula.find("\n", i) if "\n" in formula[i:] else n
+        elif formula.startswith("/*", i):
+            i = formula.find("*/", i) + 2 if "*/" in formula[i:] else n
+        else:
+            out.append(formula[i])
+            i += 1
+    return "".join(out)
+
+
+def parse_record(formula, i=0):
+    """Parse a Power Fx record literal starting at formula[i] == '{'. Leaves stay raw text; returns (dict, end)."""
+    record, i, depth_open = {}, i + 1, "([{"
+    while i < len(formula):
+        while i < len(formula) and formula[i] in " \t\r\n,":
+            i += 1
+        if i < len(formula) and formula[i] == "}":
+            return record, i + 1
+        m = re.match(r"('(?:[^']|'')+'|[A-Za-z_]\w*)\s*:\s*", formula[i:])
+        if not m:
+            return record, len(formula)
+        key, i = m.group(1).strip("'"), i + m.end()
+        if formula[i:i + 1] == "{":
+            record[key], i = parse_record(formula, i)
+            continue
+        start, depth = i, 0
+        while i < len(formula):
+            ch = formula[i]
+            if ch == '"':
+                i += 1
+                while i < len(formula) and not (formula[i] == '"' and formula[i + 1:i + 2] != '"'):
+                    i += 2 if formula[i] == '"' else 1
+            elif ch in depth_open:
+                depth += 1
+            elif ch in ")]}":
+                if depth == 0:
+                    break
+                depth -= 1
+            elif ch == "," and depth == 0:
+                break
+            i += 1
+        record[key] = formula[start:i].strip()
+    return record, i
+
+
+def check_startup(path, text, rep, source, lists):
+    """Validate the generated App.Formulas / App.OnStart pair and the setup clipboard."""
+    base = Path(path).with_suffix("")
+    definitions = base.with_suffix(".Formulas.txt")
+    startup = base.with_suffix(".OnStart.txt")
+    guide = 'Text: ="Copiar Formulas"' in text
+    init = startup.read_text(encoding="utf-8") if startup.is_file() else ""
+    startup_contract = guide or "// App.Formulas required" in text or "// App.Formulas required" in init
+    if not definitions.is_file():
+        if startup_contract:
+            rep.error(1, f"missing {definitions.name}")
+            if not startup.is_file():
+                rep.error(1, f"missing {startup.name}")
+        elif re.search(r"Set\(\s*var\w*(Themes|IconSets)\s*[,;]", _code_only(init)):
+            rep.note(1, "Consider app_startup for shared theme and icon records in App.Formulas")
+        return
+    if not startup_contract:
+        # A legacy rebuild can leave an old generated sidecar beside a new single-block app.
+        return
+    raw = definitions.read_text(encoding="utf-8")
+    if not init.strip():
+        rep.error(1, f"missing or empty {startup.name}")
+    if guide or 'Text: ="Copiar OnStart"' in text or 'Text: ="Configura tu app"' in text:
+        for key, content in (("Formulas", raw), ("OnStart", init)):
+            button = re.search(rf'Text: ="Copiar {key}"(?P<props>.*?)(?=\n *- \w+:|\Z)', text, re.S)
+            lines = ['"' + line.replace('"', '""') + '"' for line in content.splitlines()]
+            expected = "Copy(\n" + " & Char(10) &\n".join(lines) + "\n),"
+            if not button or expected not in re.sub(r"\n +", "\n", button["props"]):
+                rep.error(1, f"setup copy action does not match .{key}.txt")
+    code = _strip_comments(raw).strip()
+    localized = code.endswith(";;")
+    if localized:
+        # Restore invariant separators outside strings so parse_record sees normal field boundaries.
+        code = re.sub(r'"(?:[^"]|"")*"|;;|;|(?<=\d),(?=\d)',
+                      lambda m: {";;": ";", ";": ",", ",": "."}.get(m[0], m[0]), code)
+    if not code.endswith(";"):
+        rep.error(1, f"{definitions.name}: expected terminated named formulas")
+    masked = _code_only(code)
+    if code.count('"') % 2 or any(masked.count(a) != masked.count(b) for a, b in ("()", "[]", "{}")):
+        rep.error(1, f"{definitions.name}: unbalanced named formula")
+    if re.search(r"\b(Set|UpdateContext|Clear|ClearCollect|Collect|Patch|Remove|RemoveIf|Navigate|Notify|Concurrent)\s*\(", masked, re.I):
+        rep.error(1, "App.Formulas contains a behavior action")
+    names = set()
+    start = 0
+    for match in re.finditer(r'"(?:[^"]|"")*"|;', code):
+        if match.group() != ";":
+            continue
+        statement = code[start:match.start()]
+        start = match.end()
+        assignment = re.fullmatch(r"\s*([a-zA-Z_]\w*)\s*=\s*(.+)", statement.strip(), re.S)
+        if not assignment:
+            rep.error(1, "App.Formulas expects Name = expression")
+            continue
+        name, expr = assignment.groups()
+        if name.lower() in names:
+            rep.error(1, f"duplicate named formula {name}")
+        names.add(name.lower())
+        if source:
+            check_source([("App", "App.Formulas", "", name, code.count("\n", 0, match.start()) + 1, expr, None)],
+                         source, lists or [], rep)
+        if expr.startswith("{"):
+            rep.tokens[name] = parse_record(expr)[0]
+        alias = re.fullmatch(r"If\(\w+, (\w+)\.Dark, \1\.Light\)", expr)
+        if alias:
+            modes = rep.tokens.get(alias[1], {})
+            if not all(isinstance(modes.get(key), dict) for key in ("Light", "Dark")):
+                rep.error(1, f"{alias[1]} must define Light and Dark records")
+            else:
+                rep.tokens[name] = modes["Light"]
+    for name in re.findall(r"\bSet\(\s*(\w+)\s*[,;]", _code_only(init) + "\n" + _code_only(text), re.I):
+        if name.lower() in names:
+            rep.error(1, f"Set cannot overwrite named formula {name}")
+
+
+def load_tokens(root, rep):
+    """Collect Set(var, {record}) design systems from every screen's OnVisible (references/design-system.md).
+    Takes the composed tree, or the YAML text itself."""
+    if isinstance(root, str):
+        try:
+            root = yaml.compose(root, Loader=LOADER)
+        except yaml.YAMLError:
+            root = None
+    rep.tokens = tokens = {}
+    screens = body_get(root, "Screens")
+    owners = {}
+    for key, screen in (screens.value if isinstance(screens, yaml.MappingNode) else []):
+        name = key.value
+        formula = _strip_comments(body_value(body_get(screen, "Properties"), "OnVisible") or "")
+        for m in re.finditer(r"Set\(\s*([A-Za-z_]\w*)\s*,\s*(?=\{)", formula):
+            var = m.group(1)
+            record = tokens[var] = parse_record(formula, m.end())[0]
+            if re.fullmatch(r"var\w*(?:Themes?|Icons?|IconSets?)", var, re.I):
+                old_name, old_record = owners.setdefault(var.lower(), (name, record))
+                if old_name != name and record != old_record:
+                    rep.warn(1, f"{old_name} and {name} assign different {var} records in OnVisible. "
+                                "Merge shared definitions into one initializer or use distinct names.")
+        # Set(varTheme, If(varDarkMode, varThemes.Dark, varThemes.Light)): varTheme has the keys of each mode.
+        for m in re.finditer(r"Set\(\s*(\w+)\s*,\s*If\(\s*\w+\s*,\s*(\w+)\.(\w+)\s*,\s*\2\.(\w+)\s*\)\s*\)", formula):
+            source = tokens.get(m.group(2))
+            if isinstance(source, dict) and isinstance(source.get(m.group(4)), dict):
+                tokens[m.group(1)] = source[m.group(4)]
+
+
+def token_value(tokens, var, path):
+    node = tokens.get(var)
+    for part in path:
+        if not isinstance(node, dict) or part not in node:
+            return KeyError
+        node = node[part]
+    return node
+
+
+ARITHMETIC = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
+
+
+def _arithmetic(node):
+    """Evaluate numbers joined by + - * / and parentheses. Anything else, ** included, is not a size."""
+    if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+        return float(node.value)
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+        value = _arithmetic(node.operand)
+        return -value if isinstance(node.op, ast.USub) else value
+    if isinstance(node, ast.BinOp) and type(node.op) in ARITHMETIC:
+        return ARITHMETIC[type(node.op)](_arithmetic(node.left), _arithmetic(node.right))
+    raise ValueError("not plain arithmetic")
+
+
+def _literal(value, tokens):
+    """A number from '=14', or from design tokens and arithmetic ('=varTheme.Text.Body.Size * 0.75')."""
+    if value is None:
+        return None
+    expr = str(value).strip()
+    if not expr.startswith("=") or len(expr) > 200:
+        return None
+    expr = expr[1:]
+    for var in tokens:
+        def sub(m, var=var):
+            leaf = token_value(tokens, var, m.group(1).split("."))
+            return leaf if isinstance(leaf, str) and re.fullmatch(r"-?\d+(\.\d+)?", leaf) else "\x00"
+        expr = re.sub(rf"\b{var}\.([A-Za-z_][\w.]*)", sub, expr)
+    if not re.fullmatch(r"[\d.\s+\-*/()]+", expr):
+        return None
+    try:
+        return _arithmetic(ast.parse(expr.strip(), mode="eval").body)
+    except (SyntaxError, ValueError, ZeroDivisionError, OverflowError, RecursionError):
+        return None
+
+
+def check_token_refs(text, rep):
+    """A reference to a design token that the record does not define is a Studio error (typo in a token path)."""
+    lines = text.splitlines()
+    for var, record in rep.tokens.items():
+        for n, line in enumerate(lines, 1):
+            if line.lstrip().startswith("OnVisible"):
+                continue
+            for m in re.finditer(rf"\b{var}\.([A-Za-z_][\w.]*)", line):
+                path = m.group(1).rstrip(".").split(".")
+                node, walked = record, []
+                for part in path:
+                    if not isinstance(node, dict):
+                        break
+                    if part not in node:
+                        definitions = Path(rep.path).with_suffix("").with_suffix(".Formulas.txt")
+                        formulas_active = definitions.is_file() and (
+                            "// App.Formulas required" in text or 'Text: ="Copiar Formulas"' in text)
+                        origin = "App.Formulas" if formulas_active else "OnVisible"
+                        rep.error(n, f"'{var}.{'.'.join(walked + [part])}' is not defined in the {var} record set in {origin} (keys here: {', '.join(node)})")
+                        break
+                    node, walked = node[part], walked + [part]
+
+
+def check_repeated_rows(seq, rep):
+    """Rows drawn one by one (lblTeamAndikaName, lblTeamSarahName, ... plus ...Role) belong in a Gallery.
+
+    A name like lblTeamAndikaName is split into words; when two different name patterns vary over the same
+    set of three or more words, those controls form repeated rows (project screen feedback, 2026-12-15).
+    """
+    names = [item.value[0][0] for item in seq.value if isinstance(item, yaml.MappingNode) and item.value]
+    patterns = {}
+    for key in names:
+        words = re.findall(r"[A-Z][a-z]*|\d+", re.sub(r"^[a-z]+", "", key.value))
+        for i in range(1, len(words)):
+            pattern = tuple(words[:i]) + ("*",) + tuple(words[i + 1:])
+            patterns.setdefault(pattern, {})[words[i]] = key
+    by_values = {}
+    for pattern, values in patterns.items():
+        if len(values) >= 3:
+            by_values.setdefault(frozenset(values), []).append(pattern)
+    reported = set()
+    for values, found in by_values.items():
+        keys = {patterns[f][v].value for f in found for v in values}
+        if len(found) >= 2 and len(keys & reported) * 2 < len(keys):
+            reported |= keys
+            first = min((patterns[found[0]][v] for v in values), key=lambda k: k.start_mark.line)
+            shown = ", ".join("".join(w if w != "*" else "<row>" for w in f) for f in found[:3])
+            rep.warn(first.start_mark.line + 1,
+                     f"{len(values)} rows repeat the same controls ({shown}); draw one row in a Gallery over Table(...) instead (references/catalog.md, Element role)")
+
+
+def check_text_spacing(seq, rep):
+    """Two stacked AutoHeight texts in one column need room for the first line (Team gallery, 2026-12-15:
+    a 14 px name at Y 6 and its role at Y 26 touched, while a 36 px number with its caption 48 px below looked
+    right in Huddly). The next text starts at least Size + 10 px below."""
+    lines = []
+    for item in seq.value:
+        if not isinstance(item, yaml.MappingNode) or not item.value:
+            continue
+        key, body = item.value[0]
+        control = body_value(body, "Control") or ""
+        props = body_get(body, "Properties")
+        values = {k.value: v.value for k, v in props.value if isinstance(v, yaml.ScalarNode)} \
+            if isinstance(props, yaml.MappingNode) else {}
+        x, y, size = rep.number(values.get("X")), rep.number(values.get("Y")), rep.number(values.get("Size"))
+        if control.startswith("ModernText@") and values.get("AutoHeight") == "=true" and None not in (x, y, size):
+            lines.append((y, x, size, key))
+    lines.sort(key=lambda line: line[0])
+    for i, (y1, x1, size1, key1) in enumerate(lines):
+        for y2, x2, _size2, key2 in lines[i + 1:]:
+            need = size1 + 10
+            if abs(x2 - x1) <= 4 and 0 < y2 - y1 < need:
+                rep.warn(key2.start_mark.line + 1,
+                         f"'{key2.value}' starts {y2 - y1:g} px below '{key1.value}' (Size {size1:g}); stacked texts need about {need:.0f} px or they touch (references/layout.md, Text spacing)")
+                break
+
+
+def check_hover_order(seq, rep):
+    """A transparent button that makes a row clickable must be the LAST sibling over that row: a control drawn after it
+    lies on top, takes the mouse, and the row loses its hover and click (account menu Language row, 2026-12-15)."""
+    items = []
+    for item in seq.value:
+        if not isinstance(item, yaml.MappingNode) or not item.value:
+            continue
+        key, body = item.value[0]
+        props = body_get(body, "Properties")
+        values = {k.value: v.value for k, v in props.value if isinstance(v, yaml.ScalarNode)} \
+            if isinstance(props, yaml.MappingNode) else {}
+        box = [rep.number(values.get(k)) for k in ("X", "Y", "Width", "Height")]
+        items.append((key, body_value(body, "Control") or "", values, box))
+    for i, (key, ctl, values, box) in enumerate(items):
+        fill = values.get("Fill") or ""
+        clear = "Transparent" in fill or re.search(r"RGBA\([^)]*,\s*0\s*\)", fill)
+        if not (ctl.startswith("Classic/Button@") and clear and values.get("OnSelect")):
+            continue
+        if None in box:
+            # A row overlay sized by formula (=galX.Width, =Parent.Width) covers the whole row: a text or image
+            # drawn after it takes the click (Usuarios rows could not be selected, 2026-12-18)
+            if re.search(r"\.Width\s*$", values.get("Width") or "") and rep.number(values.get("X") or "=0") == 0:
+                for later, lctl, _v, _b in items[i + 1:]:
+                    if lctl.startswith(("ModernText@", "Image@")) and _v.get("Visible", "").strip().lower() != "=false":
+                        rep.warn(later.start_mark.line + 1,
+                                 f"'{later.value}' lies on top of the row button '{key.value}' and takes its click; "
+                                 f"put '{key.value}' after the row's texts and images, before its action buttons "
+                                 "(references/layout.md, Clickable rows)")
+                        break
+            continue
+        bx, by, bw, bh = box
+        for later, _ctl, _values, (x, y, w, h) in items[i + 1:]:
+            if None in (x, y, w, h):
+                continue
+            if bx <= x and by <= y and x + w <= bx + bw and y + h <= by + bh:
+                rep.warn(later.start_mark.line + 1,
+                         f"'{later.value}' lies on top of the transparent button '{key.value}' and takes its hover and click; put '{key.value}' after it (references/layout.md, Clickable rows)")
+                break
+
+
+def body_get(mapping_node, key):
+    if isinstance(mapping_node, yaml.MappingNode):
+        for k, v in mapping_node.value:
+            if k.value == key:
+                return v
+    return None
+
+
+def body_value(mapping_node, key):
+    node = body_get(mapping_node, key)
+    return node.value if isinstance(node, yaml.ScalarNode) else None
+
+
+def _control_index(root):
+    """{name: (properties dict, variant, [child names])} for every control in the tree."""
+    index = {}
+    pending = [body_get(s, "Children") for _, s in body_get(root, "Screens").value] \
+        if isinstance(body_get(root, "Screens"), yaml.MappingNode) else [root]
+    while pending:
+        seq = pending.pop()
+        if not isinstance(seq, yaml.SequenceNode):
+            continue
+        for item in seq.value:
+            if isinstance(item, yaml.MappingNode) and len(item.value) == 1:
+                key, body = item.value[0]
+                props = body_get(body, "Properties")
+                values = {k.value: v.value for k, v in props.value if isinstance(v, yaml.ScalarNode)} \
+                    if isinstance(props, yaml.MappingNode) else {}
+                kids = body_get(body, "Children")
+                names = [i.value[0][0].value for i in kids.value if isinstance(i, yaml.MappingNode) and i.value] \
+                    if isinstance(kids, yaml.SequenceNode) else []
+                index[key.value] = (values, body_value(body, "Variant"), names, key.start_mark.line + 1)
+                pending.append(kids)
+    return index
+
+
+def check_contrast(root, types, rep):
+    import contrast_check
+    screens = body_get(root, "Screens")
+    groups = [(body_get(s,"Children"),body_value(body_get(s,"Properties"),"Fill") or "=Color.White")
+              for _,s in screens.value] if isinstance(screens,yaml.MappingNode) else [(root,"=Color.White")]
+    roots = [([item.value[0][0].value for item in seq.value if isinstance(item,yaml.MappingNode) and item.value],fill)
+             for seq,fill in groups if isinstance(seq,yaml.SequenceNode)]
+    contrast_check.audit(_control_index(root),types,roots,rep,_split_args)
+
+
+def _filter_layout(index, types):
+    """Infer conventions from editing panels. Navigation drawers and alerts are unrelated."""
+    def describe(key):
+        props, _, kids, _ = index.get(key, ({}, None, [], None))
+        return types.get(key, ""), props, kids
+
+    panels, patterns = {}, set()
+    for name, (props, variant, kids, line) in index.items():
+        if types.get(name) != "GroupContainer":
+            continue
+        match = filter_policy.PANEL.fullmatch(name)
+        if not match and not (variant == "ManualLayout" and props.get("Height") == "=Parent.Height"
+                              and props.get("Width") == "=Parent.Width"):
+            continue
+        count = filter_policy.field_count(kids, describe)
+        if match:
+            panels[name] = (match.groups(), count)
+        elif count and not re.search(r"Nav|Sidebar|Profile|Confirm|Alert", name):
+            if name.endswith("Drawer"):
+                patterns.add("drawer")
+            elif name.endswith(("Modal", "Dialog")):
+                patterns.add("modal")
+    return panels, next(iter(patterns)) if len(patterns) == 1 else None
+
+
+def _check_filter_panel(name, index, rep, panel, pattern):
+    """Check presentation per menu, then the kit's dismissal and shared state bindings."""
+    (prefix, key, suffix), count = panel
+    props, _, kids, line = index[name]
+    anchor = "con" + prefix + key
+    card = index.get(anchor + "Card", ({},))[0]
+    outside = index.get(kids[0], ({},))[0] if kids else {}
+    transparent = {"=varTheme.Color.Transparent", "=Color.Transparent", "=RGBA(0,0,0,0)"}
+    clear = all(outside.get(k, outside.get("Fill", "")).replace(" ", "") in transparent
+                for k in ("Fill", "HoverFill", "PressedFill"))
+    anchored = all(anchor + "." + axis in card.get(axis, "") for axis in ("X", "Y"))
+    actual = {"Popup": "popover", "Popover": "popover", "Modal": "modal",
+              "Dialog": "modal", "Drawer": "drawer"}.get(suffix)
+    if actual is None:
+        actual = "popover" if anchored or clear else "drawer" if card.get("Height") == "=Parent.Height" else "modal"
+    expected = filter_policy.presentation(count, pattern or "modal")
+    if count and actual != expected and (pattern or "popover" in (actual, expected)):
+        choice = expected if pattern or expected == "popover" else "modal or drawer"
+        rep.warn(line, f"'{name}': {count} filter fields in this menu require a {choice}, found {actual}")
+    if actual == "popover":
+        if not clear:
+            rep.warn(line, f"'{name}': filter popovers need a transparent outside target in every state")
+        if (anchor not in index or anchor + "Card" not in kids or not anchored
+                or "Parent.Width" not in card.get("Width", "") or "Parent.Height" not in card.get("Height", "")
+                or card.get("LayoutOverflowY") != "=LayoutOverflow.Scroll"):
+            rep.warn(line, f"'{name}': anchor the popover to {anchor}, cap it to the viewport and allow scrolling")
+    elif card:
+        if clear or anchored or card.get("LayoutOverflowY") != "=LayoutOverflow.Scroll":
+            rep.warn(line, f"'{name}': use a scrollable {actual} with a dimmed backdrop")
+    if key not in ("Period", "Filters"):
+        return
+    mode = re.search(r'(\w+)\s*=\s*"' + key + '"', props.get("Visible", ""))
+    actions = {}
+    for part in ("Apply", "Reset"):
+        control = "btn" + prefix + part + key
+        actions[part] = index.get(control, ({},))[0].get("OnSelect", "").lstrip("= ")
+        if not actions[part] or (mode and not _dismisses(actions[part], mode[1], ('""', 'Blank()'))):
+            rep.warn(line, f"'{name}': {part} must be available and dismiss its own panel")
+    # When both groups share a record, each update must retain the other group's values.
+    other = "Filters" if key == "Period" else "Period"
+    sibling = index.get("btn" + prefix + "Apply" + other, ({},))[0].get("OnSelect", "")
+    def update(action):
+        match = re.search(r"\bSet\(\s*(\w+)\s*,\s*(?=\{)", action, re.I)
+        if not match:
+            return None, {}
+        return match[1], parse_record(action, match.end())[0]
+    variable, fields = update(sibling)
+    if variable:
+        preserve = {k for k, v in fields.items() if isinstance(v, str) and ".Selected." in v}
+        for part, action in actions.items():
+            dest, record = update(action)
+            clear_all = re.search(r"\bSet\(\s*" + re.escape(variable) + r"\s*,\s*Blank\(\)\s*\)", action, re.I)
+            if clear_all or (dest == variable and any(record.get(k) != f"{variable}.{k}" for k in preserve)):
+                rep.warn(line, f"'{name}': {part} must preserve the other filter group's fields")
+    month = "drp" + prefix + "Mes"
+    if key != "Period" or month not in index:
+        return
+    dropdown = index[month][0]
+    items = dropdown.get("Items", "")
+    if not items.startswith("=[") or dropdown.get("ItemDisplayText", "=ThisItem.Value") != "=ThisItem.Value":
+        return  # Connected sources and localized tables can render custom display fields.
+    labels = re.findall(r'"([^"]*)"', items)
+    spanish_months = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
+    if [v.casefold() for v in labels[-12:]] != spanish_months:
+        rep.warn(line, f"'{month}': display all twelve Spanish month names instead of numeric IDs")
+    elif "Switch(" in dropdown.get("Default", "") or "Switch(" + month + ".Selected.Value" in actions["Apply"]:
+        summary = index.get("lbl" + prefix + "FilterSummary", ({},))[0].get("Text", "")
+        for i, label in enumerate(labels[-12:], 1):
+            pair = f'"{i}","{label}"'
+            reverse = f'"{label}","{i}"'
+            if (pair not in dropdown.get("Default", "").replace(" ", "")
+                    or reverse not in actions["Apply"].replace(" ", "")
+                    or (summary and pair not in summary.replace(" ", ""))):
+                rep.warn(line, f"'{month}': month code {i} must round-trip through default, apply and summary")
+                break
+
+
+def _check_profile(name, index, rep):
+    """Check paired account and menu adapters without matching unrelated account controls."""
+    prefix = name[3:-len("AccountHit")]
+    _, _, kids, line = index[name]
+    if "btn" + prefix + "ProfileOpen" not in kids:
+        return
+    def prop(kind, suffix, key):
+        return index.get(kind + prefix + suffix, ({},))[0].get(key, "")
+    if (not prop("lbl", "Account", "Text") or not prop("lbl", "AccountRole", "Text")
+            or "UpDown" not in prop("img", "Chevron", "Image")):
+        rep.warn(line, f"'{name}': include the signed-in name, role and double chevron")
+    if (not prop("lbl", "MeName", "Text") or not prop("lbl", "MeMail", "Text")
+            or not all(prop("btn", suffix, "OnSelect") for suffix in ("UmLight", "UmDark", "Exit"))):
+        rep.warn(line, f"'{name}': pair profile_trigger with profile_menu including both themes and exit")
+
+
+def check_screen_contract(root, types, rep):
+    """Check reusable change rows and common drifts from the approved app surface."""
+    index = _control_index(root)
+    proposal = Path(rep.path).parent.parent / "design" / "proposal.html"
+    html = None
+    panels, pattern = _filter_layout(index, types)
+    for name, (props, variant, kids, line) in index.items():
+        kind = types.get(name)
+        if name in panels:
+            _check_filter_panel(name, index, rep, panels[name], pattern)
+        if kind == "GroupContainer" and name.endswith("AccountHit"):
+            _check_profile(name, index, rep)
+        if kind == "GroupContainer" and re.search(r"Release\d+$", name):
+            for k in kids:
+                if k in index and re.search(r"ReleaseBody\d+$", k):
+                    body = index[k][0]
+                    if (body.get("AutoHeight") != "=true" or body.get("Wrap") == "=false"
+                            or k + ".Height" not in props.get("Height", "")
+                            or props.get("LayoutGap", "=0") in ("=0", "=1", "=2")):
+                        rep.warn(line, f"'{name}': let the wrapped release body determine the row height and spacing")
+        if kind == "Gallery" and name.endswith("Queue") and props.get("ShowScrollbar") == "=false":
+            rep.warn(line, f"'{name}': expose the scrollbar so users can reach the last ticket")
+        if kind == "GroupContainer" and name.endswith("TopBar"):
+            clear = {"=varTheme.Color.Transparent", "=Color.Transparent", "=RGBA(0,0,0,0)"}
+            for link in kids:
+                if link not in index:
+                    continue
+                frame, _, layers, at = index[link]
+                for target in layers:
+                    if types.get(target) != "Classic/Button":
+                        continue
+                    bp = index[target][0]
+                    if not (bp.get("OnSelect") == "=false" or re.search(r"(Tab|Admin|NavLink)(Mini)?$", target)):
+                        continue
+                    base = frame.get("Fill", "=Color.Transparent").replace(" ", "")
+                    selected = bool(re.fullmatch(r"=RGBA\(\d+,\d+,\d+,0\.\d+\)", base))
+                    if ((base not in clear and not selected) or
+                            bp.get("Fill", "=Color.Transparent").replace(" ", "") not in clear or
+                            any(x.get("BorderThickness", "=0") != "=0" for x in (frame, bp))
+                            or any(k.endswith(("Indicator", "IconFill")) for k in layers)):
+                        rep.warn(at, f"'{link}': use flat navigation without solid fills, outlines or underlines")
+                    hover = bp.get("HoverFill", "").replace(" ", "")
+                    if not hover or hover in clear or hover == bp.get("PressedFill", "").replace(" ", ""):
+                        rep.warn(at, f"'{link}': distinguish navigation hover and pressed states")
+                    if bp.get("OnSelect") == "=false" and not selected:
+                        rep.warn(at, f"'{link}': mark the current destination with a stronger primary tint")
+        if kind == "GroupContainer" and name.endswith("Tools"):
+            title = name[:-len("Tools")] + "TitleRow"
+            if title in index and any(k.endswith("SearchRow") for k in kids):
+                if props.get("PaddingRight", "=0") != index[title][0].get("PaddingRight", "=0"):
+                    rep.warn(line, f"'{name}': align the last filter with the title action's right edge")
+            if any(k.endswith("SearchRow") for k in kids[:-1]):
+                rep.warn(line, f"'{name}': place the count before the trailing search and filters")
+        if kind == "GroupContainer" and name.endswith("SearchRow") and len(kids) >= 2:
+            gap = props.get("LayoutGap", "=0").lstrip("=")
+            adjacent = (variant != "ManualLayout"
+                        and props.get("LayoutJustifyContent") == "=LayoutJustifyContent.End"
+                        and gap.isdigit() and 4 <= int(gap) <= 12
+                        and all(index[k][0].get("FillPortions", "=0") == "=0" for k in kids if k in index))
+            if not adjacent:
+                rep.warn(line, f"'{name}': group the field and filters in trailing AutoLayout with search_toolbar")
+            if variant == "AutoLayout":
+                actions = index[kids[-1]][0] if kids[-1] in index else {}
+                if (props.get("AlignInContainer") != "=AlignInContainer.Stretch"
+                        or props.get("FillPortions", "=0") == "=0"
+                        or props.get("Width", "").lower().startswith("=min(")
+                        or actions.get("PaddingRight", "=0") != "=0"
+                        or actions.get("LayoutJustifyContent") != "=LayoutJustifyContent.End"):
+                    rep.warn(line, f"'{name}': stretch the toolbar to the content edge and bound only its children")
+        if kind == "Classic/Button" and (name.endswith("ReturnInbox") or
+                                         props.get("Text", "").lower() == '="volver a la bandeja"'):
+            plate = index.get("con" + name[3:] + "IconFill", ({},))[0]
+            image = index.get("img" + name[3:], ({},))[0]
+            if any(x.get("Fill") == "=varTheme.Color.Primary.Base" for x in (plate, props)):
+                rep.warn(line, f"'{name}': use secondary navigation so the review action remains primary")
+            if not image.get("Image") or image.get("Visible") == "=false":
+                rep.warn(line, f"'{name}': include a visible back arrow with return_button")
+        if kind == "GroupContainer" and any(
+                types.get(k) == "Classic/TextInput" and index[k][0].get("HintText", "").lower().startswith(('="buscar', '="search'))
+                for k in kids):
+            if variant == "ManualLayout":
+                for k in kids:
+                    if types.get(k) != "Classic/TextInput":
+                        continue
+                    field = index[k][0]
+                    x, y = (field.get(axis, "=0").lstrip("=") for axis in ("X", "Y"))
+                    inset = re.fullmatch(r"=Parent.Width\s*-\s*(\d+)", field.get("Width", ""))
+                    if (x.isdigit() and (int(x) < 2 or (inset and int(inset[1])-int(x) < 2))
+                            or y.isdigit() and int(y) < 2):
+                        rep.warn(line, f"'{name}': leave at least 2 px around search for keyboard focus")
+            width = props.get("Width", "").lower().replace(" ", "")
+            if (props.get("AlignInContainer") == "=AlignInContainer.Stretch"
+                    or props.get("FillPortions") == "=1" or width in ("=parent.width", "=app.width")
+                    or (width.lstrip("=").isdigit() and int(width[1:]) > 400)):
+                rep.warn(line, f"'{name}': unbounded search. Use bounded_search with a 340–360 px desktop limit")
+        if kind == "GroupContainer" and name.endswith(("SaveRow", "FormActions")):
+            if kids and props.get("Fill") != "=varTheme.Color.Soft":
+                rep.warn(line, f"'{name}': use a Soft form footer behind the secondary action")
+            if (props.get("LayoutJustifyContent") != "=LayoutJustifyContent.End" or
+                    any(index[k][0].get("FillPortions") == "=1" for k in kids if k in index)):
+                rep.warn(line, f"'{name}': use form_actions for trailing, content-sized save and cancel buttons")
+        if kind == "Classic/Button" and name.endswith("ProfileOpen"):
+            if any(props.get("Radius" + corner, "=0") == "=0"
+                   for corner in ("TopLeft", "TopRight", "BottomLeft", "BottomRight")):
+                rep.warn(line, f"'{name}': use profile_trigger with a rounded focus and pressed target")
+        if kind == "Gallery" and name.endswith("Queue") and not re.search(
+                r"(App|Parent)\.Height|FillPortions", props.get("Height", ""), re.I
+        ) and props.get("FillPortions") != "=1":
+            rep.warn(line, f"'{name}': size the queue to the available viewport height and enable scrolling")
+        if types.get(name) == "Gallery" and any(
+                "thisitem.cambios" in index[k][0].get("Text", "").lower() for k in kids if k in index):
+            # Studio compressed the absolute Y of the texts in a variable-height version gallery on paste: dates
+            # and changes overlapped (catalogo-iniciativas, 2026-12-21). Versions are auto-layout rows.
+            rep.error(line, f"'{name}': a gallery of versions overlaps in Studio. Use the WhatsNew component "
+                            "(auto-layout rows, versions=) or app_kit.release_history")
+        if not name.endswith(("Page", "Root")) or types.get(name) != "GroupContainer":
+            continue
+        left, right = [re.sub(r"\s+", "", props.get(k, "")).lower() for k in ("PaddingLeft", "PaddingRight")]
+        if left == right and re.search(r"\((parent|app)\.width-\d{3,4}\)/2", left):
+            rep.warn(line, f"'{name}': fixed desktop page cap. Use adaptive gutters for the workspace "
+                           "and constrain only reading sections")
+    screens = body_get(root, "Screens")
+    if not isinstance(screens, yaml.MappingNode) or not proposal.is_file():
+        return
+    for screen, body in screens.value:
+        if not re.search("Welcome|Bienvenida", screen.value, re.I):
+            continue
+        for _, name, kind, props, _, _, key in _controls(body_get(body, "Children"), screen.value):
+            if kind not in ("ModernDropdown", "ModernCombobox", "Classic/DropDown", "Classic/ComboBox"):
+                continue
+            label = props.get("AccessibleLabel", (0, ""))[1].strip('= "').lower()
+            if label not in ("cuenta de ejemplo", "usuario de prueba", "simular rol", "demo account"):
+                continue
+            if html is None:
+                html = proposal.read_text(encoding="utf-8").lower()
+            if label not in html:
+                rep.warn(line_of(key), f"'{name}': demo selector missing from the approved welcome. "
+                                       "Use User() with local sample roles or document an approved selector in the HTML")
+
+
+def _modal_state(visible):
+    """Recognize the kit's Boolean, selected-record and explicit text-mode gates."""
+    var = r"([A-Za-z_]\w*)"
+    if re.fullmatch(var, visible):
+        return visible, ("false",)
+    selected = re.fullmatch(r"!\s*IsBlank\s*\(\s*" + var + r"\s*\)", visible, re.I)
+    if selected:
+        return selected[1], ("Blank()",)
+    mode = var + r'\s*=\s*"(?:[^"]|"")+"'
+    if re.fullmatch(mode + r'(?:\s*\|\|\s*\1\s*=\s*"(?:[^"]|"")+")*', visible):
+        return re.match(var, visible)[1], ('""', 'Blank()')
+    return None
+
+
+def _dismisses(action, variable, reset):
+    """Require an unconditional reset. A later write can reopen the layer."""
+    last = None
+    for statement in _split_args(action, separator=";"):
+        if not re.search(r"\bSet\s*\(\s*" + re.escape(variable) + r"\s*,", _code_only(statement), re.I):
+            continue
+        call = re.fullmatch(r"Set\s*\((.*)\)", statement, re.I | re.S)
+        args = _split_args(call[1]) if call else []
+        last = None
+        if len(args) == 2 and args[0] == variable:
+            last = re.sub(r"\s+", "", args[1]).lower() if '"' not in args[1] else args[1]
+    return last in [value.lower() for value in reset]
+
+
+def check_modal_layers(root, types, rep):
+    """Check full-screen kit layers, excluding ordinary row hit targets."""
+    index = _control_index(root)
+
+    def covers(props):
+        return props.get("Width") == "=Parent.Width" and props.get("Height") == "=Parent.Height"
+
+    for name, (props, variant, kids, line) in index.items():
+        if variant != "ManualLayout" or not covers(props):
+            continue
+        scrims = [k for k in kids if k in index and types.get(k) == "Classic/Button" and covers(index[k][0])]
+        if not scrims and not re.search(r"(Layer|Modal|Overlay|Dialog)$", name, re.I):
+            continue
+        visible = _strip_comments(props.get("Visible", "")).lstrip("= ").strip()
+        if not visible or visible.lower() == "true":
+            rep.warn(line, f"'{name}': modal layer always visible; bind Visible to its open state")
+        if re.fullmatch(r'(?:Coalesce\s*\(\s*\w+\s*,\s*""\s*\)|\w+)\s*<>\s*""', visible, re.I):
+            rep.warn(line, f"'{name}': modal Visible accepts any nonempty mode; use explicit allowed modes "
+                           "or a Boolean open flag and verify dismissal in Studio Play")
+        if not scrims or scrims[0] != kids[0]:
+            rep.warn(line, f"'{name}': place a full-size Classic/Button first behind the modal card")
+        state = _modal_state(visible)
+        if state is None and filter_policy.PANEL.fullmatch(name):
+            guarded = re.search(r'&&\s*\((\w+\s*=\s*"(?:Period|Filters)")\)\s*$', visible)
+            if guarded:
+                state = _modal_state(guarded[1])
+        pending = kids.copy()
+        seen = set()
+        while pending:
+            key = pending.pop()
+            if key in seen or key not in index:
+                continue
+            seen.add(key)
+            values, _, children, at = index[key]
+            pending.extend(children)
+            if types.get(key) not in ("Classic/Button", "Button", "Classic/Icon"):
+                continue
+            labels = {values.get(p, "").strip().lower() for p in ("Text", "Tooltip", "AccessibleLabel")}
+            if key not in scrims and not labels.intersection({'="cerrar"', '="cancelar"', '="close"',
+                                                             '="cancel"', '="×"', '="x"'}) and not key.endswith(("Cancel", "Close")):
+                continue
+            action = _strip_comments(values.get("OnSelect", "")).lstrip("= ").strip()
+            if action.lower() in ("", "false", "true", "blank()") or values.get("DisplayMode") == "=DisplayMode.Disabled":
+                rep.warn(at, f"'{name}.{key}': missing or inactive modal close action")
+            elif state and not _dismisses(action, *state):
+                rep.warn(at, f"'{name}.{key}': cannot verify modal dismissal; directly reset {state[0]} "
+                             f"to {' or '.join(state[1])} in OnSelect and test in Studio Play")
+
+
+def _static_height(name, index, rep, seen=()):
+    """Largest height a control can take when it is made of numbers, other controls' heights, If, Max and Min;
+    None when it depends on anything else (data, screen size)."""
+    import ast as _ast
+    if name not in index or name in seen:
+        return None
+    formula = index[name][0].get("Height", "")
+    literal = rep.number(formula)
+    if literal is not None:
+        return literal
+    expr = formula.lstrip("=").strip()
+    if not expr or '"' in expr or "{" in expr:
+        return None
+    try:
+        tree = _ast.parse(expr, mode="eval").body
+    except SyntaxError:
+        return None
+
+    def ev(n):
+        if isinstance(n, _ast.Constant) and isinstance(n.value, (int, float)):
+            return n.value
+        if isinstance(n, _ast.BinOp) and isinstance(n.op, (_ast.Add, _ast.Sub, _ast.Mult, _ast.Div)):
+            a, b = ev(n.left), ev(n.right)
+            if a is None or b is None:
+                return None
+            if isinstance(n.op, _ast.Sub) and not isinstance(n.right, _ast.Constant):
+                return None   # a subtracted height is not an upper bound
+            return {_ast.Add: a + b, _ast.Sub: a - b, _ast.Mult: a * b,
+                    _ast.Div: a / b if b else None}[type(n.op)]
+        if isinstance(n, _ast.UnaryOp) and isinstance(n.op, _ast.USub):
+            v = ev(n.operand)
+            return None if v is None else -v
+        if isinstance(n, _ast.Attribute) and n.attr == "Height" and isinstance(n.value, _ast.Name):
+            return _static_height(n.value.id, index, rep, seen + (name,))
+        if isinstance(n, _ast.Call) and isinstance(n.func, _ast.Name):
+            args = [ev(a) for a in n.args]
+            if n.func.id == "If" and len(n.args) == 3 and args[1] is not None and args[2] is not None:
+                return max(args[1], args[2])
+            if n.func.id in ("Max", "Min") and args and None not in args:
+                return max(args) if n.func.id == "Max" else min(args)
+        return None
+
+    return ev(tree)
+
+
+def check_children_fit(root, rep):
+    """A child taller than the room its auto-layout row gives it is cut at the bottom (catalogo-iniciativas,
+    2026-12-18: a 68 px row held two 72 px fields and every dropdown lost its bottom border)."""
+    index = _control_index(root)
+    for name, (values, variant, kids, line) in index.items():
+        if variant not in AUTOLAYOUT_VARIANTS or values.get("LayoutDirection") != "=LayoutDirection.Horizontal":
+            continue
+        height = rep.number(values.get("Height", ""))
+        if height is None:
+            continue
+        pads = sum(rep.number(values.get(k, "=0")) or 0 for k in ("PaddingTop", "PaddingBottom"))
+        for kid in kids:
+            h = _static_height(kid, index, rep)
+            if h is not None and h > height - pads + 0.5:
+                rep.error(index[kid][3], f"'{kid}': is {h:g} px tall and its row '{name}' gives it {height - pads:g} "
+                                         f"(Height {height:g} minus padding); Studio cuts its bottom. Take the row's "
+                                         "height from its children (pa_build fit / fit_expr)")
+
+
+def check_scroll_end(root, rep):
+    """The end of a scrolling page keeps no bottom padding in Studio: the last section touched the bottom of every
+    page while PaddingBottom was 32 (catalogo-iniciativas, 2026-12-18). A page that fills the screen and scrolls ends
+    with a spacer instead (pa_build.scroll_end). Containers sized to their content are not checked."""
+    for name, (values, variant, kids, line) in _control_index(root).items():
+        fills = values.get("Height") == "=Parent.Height" or values.get("FillPortions", "=0") not in ("=0", "=0.0")
+        if variant in AUTOLAYOUT_VARIANTS and values.get("LayoutOverflowY") == "=LayoutOverflow.Scroll" and fills \
+                and (rep.number(values.get("PaddingBottom", "=0")) or 0) > 2 and len(kids) > 1:
+            rep.warn(line, f"'{name}': scrolls and relies on PaddingBottom for the space after its last child; "
+                           "Studio drops it at the end of the scroll. Set PaddingBottom to 0 and end with a spacer of "
+                           "that height")
+
+
+def _svg_markup(text, start):
+    """The SVG that starts at text[start] as the image will draw it: doubled quotes undone and every value a formula
+    concatenates in (" & expr & ") replaced by 0. None when the markup does not close inside the formula."""
+    out, i, n = [], start, len(text)
+    while i < n:
+        if text.startswith("</svg>", i):
+            return "".join(out) + "</svg>"
+        c = text[i]
+        if c != '"':
+            out.append(c)
+            i += 1
+            continue
+        if text.startswith('""', i):
+            out.append('"')
+            i += 2
+            continue
+        # the string ends: skip the formula up to the next ' & "' at depth 0
+        i, depth = i + 1, 0
+        while i < n:
+            c = text[i]
+            if c == '"':
+                end = text.find('"', i + 1)
+                while end != -1 and text.startswith('""', end):
+                    end = text.find('"', end + 2)
+                if end == -1:
+                    return None
+                i = end + 1
+                continue
+            if c in "([{":
+                depth += 1
+            elif c in ")]}":
+                depth -= 1
+                if depth < 0:
+                    return None
+            elif c == "&" and depth == 0:
+                m = re.compile(r'&\s*"').match(text, i)
+                if m:
+                    out.append("0")
+                    i = m.end()
+                    break
+            i += 1
+        else:
+            return None
+    return None
+
+
+def check_library_icons(text, rep):
+    """Every icon comes from the Lucide library (icons.py) or is the native icon of a Power Apps control. An
+    icon-sized SVG (square viewBox of 32 units or less) whose shapes are not a library icon was drawn by hand."""
+    for m in re.finditer(r"<svg\b", text):
+        markup = _svg_markup(text, m.start())
+        if not markup or not icon_library.is_icon_svg(markup) or icon_library.match(markup):
+            continue
+        rep.error(text.count("\n", 0, m.start()) + 1,
+                  "an icon SVG is not a Lucide library icon (drawn by hand). Take it from the icon library: "
+                  "python3 library/icons/icons.py search <word>, then icons.svg(name) or app_kit.lucide_icon(name); "
+                  "or use the native Icon property of a Power Apps control")
+
+
+def check_svgs_and_icons(text, rep):
+    """Every SVG written as a literal must be well-formed XML: Studio shows nothing for a broken one. Every
+    varIcons.Key a control reads must be defined in the icon sets this file loads (an icon added to a control but
+    not to the sets shows nothing either)."""
+    import xml.etree.ElementTree as ET
+    for m in re.finditer(r"<svg[\s\S]*?</svg>", text):
+        svg = m.group(0)
+        if re.search(r'"\s*&\s*\w|\w\s*&\s*"', svg):
+            continue  # built from data with & (a color or a value): checked when the formula runs
+        svg = svg.replace('""', '"')
+        try:
+            ET.fromstring(svg)
+        except ET.ParseError as e:
+            rep.error(text.count("\n", 0, m.start()) + 1, f"an SVG is not well-formed XML ({e}); Studio shows no image")
+    defined = set(rep.tokens.get("varIcons", {})) | set(re.findall(r"\b(\w+):\s*\"data:image/svg\+xml", text))
+    if not defined:
+        return
+    for m in re.finditer(r"\bvarIcons\.(\w+)", text):
+        if m.group(1) not in defined:
+            rep.error(text.count("\n", 0, m.start()) + 1, f"'varIcons.{m.group(1)}' is not in the icon sets this "
+                                                          "file loads; the image stays empty. Add it to the icon set")
+            defined.add(m.group(1))  # once per key
+
+
+def check_cross_size(root, rep):
+    """A child aligned Start, Center or End is not stretched across its parent: it needs its own size on that axis.
+    Without Width in a column, Studio gives it a default width and it does not line up with its stretched siblings
+    (the name field of a form was narrower than the dropdown row under it, 2026-12-19)."""
+    index = _control_index(root)
+    for name, (values, variant, kids, line) in index.items():
+        direction = values.get("LayoutDirection")
+        if variant not in AUTOLAYOUT_VARIANTS or direction not in ("=LayoutDirection.Vertical",
+                                                                   "=LayoutDirection.Horizontal"):
+            continue
+        cross = "Width" if direction.endswith("Vertical") else "Height"
+        for kid in kids:
+            kv, _, _, kline = index.get(kid, ({}, None, [], 0))
+            align = kv.get("AlignInContainer", "")
+            sized = cross in kv or (cross == "Height" and kv.get("AutoHeight") == "=true")
+            if align.split(".")[-1] in ("Start", "Center", "End") and not sized:
+                rep.warn(kline, f"'{kid}': is aligned {align.split('.')[-1]} in '{name}' and has no {cross}; Studio "
+                                f"gives it a default {cross.lower()}, so it does not line up with its siblings. Use "
+                                f"AlignInContainer.Stretch, or give it a {cross}")
+
+
+def check_bottom_space(root, rep):
+    """Nothing touches the bottom edge: an auto-layout with space at the top (8 px or more) and 2 px or less at the
+    bottom leaves its last child (or a stretched background) on the bottom edge (the welcome hero, 2026-12-18). A scrolling page may
+    keep PaddingBottom at 2 or less when it ends with an always-visible pa_build.scroll_end spacer."""
+    index = _control_index(root)
+    for name, (values, variant, kids, line) in index.items():
+        if variant not in AUTOLAYOUT_VARIANTS or not kids:
+            continue
+        top, bottom = rep.number(values.get("PaddingTop", "=0")), rep.number(values.get("PaddingBottom", "=0"))
+        if top is None or bottom is None or top < 8 or bottom > 2:
+            continue
+        last = index.get(kids[-1], ({}, None, [], 0))[0]
+        spacer = last.get("Fill", "").replace(" ", "") == "=RGBA(0,0,0,0)" and last.get("Visible", "=true") == "=true"
+        if values.get("LayoutOverflowY") == "=LayoutOverflow.Scroll" and spacer:
+            continue
+        rep.warn(line, f"'{name}': PaddingBottom {bottom:g} with PaddingTop {top:g}; its last child touches "
+                       "the bottom edge. Give the bottom the same space as the top, or end a scrolling page with an "
+                       "always-visible pa_build.scroll_end spacer")
+
+
+def check_auto_height_dependencies(name, body, rep):
+    """Flag Flowio-style sizing of an AutoLayout from its own dynamic containers."""
+    height = body_get(body_get(body, "Properties"), "Height")
+    if not isinstance(height, yaml.ScalarNode):
+        return
+    formula = re.sub(r'"(?:[^"]|"")*"', '""', _strip_comments(height.value))
+    refs = {m.group(1).casefold() for m in re.finditer(
+        r"(?<![\w.])'?([a-z_]\w*)'?\s*\.\s*Height\b", formula, re.I)}
+    refs.difference_update({"self", "parent"})
+    if not refs:
+        return
+
+    risky = []
+    pending = [body_get(body, "Children")]
+    while pending:
+        children = pending.pop()
+        if not isinstance(children, yaml.SequenceNode):
+            continue
+        for item in children.value:
+            if not isinstance(item, yaml.MappingNode) or not item.value:
+                continue
+            key, child = item.value[0]
+            pending.append(body_get(child, "Children"))
+            if not isinstance(key.value, str) or key.value.casefold() not in refs:
+                continue
+            if not (body_value(child, "Control") or "").startswith("GroupContainer@"):
+                continue
+            props = body_get(child, "Properties")
+            visible = body_value(props, "Visible") or "=true"
+            portions = body_value(props, "FillPortions") or "=0"
+            if (rep.number(body_value(props, "Height")) is None or rep.number(portions) != 0
+                    or visible.strip().lower() != "=true"):
+                risky.append(key.value + ".Height")
+    if risky:
+        rep.warn(line_of(height), f"'{name}': AutoLayout Height depends on nested containers "
+                 f"({', '.join(risky)}). The section may collapse. Choose an independent height "
+                 "per breakpoint and allow parent scrolling (references/layout.md, Responsive)")
+
+
+BRAND = re.compile(r"logo(?!ut)|brand", re.I)
+
+
+def check_brand_targets(root, rep):
+    """The brand block (logo, app title, subtitle) in a top bar, nav bar or sidebar is decorative by default
+    (incidentes-relevantes, 2026-12-21: a transparent button over the logo and title opened the welcome screen,
+    so the block showed a hover and a keyboard stop the user did not ask for). An action there needs
+    pa_build.brand_action(node, reason) after the user asks for it, such as a workspace switcher."""
+
+    def items(seq):
+        if isinstance(seq, yaml.SequenceNode):
+            for item in seq.value:
+                if isinstance(item, yaml.MappingNode) and item.value:
+                    yield item.value[0]
+
+    def is_logo(key, body):
+        control = body_value(body, "Control") or ""
+        image = body_value(body_get(body, "Properties"), "Image") or ""
+        return control.startswith("Image@") and bool(BRAND.search(key.value) or BRAND.search(image))
+
+    def holds_logo(key, body):
+        return is_logo(key, body) or any(holds_logo(k, b) for k, b in items(body_get(body, "Children")))
+
+    def has_action(body):
+        return action(body) or any(has_action(b) for _, b in items(body_get(body, "Children")))
+
+    def brand_only(key, body):
+        # The brand group itself: a logo with no actions inside (a drawer or page that also holds a logo is not).
+        return holds_logo(key, body) and not has_action(body)
+
+    def action(body):
+        value = (body_value(body_get(body, "Properties"), "OnSelect") or "").strip()
+        return value not in ("", "=", "=false", "=Blank()")
+
+    def overlay(body):
+        props = body_get(body, "Properties")
+        text = (body_value(props, "Text") or '=""').replace(" ", "")
+        color = (body_value(props, "Color") or "").replace(" ", "")
+        hidden = text in ('=""', "=") or color == "=Color.Transparent" or re.fullmatch(r"=RGBA\([^)]*,0\)", color)
+        return bool(hidden) and "Parent.Width" in (body_value(props, "Width") or "")
+
+    def walk(node):
+        if isinstance(node, yaml.MappingNode):
+            for k, v in node.value:
+                if k.value == "Children":
+                    siblings = list(items(v))
+                    still = [(key, body) for key, body in siblings if not action(body)]
+                    # A brand group holds the logo, its title and subtitle and decorative icons, nothing else
+                    # (a promo card or a drawer that also shows the logo is a different target).
+                    logo = any(brand_only(key, body) for key, body in still) and all(
+                        brand_only(key, body) or (body_value(body, "Control") or "").startswith(("ModernText@", "Text@", "Label@", "Classic/Label@", "Image@", "Classic/Icon@"))
+                        for key, body in still)
+                    for key, body in siblings:
+                        if not action(body) or key.value in rep.brand_actions:
+                            continue
+                        if is_logo(key, body) or (logo and overlay(body)):
+                            rep.error(line_of(key), f"'{key.value}': the brand block (logo, app title, subtitle) "
+                                      "is decorative by default; remove this action, or mark it with "
+                                      "pa_build.brand_action(node, reason) only when the user asked for it "
+                                      "(references/ux-principles.md, section 3)")
+                walk(v)
+        elif isinstance(node, yaml.SequenceNode):
+            for v in node.value:
+                walk(v)
+
+    walk(root)
+
+
+def check_row_pills(body, rep):
+    """A rounded badge can stretch to its row height even when the row centers its contents."""
+    props = body_get(body, "Properties")
+    if body_value(props, "LayoutDirection") != "=LayoutDirection.Horizontal":
+        return
+    children = body_get(body, "Children")
+    if not isinstance(children, yaml.SequenceNode):
+        return
+    height = rep.number(body_value(props, "Height"))
+    if height is not None:
+        height -= sum(rep.number(body_value(props, k)) or 0 for k in ("PaddingTop", "PaddingBottom"))
+    for item in children.value:
+        if not isinstance(item, yaml.MappingNode) or not item.value:
+            continue
+        key, child = item.value[0]
+        if not (body_value(child, "Control") or "").startswith("GroupContainer@"):
+            continue
+        badge = body_get(child, "Properties")
+        h = rep.number(body_value(badge, "Height"))
+        if not h or h <= 0 or (height is not None and height <= h):
+            continue
+        if not body_value(badge, "Fill") or body_value(badge, "Visible") == "=false":
+            continue
+        corners = ("TopLeft", "TopRight", "BottomLeft", "BottomRight")
+        if any((rep.number(body_value(badge, "Radius" + corner)) or 0) < h / 2 for corner in corners):
+            continue
+        alignment = body_value(badge, "AlignInContainer")
+        if alignment in (None, "=AlignInContainer.Stretch", "=AlignInContainer.SetByContainer"):
+            rep.warn(line_of(key), f"'{key.value}': a {h:g} px pill can stretch to the full row height. "
+                     "Set AlignInContainer: =AlignInContainer.Center on the pill itself "
+                     "(references/layout.md, Rules Studio enforces silently)")
+
+
+def check_paste_geometry(key, ctl, values, edge, rep):
+    """Geometry Studio gets wrong at paste time (scrInvoice, 2026-12-18, Spanish regional settings):
+    - Gallery TemplateSize is read with the user's list separator: If(x, 56, 178) failed with "Comma" where
+      "ParenClose" was expected, while the same commas worked in every other property. Comma-free formulas
+      (galStats.Width / 4) came back from Studio unchanged.
+    - A one-line ModernText shorter than 1.5 x its Size shows a small scrollbar (catalog note on ModernText).
+    - Width =Parent.Width inside a padded AutoLayout parent covers the padding: the selected menu row of the
+      sidebar touched its right edge."""
+    line = key.start_mark.line + 1
+    template = values.get("TemplateSize")
+    if (ctl.startswith("Gallery@") and template and "varTheme" not in template
+            and "," in re.sub(r'"(?:[^"]|"")*"', '""', template)):
+        rep.error(line, f"'{key.value}': TemplateSize must have no commas; Studio reads it with the user's list "
+                        f"separator when the screen is pasted, so {template.strip()} fails where ';' separates "
+                        "arguments. Use a number or comma-free arithmetic (galX.Width / 4); size a variable "
+                        "layout with Height or Visible")
+    if ctl.startswith("ModernText@") and (values.get("AutoHeight") or "").strip() != "=true":
+        height, size = rep.number(values.get("Height")), rep.number(values.get("Size"))
+        if height is not None and size is not None and height < 1.5 * size - 0.01:
+            rep.warn(line, f"'{key.value}': Height {height:g} is below 1.5 x Size {size:g} ({1.5 * size:g} px), "
+                           "so the text shows a scrollbar; make it taller or set AutoHeight")
+    if edge is not None and edge[0] == "AutoLayout":
+        _, pname, (top, right, bottom, left) = edge
+        for prop, whole, pad in (("Width", "=Parent.Width", right + left), ("Height", "=Parent.Height", top + bottom)):
+            if (values.get(prop) or "").replace(" ", "") == whole and pad > 0:
+                rep.warn(line, f"'{key.value}': {prop} {whole} ignores the {pad:g} px of padding of '{pname}' and "
+                               f"reaches its edge; subtract the padding ({prop}: =Parent.{prop} - {pad:g}). A gallery without "
+                               f"{prop} does not stretch to its parent (scrInvoice menu, 2026-12-18)")
+
+
+def check_containment(root, rep):
+    """Studio moves a child that passes its container's bottom back inside, so rows pile up (2026-12-15)."""
+
+    def get(mapping_node, key):
+        if isinstance(mapping_node, yaml.MappingNode):
+            for k, v in mapping_node.value:
+                if k.value == key:
+                    return v
+        return None
+
+    def scalar(node):
+        return node.value if isinstance(node, yaml.ScalarNode) else None
+
+    def walk(seq, parent, parent_edge=None):
+        if not isinstance(seq, yaml.SequenceNode):
+            return
+        rep.run("Architecture", check_repeated_rows, seq, rep)
+        check_text_spacing(seq, rep)
+        check_hover_order(seq, rep)
+        for item in seq.value:
+            if not isinstance(item, yaml.MappingNode) or not item.value:
+                continue
+            key, body = item.value[0]
+            props = get(body, "Properties")
+            values = {k.value: scalar(v) for k, v in props.value} if isinstance(props, yaml.MappingNode) else {}
+            edge = parent_edge
+            ctl = scalar(get(body, "Control")) or ""
+            check_paste_geometry(key, ctl, values, edge, rep)
+            # Every bordered control loses the side that touches its parent's edge: containers and classic controls,
+            # and modern ones too (catalogo-iniciativas, 2026-12-18: a ModernDropdown lost its bottom border in a
+            # 40 px row, and 1 px of padding still cut the right side of text inputs). Leave 2 px.
+            def may_draw(key):
+                # A literal above 0, or a formula (a border that appears when selected: If(on, 1, 0)).
+                v = values.get(key)
+                return v is not None and ((rep.number(v) or 0) > 0 or (rep.number(v) is None and v.strip() != "="))
+            bordered = may_draw("BorderThickness") or (
+                ctl.startswith(("ModernDropdown@", "ModernCombobox@", "ModernDatePicker@", "ModernTextInput@"))
+                and values.get("BorderThickness") is None)
+            def edge_issue(line, message):
+                if bordered:
+                    rep.warn(line, message)
+                else:
+                    rep.review("Accessibility", "focus-only border near edge: inspect clipping in Play", key.value)
+            if edge is not None and (bordered or may_draw("FocusedBorderThickness")):
+                kind, pname, pads = edge
+                if kind == "AutoLayout" and min(pads) < 2:
+                    edge_issue(key.start_mark.line + 1,
+                             f"'{key.value}': has a border and its auto-layout parent '{pname}' has less than 2 px of padding on a side; Studio cuts the border where it touches the parent's edge. Give '{pname}' 2 px of padding on every side and add it to its height")
+                elif kind == "Gallery":
+                    # A gallery template clips its row: a pill at X 1 lost its left border (2026-12-18)
+                    x, y = rep.number(values.get("X")), rep.number(values.get("Y"))
+                    if (x is not None and x < 2) or (y is not None and y < 2):
+                        edge_issue(key.start_mark.line + 1,
+                                 f"'{key.value}': has a border less than 2 px from the left or top of the gallery row '{pname}'; Studio cuts the border on that edge. Move it 2 px inside and shrink it by 4")
+                elif kind == "ManualLayout" and ctl.startswith(("GroupContainer@", "Classic/")):
+                    # A fixed X/Y of 1 keeps the border (the library's ButtonWithIcon at X 1 showed it whole), and a
+                    # modern input at 0,0 of a manual container kept it (2026-12-15); auto-layout splits widths into
+                    # fractions and needs 2
+                    x, y = rep.number(values.get("X")), rep.number(values.get("Y"))
+                    if x == 0 or y == 0:
+                        edge_issue(key.start_mark.line + 1,
+                                 f"'{key.value}': has a border at X 0 or Y 0 of '{pname}'; Studio cuts the border on that edge. Move it 1-2 px inside")
+            if parent is not None:
+                y, h = rep.number(values.get("Y")), rep.number(values.get("Height"))
+                if y is not None and h is not None and y + h > parent[1] + 0.5:
+                    rep.error(key.start_mark.line + 1,
+                              f"'{key.value}': Y {y:g} + Height {h:g} passes the bottom of '{parent[0]}' (Height {parent[1]:g}); Studio moves it back inside and it overlaps its siblings")
+                size = rep.number(values.get("Size"))
+                # At paste time OnVisible has not run, so a text sized by a token is blank and takes 32 px; Studio
+                # then moves it up to fit (lblJobSubtitle at Y 30 in a 52 px header came back at Y 20, 2026-12-15).
+                if (y is not None and h is None and values.get("AutoHeight") == "=true"
+                        and "varTheme" in str(values.get("Size")) and y + 32 > parent[1] + 0.5):
+                    rep.warn(key.start_mark.line + 1,
+                             f"'{key.value}': its Size is a token, blank when the screen is pasted, so Studio sizes it 32 px; Y {y:g} + 32 passes the bottom of '{parent[0]}' (Height {parent[1]:g}) and Studio moves it up onto the text above. Make '{parent[0]}' at least {y + 32:g} px tall (references/design-system.md, Paste time)")
+                if y is not None and h is None and values.get("AutoHeight") == "=true" and size is not None:
+                    pads = sum(rep.number(values.get(k)) or 0 for k in ("PaddingTop", "PaddingBottom"))
+                    estimate = size * 1.3 + pads
+                    if y + estimate > parent[1] + 0.5:
+                        rep.warn(key.start_mark.line + 1,
+                                 f"'{key.value}': one line of Size {size:g} at Y {y:g} needs about {estimate:.0f} px and passes the bottom of '{parent[0]}' (Height {parent[1]:g})")
+            variant = scalar(get(body, "Variant"))
+            if variant in AUTOLAYOUT_VARIANTS and ctl.startswith("GroupContainer@"):
+                check_auto_height_dependencies(key.value, body, rep)
+                check_row_pills(body, rep)
+            height = rep.number(values.get("Height"))
+            if (scalar(get(body, "Control")) or "").startswith("Gallery@"):
+                height = rep.number(values.get("TemplateSize"))
+                variant = "Gallery"
+            def least(v):
+                # A literal, or the floor of a Max(N, ...) formula (the setup guide centers its card that way)
+                n = rep.number(v)
+                if n is None and v:
+                    m = re.match(r"\s*=?\s*Max\(\s*(\d+(?:\.\d+)?)\s*,", str(v))
+                    n = float(m[1]) if m else None
+                return n or 0
+            pads = [least(values.get(k)) for k in ("PaddingTop", "PaddingRight", "PaddingBottom", "PaddingLeft")]
+            edge = (variant, key.value, pads) if variant in ("AutoLayout", "ManualLayout", "Gallery") else None
+            walk(get(body, "Children"),
+                 (key.value, height) if variant in ("ManualLayout", "Gallery") and height is not None else None,
+                 edge)
+
+    screens = get(root, "Screens")
+    if isinstance(screens, yaml.MappingNode):
+        for _, screen in screens.value:
+            walk(get(screen, "Children"), None)
+    else:
+        walk(root, None)
+
+
+def check_select_targets(text, types, catalog, rep):
+    """Select(x) is a formula error when x has no OnSelect (seen in Studio 2026-12-15)."""
+    if "Select(" not in text:
+        return
+    for i, line in enumerate(text.splitlines(), 1):
+        for m in re.finditer(r"\bSelect\(\s*(\w+)\s*\)", line):
+            ctype = types.get(m.group(1))
+            entry = catalog.get(ctype) if ctype else None
+            if entry is not None and "OnSelect" not in entry["properties"]:
+                rep.error(i, f"Select({m.group(1)}): {ctype} has no OnSelect, so Studio shows a formula error")
+
+
+def main(argv):
+    parser = argparse.ArgumentParser(
+        prog="validate.py", description=__doc__.strip().splitlines()[0],
+        epilog="Prints `file:line: error|warning: message`. Exits 1 when any error is found, 2 on bad arguments.")
+    parser.add_argument("--strict", action="store_true", help="also fail on warnings; use it before copying to Studio")
+    parser.add_argument("--require-components", action="store_true",
+                        help="also require the components manifest for a list-of-controls snippet (a Screens: app always needs it)")
+    parser.add_argument("--source", choices=("sharepoint", "dataverse", "sql"),
+                        help="warn on formulas that stop delegating once collections become lists or tables of this source")
+    parser.add_argument("--sharepoint", action="store_true", help="the same as --source sharepoint")
+    parser.add_argument("--lists", default="", metavar="COLS",
+                        help="with --source: comma-separated collections that become lists or tables (default: every col* collection)")
+    parser.add_argument("files", nargs="+", metavar="FILE", help="paste YAML: a list of controls or a Screens: block")
+    args = parser.parse_args(argv)
+    catalog, context = load_catalog()
+    errors = warnings = 0
+    for path in args.files:
+        source = args.source or ("sharepoint" if args.sharepoint else None)
+        lists = [c.strip() for c in args.lists.split(",") if c.strip()]
+        rep = validate(path, catalog, context, args.require_components, source, lists)
+        rep.summary()
+        errors += rep.errors
+        warnings += rep.warnings
+    print(f"{errors} error(s), {warnings} warning(s)")
+    return 1 if errors or (args.strict and warnings) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

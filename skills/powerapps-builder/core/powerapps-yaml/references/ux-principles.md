@@ -52,7 +52,7 @@ Keep the user's mind on the task: what is not needed right now stays out of sigh
 - Every destructive action (delete, remove, revoke access, discard changes) opens an `AlertDialog` first. The body names the item and what is lost ("Deletes **Vacation Requests** with its 3 contacts and 5 phases. Files in SharePoint stay"). **Cancel** has the focus. The `Remove` or `Patch` runs only from the red confirm button. The scrim, Esc and Cancel close it without changes.
 - Destructive controls are red at rest, with the `danger` token: delete icons in rows (not only on hover), "Delete …" buttons, the confirm button and menu items such as "Exit app".
 - A "Delete …" button beside other actions is a red outline, placed apart on the left of the footer, and shown only to the role allowed to use it.
-- Exit the app with `Exit()` only. It closes the app and returns to the app list; the Microsoft session stays open. Never `Exit(true)`: it signs the user out of Microsoft on that device (Teams, Outlook and the rest). `scripts/validate.py` rejects it. Microsoft sign-in precedes the app. The [welcome screen](design-system.md#new-app-entry-flow) can be revisited to show the current account. Returning there does not sign anyone out.
+- Exit the app with `Exit()` only. It closes the app and returns to the app list; the Microsoft session stays open. Never `Exit(true)`: it signs the user out of Microsoft on that device (Teams, Outlook and the rest). `validate/validate.py` rejects it. Microsoft sign-in precedes the app. The [welcome screen](design-system.md#new-app-entry-flow) can be revisited to show the current account. Returning there does not sign anyone out.
 
 ## 5. Color and contrast
 

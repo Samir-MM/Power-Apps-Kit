@@ -1,14 +1,15 @@
-# Component library (`scripts/shadcn.py`)
+# Component library (`library/components/shadcn.py`)
 
 199 ready-made, Studio-tested components in a shadcn/ui style. Every template is validated, and every control of an app comes from here (`GUIDE.md`, "Library components only"). Customize color, size and style through `theme`, `variant`, `size`, `width`, `height` and `overrides`. A control is built by hand only when no component can be used, composed, adapted or customized for its role, marked `pa_build.custom(node, reason)` with the components tried.
 
-The library is built on `scripts/pa_build.py` (`shadcn` imports it), so its output follows the same house rules and passes `validate.py --strict`.
+The library is built on `build/pa_build.py` (`shadcn` imports it), so its output follows the same house rules and passes `validate.py --strict`.
 
 ## Use it from a work script
 
 ```python
 import sys
-sys.path.insert(0, "<skill-root>/core/powerapps-yaml/scripts")
+sys.path.insert(0, "<skill-root>/core/powerapps-yaml")
+import kit_paths  # puts build/, validate/ and library/ on sys.path
 import shadcn
 
 nodes = shadcn.component("Checkbox", "ScrOrdersTerms", layout=True,
@@ -99,14 +100,14 @@ nodes = ui("Button", "ScrOrdersSave", text="Save", action="Set(varOrderSaved, tr
 
 `shadcn.component` marks every node it returns with its library name. `pa_build.write_screens` and `write_app` write `<app>.components.json` next to the YAML: `{control name: {"lib": "Button"} | {"custom": "reason"}, "control": "Type@version"}`, with the screen-scoped names. Mark a control the library does not cover with `pa_build.custom(node, "why no component fits")`. `validate.py` requires the manifest for a whole app (`Screens:`; `--require-components` also requires it for a snippet). An interactive control (button, input, select, date picker, toggle, check box, radio, tab list, avatar) missing from it is an error. The report lists every custom control; a custom control of a type the library covers needs a reason that names the components tried (`tried:`), or it is an error.
 
-App adapters keep their own names: build the component, rename its root and internal references, then set only text, data, actions, sizes and theme colors. They live in `scripts/app_kit.py` (`references/app-kit.md`); an app imports them.
+App adapters keep their own names: build the component, rename its root and internal references, then set only text, data, actions, sizes and theme colors. They live in `library/components/app_kit.py` (`references/app-kit.md`); an app imports them.
 
 ## Command line
 
 ```bash
-python3 scripts/shadcn.py                      # every component, grouped by section
-python3 scripts/shadcn.py Checkbox --describe  # variants, note, control tree
-python3 scripts/shadcn.py Checkbox --instance ScrOrdersTerms \
+python3 library/components/shadcn.py                      # every component, grouped by section
+python3 library/components/shadcn.py Checkbox --describe  # variants, note, control tree
+python3 library/components/shadcn.py Checkbox --instance ScrOrdersTerms \
     --theme '{"primary": "varTheme.Color.Primary.Base", "radius": 4}'   # prints the YAML
 ```
 

@@ -1,5 +1,28 @@
 # Changelog
 
+## [4.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v4.0) - 2026-12-21
+
+### Folder layout
+
+- `core/powerapps-yaml` groups code by role: `library/components` (shadcn components and app kit), `library/icons`, `build`, `validate`. Build scripts add `core/powerapps-yaml` to `sys.path` and `import kit_paths` first. The old `scripts/` folder is gone.
+- The root `components/` export is removed: it duplicated the library. Studio test groups moved to the maintainer tools.
+
+### Icon library
+
+- Every Lucide icon (2199 from lucide-static 1.94.0, ISC license) ships in `library/icons/lucide.json`. `library/icons/icons.py` searches it by name and tag, resolves old names and prints an SVG or a pasteable `Image` control.
+- The app kit and the component library take their icons from the library. Hand-drawn approximations are gone.
+- Strict validation fails any icon-sized SVG that is not a library icon. Color and stroke width may change, the shapes may not. A Power Apps control's native icon stays allowed.
+
+### Accessibility fixes in the component library
+
+- Filled primary and destructive buttons draw the keyboard focus ring in their foreground color. Gray measured 1.09:1 on a brand blue and 1.36:1 on red.
+- The accordion arrow stays visible while pressed: the button over it uses a translucent tint instead of an opaque fill.
+- Secondary text on soft surfaces and tinted rows (`Table`, `DataTable`, `FilterBar`, `FilterPanel`, the `Muted` variants) uses a darker gray that keeps 4.5:1 on hover and press.
+- Multi-select rows (`ActionBar`, `ChecklistProgress`, `SwitchList`, `DialogBulk`) draw the check under one transparent row button. The icon no longer forwards the click.
+- The `DataTable` search grows to 360 px at most.
+- Text without a `Color` property is listed for Studio review instead of failing as transparent.
+- All 199 components and the demo pass strict validation, and the maintainer suite runs with no failures.
+
 ## [3.7](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v3.7) - 2026-12-21
 
 ### Release history that survives the paste

@@ -29,7 +29,8 @@ class Installation(unittest.TestCase):
 import sys
 from pathlib import Path
 skill = Path(sys.argv[1])
-sys.path[:0] = [str(skill / "scripts"), str(skill / "core/powerapps-yaml/scripts")]
+sys.path[:0] = [str(skill / "scripts"), str(skill / "core/powerapps-yaml")]
+import kit_paths  # noqa: E402,F401
 from build_mock import Screen, build_mock
 import app_kit
 import pa_build as pb
@@ -43,7 +44,7 @@ pb.write_screen("scrDemo", [root], "demo.pa.yaml")
 """
             subprocess.run([sys.executable, "-B", "-c", generate, skill], cwd=workspace, check=True)
             result = subprocess.run(
-                [sys.executable, "-B", core / "scripts/validate.py", "--strict", "demo.pa.yaml"],
+                [sys.executable, "-B", core / "validate/validate.py", "--strict", "demo.pa.yaml"],
                 cwd=workspace, capture_output=True, text=True,
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

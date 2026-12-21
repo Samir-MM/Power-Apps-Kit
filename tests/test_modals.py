@@ -5,8 +5,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "skills/powerapps-builder/core/powerapps-yaml/scripts"
-sys.path.insert(0, str(SCRIPTS))
+CORE = Path(__file__).resolve().parents[1] / "skills/powerapps-builder/core/powerapps-yaml"
+sys.path.insert(0, str(CORE))
+import kit_paths  # noqa: E402,F401
 import app_kit as kit
 import pa_build as pb
 import shadcn
@@ -36,7 +37,7 @@ class ModalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "Demo.pa.yaml"
             pb.write_screens(screens, path)
-            result = subprocess.run([sys.executable, SCRIPTS / "validate.py", "--strict", path],
+            result = subprocess.run([sys.executable, CORE / "validate/validate.py", "--strict", path],
                                     capture_output=True, text=True)
             return result.returncode, result.stdout + result.stderr
 

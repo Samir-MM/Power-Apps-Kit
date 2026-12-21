@@ -7,12 +7,14 @@ from pathlib import Path
 
 import yaml
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "skills/powerapps-builder/core/powerapps-yaml/scripts"
-sys.path.insert(0, str(SCRIPTS))
+CORE = Path(__file__).resolve().parents[1] / "skills/powerapps-builder/core/powerapps-yaml"
+sys.path.insert(0, str(CORE))
+import kit_paths  # noqa: E402,F401
 import pa_build as pb
+import icons
 
 PALETTE = dict(Canvas="#FFFFFF", Surface="#EEEEEE", Ink="#111111", Accent="#008043")
-ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle r="4"/></svg>'
+ICON = icons.svg("dot")  # every icon comes from the Lucide library
 
 
 class StartupTests(unittest.TestCase):
@@ -33,7 +35,7 @@ class StartupTests(unittest.TestCase):
         pb.write_app([page], self.path, startup, setup=setup, decimal_comma=localized, palette=PALETTE)
 
     def check(self, error=None):
-        result = subprocess.run([sys.executable, str(SCRIPTS / "validate.py"), "--strict", str(self.path)],
+        result = subprocess.run([sys.executable, str(CORE / "validate/validate.py"), "--strict", str(self.path)],
                                 text=True, capture_output=True)
         self.assertEqual(result.returncode, 1 if error else 0, result.stdout + result.stderr)
         if error:
@@ -139,7 +141,7 @@ class StartupTests(unittest.TestCase):
         legacy = pb.app_onstart({"Font": "Font.Lato"}, {"Font": "Font.Lato"}, {}, PALETTE, PALETTE)
         page = pb.screen("scrHome", [pb.line("lblHome", "=varTheme.Missing", 14)])
         pb.write_app([page], self.path, legacy, palette=PALETTE)
-        result = subprocess.run([sys.executable, str(SCRIPTS / "validate.py"), "--strict", str(self.path)],
+        result = subprocess.run([sys.executable, str(CORE / "validate/validate.py"), "--strict", str(self.path)],
                                 text=True, capture_output=True)
         self.assertEqual(result.returncode, 1)
         self.assertIn("not defined in the varTheme record set in OnVisible", result.stdout)
@@ -170,7 +172,7 @@ class StartupTests(unittest.TestCase):
         label = pb.line("lblStatus", '=LookUp(colStatus, ID = ThisItem.ID).Title', 14)
         gallery = pb.gallery("galOrders", "=varRows", 56, 0, 0, 320, 400, [label])
         pb.write_app([pb.screen("scrHome", [gallery])], self.path, startup, setup=False)
-        result = subprocess.run([sys.executable, str(SCRIPTS / "validate.py"), "--source", "sharepoint",
+        result = subprocess.run([sys.executable, str(CORE / "validate/validate.py"), "--source", "sharepoint",
                                  str(self.path)], text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         self.assertIn("App.Formulas", result.stdout)
