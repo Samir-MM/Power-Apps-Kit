@@ -592,8 +592,18 @@ def tab_bar(name, tabs, current, select):
 
 # ---------------------------------------------------------------- layers
 
-def layer(name, visible, kids, scrim=True, close="false"):
+def modal_mode(variable, *modes):
+    """Return the layer visibility and shared dismissal action for explicit text modes."""
+    if not re.fullmatch(r"[A-Za-z_]\w*", variable) or not modes or any(not m.strip() for m in modes):
+        raise ValueError("Provide a variable and at least one nonempty modal mode")
+    visible = " || ".join(variable + ' = "' + m.replace('"', '""') + '"' for m in modes)
+    return visible, f'Set({variable}, "")'
+
+
+def layer(name, visible, kids, scrim=True, close=None):
     """Full-screen ManualLayout layer after the root: a scrim (or an invisible catcher) that closes it, then content."""
+    if not close or close.strip().lower() in ("", "false", "true", "blank()"):
+        raise ValueError(f"{name}: layer requires an explicit close action")
     tint = "=varTheme.Color.Scrim" if scrim else "=varTheme.Color.Transparent"
     catch = pb.button("btn" + name + "Scrim", "", 0, 0, "Parent.Width", "Parent.Height", 14,
                       "=varTheme.Color.Transparent", tint, close, r=0)

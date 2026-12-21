@@ -57,6 +57,7 @@ Each one builds the library component, renames it to the app's names (`lib`) and
 | `badge`, `avatar` | `Badge`/`Status`, `Avatar` | Width from the text |
 | `overlay` | `table_target` | Whole row or card clickable, no focus ring |
 | `layer`, `dialog_card`, `dialog_head`, `close_button` | modal layer and card | Height from content, capped at the screen; scroll only when needed |
+| `modal_mode(variable, *modes)` | explicit text modes | Returns `(visible, close)` without leading equals signs. Supply `layer(name, visible, kids, close=close)`, `dialog_head(..., close)` and the Cancel button with that same action. Both dark and transparent backdrops require an explicit action. |
 | `alert_dialog` | `AlertDialog` | Confirmation before every destructive action |
 
 Adapters return a node without auto-layout placement. Inside an `AutoLayout` parent wrap it with `child(node, fp, align)`; a row that holds bordered buttons gets 2 px of padding (`pad=(2, 2, 2, 2)`) and its height includes it. `validate.py` warns on both.

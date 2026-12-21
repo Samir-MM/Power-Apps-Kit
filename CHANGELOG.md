@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Modal layers require an explicit backdrop action. Use `app_kit.modal_mode` to generate visibility and dismissal formulas for text modes. Strict validation now flags broad text gates and inconsistent dismissal handlers on standard layers. Verify each exit in Studio Play.
+
 ## [3.1](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v3.1) - 2026-12-20
 
 ### Renamed the skill to `powerapps-builder`

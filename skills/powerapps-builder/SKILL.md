@@ -27,6 +27,7 @@ For new apps, include onboarding with App.Formulas and App.OnStart → welcome/l
 ## Hard Rules
 
 - Studio is the only proof. Never call a screen done before Studio accepted the paste with zero errors and the user confirmed it.
+- For each modal on each screen, use one shared close action and explicit open states (GUIDE.md). In Studio Play, verify initial visibility, open each mode, dismiss separately via Cancel, X and backdrop where present, reopen and navigate away and back. Confirm the underlying screen accepts clicks. Report untested paths as pending even after clean strict validation.
 - Never publish the app. Never save it unless the user asks.
 - Never hand-edit `core/powerapps-yaml/catalog/catalog.json`. Maintainers regenerate it.
 - `ManualLayout` restrictions: `core/powerapps-yaml/GUIDE.md`, "Layout", and the opening of `core/powerapps-yaml/references/layout.md`.

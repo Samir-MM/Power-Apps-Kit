@@ -377,6 +377,7 @@ def validate(path, catalog, context, require_components=False, source=None, list
         walk_list(root, None, "Screen", catalog, context, rep, names)
     check_nested_equals(root, rep)
     types = control_types(root)
+    check_modal_layers(root, types, rep)
     check_select_targets(text, types, catalog, rep)
     check_svgs_and_icons(text, rep)
     check_containment(root, rep)
@@ -565,8 +566,8 @@ RESERVED_VARIABLES = {"ActiveScreen", "DesignHeight", "DesignWidth", "Height", "
 SOURCE_WRITE = re.compile(r"\b(Patch|Remove|RemoveIf|UpdateIf|SubmitForm)\(\s*([A-Za-z_][\w.]*)")
 
 
-def _split_args(body):
-    """Top-level arguments of a call body, splitting on commas outside (), {}, [] and strings."""
+def _split_args(body, separator=","):
+    """Top-level arguments of a call body, splitting on the separator outside (), {}, [] and strings."""
     args, depth, cur, quote = [], 0, [], False
     for ch in body:
         if ch == '"':
@@ -575,7 +576,7 @@ def _split_args(body):
             depth += 1
         elif not quote and ch in ")}]":
             depth -= 1
-        if ch == "," and depth == 0 and not quote:
+        if ch == separator and depth == 0 and not quote:
             args.append("".join(cur))
             cur = []
         else:
@@ -1320,6 +1321,79 @@ def _control_index(root):
                 index[key.value] = (values, body_value(body, "Variant"), names, key.start_mark.line + 1)
                 pending.append(kids)
     return index
+
+
+def _modal_state(visible):
+    """Recognize the kit's Boolean, selected-record and explicit text-mode gates."""
+    var = r"([A-Za-z_]\w*)"
+    if re.fullmatch(var, visible):
+        return visible, ("false",)
+    selected = re.fullmatch(r"!\s*IsBlank\s*\(\s*" + var + r"\s*\)", visible, re.I)
+    if selected:
+        return selected[1], ("Blank()",)
+    mode = var + r'\s*=\s*"(?:[^"]|"")+"'
+    if re.fullmatch(mode + r'(?:\s*\|\|\s*\1\s*=\s*"(?:[^"]|"")+")*', visible):
+        return re.match(var, visible)[1], ('""', 'Blank()')
+    return None
+
+
+def _dismisses(action, variable, reset):
+    """Require an unconditional reset. A later write can reopen the layer."""
+    last = None
+    for statement in _split_args(action, separator=";"):
+        if not re.search(r"\bSet\s*\(\s*" + re.escape(variable) + r"\s*,", _code_only(statement), re.I):
+            continue
+        call = re.fullmatch(r"Set\s*\((.*)\)", statement, re.I | re.S)
+        args = _split_args(call[1]) if call else []
+        last = None
+        if len(args) == 2 and args[0] == variable:
+            last = re.sub(r"\s+", "", args[1]).lower() if '"' not in args[1] else args[1]
+    return last in [value.lower() for value in reset]
+
+
+def check_modal_layers(root, types, rep):
+    """Check full-screen kit layers, excluding ordinary row hit targets."""
+    index = _control_index(root)
+
+    def covers(props):
+        return props.get("Width") == "=Parent.Width" and props.get("Height") == "=Parent.Height"
+
+    for name, (props, variant, kids, line) in index.items():
+        if variant != "ManualLayout" or not covers(props):
+            continue
+        scrims = [k for k in kids if k in index and types.get(k) == "Classic/Button" and covers(index[k][0])]
+        if not scrims and not re.search(r"(Layer|Modal|Overlay|Dialog)$", name, re.I):
+            continue
+        visible = _strip_comments(props.get("Visible", "")).lstrip("= ").strip()
+        if not visible or visible.lower() == "true":
+            rep.warn(line, f"'{name}': modal layer always visible; bind Visible to its open state")
+        if re.fullmatch(r'(?:Coalesce\s*\(\s*\w+\s*,\s*""\s*\)|\w+)\s*<>\s*""', visible, re.I):
+            rep.warn(line, f"'{name}': modal Visible accepts any nonempty mode; use explicit allowed modes "
+                           "or a Boolean open flag and verify dismissal in Studio Play")
+        if not scrims or scrims[0] != kids[0]:
+            rep.warn(line, f"'{name}': place a full-size Classic/Button first behind the modal card")
+        state = _modal_state(visible)
+        pending = kids.copy()
+        seen = set()
+        while pending:
+            key = pending.pop()
+            if key in seen or key not in index:
+                continue
+            seen.add(key)
+            values, _, children, at = index[key]
+            pending.extend(children)
+            if types.get(key) not in ("Classic/Button", "Button", "Classic/Icon"):
+                continue
+            labels = {values.get(p, "").strip().lower() for p in ("Text", "Tooltip", "AccessibleLabel")}
+            if key not in scrims and not labels.intersection({'="cerrar"', '="cancelar"', '="close"',
+                                                             '="cancel"', '="×"', '="x"'}) and not key.endswith(("Cancel", "Close")):
+                continue
+            action = _strip_comments(values.get("OnSelect", "")).lstrip("= ").strip()
+            if action.lower() in ("", "false", "true", "blank()") or values.get("DisplayMode") == "=DisplayMode.Disabled":
+                rep.warn(at, f"'{name}.{key}': missing or inactive modal close action")
+            elif state and not _dismisses(action, *state):
+                rep.warn(at, f"'{name}.{key}': cannot verify modal dismissal; directly reset {state[0]} "
+                             f"to {' or '.join(state[1])} in OnSelect and test in Studio Play")
 
 
 def _static_height(name, index, rep, seen=()):
