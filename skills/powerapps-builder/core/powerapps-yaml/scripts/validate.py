@@ -545,14 +545,53 @@ def check_performance(root, rep, path=None, source=None, lists=None):
     check_powerfx(formulas, all_controls, rep)
     if source:
         check_source(formulas, source, lists or [], rep)
-    if path:
-        onstart = Path(path).with_suffix("").with_suffix(".OnStart.txt")
-        if onstart.exists():
-            text = onstart.read_text(encoding="utf-8", errors="replace")
-            if re.search(r"\bNavigate\s*\(", text):
-                rep.error(1, f"{onstart.name}: Navigate in OnStart; set App.StartScreen instead")
-            if re.search(r"\b(ClearCollect|Collect)\s*\(|\b\w+\.Run\(", text):
-                rep.warn(1, f"{onstart.name}: data loads in OnStart slow the app's start; load data in the screens that use it")
+    onstart = Path(path).with_suffix("").with_suffix(".OnStart.txt") if path else None
+    startup = onstart.read_text(encoding="utf-8", errors="replace") if onstart and onstart.is_file() else ""
+    check_collection_loads(formulas, startup, rep)
+
+
+def check_collection_loads(formulas, startup, rep):
+    """Compare executable screen events with the localized OnStart, never the guide's Copy strings."""
+    owners = {}
+    target = re.compile(r"\bClearCollect\s*\(\s*(\w+)\s*[,;]", re.I)
+    code = _code_only(startup)
+    if re.search(r"\bNavigate\s*\(", code, re.I):
+        rep.error(1, "Navigate in OnStart; set App.StartScreen instead")
+    if re.search(r"\b\w+\.Run\s*\(", code):
+        rep.warn(1, "OnStart calls a flow; defer it to the feature that needs it")
+    if re.search(r"\b(?:ClearCollect|Collect)\s*\(", code, re.I):
+        if not re.search(r"\bIfError\s*\(", code, re.I):
+            rep.warn(1, "OnStart loads collections without IfError; handle failure before enabling access")
+        if not re.search(r"\bIf\s*\(\s*(?:!|Not\s*\(|IsBlank\s*\(|IsEmpty\s*\()", code, re.I):
+            rep.warn(1, "OnStart can overwrite session data on rerun; guard shared initialization")
+    for match in target.finditer(code):
+        key = match[1].lower()
+        if key in owners:
+            rep.warn(1, f"OnStart initializes {match[1]} more than once")
+        owners[key] = "App.OnStart"
+        if re.match(r"\s*\w+\s*\)", code[match.end():]):
+            rep.warn(1, f"OnStart copies a whole source into {match[1]}; check row limits and use delegable Items for large lists")
+
+    shared = set(owners)
+    for screen, _, kind, prop, line, formula, _ in formulas:
+        if kind != "Screen" or prop != "OnVisible":
+            continue
+        for visible in _split_args(_code_only(formula).lstrip("="), separator=";"):
+            for match in target.finditer(visible):
+                key = match[1].lower()
+                previous = owners.setdefault(key, screen)
+                if previous != screen:
+                    rep.warn(line, f"{screen}.OnVisible resets {match[1]} already initialized by {previous}; "
+                             "give shared collections one owner and preserve edits on navigation")
+                elif re.match(r"\s*(?:Table\s*\(|\{|\[)", visible[match.end():], re.I) and not re.search(
+                        r"\bIf\s*\(", visible[:match.start()], re.I):
+                    rep.warn(line, f"{screen}.OnVisible reseeds {match[1]} on every visit; guard local samples or move shared data to OnStart")
+            # Imperative reads do not automatically recalculate when OnStart finishes.
+            if shared and not re.search(r"^If\s*\(\s*(?:Coalesce\s*\(\s*)?varLoaded\b", visible, re.I):
+                for name in re.findall(r"\b(?:First|Last|LookUp|Filter|CountRows|IsEmpty|Max|Min|Sort|SortByColumns)\s*\(\s*(\w+)\s*(?=[,)])", visible, re.I):
+                    if name.lower() in shared:
+                        rep.warn(line, f"{screen}.OnVisible reads {name} from OnStart; guard with varLoaded or use a reactive formula")
+                        break
 
 
 def _source_of(items):

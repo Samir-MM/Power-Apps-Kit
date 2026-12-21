@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.3](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v3.3) - 2026-12-20
+
+### New project interviews
+
+- New designs and replicas each have nine starting questions. The builder asks for the app name first when missing, reuses answers already supplied and records decisions you delegate.
+- Direct YAML follows the same discovery process. Revisions and defect screenshots keep the existing project context.
+
+### Shared startup data
+
+- Pass an ordered list of startup expressions to `pa_build.app_startup(..., loads=[...])`. The generator initializes shared collections once in App.OnStart and keeps the load out of the entry screen.
+- Use `varLoading`, `varLoaded` and `varLoadFailed` to show progress, gate access and handle a failed load. Keep optional data on demand and use delegable queries for large sources.
+- Strict validation flags repeated ClearCollect targets, unguarded sample resets and common OnVisible reads that can run before startup completes.
+
+### Upgrading from 3.2
+
+- Replace the installed `powerapps-builder` folder with the folder in `powerapps-builder.zip`. Existing app generators can adopt `loads` incrementally.
+- When migrating an app, remove duplicate screen seeds, regenerate the screens and install the matching App.Formulas and App.OnStart blocks. Verify cold start, retry and navigation after edits in Studio Play.
+
 ## [3.2](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v3.2) - 2026-12-20
 
 ### Modal visibility and dismissal

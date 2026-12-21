@@ -2,6 +2,13 @@
 
 All business screens in an app read one shared set of tokens and icons. A screen's OnVisible runs again when navigated to. Initializing different global records under the same names can replace earlier values or create incompatible types.
 
+## Startup loading
+
+- Keep reactive user, role, theme and lookup expressions in App.Formulas. Pass small shared startup collections as `loads=[seed("colUsers", users), seed("colRoles", roles)]` to `pa_build.app_startup`. Use one invariant expression per step, safe to retry after partial failure. Put dependent steps after their inputs. Never chain independent writes inside one step. Use only synthetic data in copied examples.
+- The generated App.OnStart uses `IfError` to stop on failure. It sets `varLoading` during work, `varLoadFailed` on failure and `varLoaded` on success. It skips already loaded data on rerun. Keep the entry screen independent of initial values. Show loading and failure feedback, hide partial results, disable entry and guard its OnSelect with `If(varLoaded, ...)`. Reopen the app after a failure or rerun OnStart in Studio. Never rely on an OnVisible firing again when loading finishes.
+- Keep OnVisible for screen state and guarded, feature-specific loads. Use one owner per shared collection. For real sources prefer delegable Items for large tables. Defer optional reads, use Concurrent only for independent requests, and handle source errors. Never include demo Admin assignment in a connected app.
+- In Studio test a fresh launch, delayed and failed loads, retry, editing a row, navigating away and back, and rerunning OnStart without losing edits. Strict validation detects common duplicate targets and direct reads. It cannot establish all dependencies through named formulas.
+
 ## Where it lives
 
 - **One standalone screen:** initialize in OnVisible. If intended for an existing app, reuse its shared records or namespace independent designs with the app or feature prefix.
@@ -36,7 +43,7 @@ Inventory dependencies across all requested screens before building controls. Me
 |---|---|
 | App.Formulas holds both palettes, both SVG sets, active theme and icons, and derived values | Screen filters, tabs, selections, modal flags, form state and gallery positions |
 | Optional `Set(varUser, User())` when multiple features actually consume that snapshot | Profile requests, authorization logic, secrets and unused identity data |
-| Other lightweight, app-wide constants only when a real startup dependency requires them | Demo collections, bulk reads, refreshes, connector calls, data writes, navigation and preview-only flags |
+| App.OnStart holds mutable defaults and small shared sample collections required at startup | Bulk reads, refreshes, connector calls, data writes, navigation and preview-only flags |
 
 Use screen events or control formulas for local behavior. Keep reactive values in named formulas where appropriate. Do not copy whole OnVisible handlers or paste user data into the clipboard payload.
 
@@ -57,7 +64,7 @@ write_app(pages, path, shared_init, palette=app_palette, decimal_comma=True)
 Use a unique prefix for independent designs in the same environment. Pass all runtime screens to write_app exactly once. The helper only generates the guide. Check one guide, correct navigation, and matching localized .Formulas.txt and .OnStart.txt files. Test an icon used only by the last screen, local state isolation and changing the accent color. The template is bundled in pa_build.py and requires no example files.
 
 1. The setup screen uses literal colors and works before installation. In preview copy Formulas, exit with Esc and paste into App.Formulas. Each named expression ends with `;` for decimal points or `;;` for decimal commas. Keep the YAML invariant.
-2. Return to preview, copy OnStart and paste into App.OnStart. Keep only mutable defaults and the generated build stamp. Use the two text files if clipboard access fails.
+2. Return to preview, copy OnStart and paste into App.OnStart. Include the generated shared data steps when present. Use the two text files if clipboard access fails.
 3. Run OnStart and check that the guide opens welcome. The open button only navigates. For production set App.StartScreen to the first numbered screen (`scr1Bienvenida`: `write_app` numbers the screens in flow order), test cold start and navigation in both modes, and remove the guide after checking that no control depends on it. Existing StartScreen settings take precedence over paste order. OnStart can run concurrently with the first screen, so guard dependent actions and keep layout geometry independent of startup.
 4. Replace both managed blocks when regenerating. The entry guard initializes state only. It cannot install or update formulas. Run the validator alongside both files to check clipboard parity, duplicate declarations, prohibited actions and Set collisions.
 

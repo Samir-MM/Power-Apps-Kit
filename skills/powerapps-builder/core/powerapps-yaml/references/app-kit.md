@@ -66,4 +66,4 @@ A new adapter goes here, not in an app: build it from the library component, add
 
 ## Data
 
-`seed(col, rows)` writes the `ClearCollect` of one sample collection (every row gets an `ID`); `_fx` turns JSON values into Power Fx (dates, lists). The app's guarded load seeds every collection, so the pasted app works with no list connected.
+`seed(col, rows)` writes the `ClearCollect` of one sample collection (every row gets an `ID`); `_fx` turns JSON values into Power Fx (dates, lists). Pass one seed per shared collection to `pa_build.app_startup(..., loads=[seed("colOrders", orders), ...])` for a single guarded App.OnStart load, so the pasted app works with no list connected.

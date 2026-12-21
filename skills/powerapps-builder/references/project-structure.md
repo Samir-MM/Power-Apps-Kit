@@ -1,6 +1,6 @@
 # Project storage
 
-Resolve the user's project root once, independently of the skill installation and the current command directory. Use **<root>/screens/<project-slug>/** for every generated app, standalone screen, guide or mock. Derive a short lowercase ASCII slug with hyphens. Reuse the same directory for revisions. Never put outputs directly in screens/, inside an installed skill or in another project's folder. Leave legacy files in place unless migration is requested.
+Resolve the user's project root once, independently of the skill installation and the current command directory. Use **<root>/screens/<project-slug>/** for every generated app, standalone screen, guide or mock. For a new project, resolve the display name in discovery before creating the folder. Derive a short lowercase ASCII slug with hyphens from that name. Reuse the same directory for revisions. Never put outputs directly in screens/, inside an installed skill or in another project's folder. Leave legacy files in place unless migration is requested.
 
 ## Resume and record
 
@@ -9,7 +9,7 @@ Read the project README first. Load only the files needed for the current step. 
 | Relative path | What to keep |
 |---|---|
 | README.md | Goal, route, current stage, screen and role list, chosen variant, approval and Studio status, relative links to current artifacts and next action. Update after every stage, including a pause for review. |
-| docs/interview.md | Summarized questions, answers, delegated decisions and unresolved dependencies. |
+| docs/interview.md | Summarized answers to the nine basics, delegated choices, follow-up decisions and unresolved dependencies. |
 | docs/requirements.md | Agreed tasks, screens, states, permissions and acceptance criteria. |
 | docs/data-model.md | Sources, fields, relationships and sample vs connected data. |
 | docs/connect-sharepoint.md | The later switch from sample collections to real lists, with the expected rows per list (a list over 500 rows is read through a delegable gallery `Items`, not a collection): loads to replace and the writes, by control name. |
@@ -54,4 +54,4 @@ Use trusted HTML fragments, scoped CSS and optional proposal-only inline script.
 
 ## YAML assembly
 
-Use src/build_app.py with the bundled `core/powerapps-yaml/scripts` helpers. Seed the app's collections from src/sample-data.json in the guarded load so the pasted app works without any data source; no formula names a list or connector. Write docs/connect-sharepoint.md (or the project's source) for the later switch. Create output/ before calling write_app. For a new app pass welcome, user and permission management and business screens in that order, the result of app_startup and the palette. The helper adds onboarding once. Follow the installation exceptions in `../core/powerapps-yaml/GUIDE.md`. Validate the actual output file with validate.py --strict and record the result. Verify both localized copy actions against their sibling files. Keep Studio acceptance separate from local validation.
+Use src/build_app.py with the bundled `core/powerapps-yaml/scripts` helpers. Seed the app's collections from src/sample-data.json once in the guarded App.OnStart load so the pasted app works without any data source; no formula names a list or connector. Write docs/connect-sharepoint.md (or the project's source) for the later switch. Create output/ before calling write_app. For a new app pass welcome, user and permission management and business screens in that order, the result of app_startup and the palette. The helper adds onboarding once. Follow the installation exceptions in `../core/powerapps-yaml/GUIDE.md`. Validate the actual output file with validate.py --strict and record the result. Verify both localized copy actions against their sibling files. Keep Studio acceptance separate from local validation.

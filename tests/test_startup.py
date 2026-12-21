@@ -53,6 +53,58 @@ class StartupTests(unittest.TestCase):
             self.assertNotIn("OnVisible", screens["scr0HomeSetup"]["Properties"])
             self.assertIn("Navigate(scr1Home,", self.path.read_text())
 
+    def test_shared_loads_run_only_in_onstart(self):
+        for localized in (False, True):
+            startup = pb.app_startup({}, {}, {}, {}, {}, loads=[
+                'ClearCollect(colItems, Table({ID: 1, Name: "A; B, C"}))',
+                'ClearCollect(colRoles, Table({ID: 1}))'])
+            page = pb.screen("scrHome", [pb.line("lblHome", "Ready", 14)], on_visible="Set(varLocal, false)")
+            pb.write_app([page], self.path, startup, decimal_comma=localized, palette=PALETTE)
+            self.check()
+            init = self.init.read_text()
+            self.assertEqual(init.count("ClearCollect("), 2)
+            self.assertIn('"A; B, C"', init)
+            self.assertIn("!Coalesce(varLoaded", init)
+            self.assertIn("!Coalesce(varLoading", init)
+            self.assertIn("Set(varLoadFailed", init)
+            self.assertIn("IfError(", init)
+            self.assertIn("false;\ntrue))" if localized else "false,\ntrue))", init)
+            screens = yaml.safe_load(self.path.read_text())["Screens"]
+            self.assertEqual(screens["scr1Home"]["Properties"]["OnVisible"], "=Set(varLocal, false)")
+
+    def test_duplicate_seeds_and_unguarded_reentry(self):
+        seed = 'ClearCollect(colItems, Table({ID: 1}))'
+        def build(action, second=None, loads=()):
+            pages = [pb.screen("scrHome", [pb.line("lblHome", "Home", 14)], on_visible=action)]
+            if second:
+                pages.append(pb.screen("scrNext", [pb.line("lblNext", "Next", 14)], on_visible=second))
+            pb.write_app(pages, self.path, pb.app_startup({}, {}, {}, {}, {}, loads=loads),
+                         setup=False, palette=PALETTE)
+        guarded = f"If(!varDone, {seed})"
+        build(guarded, guarded)
+        self.check("already initialized by scr1Home")
+        build(guarded, loads=[seed])
+        self.check("already initialized by App.OnStart")
+        build("Set(varSelected, First(colItems))", loads=[seed])
+        self.check("reads colItems from OnStart")
+        build("If(varLoaded, Set(varSelected, First(colItems)))", loads=[seed])
+        self.check()
+        build('Notify("ClearCollect(colItems, Table())") /* ClearCollect(colItems, Table()) */', loads=[seed])
+        self.check()
+        build('If(varLoaded, Set(varX, true)); Set(varY, First(SortByColumns(colItems, "ID")))', loads=[seed])
+        self.check("reads colItems from OnStart")
+        build('If(varOpen, Set(varOpen, false)); ' + seed)
+        self.check("reseeds colItems")
+        build('Set(varLocal, true)', seed)
+        self.check("reseeds colItems")
+
+    def test_invalid_loads(self):
+        for loads in ("ClearCollect(colItems, Table())", [" "]):
+            with self.assertRaises(ValueError):
+                pb.app_startup({}, {}, {}, {}, {}, loads=loads)
+        with self.assertRaises(ValueError):
+            pb.app_startup({}, {}, {}, {}, {}, loads=["Set(varX, true)"], formulas={"varLoaded": "false"})
+
     def test_standalone_guide(self):
         pb.write_guide(self.startup(), self.path, palette=PALETTE)
         self.check()

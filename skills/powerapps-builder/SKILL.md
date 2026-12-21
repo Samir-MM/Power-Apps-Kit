@@ -3,7 +3,7 @@ name: powerapps-builder
 description: "Build Power Apps canvas apps, screens, forms, dashboards and HTML mockups from a brief or reference image. Also use for direct .pa.yaml generation, review, validation, Studio paste errors, control properties, Power Fx, delegation and performance."
 metadata:
   author: "montalvansamir5"
-  version: "3.2"
+  version: "3.3"
 ---
 
 ## Activation Contract
@@ -20,12 +20,13 @@ Follow `references/project-structure.md` for every project. Work only under `<wo
 
 ## Conversation defaults
 
-For a new build, follow `references/flow-a-build.md` step 1 before generating anything. Resolve open decisions in rounds. Keep the route across revisions. Use responsive layouts by default.
+For every new build, including a replica, HTML-only mock or direct YAML, use the [first-round checklist](references/flow-a-build.md#first-round-checklist) before generation. Resolve all nine basics. Ask for the app name first if missing, then the other unanswered basics in the same numbered round. Never invent a name from a filename or silently choose colors. Reuse supplied answers and make delegated choices explicit. Follow up on workflow, then data and permissions, and confirm the brief. Keep the route across revisions. Use responsive layouts by default.
 
 For new apps, include onboarding with App.Formulas and App.OnStart → welcome/login → user and permission management → business screens in the brief. Apply [the shared entry flow](core/powerapps-yaml/references/design-system.md#new-app-entry-flow) to both routes, including role-based navigation and scope exceptions.
 
 ## Hard Rules
 
+- Shared startup collections have one owner. Pass ordered `loads` to `pa_build.app_startup` and gate dependent actions on `varLoaded`. Keep screen state and guarded on-demand loads in OnVisible. Verify cold start, failure, re-entry and edit persistence in Studio.
 - Studio is the only proof. Never call a screen done before Studio accepted the paste with zero errors and the user confirmed it.
 - For each modal on each screen, use one shared close action and explicit open states (GUIDE.md). In Studio Play, verify initial visibility, open each mode, dismiss separately via Cancel, X and backdrop where present, reopen and navigate away and back. Confirm the underlying screen accepts clicks. Report untested paths as pending even after clean strict validation.
 - Never publish the app. Never save it unless the user asks.
@@ -43,7 +44,7 @@ For new apps, include onboarding with App.Formulas and App.OnStart → welcome/l
 |---|---|
 | "Build / design a screen, dashboard, form" | Run discovery, then follow the chosen route |
 | A control, property or version is missing or wrong in the catalog | Do not use it; report it to the maintainer, then continue with verified controls |
-| Generate YAML from a specification or image | Follow the direct YAML route when requested. Measure any reference before conversion |
+| Generate YAML from a specification or image | For new builds complete discovery first. Direct YAML skips HTML and visual approvals. Measure any reference before conversion |
 | Validate or review existing YAML | Run `python3 core/powerapps-yaml/scripts/validate.py --strict <file>` and report findings without editing |
 | Fix YAML or a Studio paste error | Diagnose the failing control or formula, make the requested correction and rerun strict validation. Report unresolved Studio issues |
 | Review Power Fx, delegation or performance | Read `core/powerapps-yaml/references/powerfx.md` or `core/powerapps-yaml/references/layout.md` as needed. For YAML with a known source, add `--source sharepoint`, `--source dataverse` or `--source sql` to validation |

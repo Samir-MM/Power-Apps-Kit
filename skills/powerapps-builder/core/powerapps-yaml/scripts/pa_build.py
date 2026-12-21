@@ -630,6 +630,7 @@ def app_onstart(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="
 class Startup:
     onstart: str
     formulas: dict
+    has_loads: bool = False
 
     def definitions(self, decimal_comma=True):
         end = ";;" if decimal_comma else ";"
@@ -637,8 +638,10 @@ class Startup:
                          for key, expr in self.formulas.items())
 
 
-def app_startup(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="var", formulas=None):
-    """Register tokens before building controls. Keep only mutable state in OnStart."""
+def app_startup(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="var", formulas=None, loads=()):
+    """Provide one invariant behavior expression per startup step, in dependency order.
+    IfError stops at the first failure. Steps must be safe to repeat after a partial load.
+    """
     global ICON_SETS
     mode = prefix + "DarkMode"
     definitions = {}
@@ -651,12 +654,24 @@ def app_startup(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="
     if user:
         actions.append(f"Set({prefix}User, User())")
     reserved = {key.lower() for key in definitions} | {mode.lower(), (prefix + "User").lower(), "varappbuild"}
+    if loads:
+        if not isinstance(loads, (list, tuple)) or any(not isinstance(x, str) or not x.strip() for x in loads):
+            raise ValueError("loads must be a sequence of nonempty startup expressions")
+        reserved.update(("varloaded", "varloading", "varloadfailed"))
+        steps = ", false,\n".join(loads)
+        actions.append(
+            "If(!Coalesce(varLoaded, false) && !Coalesce(varLoading, false),\n"
+            "Set(varLoading, true);\nSet(varLoadFailed, false);\n"
+            f"Set(varLoaded, IfError(\n{steps}, false,\ntrue));\n"
+            "Set(varLoadFailed, !varLoaded);\nSet(varLoading, false);\n"
+            'If(varLoadFailed, Notify("No se pudieron cargar los datos. Vuelve a abrir la aplicación.", NotificationType.Error))\n)'
+        )
     for key, expr in (formulas or {}).items():
         if not re.fullmatch(r"[A-Za-z_]\w*", key) or key.lower() in reserved or not expr.strip():
             raise ValueError(f"Invalid or duplicate named formula: {key}")
         reserved.add(key.lower())
         definitions[key] = expr
-    return Startup(";\n".join(actions), definitions)
+    return Startup(";\n".join(actions), definitions, bool(loads))
 
 
 def write_guide(startup, path, *, palette, decimal_comma=True):
@@ -832,6 +847,7 @@ def write_app(screens, path, shared_init, setup=True, decimal_comma=True, *, pal
     ready = "var" + target[3:] + "Ready"
     # The entry guard can refresh mutable defaults. Named formulas must be installed in Studio.
     definitions = None
+    has_loads = isinstance(shared_init, Startup) and shared_init.has_loads
     if isinstance(shared_init, Startup):
         definitions = shared_init.definitions(decimal_comma)
         shared_init = "// App.Formulas required\n" + shared_init.onstart
@@ -845,7 +861,9 @@ def write_app(screens, path, shared_init, setup=True, decimal_comma=True, *, pal
         pages.insert(0, installation_guide(payload, target, None if definitions else preview, palette=palette, formulas=definitions))
     entry = 1 if setup else 0
     local = pages[entry].get("on_visible")
-    pages[entry] = dict(pages[entry], on_visible=preview + (";\n" + local if local else ""))
+    # Never replay data initialization from the entry screen while OnStart is running.
+    if not has_loads:
+        pages[entry] = dict(pages[entry], on_visible=preview + (";\n" + local if local else ""))
     if len({p["name"].lower() for p in pages}) != len(pages):
         raise ValueError("Duplicate screen name")
     count = write_screens(pages, path)
