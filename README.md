@@ -9,7 +9,7 @@
 *App de ejemplo hecha con este kit, después de varias rondas de cambios.*
 
 - **Diseño de referencia:** [KirriDesk, de Fikri Studio](https://dribbble.com/shots/23136873-KirriDesk-Explore-Customer-SaaS-Customer-Service-Management)
-- **Código YAML de esta app**, según cómo escribe los decimales tu Power Apps: [coma (1,5)](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/customer-service.pa.yaml) · [punto (1.5)](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/customer-service.decimal-point.pa.yaml)
+- **Código YAML:** [para Power Apps en español](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/customer-service.pa.yaml) · [para Power Apps en inglés](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/customer-service.decimal-point.pa.yaml)
 
 ## Cómo funciona
 
@@ -38,15 +38,15 @@ El kit trae 218 componentes con estilo. Estas son piezas armadas y personalizada
 
 ![Lámina con botones, calendario, gráficos, menús, avisos y otros componentes en Power Apps](.github/assets/components.jpg)
 
-- **Referencia de estilo:** [shadcn/ui](https://ui.shadcn.com)
-- **Código YAML de esta lámina:** [ver y copiar](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/components.pa.yaml)
+- **Diseño de referencia:** [shadcn/ui](https://ui.shadcn.com)
+- **Código YAML:** [ver el código](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/components.pa.yaml)
 
 ## Otro ejemplo: finanzas personales
 
 ![Tablero de finanzas con saldo, ingresos, gastos, metas de ahorro y movimientos](.github/assets/finance.jpg)
 
 - **Diseño de referencia:** [Fintrack, de Yasir Noori](https://dribbble.com/shots/27867493-Finance-Dashboard-UI-Design-Fintrack)
-- **Código YAML de esta app**, según cómo escribe los decimales tu Power Apps: [coma (1,5)](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/finance.pa.yaml) · [punto (1.5)](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/finance.decimal-point.pa.yaml)
+- **Código YAML:** [para Power Apps en español](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/finance.pa.yaml) · [para Power Apps en inglés](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/finance.decimal-point.pa.yaml)
 
 ## Instálalo
 
