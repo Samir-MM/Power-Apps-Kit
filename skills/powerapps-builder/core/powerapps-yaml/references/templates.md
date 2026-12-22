@@ -13,7 +13,7 @@ python3 library/templates/templates.py list     # signature, parameters, text ke
 |---|---|
 | It is an entry screen, user management, or the list, detail or form of a record type | Use the template |
 | A reference image or an approved mock defines a different structure | Build it from components (`references/app-kit.md`) |
-| Dashboard, calendar, board, map, wizard over several record types | Build it from components, inside `shell(...)` (see "Custom screens") |
+| Dashboard, calendar, board, map, wizard over several record types | Build it from components, inside `shell(...)` (see "Custom screens"). `shadcn.md`, "Which one to use", names the component: `KpiGrid`, `EventCalendar`, `KanbanBoard`, `Gantt`... |
 | Two or more sections | Pass the same `nav` to the lists, the details and the users: their bar shows it. A sidebar is built from components |
 | Existing app | A template needs the shared state of `app_state`. Without it, build the screen from components |
 

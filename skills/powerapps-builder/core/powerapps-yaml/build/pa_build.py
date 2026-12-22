@@ -31,6 +31,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+import project_tree
 from svg_to_image import convert
 
 __all__ = ["rgba", "wl", "radius", "node", "free", "manual", "auto", "responsive_row", "text", "line", "label_mid",
@@ -614,8 +615,10 @@ def accessible_props(n, siblings=()):
         return props
     role = n.get("focus_role")
     if role in ("read-only", "child-actions") and kind == "Gallery":
-        if props.get("Selectable") != "=false" or props.get("OnSelect") or props.get("ShowScrollbar") != "=false":
-            raise ValueError("Only a fully expanded non-selectable gallery can omit group focus")
+        # Read-only rows need the gallery's own keyboard stop to scroll; with buttons inside, Tab scrolls to them.
+        if props.get("Selectable") != "=false" or props.get("OnSelect") or (
+                role == "read-only" and props.get("ShowScrollbar") != "=false"):
+            raise ValueError("Only a non-selectable gallery, fully expanded or with row buttons, can omit group focus")
         props.update(TabIndex="=-1", FocusedBorderThickness="=0")
     elif (kind, role) in (("Classic/Button", "underline-tab"), ("Classic/Toggle", "compact-switch")):
         props.update(TabIndex="=0", FocusedBorderThickness="=0")
@@ -713,6 +716,7 @@ def screen(screen_name, children, fill="#FFFFFF", on_visible=None, subject=None)
 def write_screens(screens, path):
     """Several screens in one `Screens:` block (an app that navigates between them). Each screen scopes its control
     names with its own subject, so the same builder can draw a sidebar on every screen. Returns the control count."""
+    project_tree.check_write(path)
     out, total, manifest = ["Screens:"], 0, {}
     for sc in screens:
         lines = [f"  {sc['name']}:", "    Properties:", f"      Fill: {_color(sc['fill'])}"]
@@ -728,6 +732,7 @@ def write_screens(screens, path):
             _manifest(c, sc["subject"], manifest)
     Path(path).write_text("\n".join(out) + "\n", encoding="utf-8")
     _write_manifest(manifest, path)
+    project_tree.seal(path)
     return total
 
 
@@ -742,6 +747,7 @@ def _write_manifest(manifest, path):
 def write_screen(screen_name, children, path, fill="#FFFFFF", on_visible=None, subject=None):
     """Write a `Screens:` block with one screen; returns the number of controls. on_visible is a formula without '='
     (the design system, icons and collections, joined with ';'). subject ("Projects") scopes every control name."""
+    project_tree.check_write(path)
     lines = ["Screens:", f"  {screen_name}:", "    Properties:", f"      Fill: {_color(fill)}"]
     if on_visible:
         lines.append(f"      OnVisible: {_value('=' + on_visible, 6)}")
@@ -754,6 +760,7 @@ def write_screen(screen_name, children, path, fill="#FFFFFF", on_visible=None, s
     for c in children:
         _manifest(c, subject, manifest)
     _write_manifest(manifest, path)
+    project_tree.seal(path)
     return sum(line.strip().startswith("Control:") for line in lines)
 
 
@@ -841,6 +848,7 @@ def write_guide(startup, path, *, palette, decimal_comma=True):
     base = Path(path).with_suffix("")
     base.with_suffix(".Formulas.txt").write_text(definitions, encoding="utf-8")
     base.with_suffix(".OnStart.txt").write_text(payload, encoding="utf-8")
+    project_tree.seal(path)
     return count
 
 
@@ -998,6 +1006,7 @@ def write_app(screens, path, shared_init, setup=True, decimal_comma=True, *, pal
     by name, so without the number the entry screen landed after the others (2026-12-19). The setup guide takes 0
     and sorts first (scr0WelcomeSetup). Control names are not renamed."""
     import re
+    project_tree.check_write(path)
     pages = list(screens)
     target = pages[0]["name"]
     if not re.fullmatch(r"scr[A-Za-z]\w*", target):
@@ -1044,4 +1053,5 @@ def write_app(screens, path, shared_init, setup=True, decimal_comma=True, *, pal
             for old, new in names.items():
                 text = re.sub(rf"\b{old}\b", new, text)
             f.write_text(text, encoding="utf-8")
+    project_tree.seal(path)
     return count

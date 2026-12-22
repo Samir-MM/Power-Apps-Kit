@@ -363,6 +363,7 @@ class App {
     }
     if (type === "Gallery" && prop === "AllItemsCount") return (this.get(node, rows, "Items") || []).length;
     if (type === "Gallery" && prop === "Selected") return typed !== undefined ? typed : (this.get(node, rows, "Items") || [])[0] ?? null;
+    if (type === "Gallery" && prop === "TemplateWidth" && node.variant === "Horizontal") return num(this.get(node, rows, "TemplateSize"));
     if (type === "Gallery" && prop === "TemplateWidth") return this.size(node, rows, "Width") / Math.max(1, num(this.get(node, rows, "WrapCount")));
     if (type === "Gallery" && prop === "TemplateHeight") return num(this.get(node, rows, "TemplateSize"));
     const value = this.raw(node, rows, prop);
@@ -720,16 +721,27 @@ class Page {
     } else if (type === "Gallery") {
       el = this.element(key, "div");
       style.overflow = "hidden auto";
-      const items = get("Items") || [], across = Math.max(1, n("WrapCount")), wide = n("Width") / across, high = n("TemplateSize");
+      const items = get("Items") || [], across = Math.max(1, n("WrapCount")), size = n("TemplateSize");
+      const sideways = node.variant === "Horizontal", flexible = node.variant === "VariableHeight";
+      if (sideways) style.overflow = "auto hidden";
+      const wide = sideways ? size : n("Width") / across;
+      // A flexible gallery takes the height of each row from the lowest visible control of its template.
+      const tall = row => !flexible ? size : Math.max(0, ...node.children.filter(kid => app.shown(kid, row))
+        .map(kid => num(app.get(kid, row, "Y")) + num(app.get(kid, row, "Height"))));
       const room = this.element(key + "#rows", "div");
-      room.style.cssText = `position:absolute;left:0;top:0;width:100%;height:${Math.ceil(items.length / across) * high}px`;
-      if (room.parentNode !== el) el.append(room);
+      let down = 0;
       items.forEach((item, index) => {
+        const row = [...rows, { gallery: node, item, index }], high = sideways ? n("Height") : tall(row);
+        const x = sideways ? index * wide : index % across * wide, y = sideways ? 0 : flexible ? down : Math.floor(index / across) * high;
         const cell = this.element(key + "#" + index, "div");
-        cell.style.cssText = `position:absolute;overflow:hidden;left:${index % across * wide}px;top:${Math.floor(index / across) * high}px;width:${wide}px;height:${high}px`;
+        cell.style.cssText = `position:absolute;overflow:hidden;left:${x}px;top:${y}px;width:${wide}px;height:${high}px`;
         if (cell.parentNode !== room) room.append(cell);
-        this.paint(cell, node.children, [...rows, { gallery: node, item, index }]);
+        this.paint(cell, node.children, row);
+        down += high;
       });
+      const long = sideways ? n("Height") : flexible ? down : Math.ceil(items.length / across) * size;
+      room.style.cssText = `position:absolute;left:0;top:0;width:${sideways ? items.length * wide + "px" : "100%"};height:${long}px`;
+      if (room.parentNode !== el) el.append(room);
     } else if (type === "ModernText") {
       el = this.element(key, "div");
       written();

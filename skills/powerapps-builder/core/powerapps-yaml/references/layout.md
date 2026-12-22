@@ -256,6 +256,7 @@ Studio cuts the side of a border that touches its parent's edge (2026-12-15: the
 - A line between two areas (sidebar and content) is a 1 px `Rectangle` with `FillPortions: =0` and `AlignInContainer: =AlignInContainer.Stretch`, not a container border.
 
 - A border counts even when it is not always drawn: a formula (`BorderThickness: =If(selected, 1, 0)`, the selected sidebar pill) and a focus ring (`FocusedBorderThickness` above 0: Studio draws it after a click and keeps it while the control has focus; the breadcrumb button lost its right side, 2026-12-19). Both need the same room.
+- A `VariableHeight` gallery does not grow around a nested gallery: Studio drew the inner rows on top of their header (2026-12-21). For grouped rows use one flat `Vertical` gallery with a row per group and a row per record (`TableGrouped`). `validate.py` warns.
 - Keep a visible focus indicator on transparent targets. Inspect edge clipping in Studio Play. Preserve pointer coverage and geometry. Give the action a meaningful Tooltip.
 
 `validate.py` warns on all of these.

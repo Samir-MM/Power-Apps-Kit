@@ -1,5 +1,39 @@
 # Changelog
 
+## [5.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.0) - 2026-12-21
+
+### Projects
+
+- **Breaking:** every app in `screens/` follows one tree, defined in `build/project_tree.py`: `src/` is the original, `design/preview.html` is approved, `output/` is pasted. `project_tree.py new "<App>"` creates the folder and `check` reviews one app or all of them.
+- **Breaking:** the app spec is `src/app.spec.yaml`. Its commands write beside `src/`, and the files it names start at the project folder.
+- **Breaking:** the HTML proposal is gone. An A/B comparison (`design/variations.html`) is followed by the app itself in `design/preview.html`. `build_mock.py` and `check_mock.py` only handle the comparison.
+- The YAML builders, the preview and the mock refuse a path in `screens/` outside the tree and write nothing. `screens/_archive/` and folders outside `screens/` are free.
+- `validate.py` adds a `Project` result: files or captures outside the tree, two originals or none, more than one app, a missing README, or an output edited by hand.
+
+### Messages to the user
+
+- `references/user-messages.md` fixes the format of the interview and the final report. The interview has seven plain questions, with examples and recommendations, and "ok" accepts what is recommended.
+- The final report gives the result, the three files with links in the order they are pasted and what to check in Studio. After a fix it lists only the files to paste again.
+
+### Components
+
+- Ten new components: `KpiGrid`, `RecordStrip`, `LauncherGrid` (also `compact`), `SegmentedBar`, `Tree`, `TableGrouped`, `KanbanBoard`, `EventCalendar`, `Gantt` and `SlotPicker`. Kanban cards move with buttons, and the Gantt is read-only.
+- New variants: `FilterBar` chips, `Attachment` types and `DataCard` details.
+- `shadcn.component(..., data={...})` replaces the sample rows of these components with your own tables. See `references/shadcn.md`, "Your own data".
+- They pass strict validation in light and dark colors. They were reviewed in Studio.
+- `references/shadcn.md`, "Which one to use", and `references/catalog.md` say when each one fits.
+- `SheetTop` and `SheetBottom` are at most 640 px tall, like the dialogs; what does not fit scrolls.
+- A gallery whose rows have buttons can leave the focus ring to them, also when it scrolls (`expanded_gallery(child_actions=True)`), so Studio no longer frames it after a click.
+
+### Validator
+
+- Warns about a gallery inside a flexible-height gallery: Studio overlaps its rows.
+- No longer warns about a search with its own maximum width inside a wide column.
+
+### Preview
+
+- `build/preview.py` draws horizontal galleries side by side and gives each row of a flexible-height gallery its own height.
+
 ## [4.1](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v4.1) - 2026-12-21
 
 ### App spec

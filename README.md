@@ -12,7 +12,7 @@ Copy [powerapps-builder](skills/powerapps-builder/) with all its contents into y
 
 ## Use
 
-Invoke `powerapps-builder` with a screen description or reference image. Choose an HTML preview or request YAML directly. For an existing screen, provide the file and ask for validation, a specific fix or a Power Fx review. Those requests skip the design interview.
+Invoke `powerapps-builder` with a screen description or reference image. Approve the app in a browser preview before pasting it; if the look is open, compare two layouts first. For an existing screen, provide the file and ask for validation, a specific fix or a Power Fx review. Those requests skip the design interview.
 
 Run the validator from the installed skill directory with the following command.
 
@@ -21,6 +21,18 @@ python3 core/powerapps-yaml/validate/validate.py --strict /path/to/screen.pa.yam
 ```
 
 Confirm the paste in Power Apps Studio. Report missing controls or properties for verification before using them.
+
+## Where an app is saved
+
+Each app has its own folder in `screens/`. Create it from the installed skill directory:
+
+```sh
+python3 core/powerapps-yaml/build/project_tree.py new "Ruta Norte" --root /path/to/project
+```
+
+Edit `src/`, approve `design/preview.html` and paste `output/`. The builders refuse to write outside that tree and the strict validator checks it. See [the project structure](skills/powerapps-builder/references/project-structure.md).
+
+**Upgrading a project** — `python3 core/powerapps-yaml/build/project_tree.py check /path/to/project/screens` lists what to move and where. Move `<app>.app.yaml` to `src/app.spec.yaml`, keep one app per folder and build again.
 
 ## Libraries
 
@@ -34,7 +46,7 @@ core/powerapps-yaml/
 │   ├── templates/        whole screens in your app's style (templates.py)
 │   ├── spec/             a whole app from one short file (app_spec.py)
 │   └── icons/            every Lucide icon (lucide.json, icons.py, ISC license)
-├── build/                YAML builders (pa_build.py, svg_to_image.py)
+├── build/                YAML builders, preview and project folder (pa_build.py, preview.py, project_tree.py)
 ├── validate/             strict validator and contrast check
 ├── patterns/             pieces verified in Studio
 └── references/           rules by topic
@@ -54,9 +66,9 @@ A build script adds `core/powerapps-yaml` to `sys.path` and imports `kit_paths` 
 For an app of records you do not need a mock and a build script: one short file describes the brand, people, roles, records and fields, and the same file gives the preview, the app and its SharePoint lists.
 
 ```bash
-python3 core/powerapps-yaml/library/spec/app_spec.py preview app.yaml      # the app running in your browser
-python3 core/powerapps-yaml/library/spec/app_spec.py build app.yaml        # paste-ready YAML on sample data
-python3 core/powerapps-yaml/library/spec/app_spec.py sharepoint app.yaml   # the app over SharePoint lists, and the lists
+python3 core/powerapps-yaml/library/spec/app_spec.py preview src/app.spec.yaml      # the app running in your browser
+python3 core/powerapps-yaml/library/spec/app_spec.py build src/app.spec.yaml        # paste-ready YAML on sample data
+python3 core/powerapps-yaml/library/spec/app_spec.py sharepoint src/app.spec.yaml   # the app over SharePoint lists, and the lists
 ```
 
 The format and a complete example are in [the spec reference](skills/powerapps-builder/core/powerapps-yaml/references/app-spec.md).

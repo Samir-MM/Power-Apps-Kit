@@ -1,6 +1,6 @@
 # Component library (`library/components/shadcn.py`)
 
-199 ready-made, Studio-tested components in a shadcn/ui style. Every template is validated, and every control of an app comes from here (`GUIDE.md`, "Library components only"). Customize color, size and style through `theme`, `variant`, `size`, `width`, `height` and `overrides`. A control is built by hand only when no component can be used, composed, adapted or customized for its role, marked `pa_build.custom(node, reason)` with the components tried.
+213 ready-made components in a shadcn/ui style. Every template is validated and was reviewed in Studio. Every control of an app comes from here (`GUIDE.md`, "Library components only"). Customize color, size and style through `theme`, `variant`, `size`, `width`, `height` and `overrides`. A control is built by hand only when no component can be used, composed, adapted or customized for its role, marked `pa_build.custom(node, reason)` with the components tried.
 
 The library is built on `build/pa_build.py` (`shadcn` imports it), so its output follows the same house rules and passes `validate.py --strict`.
 
@@ -23,7 +23,7 @@ Append the returned nodes to the screen tree built with `pa_build`, then run `va
 
 ```python
 shadcn.component(name, instance, *, variant=None, size=None, text=None, action=None,
-                 width=None, height=None, theme=None, overrides=None, layout=False)
+                 width=None, height=None, theme=None, overrides=None, layout=False, data=None)
 ```
 
 It returns `[main, *screen_layers]`. `main` is the component root. The extra nodes are layers that must sit at screen level, after the root container (scrims, popovers, toast cards).
@@ -39,6 +39,7 @@ It returns `[main, *screen_layers]`. `main` is the component root. The extra nod
 | `theme` | Color, radius and font tokens (see the next section). |
 | `overrides` | `{templateName: {Property: "=formula"}}`. Use the template name as the `--describe` tree prints it (for example `chkSdOpt`), before scoping. Every value must start with `=`. An unknown template name raises `KeyError`. |
 | `layout` | `True` turns the root into an auto-layout child: centered, `Width` capped at `Parent.Width - 4`, `FillPortions: =0`, zero minimum sizes. Use it inside a horizontal or vertical container. Anchored components (`DropdownMenu`, `Popover`, `DropdownMenuRow`, `HoverCard`) reject it: place them directly on the screen. |
+| `data` | `{table: "Power Fx expression"}`. Replaces the sample rows of a boards component (see "Your own data"). An unknown table raises `KeyError` with the options. |
 
 Sidebars, navigation menus and `Shell*` roots ignore the centering and take `child(main, "Stretch")` when `layout=True`.
 
@@ -62,7 +63,31 @@ Sidebars, navigation menus and `Shell*` roots ignore the centering and take `chi
 | Toggle | ghost, favorite, list |
 | Tabs | vertical, counts |
 | Table | list, grid |
-| Others | Stepper vertical, Slider bubble, Tooltip help, Rating feedback, Progress label/circle, Field invalid, Password reveal, RadioGroup vertical, Switch card, Checkbox card, Questionnaire multiple, Attachment multiple, NavigationMenu dropdown, Sidebar collapsible, Pagination numbered, Skeleton list |
+| LauncherGrid | compact |
+| FilterBar | chips |
+| Attachment | multiple, types |
+| DataCard | details |
+| Others | Stepper vertical, Slider bubble, Tooltip help, Rating feedback, Progress label/circle, Field invalid, Password reveal, RadioGroup vertical, Switch card, Checkbox card, Questionnaire multiple, NavigationMenu dropdown, Sidebar collapsible, Pagination numbered, Skeleton list |
+
+## Which one to use
+
+Start from what the person does with the data. Only the names listed under `Your own data` take `data`.
+
+| The screen needs | Use | Not this one |
+|---|---|---|
+| Two or more figures with icon, trend and period | `KpiGrid` | `KpiCard` for a single figure. No figures nobody asked for |
+| The key facts at the top of a record's detail | `RecordStrip` | `DataCardDetails` in a side column or a card of a list |
+| A short card of facts with an actions menu | `DataCardDetails` | `DataCard` for a project card without a menu |
+| A home page that leads to modules | `LauncherGrid`; `LauncherGridCompact` when the title says enough or space is short | A navigation bar for moving between sections all the time |
+| How a total splits into a few categories | `SegmentedBar` | `BarChart` to compare many categories, `Progress` for one percentage |
+| Two filters whose active values stay in view | `FilterBarChips` | `FilterBar` for status only; `app_kit.filter_panel` for more fields |
+| Files of several types to recognize at a glance | `AttachmentTypes` | `Attachment` or `AttachmentMultiple` to pick and upload files |
+| Parents and children: areas, folders, accounts | `Tree` | `Accordion` or `Collapsible` for one level of text |
+| Records by group with subtotals | `TableGrouped` | `DataTable` to search and sort without groups |
+| Work that moves through stages | `KanbanBoard` | `TableGrouped` when nobody changes the stage; `Stepper` for the stage of one record |
+| Events of a month and the agenda of a day | `EventCalendar` | `Calendar` without events, `DatePicker` to fill in a date |
+| Tasks with start, end and progress | `Gantt` (read-only) | `Timeline` for a history of changes |
+| Book a day and a free time | `SlotPicker` | `DatePicker` with `TimePicker` when any time is valid |
 
 ## Theme
 
@@ -95,6 +120,43 @@ nodes = ui("Button", "ScrOrdersSave", text="Save", action="Set(varOrderSaved, tr
 ```
 
 `design(**defaults)` returns a factory with the same signature as `component`; a per-call `theme` overrides the shared defaults key by key. Tokens style controls only; they never size what Studio lays out at paste time (`design-system.md`, "Paste time").
+
+## Your own data
+
+The components of `shadcn_boards.py` take their rows through `data`, so a template needs no edits to show real records:
+
+```python
+shadcn.component("KanbanBoard", "ScrTasksBoard", layout=True, theme={"primary": "varTheme.Color.Primary.Base"},
+                 data={"tasks": "colTasks",
+                       "stages": 'Table({Idx: 1, Stage: "Open", Tone: "info"}, {Idx: 2, Stage: "Done", Tone: "success"})'})
+```
+
+Give the expression the same columns. Rename the ones of your source with `RenameColumns` or build them with `ForAll`.
+
+| Component | Table | Columns |
+|---|---|---|
+| `KpiGrid` | `kpis` | `Glyph`, `Label`, `Value`, `Trend`, `Direction`, `Tone`, `Period` |
+| `RecordStrip` | `facts` | `Idx`, `Label`, `Value`, `Glyph`, `Tone`, `CanCopy` |
+| `LauncherGrid` | `links` | `Id`, `Title`, `Detail`, `Glyph`, `Accent` |
+| `LauncherGridCompact` | `links` | `Id`, `Title`, `Detail`, `Glyph`, `Accent` |
+| `DataCardDetails` | `details` | `Glyph`, `Value`, `Hint`, `Tag`, `Tone` |
+| `SegmentedBar` | `parts` | `Idx`, `Label`, `Amount`, `Hex` |
+| `FilterBarChips` | `projects` | `Title`, `Stage`, `Area` |
+| `AttachmentTypes` | `files` | `Name`, `SizeText` |
+| `Tree` | `nodes` | `Title`, `Path` |
+| `TableGrouped` | `accounts` | `Id`, `Title`, `Owner`, `Region`, `Stage`, `Tone`, `Amount` |
+| `KanbanBoard` | `stages` | `Idx`, `Stage`, `Tone` |
+| `KanbanBoard` | `tasks` | `Id`, `Title`, `Stage`, `Owner`, `Due`, `Priority`, `Tone` |
+| `EventCalendar` | `events` | `Id`, `Title`, `Day`, `Slot`, `Place`, `Tone` |
+| `Gantt` | `plan` | `Id`, `Title`, `Owner`, `StartOn`, `EndOn`, `Done`, `Tone` |
+| `SlotPicker` | `slots` | `Slot` |
+| `SlotPicker` | `booked` | `Day`, `Slot` |
+
+- `Tone` is `"success"`, `"info"`, `"warning"`, `"danger"` or `""` (neutral). `Hex` is a color text. `Glyph` is an icon of the Lucide library as an image text.
+- `Path` in `Tree` is the position of the node, with a slash after each level: `"1/"`, `"1/2/"`, `"1/2/1/"`. Sort the source by it.
+- `Idx` gives the order. `Id` must be unique.
+- Moves in `KanbanBoard`, bookings in `SlotPicker` and removed files in `AttachmentTypes` stay in local collections (`colSdMoves` and similar). Add the `Patch` or `Remove` of your source to that button's `OnSelect` with `overrides`.
+- Give the shortcuts of `LauncherGrid` and the menu of `DataCardDetails` their real action: `overrides={"btnSdLink": {"OnSelect": "=Navigate(...)"}}` and `btnSdItem`. The samples only store the choice or show a notice.
 
 ## Components manifest
 
@@ -159,7 +221,7 @@ Replace recipient and subject with validated values. For scheduled sends or work
 
 ## Component index
 
-Generated from `shadcn.library`: 199 entries in 22 sections. Component notes inside `shadcn.py` stay in Spanish; the descriptions here are English summaries. Names that are variants (for example `ButtonOutline`) can also be built as `component("Button", ..., variant="outline")`.
+Generated from `shadcn.library`: 213 entries in 25 sections. Component notes inside `shadcn.py` stay in Spanish; the descriptions here are English summaries. Names that are variants (for example `ButtonOutline`) can also be built as `component("Button", ..., variant="outline")`.
 
 ### Basics
 
@@ -469,3 +531,32 @@ Generated from `shadcn.library`: 199 entries in 22 sections. Component notes ins
 | `ShellMobile` | Full-screen responsive shell with bottom mobile navigation. |
 | `ShellPortal` | Full-screen responsive shell for a portal with search. |
 | `ShellSplit` | Full-screen responsive master-detail shell. |
+
+### Summaries and shortcuts
+
+| Name | What it is |
+|---|---|
+| `KpiGrid` | Metrics with icon, value, trend and period, in one to four columns. |
+| `RecordStrip` | Key facts of a record in columns, for a detail header; marked values can be copied. |
+| `LauncherGrid` | Shortcuts with a colored icon, title and description. |
+| `LauncherGridCompact` | Shortcuts with icon and title only. |
+| `DataCardDetails` | Card with header, actions menu and rows of icon and value. |
+| `SegmentedBar` | A total split by category, with percentages and legend. |
+
+### Filtered and hierarchical lists
+
+| Name | What it is |
+|---|---|
+| `FilterBarChips` | Two filters whose active values are chips, removed one by one or all at once. |
+| `AttachmentTypes` | Files with a colored tag by extension. |
+| `Tree` | Hierarchy of any depth; branches open and close. |
+| `TableGrouped` | Grouped table with subtotals; groups fold and rows are selectable. |
+
+### Boards and planning
+
+| Name | What it is |
+|---|---|
+| `KanbanBoard` | Cards by stage, moved with arrow buttons (no drag and drop). |
+| `EventCalendar` | Month of events with the agenda of the chosen day; dots on narrow screens. |
+| `Gantt` | Read-only plan by dates with progress and a line for today. |
+| `SlotPicker` | Pick a working day and a free time, then book it. |

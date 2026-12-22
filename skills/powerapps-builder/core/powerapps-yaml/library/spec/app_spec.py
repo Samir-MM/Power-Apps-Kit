@@ -28,6 +28,7 @@ import kit_paths  # noqa: E402,F401
 import app_kit as kit  # noqa: E402
 import icons as lucide  # noqa: E402
 import pa_build as pb  # noqa: E402
+import project_tree  # noqa: E402
 import spec_sharepoint  # noqa: E402
 import templates as t  # noqa: E402
 import tpl_base  # noqa: E402
@@ -65,7 +66,7 @@ class Spec:
 
     def __init__(self, path, sharepoint=False):
         self.sharepoint, self.sources, self.typed = sharepoint, {}, {}
-        self.path, self.root = Path(path), Path(path).resolve().parent
+        self.path, self.root = Path(path), project_tree.spec_root(path)     # its files are named from the project folder
         self.tree, problems = read(self.path.read_text(encoding="utf-8"))
         self.problems = [(line, "", message) for line, message in problems]
         self.build()
@@ -989,6 +990,7 @@ def report(app):
 def write(app, out):
     """Writes the app into a folder. Returns the path of its YAML and the number of controls."""
     path = Path(out) / f"{ascii_name(app.name)}.pa.yaml"
+    project_tree.check_write(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     return path, pb.write_app(app.screens, path, app.init, palette=app.palette)
 
@@ -1009,11 +1011,21 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, help="folder that receives the result")
     parser.add_argument("--lang", choices=WORDS, default="es", help="language of the summary, the preview and the guide")
     args = parser.parse_args(argv)
+    try:
+        project_tree.check_write(args.spec)
+        return run(args)
+    except project_tree.TreeError as problem:
+        print(f"{problem}\nnothing was written")
+        return 1
+
+
+def run(args):
+    root = project_tree.spec_root(args.spec)
     app = Spec(args.spec)
     if app.problems:
         return report(app)
     if args.command == "sharepoint":
-        return connect(args.spec, args.out or args.spec.resolve().parent, args.lang)
+        return connect(args.spec, args.out or root, args.lang)
     if args.command == "summary":
         print("\n".join(summary(app, args.lang)))
         return 0
@@ -1021,8 +1033,8 @@ def main(argv=None):
         print(f"{args.spec.name}: no problems, {len(app.screens)} screens")
         return 0
     if args.command == "preview":
-        return preview(app, args.out or args.spec.resolve().parent / "design", args.lang)
-    path, controls = write(app, args.out or args.spec.resolve().parent / "output")
+        return preview(app, args.out or root / "design", args.lang)
+    path, controls = write(app, args.out or root / "output")
     print(f"{controls} controls -> {path}", flush=True)
     return 1 if validate(path) else 0
 

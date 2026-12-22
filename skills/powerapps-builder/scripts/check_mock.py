@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
-"""Check a proposal built by build_mock.py in a real browser before handing it over.
+"""Check the A/B comparison built by build_mock.py in a real browser before showing it.
 
-For every role, screen and width of the viewer it reports:
+For both variants and every width of the viewer it reports:
   - content that overflows sideways out of its screen;
-  - text below WCAG 2.2 AA contrast against the pixels actually behind it
-    (light theme, and dark theme when the mock has a [data-theme-mode="dark"] control);
-  - [data-destructive] controls that do not open a [role="alertdialog"] confirmation
-    (inside rows marked [data-reveal], after choosing the row);
+  - text below WCAG 2.2 AA contrast against the pixels actually behind it;
   - console errors.
 
-Usage: python3 check_mock.py screens/<slug>/design/proposal.html [--browser <chromium path>]
+Usage: python3 check_mock.py screens/<slug>/design/variations.html [--browser <chromium path>]
 Needs: playwright (pip install playwright) and Pillow. Exit code 1 when anything fails.
 """
 import argparse
@@ -20,7 +17,7 @@ import sys
 from pathlib import Path
 
 WIDTHS = ("Móvil", "Tablet", "Escritorio")
-ARTICLE = ".preview:not([hidden]) article"
+ARTICLES = ".preview article"
 
 
 def luminance(rgb):
@@ -42,7 +39,7 @@ def required_ratio(font_px, weight):
 
 
 # Visible text nodes not clipped by a scrolling or hidden-overflow ancestor
-TEXTS = """()=>{const a=document.querySelector('%s');const out=[];const ar=a.getBoundingClientRect();
+TEXTS = """i=>{const a=document.querySelectorAll('%s')[i];const out=[];const ar=a.getBoundingClientRect();
 const w=document.createTreeWalker(a,NodeFilter.SHOW_TEXT);let n;
 while(n=w.nextNode()){const t=n.textContent.trim();if(!t)continue;const el=n.parentElement;
  const cs=getComputedStyle(el);if(!el.offsetParent&&cs.position!=='fixed')continue;
@@ -57,15 +54,15 @@ while(n=w.nextNode()){const t=n.textContent.trim();if(!t)continue;const el=n.par
  let op=1;for(let e=el;e&&e!==a;e=e.parentElement)op*=+getComputedStyle(e).opacity;
  out.push({t:t.slice(0,40),x:b.x,y:b.y,w:b.width,h:b.height,c:cs.color.match(/[\\d.]+/g).map(Number),
   op,fs:parseFloat(cs.fontSize),fw:+cs.fontWeight})}
-return out}""" % ARTICLE
+return out}""" % ARTICLES
 
 # Elements whose right edge leaves the screen without a scrolling ancestor to hold them
-OVERFLOW = """()=>{const a=document.querySelector('%s');const ar=a.getBoundingClientRect();const out=[];
+OVERFLOW = """i=>{const a=document.querySelectorAll('%s')[i];const ar=a.getBoundingClientRect();const out=[];
 for(const el of a.querySelectorAll('*')){if(!el.offsetParent)continue;const b=el.getBoundingClientRect();
  if(b.width===0||b.right<=ar.right+1)continue;let held=false;
  for(let e=el.parentElement;e&&e!==a;e=e.parentElement){if(getComputedStyle(e).overflowX!=='visible'){held=true;break}}
  if(!held)out.push((el.className&&el.className.baseVal===undefined?'.'+String(el.className).split(' ')[0]:el.tagName)+' +'+Math.round(b.right-ar.right)+'px')}
-return out.slice(0,3)}""" % ARTICLE
+return out.slice(0,3)}""" % ARTICLES
 
 
 def launch(playwright, browser_path):
@@ -81,29 +78,10 @@ def launch(playwright, browser_path):
         return playwright.chromium.launch(executable_path=sorted(found)[-1])
 
 
-def choices(page, label):
-    box = page.locator(f'#tools [aria-label="{label}"]')
-    if not box.count():
-        return []
-    select = box.locator("select")
-    if select.count():
-        return [o for o in select.locator("option").all_text_contents()]
-    return box.locator("button").all_text_contents()
-
-
-def pick(page, label, value):
-    box = page.locator(f'#tools [aria-label="{label}"]')
-    if box.locator("select").count():
-        box.locator("select").select_option(value)
-    else:
-        box.locator(f'button:text-is("{value}")').click()
-    page.wait_for_timeout(150)
-
-
-def audit_contrast(page, where):
+def audit_contrast(page, index, where):
     from PIL import Image
     fails = []
-    items = page.evaluate(TEXTS)
+    items = page.evaluate(TEXTS, index)
     page.add_style_tag(content=".preview *{color:transparent!important;text-shadow:none!important}")
     shot = Image.open(io.BytesIO(page.screenshot())).convert("RGB")
     page.evaluate("document.head.lastElementChild.remove()")
@@ -125,110 +103,35 @@ def audit_contrast(page, where):
     return fails
 
 
-def _check_trigger(page, trigger, where):
-    name = (trigger.get_attribute("aria-label") or trigger.inner_text() or "control").strip()[:30]
-    trigger.click()
-    page.wait_for_timeout(100)
-    if not page.locator(f'{ARTICLE} [role="alertdialog"]:visible').count():
-        return [f"destructive {where}: '{name}' deletes without a confirmation dialog"]
-    page.keyboard.press("Escape")
-    page.wait_for_timeout(100)
-    if page.locator(f'{ARTICLE} [role="alertdialog"]:visible').count():
-        return [f"destructive {where}: '{name}' confirmation does not close with Esc"]
-    return []
-
-
-def audit_destructive(page, where):
-    """Check every [data-destructive] control; rows marked [data-reveal] show theirs once chosen."""
-    fails = []
-    loose = page.locator(f"{ARTICLE} [data-destructive]:visible")
-    for k in range(loose.count()):
-        trigger = loose.nth(k)
-        if trigger.evaluate("e=>!e.closest('[data-reveal]')"):
-            fails += _check_trigger(page, trigger, where)
-    rows = page.locator(f"{ARTICLE} [data-reveal]:visible")
-    for k in range(rows.count()):
-        row = rows.nth(k)
-        row.locator("td, *").first.click(position={"x": 4, "y": 4})
-        page.wait_for_timeout(80)
-        triggers = row.locator("[data-destructive]:visible")
-        for j in range(triggers.count()):
-            fails += _check_trigger(page, triggers.nth(j), where)
-    return fails
-
-
-def current_screen(page):
-    return page.locator(ARTICLE).get_attribute("data-name") or "screen"
-
-
-def set_dark(page):
-    """Press the mock's own dark-theme control; returns False when the mock has none."""
-    return page.evaluate("""()=>{const b=document.querySelector('[data-theme-mode="dark"]');if(!b)return false;b.click();return true}""")
-
-
 def run(path, browser_path=None):
     from playwright.sync_api import sync_playwright
-    url = Path(path).resolve().as_uri()
     problems, errors = [], []
     with sync_playwright() as p:
         browser = launch(p, browser_path)
         page = browser.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("console", lambda m: m.type == "error" and errors.append(m.text))
-        page.goto(url)
-        roles = choices(page, "Rol") or [None]
-        widest = None
-        for role in roles:
-            if role:
-                pick(page, "Rol", role)
-            screens = choices(page, "Pantalla") or [None]
-            if widest is None or len(screens) >= len(widest[1]):
-                widest = (role, screens)
-            for screen in screens:
-                if screen:
-                    pick(page, "Pantalla", screen)
-                name = current_screen(page)
-                for width in WIDTHS:
-                    pick(page, "Ancho", width)
-                    for item in page.evaluate(OVERFLOW):
-                        problems.append(f"overflow {role or 'all'}/{name}/{width}: {item}")
-        role, screens = widest
-        if role:
-            pick(page, "Rol", role)
-        themes = ["light"]
-        for theme in ("light", "dark"):
-            if theme == "dark":
-                if not set_dark(page):
-                    break
-                themes.append("dark")
-            for screen in screens:
-                if screen:
-                    pick(page, "Pantalla", screen)
-                for width in WIDTHS:
-                    pick(page, "Ancho", width)
-                    problems += audit_contrast(page, f"{theme}/{current_screen(page)}/{width}")
-        page.reload()
-        if role:
-            pick(page, "Rol", role)
-        pick(page, "Ancho", "Escritorio")
-        for screen in screens:
-            if screen:
-                pick(page, "Pantalla", screen)
-            problems += audit_destructive(page, current_screen(page))
+        page.goto(Path(path).resolve().as_uri())
+        for width in WIDTHS:
+            page.locator(f'#tools button:text-is("{width}")').click()
+            page.wait_for_timeout(150)
+            for index, name in enumerate(page.locator(ARTICLES).evaluate_all("all=>all.map(a=>a.dataset.name)")):
+                where = f"{name}/{width}"
+                problems += [f"overflow {where}: {item}" for item in page.evaluate(OVERFLOW, index)]
+                problems += audit_contrast(page, index, where)
         browser.close()
-    problems += [f"console: {e}" for e in errors]
-    return problems, themes
+    return problems + [f"console: {e}" for e in errors]
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("proposal", help="path to design/proposal.html")
+    parser.add_argument("variations", help="path to design/variations.html")
     parser.add_argument("--browser", help="Chromium executable when Playwright's own is not installed")
     args = parser.parse_args(argv)
-    problems, themes = run(args.proposal, args.browser)
+    problems = run(args.variations, args.browser)
     for line in problems:
         print(line)
-    print(f"{len(problems)} problem(s); themes checked: {', '.join(themes)}")
+    print(f"{len(problems)} problem(s)")
     return 1 if problems else 0
 
 

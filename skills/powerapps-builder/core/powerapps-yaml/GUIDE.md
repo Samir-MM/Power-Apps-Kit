@@ -11,7 +11,7 @@ For screens built from components or templates, reviews and Studio fixes. An app
 | A whole app of records | `references/app-spec.md` |
 | A welcome, users, list, detail or create/edit screen | `references/templates.md`, then `python3 library/templates/templates.py <name>` |
 | Theme, layout primitives, adapters, filters, navigation, focus | `references/app-kit.md` |
-| A component, its theme, variants and behavior | `references/shadcn.md`, `python3 library/components/shadcn.py NAME --describe` |
+| Which component fits, its theme, variants, data and behavior | `references/shadcn.md` ("Which one to use"), `python3 library/components/shadcn.py NAME --describe` |
 | Which control for an element; its properties, enums and notes | `references/catalog.md`, `catalog/catalog.json` → `controls["<Type>"]` |
 | Containers, responsive, sizes, modals, text, borders, performance | `references/layout.md` |
 | Formulas, delegation, concurrency, reserved names | `references/powerfx.md` |
@@ -68,9 +68,9 @@ Every icon is a Lucide icon from `library/icons/icons.py`, or the native icon of
 ## Conversation
 
 - Never ask for devices or breakpoints. Without a style or reference, use the library's look (neutral palette, one accent, radius 8, 1 px borders) with the user's colors.
-- Complete the [first-round checklist](../../references/flow-a-build.md#first-round-checklist) for a new design. A defect screenshot continues the project without it.
+- Send the [interview](../../references/user-messages.md#interview) for a new design. A defect screenshot continues the project without it.
 - The latest request and what Studio shows win over an approved mock. Fix the generator, not the output.
 
 ## Hand-over
 
-Do not open a browser or Studio on your own initiative; if the user asks for it, paste into a blank app and read the App checker. Tell them to set Settings > Display > App layout to Adaptable. Return the YAML path and both `.txt` paths, the paste format and where to paste, the validator result, what Studio has not seen yet, and any control reported to the maintainer.
+Do not open a browser or Studio on your own initiative; if the user asks for it, paste into a blank app and read the App checker. Hand over with the [final report](../../references/user-messages.md#final-report).

@@ -12,6 +12,7 @@ CORE = Path(__file__).resolve().parents[1] / "skills/powerapps-builder/core/powe
 sys.path.insert(0, str(CORE))
 import kit_paths  # noqa: E402,F401
 import app_kit  # noqa: E402
+import shadcn  # noqa: E402
 import validate  # noqa: E402
 
 
@@ -45,12 +46,79 @@ class DialogSize(unittest.TestCase):
         self.assertEqual((app_kit.DIALOG_W, app_kit.DIALOG_H), (validate.MODAL_MAX,) * 2)
         self.assertIn("640), Parent.Height - 32)", app_kit.dialog_card("Card", [])["props"]["Height"])
 
+    def test_top_and_bottom_sheets_have_the_same_maximum(self):
+        for name in ("SheetTop", "SheetBottom"):
+            panel = shadcn.component(name, "T")[1]["children"][1]["props"]
+            self.assertIn(f", {validate.MODAL_MAX}, Parent.Height - 4)", panel["Height"], name)
+
     def test_an_input_that_follows_a_container_with_a_minimum_is_reported(self):
         fluid = dict(LayoutMinWidth="=240", Width="=Min(400, Parent.Width - 331)")
         for props, kid, bad in ((fluid, "=Parent.Width - 6", 1), ({**fluid, "LayoutMinWidth": "=0"}, "=Parent.Width - 6", 0),
                                 ({**fluid, "Width": "=280"}, "=Parent.Width - 6", 0), (fluid, "=274", 0)):
             with self.subTest(props=props, kid=kid):
                 self.assertEqual(len(self.check(validate.check_fluid_inputs, "ManualLayout", props, kid)), bad)
+
+
+class LibraryRules(unittest.TestCase):
+    """Rules learned while reviewing the boards components in Studio."""
+
+    def tree(self, code):
+        root = validate.yaml.compose(textwrap.dedent(code))
+        return root, validate.control_types(root)
+
+    def test_a_gallery_inside_a_flexible_height_gallery_is_reported(self):
+        for variant, bad in (("VariableHeight", 1), ("Vertical", 0)):
+            root, types = self.tree(f"""\
+                - galGroups:
+                    Control: Gallery@2.15.0
+                    Variant: {variant}
+                    Children:
+                    - conGroup:
+                        Control: GroupContainer@1.5.0
+                        Children:
+                        - galRows:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                """)
+            with self.subTest(variant):
+                self.assertEqual(len(capture(validate.check_nested_galleries, root, types)), bad)
+
+    def test_a_search_with_its_own_limit_may_sit_in_a_wide_column(self):
+        for width, bad in (("=Min(340, Parent.Width - 4)", 0), ("=Min(Parent.Width - 4, 340)", 0), ("=320", 0),
+                           ("=Min(900, Parent.Width - 4)", 1), ("=Parent.Width - 4", 1)):
+            root, types = self.tree(f"""\
+                - conColumn:
+                    Control: GroupContainer@1.5.0
+                    Variant: AutoLayout
+                    Properties:
+                      FillPortions: "=1"
+                    Children:
+                    - txtFind:
+                        Control: Classic/TextInput@2.3.2
+                        Properties:
+                          HintText: '="Buscar"'
+                          Width: "{width}"
+                """)
+            with self.subTest(width):
+                found = [line for line in capture(validate.check_screen_contract, root, types) if "unbounded search" in line]
+                self.assertEqual(len(found), bad)
+
+    def test_a_stretched_search_ignores_its_width(self):
+        root, types = self.tree("""\
+            - conColumn:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  FillPortions: "=1"
+                Children:
+                - txtFind:
+                    Control: Classic/TextInput@2.3.2
+                    Properties:
+                      HintText: '="Buscar"'
+                      Width: "=320"
+                      AlignInContainer: "=AlignInContainer.Stretch"
+            """)
+        self.assertTrue(any("unbounded search" in line for line in capture(validate.check_screen_contract, root, types)))
 
 
 class ToggleText(unittest.TestCase):

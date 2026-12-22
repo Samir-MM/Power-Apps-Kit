@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+from types import MappingProxyType
 import sys
 import unittest
 
@@ -16,10 +17,10 @@ import validate as val
 
 
 class QualityTests(unittest.TestCase):
-    def inspect_controls(self, controls, roles=None):
+    def inspect_controls(self, controls, roles=MappingProxyType({})):
         root = yaml.compose(yaml.safe_dump(controls))
         rep = val.Report("demo")
-        rep.focus_roles = roles or {}
+        rep.focus_roles = roles  # None: no manifest
         capture = StringIO()
         with redirect_stdout(capture):
             val.check_performance(root, rep)
@@ -120,6 +121,41 @@ class QualityTests(unittest.TestCase):
         gal["props"]["OnSelect"] = "=Set(varX, true)"
         with self.assertRaises(ValueError):
             pb.accessible_props(gal)
+
+    def test_scrolling_gallery_leaves_focus_to_its_buttons(self):
+        def rows(kids, **extra):
+            gal = kit.expanded_gallery(pb.gallery("galCards", "=colCards", 40, 0, 0, 300, 120, kids, label="Cards"),
+                                       child_actions=True)
+            gal["props"].update(ShowScrollbar="=true", **extra)
+            return {"galCards": {"Control": "Gallery", "Properties": pb.accessible_props(gal), "Children": kids}}
+        button = {"btnCard": {"Control": "Classic/Button", "Properties": {
+            "Text": "=ThisItem.Title", "OnSelect": "=Set(varCard, ThisItem.ID)", "TabIndex": "=0",
+            "FocusedBorderThickness": "=1"}}}
+        inner = {"galInner": {"Control": "Gallery", "Children": [button], "Properties": {
+            "AccessibleLabel": '="Inner"', "Selectable": "=false", "TabIndex": "=-1", "FocusedBorderThickness": "=0"}}}
+        roles = {"galCards": "child-actions", "galInner": "child-actions"}
+        for kids in ([button], [inner]):
+            rep, log = self.inspect_controls([rows(kids)], roles)
+            self.assertEqual(rep.warnings, 0, log)
+        self.assertGreater(self.inspect_controls([rows([])], roles)[0].warnings, 0)
+
+    def test_an_expanded_read_only_gallery_may_hold_one_with_buttons(self):
+        button = {"btnCard": {"Control": "Classic/Button", "Properties": {
+            "Text": "=ThisItem.Title", "OnSelect": "=Set(varCard, ThisItem.ID)", "TabIndex": "=0",
+            "FocusedBorderThickness": "=1"}}}
+        quiet = {"Selectable": "=false", "TabIndex": "=-1", "FocusedBorderThickness": "=0", "ShowScrollbar": "=false"}
+        inner = {"galInner": {"Control": "Gallery", "Children": [button],
+                              "Properties": {"AccessibleLabel": '="Inner"', **quiet}}}
+        outer = {"galOuter": {"Control": "Gallery", "Children": [inner],
+                              "Properties": {"AccessibleLabel": '="Outer"', **quiet}}}
+        rep, log = self.inspect_controls([outer], {"galOuter": "read-only", "galInner": "child-actions"})
+        self.assertEqual(rep.warnings, 0, log)
+
+    def test_without_a_manifest_a_plain_gallery_gets_one_warning(self):
+        plain = {"galPlain": {"Control": "Gallery", "Children": [], "Properties": {"AccessibleLabel": '="Plain"'}}}
+        rep, log = self.inspect_controls([plain], None)
+        self.assertEqual(rep.warnings, 1, log)
+        self.assertIn("missing keyboard stop", log)
 
     def test_only_real_theme_choices(self):
         seg = kit.theme_choice()

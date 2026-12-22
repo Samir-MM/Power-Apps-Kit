@@ -20,7 +20,7 @@ class ScreenContract(unittest.TestCase):
             path = Path(tmp) / "output" / "Demo.pa.yaml"
             design = Path(tmp) / "design"
             design.mkdir()
-            (design / "proposal.html").write_text(html)
+            (design / "variations.html").write_text(html)
             root = yaml.compose(text)
             rep = Mock(path=path)
             validate.check_screen_contract(root, validate.control_types(root), rep)

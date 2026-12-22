@@ -1,6 +1,6 @@
 """HTML preview of a built app: one file that runs the same .pa.yaml, Formulas and OnStart that go to Studio.
 
-    python3 build/preview.py output/MyApp.pa.yaml [--out design/preview.html] [--lang es]
+    python3 build/preview.py output/MyApp.pa.yaml [--out <file>] [--lang es]
 
 There is no second version of the app to write or keep: buttons, forms, filters, roles and themes work because their own
 Power Fx runs (preview.js), and every size comes from the same formulas. What the preview cannot reproduce is counted in
@@ -19,6 +19,9 @@ except ImportError:
     sys.exit("preview.py needs PyYAML: pip install pyyaml")
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import project_tree  # noqa: E402
+
 WORDS = {
     "es": dict(phone="Teléfono", tablet="Tablet", desktop="Escritorio", role="Rol", restart="Reiniciar",
                opens="Abriría", copied="Texto copiado", missing="sin reproducir",
@@ -101,6 +104,7 @@ def page(app, *, title=None, roles=None, lang="es"):
 
 def write(path, out, **options):
     out = Path(out)
+    project_tree.check_write(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page(read_app(path), **options), encoding="utf-8")
     return out
@@ -109,11 +113,20 @@ def write(path, out, **options):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("app", type=Path, help="the .pa.yaml of a whole app, with its .Formulas.txt and .OnStart.txt")
-    parser.add_argument("--out", type=Path, help="default: <App>.preview.html beside it")
+    parser.add_argument("--out", type=Path, help="default: design/preview.html of its app in screens/, or <App>.preview.html beside it")
     parser.add_argument("--lang", choices=WORDS, default="es")
     args = parser.parse_args(argv)
+    out, project = args.out, project_tree.project_dir(args.app)
+    if out is None and project is None:
+        out = args.app.with_name(args.app.name[:-len(".pa.yaml")] + ".preview.html")
+    elif out is None and args.app.resolve().parent.name == "output":
+        out = project / "design/preview.html"
+    elif out is None:
+        print("design/preview.html is the preview of the app in output/. For another file give --out, outside the project",
+              file=sys.stderr)
+        return 1
     try:
-        print(write(args.app, args.out or args.app.with_name(args.app.name[:-len(".pa.yaml")] + ".preview.html"), lang=args.lang))
+        print(write(args.app, out, lang=args.lang))
     except (OSError, ValueError) as problem:
         print(problem, file=sys.stderr)
         return 1

@@ -1,13 +1,13 @@
 # App spec: one short file, the whole app
 
-For an app of records (welcome, users, lists, details, forms), write `<app>.app.yaml` in the project folder and let the kit build the rest. Do not write a Python build, an HTML mock or a sample-data script for it. The commands say what is wrong with the file and its line, so this page and the example are all you need to read. Build from templates (`templates.md`) or components when a reference image or approved mock defines another structure.
+For an app of records (welcome, users, lists, details, forms), create the project folder (`build/project_tree.py new`, `../../../references/project-structure.md`), write `src/app.spec.yaml` and let the kit build the rest beside `src/`. Files the spec names, like `assets/logo.svg`, start at the project folder. Run the commands from this skill's `core/powerapps-yaml` with the full path of the spec. Do not write a Python build, an HTML mock or a sample-data script for it. The commands say what is wrong with the file and its line, so this page and the example are all you need to read. Build from templates (`templates.md`) or components when a reference image or approved mock defines another structure.
 
 ```bash
-python3 library/spec/app_spec.py check      app.yaml   # every problem at once
-python3 library/spec/app_spec.py summary    app.yaml   # the app in plain words: confirm it with the user (--lang es|en)
-python3 library/spec/app_spec.py preview    app.yaml   # design/preview.html: the real app running in a browser, to approve
-python3 library/spec/app_spec.py build      app.yaml   # output/: YAML, Formulas and OnStart on sample data, strictly validated
-python3 library/spec/app_spec.py sharepoint app.yaml   # output/sharepoint/, docs/connect-sharepoint.md, CSV and list script
+python3 library/spec/app_spec.py check      src/app.spec.yaml   # every problem at once
+python3 library/spec/app_spec.py summary    src/app.spec.yaml   # the app in plain words: confirm it with the user (--lang es|en)
+python3 library/spec/app_spec.py preview    src/app.spec.yaml   # design/preview.html: the real app running in a browser, to approve
+python3 library/spec/app_spec.py build      src/app.spec.yaml   # output/: YAML, Formulas and OnStart on sample data, strictly validated
+python3 library/spec/app_spec.py sharepoint src/app.spec.yaml   # output/sharepoint/, docs/connect-sharepoint.md, CSV and list script
 ```
 
 Order: summary → user confirms → preview → user approves → build → paste in Studio → sharepoint when the user wants real data. A change is one edit in the spec and the same commands again. Never edit what they write.

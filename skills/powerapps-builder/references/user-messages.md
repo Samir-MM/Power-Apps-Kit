@@ -1,0 +1,146 @@
+# What the user reads
+
+The fixed format of the two messages that matter most: the interview that starts an app and the report that hands it over. Keep the order and the parts; translate them into the user's language with everyday words, and adapt the examples to their request. Text in `<angle brackets>` is replaced. The user may be new to Power Apps: no "layout", "data source", "module", "token" or file format without saying what it is.
+
+## Interview
+
+Send it as one plain message, before generating anything, and wait. Leave out what the user already answered and number again from 1.
+
+- One thing per question, in bold, with an example or a recommendation under it.
+- Recommend a name when the request suggests one, such as the title in a screenshot, and let the user confirm it.
+- "ok" accepts what is recommended. A question with no recommendation still needs an answer: ask again only for those.
+- Silence is not delegation. "You decide" is, for one question or for all: say what you chose.
+
+### New app
+
+<!-- interview: new -->
+```markdown
+I need <7> details to start. Answer by number, or say "ok" to accept what I recommend.
+
+**THE APP**
+1. **What will it be called?**
+2. **What is the main thing it must solve?**
+   Example: register equipment and know who has it
+3. **Who will use it, and what will each one do?**
+   Example: technicians register, managers only look
+4. **What can it not go without?**
+   Example: a search, a history of changes
+
+**THE DESIGN**
+5. **Do you have a logo and brand colors?**
+   Recommended: if not, I propose a palette
+6. **In which language will people see it?**
+   Recommended: <the language of the conversation>
+
+**THE DATA**
+7. **Do you already have SharePoint lists for this?**
+   Recommended: start with sample data and connect the lists later
+```
+
+### From an image
+
+<!-- interview: image -->
+```markdown
+I need <7> details to start. Answer by number, or say "ok" to accept what I recommend.
+
+**THE APP**
+1. **What will it be called?**
+2. **Do I build only this screen or the complete app?**
+   Recommended: <the one the request suggests, and why>
+3. **What must people be able to do in it?**
+   Example: filter, open a record, edit it
+
+**THE DESIGN**
+4. **Do I copy the image as it is or improve it?**
+   Recommended: <one of the two, and why>
+5. **Do I keep its colors and logo or use yours?**
+   Recommended: <one of the two, and why>
+6. **In which language will people see it?**
+   Recommended: <the language of the image>
+
+**THE DATA**
+7. **Do you already have SharePoint lists for this?**
+   Recommended: start with sample data and connect the lists later
+```
+
+- A copy "as it is" settles colors, logo and language: do not ask 5 and 6. For a complete app, ask in the next round who will use it.
+- With lists that exist, ask for their names, their columns and the type of each one before writing the spec, so the app is born with those names. Choice and Person columns are not read as they are: say it then.
+- Only in flow A, when the look is open, add at the end of the design block: **Do you want to compare two designs of the main screen first?** Recommended: yes for a new look, no when there is an image to copy. An app made from a spec always has its preview: do not ask.
+
+### Next rounds
+
+Same format, at most 7 questions each, only what the app needs and nobody answered: the steps of the work and its exceptions; the information of each record and what is mandatory; who may create, edit and delete; how many records there will be ("about how many per month?", because more than 500 changes how the list is read). Point out contradictions, such as someone who only looks but must edit.
+
+### Summary to confirm
+
+Close with this and wait. For a spec, take the content from `app_spec.py summary`.
+
+<!-- summary -->
+```markdown
+**This is what I will build. Do you confirm it?**
+
+- **App:** <name>, to <main task>
+- **People:** <role: what it does; role: what it does>
+- **Screens:** <list>
+- **Information:** <each record and its main fields>
+- **Design:** <colors, logo, language>
+- **I decided for you:** <what was delegated, or leave the line out>
+```
+
+## Final report
+
+For an app ready to paste. The result first, then what to do, and nothing about how it was made: controls per screen, code, tests and warnings already solved go to `validation/report.md`.
+
+<!-- report: new -->
+```markdown
+### ✅ <App> is ready to paste
+Validation: 0 errors and 0 warnings. Not tested in Studio yet.
+
+**Paste in this order, in a blank app** (Settings → Display → App layout: Adaptable)
+
+| | File | Where it goes |
+|---|---|---|
+| 1 | [Screens](</absolute/path/output/<App>.pa.yaml>) | Tree view: select a screen and paste |
+| 2 | [Formulas](</absolute/path/output/<App>.Formulas.txt>) | App → Formulas |
+| 3 | [OnStart](</absolute/path/output/<App>.OnStart.txt>) | App → OnStart, then **Run OnStart** |
+
+Prefer not to open the files? Say "copy 1" and I leave it in the clipboard.
+
+**What to check in Studio**
+- <at most 3, the most likely to fail in this app>
+
+**Keep in mind:** <sample data: changes are lost when the app closes; a decision the user must take; what the preview could not reproduce>
+
+**Preview:** [open in the browser](</absolute/path/design/preview.html>)
+```
+
+- Links are absolute, inside `<>` because of the spaces, and only to files that exist. Leave out a row or a part with nothing in it.
+- With errors, warnings or `Project: FAIL` it is not ready: say so in the title instead of ✅, with what is missing.
+- "copy 1": on macOS `LC_ALL=en_US.UTF-8 pbcopy < <file>`. Leave that line out where you cannot reach the user's clipboard.
+- Standalone screen: one row, plus the text files when it has them. A control list goes on the canvas: click it and paste.
+- App over SharePoint: before the table, link `docs/connect-sharepoint.md` and say that the lists are created and connected first. The files are those in `output/sharepoint/`.
+- A control or property missing from the catalog goes in "Keep in mind".
+
+### After a fix
+
+Only what the user has to do again:
+
+<!-- report: fix -->
+```markdown
+### ✅ Fixed: <what the user saw>
+Validation: 0 errors and 0 warnings. Check it in Studio.
+
+**Why it happened:** <one sentence>
+
+**Paste again only this**
+
+| | File | Where it goes |
+|---|---|---|
+| 1 | [Screens](</absolute/path/output/<App>.pa.yaml>) | Delete the previous screens first, then paste in the tree view |
+```
+
+Compare the three files with the previous ones and list those that changed, in the same order as above.
+
+### Reviews and questions
+
+No file to paste: the answer first, then the findings by importance and what you recommend.

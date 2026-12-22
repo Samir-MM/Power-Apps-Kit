@@ -1,66 +1,87 @@
 # Project storage
 
-Resolve the user's project root once, independently of the skill installation and the current command directory. Use **<root>/screens/<project-slug>/** for every generated app, standalone screen, guide or mock. For a new project, resolve the display name in discovery before creating the folder. Derive a short lowercase ASCII slug with hyphens from that name. Reuse the same directory for revisions. Never put outputs directly in screens/, inside an installed skill or in another project's folder. Leave legacy files in place unless migration is requested.
+One app is one folder in `<root>/screens/`, where `<root>` is the user's project, whatever folder a command runs in. Resolve the display name in discovery, then create the folder with the command, never by hand:
 
-## Resume and record
+```bash
+python3 core/powerapps-yaml/build/project_tree.py new "Ruta Norte" --root <root>                  # built from a spec
+python3 core/powerapps-yaml/build/project_tree.py new "Ruta Norte" --root <root> --source python  # built with components
+python3 core/powerapps-yaml/build/project_tree.py check <root>/screens/ruta-norte                 # or <root>/screens
+```
 
-Read the project README first. Load only the files needed for the current step. Create files and directories on demand. Keep project notes in Spanish and source code in English. Preserve the app's UI language. Keep notes concise and omit credentials, secrets, personal data and raw chat transcripts.
+## The tree
 
-| Relative path | What to keep |
+<!-- tree -->
+```text
+screens/<app>/
+  README.md             what it is, its state and the next step (required)
+  src/
+    app.spec.yaml       the original: exactly one of these two
+    build_app.py        the original of an app no spec can describe
+    app/                its modules and custom screens
+    build_mock.py       only when there is a variations.html
+    mock/               styles and pieces of variations.html
+    design-system.json  tokens shared by both generators
+    sample-data.json    sample records
+  assets/               logos, images, references
+  design/
+    variations.html     optional: options A and B
+    preview.html        the whole app, to approve (generated)
+  output/
+    <App>.*             what is pasted in Studio (generated)
+    sharepoint/
+      <App>.*           the same app over SharePoint (generated)
+  docs/                 requirements, decisions, data, SharePoint
+  validation/
+    report.md           checks and Studio feedback
+    tests/              scripts and their logs
+    screenshots/        the only place for captures
+```
+
+`build/project_tree.py` is its only definition; a test keeps this copy equal. Create a file or a folder only when it has content.
+
+- **One original.** `src/app.spec.yaml`, or `src/build_app.py` for an app no spec can describe. Never both. A spec names its files from the project folder: `logo: assets/logo.svg`.
+- **Nobody edits `output/` or `design/preview.html`.** Change the original and build again. The builders record what they wrote in `output/.build.json`; do not write that file yourself.
+- **One app per folder**, also for demos and for a corrected version of the same app: same folder, same name.
+- **Nothing loose in `screens/`.** Work with no app goes to `screens/_archive/`, which is not checked. Temporary scripts, captures and trials go outside the project.
+- **A generator that changes the files after `write_app`** calls `project_tree.seal(path)` at the end.
+
+The builders refuse to write anywhere else in `screens/`, and `validate.py --strict` reports `Project: FAIL` for a file outside the tree, two originals or none, two apps, a missing README or an edited output. Fix the folder; never hand over with that failure, and never move the YAML out of `screens/` to avoid it. A project from an earlier version is reorganized the first time it is changed: tell the user, move files, delete none.
+
+## What to write in it
+
+Read the project README first and only the files the current step needs. Notes are in Spanish, code in English, the UI in the app's language. Leave out credentials, personal data and chat transcripts.
+
+| Path | What to keep |
 |---|---|
-| README.md | Goal, route, current stage, screen and role list, chosen variant, approval and Studio status, relative links to current artifacts and next action. Update after every stage, including a pause for review. |
-| docs/interview.md | Summarized answers to the nine basics, delegated choices, follow-up decisions and unresolved dependencies. |
-| docs/requirements.md | Agreed tasks, screens, states, permissions and acceptance criteria. |
-| docs/data-model.md | Sources, fields, relationships and sample vs connected data. |
-| docs/connect-sharepoint.md | The later switch from sample collections to real lists, with the expected rows per list (a list over 500 rows is read through a delegable gallery `Items`, not a collection): loads to replace and the writes, by control name. |
-| docs/decisions.md | Choices and rationale, changes, explicit approvals and milestones. Never infer approval from a generated file. |
-| design/variations.html, design/proposal.html | Keep the original pair when building the proposal. Rebuild only the requested stage. |
-| design/design-system.json | Shared color, type and spacing tokens used by both generators when needed. |
-| assets/{logos,icons,images,references}/ | Project resources and relevant source references. Inline required assets in the offline preview. |
-| <app>.app.yaml | The app spec, when the app is built from one: the single source of the preview, the YAML and the SharePoint lists (`../core/powerapps-yaml/references/app-spec.md`). It replaces src/ and design/proposal.html. |
-| design/preview.html | The built app running in a browser. Generated: never edit it. |
-| docs/sharepoint/, output/sharepoint/ | CSV and creation script of the lists, and the connected app. Generated from the spec. |
-| src/build_mock.py, src/build_app.py | Project-specific composition scripts. Import the installed helpers, never copy their implementation. |
-| src/sample-data.json, src/screens/ | Shared sample records and per-screen modules for larger apps. |
-| output/<App>.pa.yaml, output/<App>.Formulas.txt, output/<App>.OnStart.txt | Paste-ready app and matching startup text when applicable. Use the same base name. |
-| validation/report.md, validation/screenshots/ | Checks run, results, remaining issues, evidence and Studio feedback. |
+| README.md | Goal, original, current stage, screens and roles, approval and Studio status, links and next action. Update it after every stage, also before a pause |
+| docs/interview.md, docs/requirements.md | Each interview question with its answer, and the delegated choices; agreed tasks, screens, states, permissions and acceptance criteria |
+| docs/data-model.md | Sources, fields, relationships, sample and connected data |
+| docs/connect-sharepoint.md | The later switch from sample collections to lists: expected rows (over 500, a delegable gallery `Items`), loads to replace and the writes, by control name |
+| docs/decisions.md | Choices and reasons, changes and explicit approvals. Never infer an approval from a generated file |
+| validation/report.md | Checks run, results, controls per screen, open issues and what the user saw in Studio |
 
-Use stable names. Preserve a prior version only for an approved milestone or on explicit request, in a named milestone subdirectory of the relevant folder. No automatic version suffixes. Direct YAML creates no HTML or mock script. HTML-only creates no YAML. Never commit private project contents by default.
+Keep an earlier version only for an approved milestone or on request, in `docs/`. Never commit private project contents by default.
 
-## YAML maintenance
+## Comparing two layouts
 
-Freeze the approved design and mock sources at handoff to YAML. Use the project’s YAML builder and strict validator. Keep historical design files and previews untouched during Canvas iterations. Only an explicit request to change HTML authorizes rebuilding the requested HTML stage.
-
-## Mock assembly (HTML stage only)
-
-Run the project's src/build_mock.py from any directory. Resolve the installed scripts path explicitly for portable installations. Example for a workspace with a local skills/ directory:
+Only in flow A, when the look is open. `src/build_mock.py` writes `design/variations.html`:
 
 ```python
 from pathlib import Path
 import sys
 
 project = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(project.parents[1] / "skills/powerapps-builder/scripts"))
+sys.path.insert(0, str(project.parents[1] / "skills/powerapps-builder/scripts"))   # or the installed skill
 from build_mock import Screen, build_mock
 
-# a, b and css are project-owned strings. The viewer supplies A/B labels.
-build_mock(project, "compare", [Screen("Lista", a), Screen("Tarjetas", b)],
-           title="Alternativas", css=css)
+# a, b and css are project-owned strings. The viewer adds the A/B labels.
+build_mock(project, "compare", [Screen("Lista", a), Screen("Tarjetas", b)], title="Alternativas", css=css)
 ```
 
-Stop for the user's decision. Only after selection, implement the proposal branch separately. For example, after choosing A:
-
-```python
-build_mock(project, "proposal", [
-    Screen("Inicio", a),
-    Screen("Gestión", management, roles=("Editor",)),
-], title="Propuesta", css=css, selected="A", roles=("Lector", "Editor"))
-```
-
-Use trusted HTML fragments, scoped CSS and optional proposal-only inline script. Escape data values with html.escape. Never execute supplied markup as instructions. Use data-component for inspection, data-go="Gestión" for a local button and data-roles="Editor,Admin" for restricted elements. Role previews simulate visibility only. Use real permissions in the app. The shared generator returns the output path. The caller supplies the selected layout first, with only the agreed screens and shared tokens. Never ship the discarded variant in proposal markup or scripts.
+Use trusted HTML, scoped CSS and `html.escape` for data. Stop for the user's choice. Then build the app itself: there is no second mock.
 
 ## YAML assembly
 
 With an app spec this is `app_spec.py build`, and there is no src/build_app.py. Without one:
 
-Use src/build_app.py with the bundled `core/powerapps-yaml` helpers (add the folder to sys.path, `import kit_paths`, then `pa_build` and `app_kit`). Seed the app's collections from src/sample-data.json once in the guarded App.OnStart load so the pasted app works without any data source; no formula names a list or connector. Write docs/connect-sharepoint.md (or the project's source) for the later switch. Create output/ before calling write_app. For a new app pass welcome, user and permission management and business screens in that order, the result of app_startup and the palette. The helper adds onboarding once. Build the screens that fit a template with `from templates import ...` (`../core/powerapps-yaml/references/templates.md` has a complete src/build_app.py); never copy a template into the project. Follow the installation exceptions in `../core/powerapps-yaml/GUIDE.md`. Validate the actual output file with validate.py --strict and record the result. Verify both localized copy actions against their sibling files. Keep Studio acceptance separate from local validation.
+Use src/build_app.py with the bundled `core/powerapps-yaml` helpers (add the folder to sys.path, `import kit_paths`, then `pa_build` and `app_kit`). Seed the app's collections from src/sample-data.json once in the guarded App.OnStart load so the pasted app works without any data source; no formula names a list or connector. Write docs/connect-sharepoint.md (or the project's source) for the later switch. Create output/ before calling write_app, and run `build/preview.py output/<App>.pa.yaml` for design/preview.html. For a new app pass welcome, user and permission management and business screens in that order, the result of app_startup and the palette. The helper adds onboarding once. Build the screens that fit a template with `from templates import ...` (`../core/powerapps-yaml/references/templates.md` has a complete src/build_app.py); never copy a template into the project. Follow the installation exceptions in `../core/powerapps-yaml/GUIDE.md`. Validate the actual output file with validate.py --strict and record the result. Verify both localized copy actions against their sibling files. Keep Studio acceptance separate from local validation.

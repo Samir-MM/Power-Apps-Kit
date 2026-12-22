@@ -28,6 +28,7 @@ import yaml
 
 import filter_policy
 import icons as icon_library
+import project_tree
 
 CATALOG = Path(__file__).resolve().parent.parent / "catalog/catalog.json"
 # libyaml is about six times faster; both loaders give the same nodes and line marks.
@@ -53,7 +54,7 @@ class Report:
         # Design-system records set in a screen's OnVisible: {"varTheme": {"Text": {"Title": {"Size": "24"}}}}
         self.tokens = {}
         self.reviews = {}
-        self.focus_roles = {}
+        self.focus_roles = None  # None: no manifest next to the file, judge a gallery by its own properties
         self.templates = {}  # control name -> screen template that drew it, from the components manifest
         self.brand_actions = set()
         self.results = {}
@@ -459,6 +460,7 @@ def validate(path, catalog, context, require_components=False, source=None, list
     check_modal_size(root, rep)
     check_fluid_inputs(root, rep)
     check_toggle_text(root, types, rep)
+    check_nested_galleries(root, types, rep)
     check_cross_size(root, rep)
     check_token_refs(text, rep)
     check_app_names(path, text, rep)
@@ -552,6 +554,12 @@ def check_accessibility(ctls, rep):
                if kind == "Classic/Button" and "OnSelect" in props
                and props.get("Visible", (0, "=true"))[1].lower() != "=false"
                and rep.number(props.get("TabIndex", (0, "=0"))[1]) != -1}
+    parent = {name: gallery for _, name, kind, _, gallery, *_ in ctls if kind == "Gallery"}
+    with_buttons = set()
+    for _, gallery in buttons:  # a button also counts for the galleries around its own
+        while gallery and gallery not in with_buttons:
+            with_buttons.add(gallery)
+            gallery = parent.get(gallery)
     interactive_rows = {gallery for _, _, kind, props, gallery, *_ in ctls
                         if gallery and ("OnSelect" in props or "OnChange" in props or kind in classic_inputs)}
     underlines = {n[3:] for _, n, kind, props, *_ in ctls
@@ -593,13 +601,15 @@ def check_accessibility(ctls, rep):
             rep.review("Accessibility", "ShowLabel=false: verify an adjacent visible label and announced state", name)
         if action or kind in classic_inputs or kind in ("Gallery", "Classic/Button", "Classic/CheckBox"):
             tab = p.get("TabIndex", "=-1" if action or kind == "Gallery" else "=0")
-            role = rep.focus_roles.get(name)
+            role = (rep.focus_roles or {}).get(name)
             no_frame = rep.number(p.get("FocusedBorderThickness")) == 0
+            if rep.focus_roles is None and kind == "Gallery" and no_frame and rep.number(p.get("TabIndex")) == -1:
+                role = "child-actions" if name in with_buttons else "read-only"
             if kind == "Gallery" and role in ("read-only", "child-actions"):
                 if (no_frame and rep.number(tab) == -1 and p.get("Selectable") == "=false"
-                        and not p.get("OnSelect") and name not in scrollable
-                        and (name in interactive_rows) == (role == "child-actions")
-                        and (role == "read-only" or any(g == name for _, g in buttons))):
+                        and not p.get("OnSelect")
+                        and (name in with_buttons if role == "child-actions"
+                             else name not in scrollable and name not in interactive_rows)):
                     rep.review("Accessibility", "unframed gallery: check all rows fit and actions remain reachable", name)
                     continue
                 issue("TabIndex", "gallery focus exception requires expanded content and matching child actions")
@@ -2113,11 +2123,20 @@ def _check_profile(name, index, rep):
         rep.warn(line, f"'{name}': pair profile_trigger with profile_menu including both themes and exit")
 
 
+def _own_limit(props, most=400):
+    """True when a control caps its own width in px, whatever its container measures."""
+    if props.get("AlignInContainer") == "=AlignInContainer.Stretch" or props.get("FillPortions", "=0") != "=0":
+        return False
+    width = props.get("Width", "")
+    parts = _first_call(width, "Min") or [width.lstrip("= ")]
+    return any(part.strip().isdigit() and int(part) <= most for part in parts)
+
+
 def check_screen_contract(root, types, rep):
     """Check reusable change rows and common drifts from the approved app surface."""
     index = _control_index(root)
-    proposal = Path(rep.path).parent.parent / "design" / "proposal.html"
-    html = None
+    project = Path(rep.path).parent.parent
+    compared, agreed = project / "design" / "variations.html", None
     panels, pattern = _filter_layout(index, types)
     for name, (props, variant, kids, line) in index.items():
         kind = types.get(name)
@@ -2205,6 +2224,8 @@ def check_screen_contract(root, types, rep):
                             or y.isdigit() and int(y) < 2):
                         rep.warn(line, f"'{name}': leave at least 2 px around search for keyboard focus")
             width = props.get("Width", "").lower().replace(" ", "")
+            if all(_own_limit(index[k][0]) for k in kids if types.get(k) == "Classic/TextInput"):
+                continue  # a wide column may hold a search that caps itself
             if (props.get("AlignInContainer") == "=AlignInContainer.Stretch"
                     or props.get("FillPortions") == "=1" or width in ("=parent.width", "=app.width")
                     or (width.lstrip("=").isdigit() and int(width[1:]) > 400)):
@@ -2236,7 +2257,7 @@ def check_screen_contract(root, types, rep):
             rep.warn(line, f"'{name}': fixed desktop page cap. Use adaptive gutters for the workspace "
                            "and constrain only reading sections")
     screens = body_get(root, "Screens")
-    if not isinstance(screens, yaml.MappingNode) or not proposal.is_file():
+    if not isinstance(screens, yaml.MappingNode) or not compared.is_file():
         return
     for screen, body in screens.value:
         if not re.search("Welcome|Bienvenida", screen.value, re.I):
@@ -2247,11 +2268,12 @@ def check_screen_contract(root, types, rep):
             label = props.get("AccessibleLabel", (0, ""))[1].strip('= "').lower()
             if label not in ("cuenta de ejemplo", "usuario de prueba", "simular rol", "demo account"):
                 continue
-            if html is None:
-                html = proposal.read_text(encoding="utf-8").lower()
-            if label not in html:
+            if agreed is None:
+                agreed = "\n".join(f.read_text(encoding="utf-8", errors="replace").lower()
+                                   for f in (compared, project / "docs" / "decisions.md") if f.is_file())
+            if label not in agreed:
                 rep.warn(line_of(key), f"'{name}': demo selector missing from the approved welcome. "
-                                       "Use User() with local sample roles or document an approved selector in the HTML")
+                                       "Use User() with local sample roles, or record in docs/decisions.md that the user approved it")
 
 
 def _modal_state(visible):
@@ -2730,6 +2752,23 @@ def check_fluid_inputs(root, rep):
                 break
 
 
+def check_nested_galleries(root, types, rep):
+    """Studio does not grow the rows of a flexible-height gallery around a gallery inside them: it drew the accounts of
+    TableGrouped on top of their group (2026-12-21)."""
+    index = _control_index(root)
+    for name, (_, variant, kids, line) in index.items():
+        if types.get(name) != "Gallery" or variant != "VariableHeight":
+            continue
+        pending = list(kids)
+        while pending:
+            kid = pending.pop()
+            if types.get(kid) == "Gallery":
+                rep.warn(line, f"'{name}': its rows do not grow around the gallery '{kid}', so Studio overlaps them. Use one "
+                               "flat Vertical gallery with a row per group and a row per record (TableGrouped)")
+                break
+            pending += index[kid][2] if kid in index else []
+
+
 def check_toggle_text(root, types, rep):
     """Without Size, Studio writes the text of a toggle larger than the other fields (Ruta Norte, 2026-12-21)."""
     for name, (props, _, _, line) in _control_index(root).items():
@@ -3106,10 +3145,17 @@ def main(argv):
     args = parser.parse_args(argv)
     catalog, context = load_catalog()
     errors = warnings = 0
+    projects = set()
     for path in args.files:
         source = args.source or ("sharepoint" if args.sharepoint else None)
         lists = [c.strip() for c in args.lists.split(",") if c.strip()]
         rep = validate(path, catalog, context, args.require_components, source, lists, grouped=True, every=args.all)
+        project = project_tree.project_dir(path)
+        if project not in projects or project is None:    # once per app, however many of its files are checked
+            projects.add(project)
+            findings = project_tree.check_file(path)
+            if findings is not None:
+                rep.run("Project", lambda: [rep.error(0, message) for message in findings])
         rep.summary()
         errors += rep.errors
         warnings += rep.warnings

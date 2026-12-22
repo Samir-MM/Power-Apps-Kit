@@ -9,74 +9,40 @@
 body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);background:#f4f4f5;color:#171717;font:14px/1.45 system-ui,sans-serif}
 #tools{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:14px 8px 6px;max-height:40dvh;overflow:auto}
 #tools>div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;padding:4px;border:1px solid #e4e4e7;border-radius:24px;background:white;box-shadow:0 3px 10px #00000009}
-#tools button,#tools select{font:600 13px system-ui;border:0;border-radius:20px;padding:8px 12px;color:#525252;background:white;cursor:pointer;max-width:100%}
+#tools button{font:600 13px system-ui;border:0;border-radius:20px;padding:8px 12px;color:#525252;background:white;cursor:pointer;max-width:100%}
 #tools button:hover{background:#eee}
 #tools [aria-pressed=true]{background:#171717!important;color:white}
 main{min-width:0;overflow:auto;scrollbar-gutter:stable both-edges}
-.preview{height:100%;padding:12px clamp(6px,2vw,24px);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;scroll-snap-align:start}
-[data-stage=compare] main{display:grid;grid-template-columns:repeat(2,minmax(min(100%,440px),1fr));grid-template-rows:auto minmax(0,1fr);gap:12px 20px;padding:12px 16px 20px;scroll-snap-type:x proximity;scroll-padding:16px;align-content:center}
-[data-stage=compare] .preview{grid-row:1/3;grid-template-rows:subgrid;padding:0;min-width:0;scroll-snap-align:center}
+main{display:grid;grid-template-columns:repeat(2,minmax(min(100%,440px),1fr));grid-template-rows:auto minmax(0,1fr);gap:12px 20px;padding:12px 16px 20px;scroll-snap-type:x proximity;scroll-padding:16px;align-content:center}
+.preview{height:100%;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;grid-row:1/3;grid-template-rows:subgrid;min-width:0;scroll-snap-align:center}
 .caption{font-weight:600;text-align:center;align-self:end}
-[data-stage=compare] .preview>article{zoom:var(--fit,1);width:var(--width);height:var(--height);align-self:start}
-.preview>article{width:min(100%,var(--width,1366px));height:min(100%,850px);overflow:auto;container-type:inline-size;background:white;border-radius:12px;box-shadow:0 8px 32px #18181b0d,0 0 0 1px #0001}
-.inspect [data-component]{outline:1px dashed #2563eb;outline-offset:-1px}
-.inspect [data-component]::before{content:attr(data-component);display:block;position:absolute;z-index:2;background:#173578;color:white;font:12px/18px monospace;padding:0 4px;pointer-events:none}
-.inspect [data-component]{position:relative}
-.inspect [data-component]::before{top:-9px;left:0}
+.preview>article{zoom:var(--fit,1);width:var(--width);height:var(--height);align-self:start}
+.preview>article{overflow:auto;container-type:inline-size;background:white;border-radius:12px;box-shadow:0 8px 32px #18181b0d,0 0 0 1px #0001}
 .mock-root{min-height:100%;display:grid}
 $css
 </style>
-<body data-stage="$stage"$roles$selection>
+<body>
 <div id="tools" role="group" aria-label="Vista previa"></div>
 <main>
 $screens
 </main>
 <script>
 const toolbar=document.querySelector('#tools'), stage=document.querySelector('main')
-const comparing=document.body.dataset.stage==='compare'
-const roles=node=>node.dataset.roles?.split(',').map(s=>s.trim())||[]
 const screens=[...stage.children]
 screens.forEach(screen=>{
   const frame=document.createElement('div')
   frame.className='preview'
-  if(comparing){
-    const caption=document.createElement('span')
-    caption.className='caption'
-    caption.textContent=screen.dataset.name
-    frame.append(caption)
-    for(const child of screen.children) child.inert=true
-  }
+  const caption=document.createElement('span')
+  caption.className='caption'
+  caption.textContent=screen.dataset.name
+  frame.append(caption)
+  for(const child of screen.children) child.inert=true
   stage.append(frame)
   frame.append(screen)
 })
-function group(label,choices,active,change){
-  const box=document.createElement('div')
-  box.setAttribute('role','group')
-  box.setAttribute('aria-label',label)
-  toolbar.append(box)
-  if(choices.length>4){
-    const menu=document.createElement('select')
-    menu.setAttribute('aria-label',label)
-    choices.forEach(x=>menu.add(new Option(x,x,false,x===active)))
-    menu.onchange=()=>change(menu.value)
-    box.append(menu)
-    return
-  }
-  for(const value of choices){
-    const button=document.createElement('button')
-    button.textContent=value
-    button.setAttribute('aria-pressed',value===active)
-    button.onclick=()=>{
-      for(const item of box.children) item.setAttribute('aria-pressed',item===button)
-      change(value)
-    }
-    box.append(button)
-  }
-}
 const presets={'Móvil':[390,844],'Tablet':[820,1100],'Escritorio':[1280,720]}
-let current=screens[0], role=roles(document.body)[0], width='Escritorio'
+let width='Escritorio'
 function fitPair(){
-  if(!comparing) return
   const [w,h]=presets[width]
   const css=getComputedStyle(stage)
   const caption=Math.max(...screens.map(s=>s.previousElementSibling.offsetHeight))
@@ -87,50 +53,25 @@ function fitPair(){
   stage.style.setProperty('--fit',fit)
   stage.style.gridTemplateRows='auto '+h*fit+'px'
 }
-if(comparing){
-  fitPair()
-  const observer=new ResizeObserver(fitPair)
-  observer.observe(stage)
-  screens.forEach(s=>observer.observe(s.previousElementSibling))
-}
-function render(){
-  toolbar.replaceChildren()
-  if(!comparing){
-    const available=screens.filter(s=>!s.dataset.roles||roles(s).includes(role))
-    if(!available.includes(current)) current=available[0]
-    screens.forEach(s=>s.parentElement.hidden=s!==current)
-    for(const el of stage.querySelectorAll('article [data-roles]')) el.hidden=!roles(el).includes(role)
-    if(available.length>1) group('Pantalla',available.map(s=>s.dataset.name),current.dataset.name,name=>{
-      current=available.find(s=>s.dataset.name===name)
-      screens.forEach(s=>s.parentElement.hidden=s!==current)
-    })
-    if(role) group('Rol',roles(document.body),role,value=>{role=value;render();toolbar.querySelector('[aria-label=Rol] :is([aria-pressed=true],select)')?.focus()})
-  }
-  group('Ancho',Object.keys(presets),width,value=>{
+const box=document.createElement('div')
+box.setAttribute('role','group')
+box.setAttribute('aria-label','Ancho')
+toolbar.append(box)
+for(const value of Object.keys(presets)){
+  const button=document.createElement('button')
+  button.textContent=value
+  button.setAttribute('aria-pressed',value===width)
+  button.onclick=()=>{
+    for(const item of box.children) item.setAttribute('aria-pressed',item===button)
     width=value
-    if(comparing) fitPair()
-    else stage.style.setProperty('--width',(value==='Escritorio'?1366:presets[value][0])+'px')
-  })
-  if(!comparing && stage.querySelector('[data-component]')){
-    const label='Mostrar controles'
-    group('Controles',[label],stage.classList.contains('inspect')?label:null,()=>{
-      toolbar.lastElementChild.firstElementChild.setAttribute('aria-pressed',stage.classList.toggle('inspect'))
-    })
+    fitPair()
   }
+  box.append(button)
 }
-if(!comparing) stage.addEventListener('click',event=>{
-  const link=event.target.closest('[data-go]')
-  if(!link) return
-  const target=screens.find(s=>s.dataset.name===link.dataset.go)
-  if(!target || (target.dataset.roles && !roles(target).includes(role))) return
-  current=target
-  render()
-  target.scrollTop=0
-})
-render()
-</script>
-<script>
-$script
+fitPair()
+const observer=new ResizeObserver(fitPair)
+observer.observe(stage)
+screens.forEach(s=>observer.observe(s.previousElementSibling))
 </script>
 </body>
 </html>

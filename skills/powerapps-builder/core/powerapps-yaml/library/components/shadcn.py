@@ -824,7 +824,7 @@ def apply_styles(kind, props, theme, background):
 
 def interaction_style(node):
     """Give galleries and actions a visible keyboard focus indicator."""
-    if node["control"].split("@")[0] in ("Gallery", "Classic/Button"):
+    if node["control"].split("@")[0] in ("Gallery", "Classic/Button") and not node.get("focus_role"):
         props = node["props"]
         props.update(FocusedBorderThickness="=1", TabIndex="=0")
         props.setdefault("FocusedBorderColor", MUTED)
@@ -845,13 +845,19 @@ def component(
     overrides=None,
     layout=False,
     versions=None,
+    data=None,
 ):
-    """Return [main, *screen_layers]. Overrides use template names before scoping."""
+    """Return [main, *screen_layers]. Overrides use template names before scoping. data replaces sample tables."""
     if not re.fullmatch("[A-Z][a-zA-Z0-9]*", instance):
         raise ValueError("Use a unique PascalCase instance, e.g. OrdersSave")
     name = resolve_variant(name, variant)
     if versions is not None and name != "WhatsNew":
         raise ValueError("versions requires WhatsNew")
+    tables = boards.samples.get(name, {})
+    unknown = sorted(set(data or {}) - set(tables))
+    if unknown:
+        raise KeyError(f"{name} has no sample table {unknown}. Options: {sorted(tables)}")
+    swaps = {tables[key]: value.lstrip("= ") for key, value in (data or {}).items()}
     nodes = deepcopy(library[name][2])
     main = nodes[0]
     props = main["props"]
@@ -903,6 +909,8 @@ def component(
         props.setdefault("Y", "=Max(8, (Parent.Height - Self.Height) / 2)")
     theme = theme or {}
     palette = prepare_theme(theme)
+    if name in boards.samples and "muted" in theme:
+        palette[SUBTLE[1:]] = palette[MUTED[1:]]
     if not theme and name in {"UserMenu", "Sidebar", "SidebarCollapsible", "NavigationMenu",
                               "NavigationMenuDropdown", *patterns.shells}:
         # Standalone examples own the switch. App adapters bind the application's theme.
@@ -918,6 +926,9 @@ def component(
         if versions is not None:
             for key, value in n["props"].items():
                 n["props"][key] = value.replace(NEWS_SAMPLE, versions.lstrip("="))
+        for sample_table, source in swaps.items():
+            for key, value in n["props"].items():
+                n["props"][key] = value.replace(sample_table, source)
         kind = n["control"].split("@")[0]
         props = n["props"]
         if kind in accessible:
@@ -927,7 +938,8 @@ def component(
         if kind == "ModernText":
             props.setdefault("AccessibleLabel", "=Self.Text")
         if kind == "Gallery":
-            props["AccessibleLabel"] = '="' + gallery_labels.get(name, "Opciones") + '"'
+            own = props.get("AccessibleLabel") if name in boards.samples else None
+            props["AccessibleLabel"] = own or '="' + gallery_labels.get(name, "Opciones") + '"'
         interaction_style(n)
         if kind == "Classic/Button":
             if n["name"].endswith("Outside"):
@@ -2901,7 +2913,7 @@ for suffix, pos in [("Left", "izquierdo"), ("Top", "superior"), ("Bottom", "infe
     if suffix != "Left":
         panel.update(
             Width="=Parent.Width - 4",
-            Height="=Min(" + content_height(layer["children"][1]["children"]) + ", Parent.Height - 4)",
+            Height="=Min(" + content_height(layer["children"][1]["children"]) + ", 640, Parent.Height - 4)",
             Y="=2" if suffix == "Top" else "=Parent.Height - Self.Height - 2",
         )
     add("Sheet" + suffix, "Abre el panel " + pos + " y prueba los filtros.", trigger, layer)
@@ -3223,8 +3235,10 @@ add(
 
 import sys
 import shadcn_patterns as patterns
+import shadcn_boards as boards
 
 patterns.register(sys.modules[__name__])
+boards.register(sys.modules[__name__])
 
 variants = {}
 for family, options in {
@@ -3254,7 +3268,7 @@ for family, options in {
     "Switch": "Card",
     "Checkbox": "Card",
     "Questionnaire": "Multiple",
-    "Attachment": "Multiple",
+    "Attachment": "Multiple Types",
     "Accordion": "Multiple Steps Settings",
     "Toggle": "Ghost Favorite List",
     "Dialog": "Info Unsaved ConfirmText Bulk Progress Rating",
@@ -3262,6 +3276,9 @@ for family, options in {
     "Sidebar": "Collapsible",
     "Pagination": "Numbered",
     "Skeleton": "List",
+    "LauncherGrid": "Compact",
+    "FilterBar": "Chips",
+    "DataCard": "Details",
 }.items():
     variants[family] = {opt.lower(): family + opt for opt in options.split()}
 variants["Button"]["icon"] = "ButtonIcon"

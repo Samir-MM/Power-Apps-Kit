@@ -163,9 +163,13 @@ class YAMLIterationTests(unittest.TestCase):
         self.check(text)
         self.assertFalse(design.exists())
         design.mkdir()
-        reference = design / "proposal.html"
+        reference = design / "variations.html"
         reference.write_text("Approved mock")
         before = reference.stat().st_mtime_ns
         self.assertIn("demo selector", str(self.check(text)))
+        decisions = self.path.parent.parent / "docs/decisions.md"
+        decisions.parent.mkdir()
+        decisions.write_text("The user approved the selector: Cuenta de ejemplo", encoding="utf-8")
+        self.assertNotIn("demo selector", str(self.check(text)))
         self.assertEqual(reference.read_text(), "Approved mock")
         self.assertEqual(reference.stat().st_mtime_ns, before)
