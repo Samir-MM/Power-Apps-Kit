@@ -64,7 +64,7 @@ Employees create orders, managers approve them and everyone sees the status.
 
 ## Before you start
 
-- **It can take a few rounds.** If something looks wrong in Power Apps, send the AI a screenshot and ask for a fix.
+- **It cares about every detail, and you have the final say.** The AI reviews and validates your app before handing it over. Want to adjust something? Ask in your own words or send a screenshot, and it improves it with you.
 - **Sample data is not saved.** To use the app for real, ask to connect it to SharePoint.
 - **You stay in control.** The kit does not enter your account: you paste, save and publish.
 

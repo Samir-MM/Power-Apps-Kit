@@ -64,7 +64,7 @@ Los empleados crean pedidos, los jefes los aprueban y todos ven el estado.
 
 ## Antes de empezar, ten en cuenta
 
-- **Puede necesitar varias rondas.** Si algo se ve mal en Power Apps, envía una captura a la IA y pídele que lo corrija.
+- **Cuida cada detalle, y tú decides el final.** La IA revisa y valida tu app antes de entregártela. ¿Quieres ajustar algo? Pídelo con tus palabras o envía una captura, y lo mejora contigo.
 - **Los datos de ejemplo no se guardan.** Para usar la app de verdad, pide conectarla a SharePoint.
 - **Tú tienes el control.** El kit no entra en tu cuenta: tú pegas, guardas y publicas.
 
