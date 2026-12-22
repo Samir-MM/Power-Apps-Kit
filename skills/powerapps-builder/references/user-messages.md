@@ -15,7 +15,7 @@ Send it as one plain message, before generating anything, and wait. Leave out wh
 
 <!-- interview: new -->
 ```markdown
-I need <7> details to start. Answer by number, or say "ok" to accept what I recommend.
+I need <8> details to start. Answer by number, or say "ok" to accept what I recommend.
 
 **THE APP**
 1. **What will it be called?**
@@ -35,6 +35,8 @@ I need <7> details to start. Answer by number, or say "ok" to accept what I reco
 **THE DATA**
 7. **Do you already have SharePoint lists for this?**
    Recommended: start with sample data and connect the lists later
+8. **How does your Power Apps write decimals: 1,5 or 1.5?**
+   Recommended: <the usual one in the user's country>. It follows the language of your browser, and the code you paste must match it
 ```
 
 ### From an image or a video
@@ -43,7 +45,7 @@ For a video, say "video" where it says "image".
 
 <!-- interview: image -->
 ```markdown
-I need <7> details to start. Answer by number, or say "ok" to accept what I recommend.
+I need <8> details to start. Answer by number, or say "ok" to accept what I recommend.
 
 **THE APP**
 1. **What will it be called?**
@@ -63,9 +65,12 @@ I need <7> details to start. Answer by number, or say "ok" to accept what I reco
 **THE DATA**
 7. **Do you already have SharePoint lists for this?**
    Recommended: start with sample data and connect the lists later
+8. **How does your Power Apps write decimals: 1,5 or 1.5?**
+   Recommended: <the usual one in the user's country>. It follows the language of your browser, and the code you paste must match it
 ```
 
 - A copy "as it is" settles colors, logo and language: do not ask 5 and 6. For a complete app, ask in the next round who will use it.
+- Question 8 is asked always, also in a copy. "I don't know": use the recommended one and say in the final report that, if Power Apps marks the pasted code in red, you rebuild it with the other one.
 - In question 5 of a new app, propose products made for a similar job. They lend their structure, density and patterns, never their name, logo or brand colors.
 - With lists that exist, ask for their names, their columns and the type of each one before writing the spec, so the app is born with those names. Choice and Person columns are not read as they are: say it then.
 - Only in flow A, when the look is open, add at the end of the design block: **Do you want to compare two designs of the main screen first?** Recommended: yes for a new look, no when there is an image to copy. An app made from a spec always has its preview: do not ask.

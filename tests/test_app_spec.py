@@ -99,6 +99,18 @@ class Spec(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("'fr' is not valid", said)
 
+    def test_the_decimals_of_studio_decide_the_separators_of_the_code(self):
+        for language, decimals, comma in (("es", None, True), ("es", "point", False), ("en", None, False), ("en", "comma", True)):
+            with self.subTest(language=language, decimals=decimals):
+                keys = f"app: Taller\nlanguage: {language}\n" + (f"decimals: {decimals}\n" if decimals else "")
+                out = self.folder / f"made-{language}-{decimals}"
+                code, said = run("build", spec_file(self.folder, ("app: Taller\n", keys)), "--out", out)
+                self.assertEqual(code, 0, said)
+                self.assertEqual((out / "Taller.Formulas.txt").read_text(encoding="utf-8").rstrip().endswith(";;"), comma)
+        code, said = run("check", spec_file(self.folder, ("app: Taller\n", "app: Taller\ndecimals: dot\n")))
+        self.assertEqual(code, 1)
+        self.assertIn("'dot' is not valid", said)
+
     def test_every_mistake_is_reported_at_once_with_its_line_and_nothing_is_written(self):
         path = spec_file(self.folder, ("icon: wrench", "icon: wrnch"), ("{type: person}", "{type: persona}"),
                          ("title: Folio", "title: Folios"), ("| EQ-2 | sí", "| EQ-9 | sí"))

@@ -2,6 +2,11 @@
 
 Get the latest version with `npx skills update powerapps-builder -g`. Older versions: see [Upgrading](#upgrading).
 
+## [5.1.4](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.1.4) - 2026-12-22
+
+- **The code you paste matches your Power Apps.** The interview asks if it writes decimals as 1,5 or 1.5, because the separators of a formula depend on the language of your browser. In a spec: `decimals: comma` or `decimals: point`. Without it, the result is the same as in 5.1.3.
+- The README shows the components and links the reference design under the demo.
+
 ## [5.1.3](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.1.3) - 2026-12-22
 
 - **You paste one file.** The final message hands over the YAML and sends you to `scr0WelcomeSetup`, the screen inside your app that copies Formulas and OnStart. The two text files stay as a backup.

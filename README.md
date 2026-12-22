@@ -6,7 +6,7 @@
 
 ![Una app de atención al cliente: aprobada en el navegador, pegada en Power Apps y funcionando](.github/assets/demo.gif)
 
-*App de ejemplo hecha con este kit, después de varias rondas de cambios.*
+*App de ejemplo hecha con este kit, después de varias rondas de cambios.* **[Ver el diseño de referencia: KirriDesk, de Fikri Studio](https://dribbble.com/shots/23136873-KirriDesk-Explore-Customer-SaaS-Customer-Service-Management)**
 
 ## Cómo funciona
 
@@ -28,6 +28,12 @@ flowchart TD
 ```
 
 En verde, lo que haces tú. En gris, lo que hace la IA.
+
+## Componentes
+
+El kit trae 218 componentes con estilo. Estas son piezas armadas y personalizadas con el kit, funcionando en Power Apps:
+
+![Lámina con botones, calendario, gráficos, menús, avisos y otros componentes en Power Apps](.github/assets/components.jpg)
 
 ## Instálalo
 
@@ -76,4 +82,4 @@ Los empleados crean pedidos, los jefes los aprueban y todos ven el estado.
 
 ---
 
-Ejemplo inspirado en [KirriDesk](https://dribbble.com/shots/23136873-KirriDesk-Explore-Customer-SaaS-Customer-Service-Management), de Fikri Studio. Íconos de [Lucide](https://lucide.dev). Estilo inspirado en [shadcn/ui](https://ui.shadcn.com). [Licencia MIT](LICENSE). Sin relación con Microsoft.
+Íconos de [Lucide](https://lucide.dev). Estilo inspirado en [shadcn/ui](https://ui.shadcn.com). [Licencia MIT](LICENSE). Sin relación con Microsoft.

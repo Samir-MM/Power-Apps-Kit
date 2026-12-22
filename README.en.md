@@ -6,7 +6,7 @@
 
 ![A customer service app: approved in the browser, pasted into Power Apps and running](.github/assets/demo.gif)
 
-*Sample app made with this kit after several rounds of changes. The demo is in Spanish; your app is in the language you ask for.*
+*Sample app made with this kit after several rounds of changes. The demo is in Spanish; your app is in the language you ask for.* **[See the reference design: KirriDesk, by Fikri Studio](https://dribbble.com/shots/23136873-KirriDesk-Explore-Customer-SaaS-Customer-Service-Management)**
 
 ## How it works
 
@@ -28,6 +28,12 @@ flowchart TD
 ```
 
 Green is what you do. Gray is what the AI does.
+
+## Components
+
+The kit brings 218 styled components. These are pieces built and customized with the kit, running in Power Apps:
+
+![Sheet with buttons, a calendar, charts, menus, notices and other components in Power Apps](.github/assets/components.jpg)
 
 ## Install it
 
@@ -76,4 +82,4 @@ Do you have a problem? [Tell us here](https://github.com/Samir-MM/Power-Apps-Kit
 
 ---
 
-Sample inspired by [KirriDesk](https://dribbble.com/shots/23136873-KirriDesk-Explore-Customer-SaaS-Customer-Service-Management), by Fikri Studio. Icons by [Lucide](https://lucide.dev). Style inspired by [shadcn/ui](https://ui.shadcn.com). [MIT License](LICENSE). Not affiliated with Microsoft.
+Icons by [Lucide](https://lucide.dev). Style inspired by [shadcn/ui](https://ui.shadcn.com). [MIT License](LICENSE). Not affiliated with Microsoft.
