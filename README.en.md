@@ -43,7 +43,7 @@ The kit brings 218 styled components. These are pieces built and customized with
 
 ## Another example: personal finance
 
-![Finance board with balance, income, expenses, savings goals and transactions](.github/assets/finance.jpg)
+![Comparison: the Fintrack reference design on the left, the finance board in Power Apps on the right](.github/assets/finance-comparison.jpg)
 
 - **Reference design:** [Fintrack, by Yasir Noori](https://dribbble.com/shots/27867493-Finance-Dashboard-UI-Design-Fintrack)
 - **YAML code:** [Spanish](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/finance.pa.yaml) · [English](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/finance.decimal-point.pa.yaml)
