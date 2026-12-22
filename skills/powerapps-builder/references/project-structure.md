@@ -3,9 +3,9 @@
 One app is one folder in `<root>/screens/`, where `<root>` is the user's project, whatever folder a command runs in. Resolve the display name in discovery, then create the folder with the command, never by hand:
 
 ```bash
-python3 core/powerapps-yaml/build/project_tree.py new "Ruta Norte" --root <root>                  # built from a spec
-python3 core/powerapps-yaml/build/project_tree.py new "Ruta Norte" --root <root> --source python  # built with components
-python3 core/powerapps-yaml/build/project_tree.py check <root>/screens/ruta-norte                 # or <root>/screens
+python3 core/powerapps-yaml/build/project_tree.py new "Order Desk" --root <root>                  # built from a spec
+python3 core/powerapps-yaml/build/project_tree.py new "Order Desk" --root <root> --source python  # built with components
+python3 core/powerapps-yaml/build/project_tree.py check <root>/screens/order-desk                 # or <root>/screens
 ```
 
 ## The tree
@@ -31,6 +31,7 @@ screens/<app>/
     sharepoint/
       <App>.*           the same app over SharePoint (generated)
   docs/                 requirements, decisions, data, SharePoint
+    inventory.yaml      what the reference shows and what each click opens
   validation/
     report.md           checks and Studio feedback
     tests/              scripts and their logs
@@ -55,6 +56,7 @@ Read the project README first and only the files the current step needs. Notes a
 |---|---|
 | README.md | Goal, original, current stage, screens and roles, approval and Studio status, links and next action. Update it after every stage, also before a pause |
 | docs/interview.md, docs/requirements.md | Each interview question with its answer, and the delegated choices; agreed tasks, screens, states, permissions and acceptance criteria |
+| docs/inventory.yaml | Everything the video, image or brief shows, view by view: each element with its component, what each click opens and, in `difference`, what will not be equal. `scripts/check_inventory.py --plan` checks it before building, and `scripts/check_inventory.py design/preview.html docs/inventory.yaml` checks the built app against it; its header has the format |
 | docs/data-model.md | Sources, fields, relationships, sample and connected data |
 | docs/connect-sharepoint.md | The later switch from sample collections to lists: expected rows (over 500, a delegable gallery `Items`), loads to replace and the writes, by control name |
 | docs/decisions.md | Choices and reasons, changes and explicit approvals. Never infer an approval from a generated file |

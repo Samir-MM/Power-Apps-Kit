@@ -43,7 +43,8 @@ Start with horizontal or vertical `AutoLayout` and compose rows and columns. Cho
 - A container inside an `AutoLayout` container needs `LayoutMinHeight: =0` and `LayoutMinWidth: =0`. Without them it renders about 100 px tall and clips its siblings. On a root container, Studio drops these properties harmlessly.
 - Containers default to `FillPortions` 1 inside an `AutoLayout` parent, which ignores `Width`. Give fixed-size children `FillPortions: =0`.
 - Inside a horizontal row, children stretch to the row height unless `AlignInContainer` is `Center`, `Start` or `End`.
-- For a compact status pill inside a horizontal row, set `AlignInContainer: =AlignInContainer.Center` **on the pill itself**, `FillPortions: =0`, the desired width and height, and four radii of half its height. Set `LayoutAlignItems: =LayoutAlignItems.Center` inside the pill to center the label. The Crypto portfolio screenshot showed a 30 px pill filling its 63 px row even with both parent and inner content centered. Verify equal whitespace above and below and separation from the divider. The strict validator checks filled, fully rounded child containers with a known height.
+- In a row whose `LayoutDirection` is a formula, give each container with a fixed `Width` its own `AlignInContainer` (`Start`, `Center` or `End`). Without it the container stretches, and Studio loaded it 0 px wide: the save button of two forms was invisible although its `Width` said 165 (2026-12-22). Any edit in Studio recalculates the width and hides the defect.
+- For a compact status pill inside a horizontal row, set `AlignInContainer: =AlignInContainer.Center` **on the pill itself**, `FillPortions: =0`, the desired width and height, and four radii of half its height. Set `LayoutAlignItems: =LayoutAlignItems.Center` inside the pill to center the label. Studio showed a 30 px pill filling its 63 px row even with both parent and inner content centered. Verify equal whitespace above and below and separation from the divider. The strict validator checks filled, fully rounded child containers with a known height.
 - The root container takes the whole screen with `X: =0`, `Y: =0`, `Width: =Parent.Width` and `Height: =Parent.Height`.
 - `ModernText` with `AutoHeight: =true` sizes itself to its text. Never also set `Height`, or long text gets a scrollbar.
 - In a fixed-width horizontal row (a pill button: text + icon), give the `ModernText` `FillPortions: =0` and a `Width`. With `FillPortions: =1` it took the whole row and pushed the next sibling out of view (verified 2026-12-14).
@@ -140,7 +141,8 @@ A replica copied at the mock's pixel sizes (8–10 px text, 10–12 px icons) lo
 | Standalone icon | 16 px | 16–20 (24–40 when it sits in a round badge) |
 | Button, input, nav item, date picker height | 32 px | 36–44 |
 | Person picture | 24 px | 28–40 |
-| List row height (two lines of text) | 56 px | 60–72 |
+| Table row, one line of text | 40 px | 40–44 |
+| List row height (two lines of text) | 52 px | 56–64 |
 | Card padding | 16 px | 20–24 |
 
 Sizes are px for `ModernText`, `ModernTextInput` and `ModernDatePicker`; classic controls take points, so write `px * 0.75` (14 px → 10.5). `validate/validate.py` warns below these minimums.
@@ -168,7 +170,7 @@ Recipe confirmed in Studio Play mode (2026-12-15): the row menu opened and its a
 - **Card:** a vertical `AutoLayout` container inside the overlay, centered with `X: =(Parent.Width - Self.Width) / 2`, `Y: =Max((Parent.Height - Self.Height) / 2, 16)`, `Width: =Min(560, Parent.Width - 32)`, a close button in its top right corner and `DropShadow: =DropShadow.Bold`.
 - **Row actions:** the row's ⋮ button sets `varEmpId` to `ThisItem.Id`; the card reads the row with `LookUp(colTeam, Id = varEmpId)`. Its options are one gallery over `Table({Key, Label, Icon, Danger})` whose button runs `With({emp: LookUp(...)}, Switch(ThisItem.Key, "assign", Patch(colTeam, emp, {...}), "remove", Remove(colTeam, emp), ...)); Set(varEmpId, Blank())`. A label can depend on the row (`If(emp.Status = "On project", "Mark as free", "Assign")`).
 - **Form fields:** each field is a container holding a 13 px label and its input (22 px gap), inputs 40 px tall and 1 px inside the container, two per row with `Width: =((Parent.Width - 48) - 16) / 2`. Choose the controls as in `references/catalog.md`, "Modern or classic": a form styled to the design uses `Classic/TextInput` (`Mode: =TextMode.MultiLine`, `Format: =TextFormat.Number`), `Classic/DropDown`, `Classic/Radio`, `Classic/Toggle`, read as `.Text`, `.Selected.Value`, `.Selected.Value`, `.Value`; the modern set reads `.Text`, `.Selected.Value`, `.Value`, `.Selected.Value`, `.Checked`. A `Classic/Toggle` that shows its text needs `Size` as the inputs: without it Studio writes "No" larger than the other fields.
-- **Height from the content, with a maximum:** a modal card, a popover menu and a form section never take a hand-added fixed height: it clips the last row, leaves a scrollbar or leaves empty space at the bottom (catalogo-iniciativas, 2026-12-18: Nueva iniciativa without bottom padding, the people picker scrolling, the user menu with a gap under "Salir"). Its `Height` is its padding plus each visible child's height plus the gaps, `If(child.Visible, child.Height + gap, 0)` per child, capped for a modal: `Min(<content>, If(App.Width < 640, Parent.Height - 32, 640), Parent.Height - 32)`. A modal is at most 640 px tall and 640 px wide on a computer; a longer one scrolls its fields and keeps the title and the buttons in place (`kit.dialog_card` does it, `validate.py` warns). Read a text or control child by name; inline a container child's own height formula instead of `con….Height`, because an AutoLayout container whose height reads a nested container's height can collapse (`validate.py` warns). A field's error text adds height only while it is visible.
+- **Height from the content, with a maximum:** a modal card, a popover menu and a form section never take a hand-added fixed height: it clips the last row, leaves a scrollbar or leaves empty space at the bottom (Studio 2026-12-18). Its `Height` is its padding plus each visible child's height plus the gaps, `If(child.Visible, child.Height + gap, 0)` per child, capped for a modal: `Min(<content>, If(App.Width < 640, Parent.Height - 32, 640), Parent.Height - 32)`. A modal is at most 640 px tall and 640 px wide on a computer; a longer one scrolls its fields and keeps the title and the buttons in place (`kit.dialog_card` does it, `validate.py` warns). Read a text or control child by name; inline a container child's own height formula instead of `con….Height`, because an AutoLayout container whose height reads a nested container's height can collapse (`validate.py` warns). A field's error text adds height only while it is visible.
 - **Save:** `If(IsBlank(Trim(txtTitle.Text)), Set(varTried, true), Patch(colPosts, Defaults(colPosts), {...}); Notify(...); Set(varOpen, false); Set(varTried, false); Reset(txtTitle); ...)`. Seed a shared collection once in App.OnStart so `Defaults` has its columns; with a real source the same `Patch` targets the table. The user writes the real data source; the screen only needs the right shape.
 - **Validation:** an error label under the field with `Visible: =varTried && IsBlank(Trim(txtTitle.Text))`, and the input's `ValidationState: =If(varTried && IsBlank(Trim(Self.Text)), "Error", "None")`.
 - **Why not a Form control:** `Form`/`FormViewer` need a connected source to paste and bring their own layout, so the design cannot be matched. Use one only when the user asks for it by name.
@@ -185,11 +187,11 @@ A menu that drops from a control (account menu under the avatar, column or "more
 
 ## Clickable rows and grouping
 
-Account menu: the Language row had no hover because its icon, texts and chevron were drawn after (on top of) the button.
+A menu row had no hover because its icon, texts and chevron were drawn after (on top of) the button.
 
 - **Order:** later children draw on top and take the mouse. In a row made of an icon, texts and a transparent button, the button is the LAST child, covering the row; the content underneath stays visible through it. `validate.py` warns when a control lies on top of a transparent button.
 - **Hover tint:** the button's `HoverFill` and `PressedFill` are translucent (`RGBA(11, 11, 35, 0.05)` / `0.10` on light, white at 0.07 / 0.12 on dark), never an opaque gray that hides the row. `pa_build.overlay_button` writes it.
-- **Overlay in a gallery row:** the order is background, texts and images, the transparent row button, then the row's action buttons, so the texts never catch the click and the actions stay clickable (Usuarios rows could not be selected, 2026-12-18). `validate.py` warns when a text or image follows a row button sized `=gal….Width`.
+- **Overlay in a gallery row:** the order is background, texts and images, the transparent row button, then the row's action buttons, so the texts never catch the click and the actions stay clickable (the rows could not be selected, Studio 2026-12-18). `validate.py` warns when a text or image follows a row button sized `=gal….Width`.
 - **A whole card is one target:** the card's overlay covers the full card; a separate action on the card (Ir a la app) is drawn after it.
 - **Row actions are icon-only:** 32 × 32 icon buttons with a tooltip (Editar, Eliminar), never a label in a 36 px button: it wraps into "Edi / tar".
 - **A disabled overlay is transparent:** a disabled `Classic/Button` paints Studio's grey `DisabledFill` over what it covers (the Admin column of the access matrix showed grey boxes). Clear `DisabledFill`, `DisabledBorderColor` and `DisabledColor`; `pa_build.overlay_button` writes them.
@@ -222,7 +224,7 @@ An SVG drawing that shows data is a formula over a collection or variable, writt
 - Read columns as `ThisRecord.Column` inside `Concat`; colors come from `varTheme.Hex` so the drawing follows the mode.
 - A gauge or progress arc reads one variable (`value: varTurnover`) and draws with `pathLength='100'` and `stroke-dasharray`.
 
-**Numbers joined into SVG text are written with `Text(n, "0.#", "en-US")`.** A plain `& x &` follows the user's locale: with Studio in Spanish 12.5 becomes "12,5", `x='12,5'` is read as a list of positions, the letters scatter and bars vanish (Fases and Arquitectura, 2026-12-18). `validate.py` warns on an SVG attribute joined without `Text(`.
+**Numbers joined into SVG text are written with `Text(n, "0.#", "en-US")`.** A plain `& x &` follows the user's locale: with Studio in Spanish 12.5 becomes "12,5", `x='12,5'` is read as a list of positions, the letters scatter and bars vanish (Studio 2026-12-18). `validate.py` warns on an SVG attribute joined without `Text(`.
 
 ## Apps with several screens
 
@@ -241,7 +243,7 @@ One `Screens:` block may hold several screens; Studio creates them all in one pa
 - **Wrapping text:** `AutoHeight: =true` with a literal `Size`, never a token Size (`validate.py` errors; `design-system.md`).
 - **Icon and label in one button:** estimate the label at 0.52 × size per character and keep 6–8 px between icon and text; never paste a formula that starts with `=` into `Len(...)` (`validate.py` errors on `(=`).
 - **Tabs:** draw the selected tab's line (a 2 px primary bar under a ghost button per tab). `ModernTabList` with `TabListAppearance.Transparent` showed no selection line in Studio (2026-12-18). The underlined tab variant omits the clipped rectangular frame. Keep TabIndex 0 and review keyboard focus in Play. Selection alone does not identify focus.
-- **Actions in a header row:** set `AlignInContainer` on each action; without it the button can stretch to the row height (a 70 px "Nueva iniciativa").
+- **Actions in a header row:** set `AlignInContainer` on each action; without it the button can stretch to the row height (a 70 px button).
 - **Toolbars:** search, filter tabs and a state filter share one row when the screen is wide enough (`App.Width >= 1280`): the search grows with `FillPortions: =1` and a minimum width, the tabs keep their own width, the state filter is fixed. Narrower screens stack them. A search box never takes the whole row while its filters sit on another (2026-12-18).
 - **Search box:** a search input shows the search icon inside on the left (an image over the input, the input with `PaddingLeft` about 38).
 
@@ -263,15 +265,15 @@ Studio cuts the side of a border that touches its parent's edge (2026-12-15: the
 
 ## Widths in a form column
 
-A child with `AlignInContainer` Start, Center or End is not stretched: in a vertical `AutoLayout` it needs its own `Width`, or Studio gives it a default width and it does not line up with its siblings (2026-12-19: the name field of Nueva iniciativa was narrower than the dropdown row under it). A form field takes no alignment of its own: it stretches to the column, and in a row of fields the row's `LayoutAlignItems` decides. `validate.py` warns.
+A child with `AlignInContainer` Start, Center or End is not stretched: in a vertical `AutoLayout` it needs its own `Width`, or Studio gives it a default width and it does not line up with its siblings (Studio 2026-12-19: a name field was narrower than the dropdown row under it). A form field takes no alignment of its own: it stretches to the column, and in a row of fields the row's `LayoutAlignItems` decides. `validate.py` warns.
 
 ## Heights of stacked sections
 
-A container that holds sections takes its height from them with `fit_expr` (padding, every visible child and the gaps between them), never from a hand-written sum. A hand sum in catalogo-iniciativas (2026-12-18) forgot the padding and one 16 px gap: 18 px short, so the last list was cut and the page lost its bottom padding. When a formula must pick one of several panels (`Switch` on the selected tab), write the fixed part from the same terms the container uses: padding, each fixed child, each gap.
+A container that holds sections takes its height from them with `fit_expr` (padding, every visible child and the gaps between them), never from a hand-written sum. A hand sum once forgot the padding and one 16 px gap: 18 px short, so the last list was cut and the page lost its bottom padding. When a formula must pick one of several panels (`Switch` on the selected tab), write the fixed part from the same terms the container uses: padding, each fixed child, each gap.
 
 ## A row and its children
 
-A child taller than the room its row gives it (row height minus top and bottom padding) is cut at the bottom: a 68 px row with two 72 px fields hid the bottom border of every dropdown (catalogo-iniciativas, 2026-12-18). Take the row's height from its children (`Max(height_of(a), height_of(b))`, `fit`). `validate.py` errors when a row has a literal height and a child's height is known (numbers, other controls' heights, `If`, `Max`, `Min`). The same check found the cut in four library components (TimePicker, DataTable header, TableList, ShellMobile) and they were fixed.
+A child taller than the room its row gives it (row height minus top and bottom padding) is cut at the bottom: a 68 px row with two 72 px fields hid the bottom border of every dropdown (Studio 2026-12-18). Take the row's height from its children (`Max(height_of(a), height_of(b))`, `fit`). `validate.py` errors when a row has a literal height and a child's height is known (numbers, other controls' heights, `If`, `Max`, `Min`). The same check found the cut in four library components (TimePicker, DataTable header, TableList, ShellMobile) and they were fixed.
 
 ## The end of a scrolling page
 

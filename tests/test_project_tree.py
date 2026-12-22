@@ -146,6 +146,16 @@ class Check(Workspace):
             self.put(project / file)
         self.assertEqual(self.problems(project), [])
 
+    def test_the_inventory_of_the_reference_has_its_place(self):
+        project = self.app()
+        self.put(project / "docs/inventory.yaml")
+        self.assertEqual(self.problems(project), [])
+        self.assertIn("    inventory.yaml ", project_tree.tree())
+        self.put(project / "inventory.yaml")
+        found = self.problems(project)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("inventory.yaml", found[0])
+
     def test_files_outside_the_tree_say_where_they_go(self):
         for file, home in (("logos/a.svg", "assets/"), ("notes.md", "docs/"), ("design/proposal.html", "docs/"),
                            ("Demo.pa.yaml", "output/"), ("demo.app.yaml", "src/app.spec.yaml"), ("validation/run.log", "validation/tests/")):

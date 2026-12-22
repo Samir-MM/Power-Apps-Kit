@@ -76,6 +76,23 @@ Adapters return a node without auto-layout placement. Inside an `AutoLayout` par
 
 A new adapter goes here, not in an app: build it from the library component, add a test for it, and add its row to this table.
 
+## Panels
+
+Pieces that open over a page. Texts, variables, collections and actions are arguments; add the icons they read with `ICONS.update(PANEL_ICONS)` before `pb.app_startup`. In the examples `visible, close = modal_mode("varPanel", "<mode>")`, and `path` names every container from the screen down to the trigger.
+
+- `split_button(name, label, action, tip, more, w)`: main action joined to a chevron that opens its variants; only the outer corners are rounded, and a phone keeps the main action alone.
+  `split_button("New", "New order", 'Set(varPanel, "new")', "Choose the kind", 'Set(varPanel, "kinds")', 128)`
+- `anchored(card, path, w)`: places a floating card under the last container of `path`, aligned to its right edge and kept inside the screen.
+  `layer("Help", visible, [anchored(card, ["conMain", "conTop", "conHelp"], 320)], False, close)`
+- `action_menu(name, visible, close, title, rows, action, path)`: popover with the variants of a split button; `action` reads `ThisItem.Value` and closes or replaces the menu.
+  `action_menu("Kind", visible, close, "New order of kind", [("Retail", "Users"), ("Web", "Mail")], 'Set(varKind, ThisItem.Value); Set(varPanel, "new")', ["conMain", "conTop", "conNewSplit"])`
+- `record_stepper(name, rows, current, previous_tip, next_tip, of)`: chevron up, chevron down and "1 of 16", disabled at the ends; `rows` is sorted by `id_column`, the highest first unless `descending=False`. With `as_shown=True` it keeps the order of `rows`: give it the table already sorted, as the list shows it.
+  `H("conSteps", record_stepper("Order", "ordersView", "varOrderId", "Previous order", "Next order", "of"), 8, h=44, pad=(2, 2, 2, 2))`
+- `drawer(name, visible, close, key, title, bodies, footer, footer_visible, w, head, close_tip=...)`: floating side panel with a scrolling body per mode and an optional fixed footer; `head` replaces the default one.
+  `drawer("Order", visible, close, "File", "Order", {None: fields}, form_actions("Cancel", close, "Save", save), close_tip="Close")`
+- `date_filter(name, value, month, days, visible, open_, close, path, ...)`: button that shows the chosen day plus its month popover, with a dot on the days with records, counted once per month into `days`. `texts` takes the keys of `DATE_TEXTS`; the weeks start on Monday and the months end in the current one; for due dates, `years_ahead=1` or more also offers the years to come.
+  `button, popover = date_filter("When", "varDay", "varMonth", "colDays", visible, 'Set(varPanel, "date")', close, ["conMain", "conTop", "conWhen"], rows="colOrders", column="Created", months=MONTHS, weekdays="LMXJVSD", language="es-ES", texts=texts)`
+
 ## Data
 
 Use `theme_choice(name="Um", labels=("Claro", "Oscuro"))` for a theme menu. Use `inset_target(button, gutter=14)` on a full-size picker hit target to leave 2 px around its focus border plus room for the scrollbar. Align the selected background to the same width. Use gutter=0 on profile buttons.

@@ -1,7 +1,7 @@
 """The folder of an app: the only definition of what goes where in screens/, for people, builders and the validator.
 
-    python3 build/project_tree.py new "Ruta Norte" [--root <workspace>] [--source spec|python]
-    python3 build/project_tree.py check screens/ruta-norte     one app; screens/ checks them all
+    python3 build/project_tree.py new "Order Desk" [--root <workspace>] [--source spec|python]
+    python3 build/project_tree.py check screens/order-desk     one app; screens/ checks them all
     python3 build/project_tree.py tree                         prints the tree
 
 The builders call check_write before writing and seal after it; validate.py calls check_file. Only paths under a
@@ -18,6 +18,7 @@ from pathlib import Path
 
 SCREENS = "screens"
 SPEC, SCRIPT = "src/app.spec.yaml", "src/build_app.py"
+INVENTORY = "docs/inventory.yaml"
 SOURCES = {"spec": SPEC, "python": SCRIPT}
 APP_FILES = (".pa.yaml", ".Formulas.txt", ".OnStart.txt", ".components.json")
 SEAL = ".build.json"     # beside the generated files: their hashes, so a manual edit is noticed
@@ -40,6 +41,7 @@ TREE = (
     ("output/<App>.*", "what is pasted in Studio (generated)"),
     ("output/sharepoint/<App>.*", "the same app over SharePoint (generated)"),
     ("docs/**", "requirements, decisions, data, SharePoint"),
+    (INVENTORY, "what the reference shows and what each click opens"),
     ("validation/report.md", "checks and Studio feedback"),
     ("validation/tests/**", "scripts and their logs"),
     ("validation/screenshots/**", "the only place for captures"),
@@ -134,7 +136,7 @@ def check_write(path):
         raise TreeError(f"{name} would be loose in {screens}. Write it to {SCREENS}/<app>/{_home(name)}; "
                         "project_tree.py new <app> creates the folder")
     if not SLUG.fullmatch(inside[0]):
-        raise TreeError(f"'{inside[0]}' is not an app folder name: use lowercase words joined with hyphens, like ruta-norte")
+        raise TreeError(f"'{inside[0]}' is not an app folder name: use lowercase words joined with hyphens, like order-desk")
     below = "/".join(inside[1:])
     if not _allowed(below):
         raise TreeError(f"{SCREENS}/{inside[0]}/{below} is outside the tree of an app: it goes in {_home(name)}")
@@ -180,7 +182,7 @@ def check_project(project):
     """What is wrong with the folder of an app, one message each."""
     project = Path(project)
     if not SLUG.fullmatch(project.name):
-        yield f"'{project.name}' is not an app folder name: use lowercase words joined with hyphens, like ruta-norte"
+        yield f"'{project.name}' is not an app folder name: use lowercase words joined with hyphens, like order-desk"
     files = list(_files(project))
     if "README.md" not in files:
         yield "README.md is missing: say what the app is, its state and the next step"
@@ -279,6 +281,8 @@ def tree():
                 open_folders = folders[:depth + 1]
                 lines.append(("  " * (depth + 1) + folder + "/", ""))
         open_folders = folders
+        if path.endswith("/**"):
+            open_folders = [*folders, name]
         lines.append(("  " * (len(folders) + 1) + name + ("/" if path.endswith("/**") else ""), what))
     width = max(len(left) for left, _ in lines) + 2
     return "\n".join((left.ljust(width) + right).rstrip() for left, right in lines)

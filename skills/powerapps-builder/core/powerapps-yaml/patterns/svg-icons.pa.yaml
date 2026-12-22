@@ -1,7 +1,7 @@
 # Standalone SVG icons: four Image controls with inline SVG data URIs in an auto-layout row.
 # The data URI form pasted in Studio with zero errors (2026-12-15). The icons come from the Lucide library
 # (library/icons/icons.py image <name> --color ...); currentColor renders black, so every icon gets a color.
-# Lucide content: verify in Studio with screens/lucide-icons-demo (2026-12-21).
+# Lucide content: verify in Studio (2026-12-21).
 - conSvgTest:
     Control: GroupContainer@1.5.0
     Variant: AutoLayout

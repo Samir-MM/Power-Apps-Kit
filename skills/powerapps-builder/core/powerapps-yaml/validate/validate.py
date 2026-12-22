@@ -256,7 +256,7 @@ RESERVED_NAMES = {"Parent", "Self", "ThisItem", "ThisRecord", "And", "Or", "Not"
 
 
 def check_reserved_columns(name, props, rep, line):
-    """A record column named Parent, Self, ThisItem... clashes with the Power Fx keyword (menu gallery, 2026-12-15:
+    """A record column named Parent, Self, ThisItem... clashes with the Power Fx keyword (Studio 2026-12-15:
     Filter(Table({..., Parent: ""}), Parent = "") compared the parent control with text and every row showed errors)."""
     for prop, node in props.items():
         formula = re.sub(r'"(?:[^"]|"")*"', '""', str(node.value))
@@ -375,7 +375,7 @@ def check_components(path, types, rep, required):
     """Every control comes from the component library (library/components/shadcn.py), customized through theme, variant, size
     and overrides. pa_build.write_screens writes <app>.components.json with each library control and each custom one
     with its reason. A whole app (Screens:) must have it; a control in neither is invented by hand, and a custom
-    interactive control must name the library components tried ("tried: ...") (catalogo-iniciativas, 2026-12-18:
+    interactive control must name the library components tried ("tried: ...") (Studio 2026-12-18:
     hand-made toggles, tabs and buttons that Studio drew wrong)."""
     manifest_path = Path(path).with_suffix("").with_suffix(".components.json")
     if not manifest_path.exists():
@@ -453,6 +453,7 @@ def validate(path, catalog, context, require_components=False, source=None, list
     check_containment(root, rep)
     check_children_fit(root, rep)
     check_row_alignment(root, rep)
+    check_switching_row(root, rep)
     check_scroll_end(root, rep)
     check_bottom_space(root, rep)
     check_navigation(root, rep)
@@ -472,6 +473,7 @@ def validate(path, catalog, context, require_components=False, source=None, list
     rep.run("Architecture", check_components, path, types, rep, require_components or whole_app)
     if rep.templates:
         rep.run("Architecture", check_template_looks, _control_index(root), rep)
+    rep.run("Architecture", check_table_finish, _control_index(root), types, rep)
     rep.run("Accessibility", check_brand_targets, root, rep)
     rep.run("Performance", check_performance, root, rep, path, source, lists)
     return rep
@@ -1121,7 +1123,7 @@ SVG_NUMBER = re.compile(r"\b(x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height)='\" & (
 def check_nested_equals(root, rep):
     """Only the start of a formula takes '='. A record field written as `Color: =RGBA(...)` (a helper that returns a
     whole property value, pasted inside a record) is a syntax error that breaks the whole formula; in OnVisible it
-    leaves the theme unset and every control shows a red X (scrInvoice, 2026-12-18)."""
+    leaves the theme unset and every control shows a red X (Studio 2026-12-18)."""
     pending = [(None, root)]
     while pending:
         key, node = pending.pop()
@@ -1182,7 +1184,7 @@ def control_types(root):
 
 
 def check_studio_reads(text, types, rep):
-    """Formulas Studio rejects or rewrites (seen 2026-12-15 pasting scrProjects into a clean app):
+    """Formulas Studio rejects or rewrites (seen in Studio 2026-12-15):
     - ModernTextInput gives what the user typed as .Text; .Value is "El nombre no es válido".
     - A Gallery's WrapCount and TemplateSize cannot be read in a formula; repeat the formula instead.
     - A Gallery's TemplateSize must not read varTheme: when the screen is pasted, OnVisible has not run,
@@ -1221,7 +1223,7 @@ def _shape_diff(a, b, path):
 
 
 def check_theme_modes(text, rep):
-    """Every design system has a Light and a Dark set with the same keys (user rule, 2026-12-15): the theme button
+    """Every design system has a Light and a Dark set with the same keys (house rule): the theme button
     then switches with Set(varTheme, If(varDarkMode, varThemes.Dark, varThemes.Light)) and no control changes."""
     for i, line in enumerate(text.split("\n"), 1):
         if re.search(r"Set\(\s*varTheme\s*,\s*$", line) or re.search(r"Set\(\s*varTheme\s*,\s*\{", line):
@@ -1234,7 +1236,7 @@ def check_theme_modes(text, rep):
 
 
 def check_forms_and_grids(text, rep):
-    """House choices confirmed on the TalentSync replica (2026-12-15):
+    """House choices confirmed in Studio (2026-12-15):
     - Data entry is plain inputs + Patch; a Form/FormViewer only when the user asks for one by name.
     - A wrapped gallery does not shrink tiles below a minimum width (WrapCount 29 drew 11 columns)."""
     for i, line in enumerate(text.split("\n"), 1):
@@ -1256,8 +1258,8 @@ def _own_startup(file):
 
 def check_app_names(path, text, rep):
     """Control names are unique across the whole app. Studio renames a pasted duplicate to name_1 and every formula
-    that says name then reads the other screen's control (2026-12-15: galProjects and txtSearch of scrProjects
-    pointed at scrProject and scrHuddly, the grid vanished). Other .pa.yaml files in the same folder stand in for
+    that says name then reads the other screen's control (Studio 2026-12-15: a gallery and a search box
+    pointed at two other screens, and the grid vanished). Other .pa.yaml files in the same folder stand in for
     the rest of the app, except when both files have their own <stem>.OnStart.txt: those are two separate apps."""
     mine = {m.group(1): text.count("\n", 0, m.start()) + 1 for m in APP_NAME.finditer(text)}
     here = Path(path).resolve()
@@ -1697,7 +1699,7 @@ def check_missing_names(path, root, rep, source, lists):
     Only for a Screens: file with its own .OnStart.txt; a snippet can read names of the app that receives it.
     A name without a prefix (opensOrdrs) is checked only when the named formulas are there to compare with. It is an
     error where only a value fits, because nothing outside the files can define it, and a warning where a list or a
-    connector also fits and a defined name is one letter away (N1, 2026-12-21)."""
+    connector also fits and a defined name is one letter away (2026-12-21)."""
     if not (_own_startup(path) and isinstance(root, yaml.MappingNode) and body_get(root, "Screens") is not None):
         return
     here = Path(path).resolve()
@@ -1869,7 +1871,7 @@ def check_repeated_rows(seq, rep):
     """Rows drawn one by one (lblTeamAndikaName, lblTeamSarahName, ... plus ...Role) belong in a Gallery.
 
     A name like lblTeamAndikaName is split into words; when two different name patterns vary over the same
-    set of three or more words, those controls form repeated rows (project screen feedback, 2026-12-15).
+    set of three or more words, those controls form repeated rows (2026-12-15).
     """
     names = [item.value[0][0] for item in seq.value if isinstance(item, yaml.MappingNode) and item.value]
     patterns = {}
@@ -1880,7 +1882,8 @@ def check_repeated_rows(seq, rep):
             patterns.setdefault(pattern, {})[words[i]] = key
     by_values = {}
     for pattern, values in patterns.items():
-        if len(values) >= 3:
+        # A sortable table header is a button and its sort icon per column; columns differ in width, so no Gallery fits.
+        if len(values) >= 3 and pattern[-1] != "Sort":
             by_values.setdefault(frozenset(values), []).append(pattern)
     reported = set()
     for values, found in by_values.items():
@@ -1894,9 +1897,9 @@ def check_repeated_rows(seq, rep):
 
 
 def check_text_spacing(seq, rep):
-    """Two stacked AutoHeight texts in one column need room for the first line (Team gallery, 2026-12-15:
+    """Two stacked AutoHeight texts in one column need room for the first line (Studio 2026-12-15:
     a 14 px name at Y 6 and its role at Y 26 touched, while a 36 px number with its caption 48 px below looked
-    right in Huddly). The next text starts at least Size + 10 px below."""
+    right). The next text starts at least Size + 10 px below."""
     lines = []
     for item in seq.value:
         if not isinstance(item, yaml.MappingNode) or not item.value:
@@ -1919,9 +1922,27 @@ def check_text_spacing(seq, rep):
                 break
 
 
+def check_hover_hides_icon(items, rep):
+    """A clear button drawn over its icon hides it when its hover color is solid (2026-12-22).
+    The kit's Hover, Pressed and Row tokens are translucent."""
+    for i, (key, ctl, values, (bx, by, _, bh)) in enumerate(items):
+        fill, hover = values.get("Fill") or "", values.get("HoverFill") or ""
+        clear = "Transparent" in fill or re.search(r"RGBA\([^)]*,\s*0\s*\)", fill)
+        solid = re.fullmatch(r"=\s*(varTheme\.Color\.(?!Transparent\s*$|(?:Danger|Row|Nav)?(?:Hover|Pressed)\s*$|Row)[\w.]+|RGBA\([^)]*,\s*1\s*\))", hover)
+        if not (ctl.startswith("Classic/Button@") and clear and solid) or None in (bx, by, bh):
+            continue
+        width = rep.number(values.get("Width"))
+        for under, uctl, _, (x, y, w, h) in items[:i]:
+            if uctl.startswith("Image@") and None not in (x, y, w, h) and bx <= x and by <= y and y + h <= by + bh \
+                    and (x + w <= bx + width if width is not None else x < 48):
+                rep.warn(key.start_mark.line + 1, f"'{key.value}': its solid HoverFill hides the icon '{under.value}' below it; "
+                                                  "use a transparent or translucent HoverFill and PressedFill")
+                break
+
+
 def check_hover_order(seq, rep):
     """A transparent button that makes a row clickable must be the LAST sibling over that row: a control drawn after it
-    lies on top, takes the mouse, and the row loses its hover and click (account menu Language row, 2026-12-15)."""
+    lies on top, takes the mouse, and the row loses its hover and click (Studio 2026-12-15)."""
     items = []
     for item in seq.value:
         if not isinstance(item, yaml.MappingNode) or not item.value:
@@ -1932,6 +1953,7 @@ def check_hover_order(seq, rep):
             if isinstance(props, yaml.MappingNode) else {}
         box = [rep.number(values.get(k)) for k in ("X", "Y", "Width", "Height")]
         items.append((key, body_value(body, "Control") or "", values, box))
+    check_hover_hides_icon(items, rep)
     for i, (key, ctl, values, box) in enumerate(items):
         fill = values.get("Fill") or ""
         clear = "Transparent" in fill or re.search(r"RGBA\([^)]*,\s*0\s*\)", fill)
@@ -1939,7 +1961,7 @@ def check_hover_order(seq, rep):
             continue
         if None in box:
             # A row overlay sized by formula (=galX.Width, =Parent.Width) covers the whole row: a text or image
-            # drawn after it takes the click (Usuarios rows could not be selected, 2026-12-18)
+            # drawn after it takes the click (the rows could not be selected, Studio 2026-12-18)
             if re.search(r"\.Width\s*$", values.get("Width") or "") and rep.number(values.get("X") or "=0") == 0:
                 for later, lctl, _v, _b in items[i + 1:]:
                     if lctl.startswith(("ModernText@", "Image@")) and _v.get("Visible", "").strip().lower() != "=false":
@@ -2247,7 +2269,7 @@ def check_screen_contract(root, types, rep):
         if types.get(name) == "Gallery" and any(
                 "thisitem.cambios" in index[k][0].get("Text", "").lower() for k in kids if k in index):
             # Studio compressed the absolute Y of the texts in a variable-height version gallery on paste: dates
-            # and changes overlapped (catalogo-iniciativas, 2026-12-21). Versions are auto-layout rows.
+            # and changes overlapped (Studio 2026-12-21). Versions are auto-layout rows.
             rep.error(line, f"'{name}': a gallery of versions overlaps in Studio. Use the WhatsNew component "
                             "(auto-layout rows, versions=) or app_kit.release_history")
         if not name.endswith(("Page", "Root")) or types.get(name) != "GroupContainer":
@@ -2399,7 +2421,7 @@ def _static_height(name, index, rep, seen=()):
 
 
 def check_children_fit(root, rep):
-    """A child taller than the room its auto-layout row gives it is cut at the bottom (catalogo-iniciativas,
+    """A child taller than the room its auto-layout row gives it is cut at the bottom (Studio
     2026-12-18: a 68 px row held two 72 px fields and every dropdown lost its bottom border)."""
     index = _control_index(root)
     for name, (values, variant, kids, line) in index.items():
@@ -2419,7 +2441,7 @@ def check_children_fit(root, rep):
 
 def check_row_alignment(root, rep):
     """A container in a horizontal row stretches to the row height unless it sets AlignInContainer itself, even when
-    the row centers its items: its content then sits at the top (Ruta Norte, Studio 2026-12-21; references/layout.md). Empty spacers are skipped."""
+    the row centers its items: its content then sits at the top (Studio 2026-12-21; references/layout.md). Empty spacers are skipped."""
     index, types = _control_index(root), control_types(root)
     for name, (values, variant, kids, _line) in index.items():
         if (variant not in AUTOLAYOUT_VARIANTS or values.get("LayoutDirection") != "=LayoutDirection.Horizontal"
@@ -2445,9 +2467,27 @@ def check_row_alignment(root, rep):
                                f"'{kid}' (app_kit.child(node, fp, \"Center\"))")
 
 
+def check_switching_row(root, rep):
+    """A container of literal Width that stretches in a row whose LayoutDirection is a formula loaded 0 px wide, so the
+    save button of two forms was invisible (Studio 2026-12-22; references/layout.md)."""
+    index, types = _control_index(root), control_types(root)
+    for name, (values, variant, kids, _line) in index.items():
+        if variant not in AUTOLAYOUT_VARIANTS or "If(" not in values.get("LayoutDirection", ""):
+            continue
+        for kid in kids:
+            own, line = index[kid][0], index[kid][3]
+            if (types.get(kid) == "GroupContainer" and own.get("FillPortions") == "=0"
+                    and re.fullmatch(r"=\d+(\.\d+)?", own.get("Width", ""))
+                    and own.get("AlignInContainer") in (None, "=AlignInContainer.SetByContainer",
+                                                        "=AlignInContainer.Stretch")):
+                rep.warn(line, f"'{kid}' has a fixed Width and stretches in '{name}', whose LayoutDirection is a "
+                               "formula; Studio can load it 0 px wide, so it is invisible. Set AlignInContainer to "
+                               "Start, Center or End on it (app_kit.child(node, fp, \"End\"))")
+
+
 def check_scroll_end(root, rep):
     """The end of a scrolling page keeps no bottom padding in Studio: the last section touched the bottom of every
-    page while PaddingBottom was 32 (catalogo-iniciativas, 2026-12-18). A page that fills the screen and scrolls ends
+    page while PaddingBottom was 32 (Studio 2026-12-18). A page that fills the screen and scrolls ends
     with a spacer instead (pa_build.scroll_end). Containers sized to their content are not checked."""
     for name, (values, variant, kids, line) in _control_index(root).items():
         fills = values.get("Height") == "=Parent.Height" or values.get("FillPortions", "=0") not in ("=0", "=0.0")
@@ -2539,7 +2579,7 @@ def _owner_at(lines, row):
 
 def check_profile_photos(text, rep):
     """People are shown as initials in their own color (app_kit.avatar), never as photos: ModernAvatar shows the
-    profile picture and ignored Fill in Studio (escalamiento-proveedores, 2026-12-21). One warning per kind of match."""
+    profile picture and ignored Fill in Studio (Studio 2026-12-21). One warning per kind of match."""
     lines, kinds = text.split("\n"), {}
     for m in PROFILE_PHOTO.finditer(text):
         kinds.setdefault(m[0], []).append(text.count("\n", 0, m.start()))
@@ -2677,7 +2717,7 @@ def check_cross_size(root, rep):
 
 
 def check_navigation(root, rep):
-    """The welcome greets and starts the app; the menu lives inside, on the screens (user rule, 2026-12-21)."""
+    """The welcome greets and starts the app; the menu lives inside, on the screens (house rule)."""
     screens = body_get(root, "Screens")
     if not isinstance(screens, yaml.MappingNode):
         return
@@ -2738,7 +2778,7 @@ def check_modal_size(root, rep):
 
 def check_fluid_inputs(root, rep):
     """Studio drew the search input at the LayoutMinWidth of its container, 240 of 400 px, with the left border cut and a
-    gap before the next tool (Ruta Norte, 2026-12-21)."""
+    gap before the next tool (Studio 2026-12-21)."""
     index = _control_index(root)
     for name, (props, variant, kids, line) in index.items():
         least = rep.number(props.get("LayoutMinWidth", "")) or 0
@@ -2769,8 +2809,31 @@ def check_nested_galleries(root, types, rep):
             pending += index[kid][2] if kid in index else []
 
 
+def check_table_finish(index, types, rep):
+    """What made a data table look like a toy beside its reference (2026-12-22): rows of one line 52 px tall or
+    more, and several bold columns per row. A table is a gallery with four texts or more placed in columns."""
+    for name, (values, _, kids, line) in index.items():
+        row = rep.number(values.get("TemplateSize"))
+        if types.get(name) != "Gallery" or row is None or rep.number(values.get("WrapCount")) not in (None, 1):
+            continue
+        texts = [index[k][0] for k in kids if types.get(k) in ("ModernText", "Text") and k in index and not k.startswith("ava")]
+        columns = {re.sub(r"\s", "", t.get("X") or "") for t in texts}
+        if len(columns) < 4:
+            continue
+        # A text in the lower half is a second line; a Y that changes with the width may be one.
+        tops = [rep.number(t.get("Y")) for t in texts]
+        if row > 48 and all(top is not None and top < row / 2 for top in tops):
+            rep.warn(line, f"'{name}': rows of one line are {row:g} px tall; a data table reads as professional at 40 to 44 px "
+                           "(references/ux-principles.md, Professional finish)")
+        bold = [t for t in texts if re.fullmatch(r"=\s*(FontWeight\.(Semibold|Bold)|varTheme\.Text\.(Label|Title|Heading|Subheading)\.Weight)",
+                                                 t.get("FontWeight") or "")]
+        if len(bold) > 1:
+            rep.warn(line, f"'{name}': {len(bold)} columns are bold in every row; keep the data in regular weight and at most one "
+                           "column bold (references/ux-principles.md, Professional finish)")
+
+
 def check_toggle_text(root, types, rep):
-    """Without Size, Studio writes the text of a toggle larger than the other fields (Ruta Norte, 2026-12-21)."""
+    """Without Size, Studio writes the text of a toggle larger than the other fields (Studio 2026-12-21)."""
     for name, (props, _, _, line) in _control_index(root).items():
         if types.get(name) == "Classic/Toggle" and "Size" not in props \
                 and props.get("ShowLabel", "=true").replace(" ", "").lower() != "=false":
@@ -2816,7 +2879,7 @@ def check_sparse_screens(root, rep):
 
 def check_bottom_space(root, rep):
     """Nothing touches the bottom edge: an auto-layout with space at the top (8 px or more) and 2 px or less at the
-    bottom leaves its last child (or a stretched background) on the bottom edge (the welcome hero, 2026-12-18). A scrolling page may
+    bottom leaves its last child (or a stretched background) on the bottom edge (Studio 2026-12-18). A scrolling page may
     keep PaddingBottom at 2 or less when it ends with an always-visible pa_build.scroll_end spacer."""
     index = _control_index(root)
     for name, (values, variant, kids, line) in index.items():
@@ -2835,7 +2898,7 @@ def check_bottom_space(root, rep):
 
 
 def check_auto_height_dependencies(name, body, rep):
-    """Flag Flowio-style sizing of an AutoLayout from its own dynamic containers."""
+    """Flag an AutoLayout sized from its own dynamic containers."""
     height = body_get(body_get(body, "Properties"), "Height")
     if not isinstance(height, yaml.ScalarNode):
         return
@@ -2878,7 +2941,7 @@ BRAND = re.compile(r"logo(?!ut)|brand", re.I)
 
 def check_brand_targets(root, rep):
     """The brand block (logo, app title, subtitle) in a top bar, nav bar or sidebar is decorative by default
-    (incidentes-relevantes, 2026-12-21: a transparent button over the logo and title opened the welcome screen,
+    (Studio 2026-12-21: a transparent button over the logo and title opened the welcome screen,
     so the block showed a hover and a keyboard stop the user did not ask for). An action there needs
     pa_build.brand_action(node, reason) after the user asks for it, such as a workspace switcher."""
 
@@ -2975,7 +3038,7 @@ def check_row_pills(body, rep):
 
 
 def check_paste_geometry(key, ctl, values, edge, rep):
-    """Geometry Studio gets wrong at paste time (scrInvoice, 2026-12-18, Spanish regional settings):
+    """Geometry Studio gets wrong at paste time (Studio 2026-12-18, Spanish regional settings):
     - Gallery TemplateSize is read with the user's list separator: If(x, 56, 178) failed with "Comma" where
       "ParenClose" was expected, while the same commas worked in every other property. Comma-free formulas
       (galStats.Width / 4) came back from Studio unchanged.
@@ -3001,7 +3064,7 @@ def check_paste_geometry(key, ctl, values, edge, rep):
             if (values.get(prop) or "").replace(" ", "") == whole and pad > 0:
                 rep.warn(line, f"'{key.value}': {prop} {whole} ignores the {pad:g} px of padding of '{pname}' and "
                                f"reaches its edge; subtract the padding ({prop}: =Parent.{prop} - {pad:g}). A gallery without "
-                               f"{prop} does not stretch to its parent (scrInvoice menu, 2026-12-18)")
+                               f"{prop} does not stretch to its parent (Studio 2026-12-18)")
 
 
 def check_containment(root, rep):
@@ -3021,7 +3084,7 @@ def check_containment(root, rep):
         if not isinstance(seq, yaml.SequenceNode):
             return
         # Inside a gallery that is already nested, a third gallery level is not allowed (Microsoft limit), so a few
-        # repeated slots are the only way to draw the rows there (escalamiento-proveedores matrix, 2026-12-21).
+        # repeated slots are the only way to draw the rows there (an access matrix, 2026-12-21).
         if galleries < 2:
             rep.run("Architecture", check_repeated_rows, seq, rep)
         check_text_spacing(seq, rep)
@@ -3036,7 +3099,7 @@ def check_containment(root, rep):
             ctl = scalar(get(body, "Control")) or ""
             check_paste_geometry(key, ctl, values, edge, rep)
             # Every bordered control loses the side that touches its parent's edge: containers and classic controls,
-            # and modern ones too (catalogo-iniciativas, 2026-12-18: a ModernDropdown lost its bottom border in a
+            # and modern ones too (Studio 2026-12-18: a ModernDropdown lost its bottom border in a
             # 40 px row, and 1 px of padding still cut the right side of text inputs). Leave 2 px.
             def may_draw(key):
                 # A literal above 0, or a formula (a border that appears when selected: If(on, 1, 0)).
@@ -3076,7 +3139,7 @@ def check_containment(root, rep):
                               f"'{key.value}': Y {y:g} + Height {h:g} passes the bottom of '{parent[0]}' (Height {parent[1]:g}); Studio moves it back inside and it overlaps its siblings")
                 size = rep.number(values.get("Size"))
                 # At paste time OnVisible has not run, so a text sized by a token is blank and takes 32 px; Studio
-                # then moves it up to fit (lblJobSubtitle at Y 30 in a 52 px header came back at Y 20, 2026-12-15).
+                # then moves it up to fit (a subtitle at Y 30 in a 52 px header came back at Y 20, Studio 2026-12-15).
                 if (y is not None and h is None and values.get("AutoHeight") == "=true"
                         and "varTheme" in str(values.get("Size")) and y + 32 > parent[1] + 0.5):
                     rep.warn(key.start_mark.line + 1,

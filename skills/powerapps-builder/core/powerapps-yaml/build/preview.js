@@ -223,7 +223,7 @@ class App {
   }
   restart(role) {
     this.vars = {}; this.state = new Map(); this.history = []; this.pending = null; this.memo = new Map();
-    this.user = { FullName: "Persona de prueba", Email: "tester@example.com", Image: null };
+    this.user = { FullName: /^en/.test(this.data.lang || "") ? "Alex Morgan" : "Persona de prueba", Email: "tester@example.com", Image: null };
     this.attempt("App.OnStart", () => this.eval(parseStart(this.data.start, this.data.local), this.context()));
     if (role) for (const person of this.vars.colUsuarios || []) if (person.Correo === this.user.Email) person.Rol = role;
     this.memo.clear();
@@ -705,6 +705,7 @@ class Page {
     Object.assign(style, { left: left + n("X") + "px", top: top + n("Y") + "px", width: n("Width") + "px", height: n("Height") + "px",
       background: css(get("Fill")), borderRadius: ["TopLeft", "TopRight", "BottomRight", "BottomLeft"].map(c => n("Radius" + c) + "px").join(" ") });
     if (n("BorderThickness")) style.border = `${n("BorderThickness")}px solid ${css(get("BorderColor"))}`;
+    else if (/^Modern(Dropdown|TextInput|DatePicker|Combobox)/.test(type)) style.border = "none";   // the browser draws its own
     const written = () => {
       const f = app.font(node, rows), color = get("Color");
       Object.assign(style, { fontSize: f.size + "px", fontWeight: f.weight, fontFamily: `"${f.family}", "Segoe UI", system-ui, sans-serif`, color: color ? css(color) : "inherit" });

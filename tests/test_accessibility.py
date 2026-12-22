@@ -209,7 +209,7 @@ class BrandBlockTests(unittest.TestCase):
     def brand(self, action=None, text='=""'):
         kids = [
             {"imgBrand": {"Control": "Image@2.2.3", "Properties": {"Image": "=varIcons.LogoMark"}}},
-            {"lblBrand": {"Control": "Text@0.0.51", "Properties": {"Text": '="Incidentes relevantes"'}}},
+            {"lblBrand": {"Control": "Text@0.0.51", "Properties": {"Text": '="Pedidos internos"'}}},
         ]
         if action:
             kids.append({"btnHome": {"Control": "Classic/Button@2.2.0", "Properties": {

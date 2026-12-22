@@ -130,6 +130,9 @@ def main(argv=None):
     except (OSError, ValueError) as problem:
         print(problem, file=sys.stderr)
         return 1
+    if project and not (project / project_tree.INVENTORY).is_file():
+        print(f"note: {project.name} has no {project_tree.INVENTORY}: nothing checks that the preview has everything its "
+              "reference shows (scripts/check_inventory.py)", file=sys.stderr)
     return 0
 
 

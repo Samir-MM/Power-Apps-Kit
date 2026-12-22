@@ -755,7 +755,7 @@ gallery_labels = {
 }
 
 
-anchored_names = {"DropdownMenu", "Popover", "DropdownMenuRow", "HoverCard"}
+anchored_names = {"DropdownMenu", "Popover", "DropdownMenuRow", "HoverCard", "SplitButtonJoined", "DateFilter"}
 
 
 def resolve_variant(name, variant):
@@ -846,8 +846,10 @@ def component(
     layout=False,
     versions=None,
     data=None,
+    path=None,
 ):
-    """Return [main, *screen_layers]. Overrides use template names before scoping. data replaces sample tables."""
+    """Return [main, *screen_layers]. Overrides use template names before scoping. data replaces sample tables.
+    path names the containers around an anchored trigger, from the screen down, so its popover opens under it."""
     if not re.fullmatch("[A-Z][a-zA-Z0-9]*", instance):
         raise ValueError("Use a unique PascalCase instance, e.g. OrdersSave")
     name = resolve_variant(name, variant)
@@ -857,7 +859,8 @@ def component(
     unknown = sorted(set(data or {}) - set(tables))
     if unknown:
         raise KeyError(f"{name} has no sample table {unknown}. Options: {sorted(tables)}")
-    swaps = {tables[key]: value.lstrip("= ") for key, value in (data or {}).items()}
+    # A sample table can hold another one (the facts of the open record read the records): the longest goes first.
+    swaps = {tables[key]: data[key].lstrip("= ") for key in sorted(data or {}, key=lambda k: -len(tables[k]))}
     nodes = deepcopy(library[name][2])
     main = nodes[0]
     props = main["props"]
@@ -886,9 +889,11 @@ def component(
         props["Width"] = "=" + str(width)
     if height is not None:
         props["Height"] = "=" + str(height)
-    if layout and name in anchored_names:
+    if path and name not in anchored_names:
+        raise ValueError(f"{name} opens no popover: path is only for {', '.join(sorted(anchored_names))}")
+    if layout and name in anchored_names and not path:
         raise ValueError(
-            "Place anchored triggers directly on the screen or translate their coordinates first"
+            "Place anchored triggers directly on the screen, or give path: the containers from the screen down to the trigger"
         )
     if name in (
         "Sidebar",
@@ -980,6 +985,18 @@ def component(
         bind(n)
     if pending:
         raise KeyError(list(pending))
+    if path:
+        # The popover lives in a screen-level layer, where the X and Y of a nested trigger count from its own parent.
+        trigger = nodes[0]["name"]
+
+        def place(n):
+            for key, v in n["props"].items():
+                n["props"][key] = re.sub(rf"\b{trigger}\.([XY])\b", lambda m: "(" + " + ".join(f"{c}.{m[1]}" for c in [*path, trigger]) + ")", v)
+            for c in n["children"]:
+                place(c)
+
+        for n in nodes[1:]:
+            place(n)
 
     # Mark every control as built by this library: pa_build.write_screens lists the marks in the app's
     # components manifest, and validate.py checks interactive controls against it.
@@ -2998,7 +3015,7 @@ NEWS_MAX = 8   # versions shown, newest first; the panel scrolls
 def whats_new():
     """Bind with component(..., versions="latestVersions"). One auto-layout row per version, newest first, at most
     NEWS_MAX. No gallery: a VariableHeight gallery positions its texts with absolute Y, and Studio compressed those
-    rows on paste, so dates and changes overlapped (catalogo-iniciativas, 2026-12-21). Each row's height reads only
+    rows on paste, so dates and changes overlapped (Studio 2026-12-21). Each row's height reads only
     its own texts, and rows past the table's end are hidden."""
     versions = NEWS_SAMPLE
     kids = [label("NewsTitle", "Novedades", 16, bold=True), label("NewsSub", "Lo nuevo de cada versión.", 13, MUTED)]
@@ -3236,13 +3253,15 @@ add(
 import sys
 import shadcn_patterns as patterns
 import shadcn_boards as boards
+import shadcn_panels as panels
 
 patterns.register(sys.modules[__name__])
-boards.register(sys.modules[__name__])
+panels.register(sys.modules[__name__], boards.register(sys.modules[__name__]))
 
 variants = {}
 for family, options in {
-    "Table": "List Grid",
+    "Table": "List Grid Compact",
+    "SplitButton": "Joined",
     "Tabs": "Vertical Counts",
     "Stepper": "Vertical",
     "Slider": "Bubble",

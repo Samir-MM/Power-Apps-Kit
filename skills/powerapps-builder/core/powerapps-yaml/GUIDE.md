@@ -28,9 +28,9 @@ For screens built from components or templates, reviews and Studio fixes. An app
 
 1. Pick the paste format: a control list (into an open screen) or a `Screens:` block (whole screens, one file per app). The App node cannot be pasted.
 2. New app: one design system first, with identical Light and Dark keys. Existing app: reuse its definitions.
-3. Classify every element (`references/catalog.md`, "Element role → control"): what a person clicks, types or picks is that real control; rows with the same structure are one gallery.
+3. Classify every element (`references/catalog.md`, "Element role → control"): what a person clicks, types or picks is that real control; rows with the same structure are one gallery. A new design brings its elements and components in `docs/inventory.yaml` (`../../references/flow-a-build.md`, step 2).
 4. A template if one fits, with the layout the brief asks for; otherwise components from the library inside `pa_build` containers. Past a few dozen controls, write a script.
-5. Validate until 0 errors and 0 warnings. Then hand over.
+5. Validate until 0 errors and 0 warnings. A new design also passes the other checks of `../../references/flow-a-build.md`, step 5, and the user approves its preview (step 6). Then hand over.
 
 ## Library components only
 
@@ -67,7 +67,7 @@ Every icon is a Lucide icon from `library/icons/icons.py`, or the native icon of
 
 ## Conversation
 
-- Never ask for devices or breakpoints. Without a style or reference, use the library's look (neutral palette, one accent, radius 8, 1 px borders) with the user's colors.
+- Never ask for devices or breakpoints. What the chosen reference leaves open takes the library's look (neutral palette, one accent, radius 8, 1 px borders) with the user's colors.
 - Send the [interview](../../references/user-messages.md#interview) for a new design. A defect screenshot continues the project without it.
 - The latest request and what Studio shows win over an approved mock. Fix the generator, not the output.
 

@@ -47,6 +47,7 @@ marks = {
     "info": "info",
     "asc": "arrow-up",
     "desc": "arrow-down",
+    "calendar": "calendar-days",
 }
 
 
@@ -112,7 +113,8 @@ def vector_button(
         onselect=f"Select({ref})",
     )
     image["button_icon"] = True
-    image["props"].update(TabIndex="=-1", DisplayMode=f"={ref}.DisplayMode")
+    # Without a clear DisabledFill, Studio paints a gray square behind the icon of a disabled button.
+    image["props"].update(TabIndex="=-1", DisplayMode=f"={ref}.DisplayMode", DisabledFill="=RGBA(0, 0, 0, 0)")
     return p.manual("con" + ref[3:] + "Icon", [button, image], extra=frame)
 
 

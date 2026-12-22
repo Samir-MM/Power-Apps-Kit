@@ -74,6 +74,11 @@ def launch(playwright, browser_path):
         found = glob.glob(os.path.expanduser("~/Library/Caches/ms-playwright/chromium-*/*/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing")) \
             + glob.glob(os.path.expanduser("~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome"))
         if not found:
+            for channel in ("chrome", "msedge"):   # the browser the person already has
+                try:
+                    return playwright.chromium.launch(channel=channel)
+                except Exception:
+                    continue
             raise SystemExit("error: no Chromium found; run 'python3 -m playwright install chromium' or pass --browser")
         return playwright.chromium.launch(executable_path=sorted(found)[-1])
 

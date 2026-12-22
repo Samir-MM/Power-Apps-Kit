@@ -1,6 +1,6 @@
 # What the user reads
 
-The fixed format of the two messages that matter most: the interview that starts an app and the report that hands it over. Keep the order and the parts; translate them into the user's language with everyday words, and adapt the examples to their request. Text in `<angle brackets>` is replaced. The user may be new to Power Apps: no "layout", "data source", "module", "token" or file format without saying what it is.
+The fixed format of the messages that matter most: the interview, the summary to confirm and the final report. Keep the order and the parts; translate them into the user's language with everyday words, and adapt the examples to their request. Text in `<angle brackets>` is replaced. The user may be new to Power Apps: no "layout", "data source", "module", "token" or file format without saying what it is.
 
 ## Interview
 
@@ -27,8 +27,8 @@ I need <7> details to start. Answer by number, or say "ok" to accept what I reco
    Example: a search, a history of changes
 
 **THE DESIGN**
-5. **Do you have a logo and brand colors?**
-   Recommended: if not, I propose a palette
+5. **What should it look like?**
+   Recommended: like <real product>, because <reason>; <one or two more products> would also fit. If you prefer another look, send me a link or an image. Send your logo and colors too; without them I propose a palette
 6. **In which language will people see it?**
    Recommended: <the language of the conversation>
 
@@ -37,7 +37,9 @@ I need <7> details to start. Answer by number, or say "ok" to accept what I reco
    Recommended: start with sample data and connect the lists later
 ```
 
-### From an image
+### From an image or a video
+
+For a video, say "video" where it says "image".
 
 <!-- interview: image -->
 ```markdown
@@ -64,6 +66,7 @@ I need <7> details to start. Answer by number, or say "ok" to accept what I reco
 ```
 
 - A copy "as it is" settles colors, logo and language: do not ask 5 and 6. For a complete app, ask in the next round who will use it.
+- In question 5 of a new app, propose products made for a similar job. They lend their structure, density and patterns, never their name, logo or brand colors.
 - With lists that exist, ask for their names, their columns and the type of each one before writing the spec, so the app is born with those names. Choice and Person columns are not read as they are: say it then.
 - Only in flow A, when the look is open, add at the end of the design block: **Do you want to compare two designs of the main screen first?** Recommended: yes for a new look, no when there is an image to copy. An app made from a spec always has its preview: do not ask.
 
@@ -73,7 +76,7 @@ Same format, at most 7 questions each, only what the app needs and nobody answer
 
 ### Summary to confirm
 
-Close with this and wait. For a spec, take the content from `app_spec.py summary`.
+Close with this and wait. For a spec, take the content from `app_spec.py summary`. The differences come from `check_inventory.py --plan`.
 
 <!-- summary -->
 ```markdown
@@ -83,9 +86,16 @@ Close with this and wait. For a spec, take the content from `app_spec.py summary
 - **People:** <role: what it does; role: what it does>
 - **Screens:** <list>
 - **Information:** <each record and its main fields>
-- **Design:** <colors, logo, language>
+- **Design:** <what it looks like, colors, logo, language>
+- **What will not be the same:** <the differences with the reference, grouped>
 - **I decided for you:** <what was delegated, or leave the line out>
+
+When you confirm, I build the complete app in HTML, a page that opens in your browser, for you to approve. Then I give you the same complete app to paste in Studio.
 ```
+
+- Tell only the differences the person would notice, at most about eight, in plain words and without control names. Group the small ones: "Calls and chat are left out, because the app has none". The full list stays in `docs/inventory.yaml`: say so when there are more.
+- Without differences, leave the line out. One that appears while building goes in the inventory and in the next message.
+- What a click opens, when nobody showed or said it, is your proposal: it goes in "I decided for you".
 
 ## Final report
 

@@ -8,7 +8,7 @@ Layout: T, P, TX, V, H, child, fit. Controls: every interactive control comes fr
 dialog_card, alert_dialog, layer, overlay). Each adapter only binds theme, text, size, data and action, and carries
 the fixes Studio taught (see references/layout.md and references/app-kit.md).
 
-Built for catalogo-iniciativas (2026-12-18/19) and verified in Studio there.
+Verified in Studio.
 """
 import sys as _sys
 from pathlib import Path as _Path
@@ -19,6 +19,7 @@ import re
 import pa_build as pb
 import filter_policy
 import icons as _icons
+import record_logic
 
 WIDE = "App.Width >= 1024"        # sidebar beside the page
 NARROW = "App.Width < 640"        # phone: one column
@@ -817,7 +818,7 @@ def form_actions(cancel_text, cancel, save_text, save):
     secondary["props"].update(BorderColor="=varTheme.Color.BorderStrong", HoverFill="=varTheme.Color.Hover", PressedFill="=varTheme.Color.Pressed")
     primary = icon_button("Save", "CheckWhite", save_text, save, w=save_w)
     vertical = "App.Width<460"
-    return child(pb.auto("conSaveRow", [child(secondary),child(primary)],
+    return child(pb.auto("conSaveRow", [child(secondary),child(primary, 0, "End")],
         f"=If({vertical},LayoutDirection.Vertical,LayoutDirection.Horizontal)",8,
         h=f"If({vertical},104,60)",pad=(12,16,12,16),align="End",justify="End",fill="=varTheme.Color.Soft"),0,"Stretch")
 
@@ -1104,3 +1105,187 @@ def release_history(count):
     panel["children"] = [*items, pb.scroll_end("rctNewsEnd", 0)]
     fit(panel, "Parent.Height - conNews.Y - conNews.Height - 10")
     return launch, pop
+
+
+# ---------------------------------------------------------------- panels
+# Pieces that open over a page. Texts, variables, collections and actions are arguments: nothing here belongs to an app.
+
+# Icons the panels read by default. They are not in ICONS, so existing apps keep their output: ICONS.update(PANEL_ICONS).
+PANEL_ICONS = {key: (lucide_icon(name), tone) for key, name, tone in (
+    ("MoreW", "chevron-down", "White"), ("PrevInk", "chevron-up", "Ink"), ("NextInk", "chevron-down", "Ink"),
+    ("CalendarInk", "calendar-days", "Ink"), ("BackInk", "arrow-left", "Ink"), ("ForthInk", "arrow-right", "Ink"))}
+
+
+def _text(s):
+    return '"' + s.replace('"', '""') + '"'
+
+
+def _set(n, **kw):
+    n["props"].update({k: f"={v}" for k, v in kw.items()})
+    return n
+
+
+def _regular(n):
+    return _set(n, FontWeight="FontWeight.Normal")
+
+
+def _press(con):
+    """The button inside a ButtonIcon or ButtonWithIcon container."""
+    return next(k for k in con["children"] if k["control"].startswith("Classic/Button"))
+
+
+def split_button(name, label, action, tip, more, w, *, h=40, size=15, key="MoreW"):
+    """Main action joined to a chevron that opens its variants (action_menu). Only the outer corners are rounded; a phone
+    keeps the main action alone. tip is the tooltip of the chevron, more its action, w the width of the main button.
+    Returns con<name>Split, already an auto-layout child."""
+    main = button("btn" + name, label, action, "primary", w, h, size)
+    side = icon_only(name + "More", key, tip, more, "primary", 38, 18)
+    chevron = _press(side)
+    for n, corners in ((main, ("TopRight", "BottomRight")), (chevron, ("TopLeft", "BottomLeft"))):
+        _set(n, **{"Radius" + c: f"If({NARROW}, varTheme.Radius.M, 0)" for c in corners})
+    line = _set(rule(f"rct{name}Split", True), Fill="varTheme.Color.Primary.Edge", Visible=f"!({NARROW})")
+    _set(child(side, 0, "Center"), Width=38, Height=h, Visible=f"!({NARROW})")
+    _set(chevron, Width="Parent.Width", Height="Parent.Height")
+    return child(H(f"con{name}Split", [child(main, 0, "Center"), line, side], 0, h=h), 0, "Center", w=f"If({NARROW}, {w}, {w + 39})")
+
+
+def anchored(card, path, w):
+    """Place a floating card under the last container of path, aligned to its right edge and kept inside the screen.
+    path names every container from the screen down to the trigger, because the card lives in a screen-level layer."""
+    return _set(card, **record_logic.under(path, w), DropShadow="DropShadow.Regular")
+
+
+def action_menu(name, visible, close, title, rows, action, path, w=232):
+    """Popover with the variants of a split button. rows: [(value, icon key)]. action reads ThisItem.Value and also closes
+    or replaces the menu. path as in anchored. Returns the con<name>Menu layer."""
+    g = "gal" + name
+    b = _regular(button("btn" + name, "=ThisItem.Value", action, "ghost", f"{g}.Width - 4", 36, 14, align="Left", pad_left=38))
+    _set(b, X=2, Y=2, HoverFill="varTheme.Color.Hover", PressedFill="varTheme.Color.Pressed", Fill="varTheme.Color.Transparent",
+         Tooltip=f"{_text(title + ': ')} & ThisItem.Value")
+    items = "=Table(" + ", ".join(f"{{Value: {_text(v)}, Icon: varIcons.{k}}}" for v, k in rows) + ")"
+    gal = pb.gallery(g, items, 40, None, None, None, 40 * len(rows), [pb.image("img" + name, "=ThisItem.Icon", 14, 12, 16, 16, ""), b], label=title)
+    head = _set(T(f"lbl{name}Title", title, "Caption"), PaddingLeft=12)
+    card = card_props(fit(V(f"con{name}Card", [child(head, 0, "Stretch"), child(expanded_gallery(gal, child_actions=True), 0, "Stretch")],
+                            4, pad=(10, 6, 6, 6))))
+    return layer(name + "Menu", visible, [anchored(card, path, w)], False, close)
+
+
+def record_stepper(name, rows, current, previous_tip, next_tip, of, *, id_column="ID", descending=True, as_shown=False,
+                   keys=("PrevInk", "NextInk")):
+    """Previous (chevron up), next (chevron down) and the position ("1 of 16") of the open record; each arrow is disabled at
+    its end. rows is the list in the order the person sees, sorted by id_column (descending: the highest first); current is
+    the variable with the open ID and of the word between both numbers. as_shown=True follows the order rows already has,
+    for a table that sorts by any header: give it the sorted expression of the gallery (id_column stays the key and
+    descending is not used). Returns three children for a horizontal row."""
+    back, forth, spot = record_logic.neighbors(rows, current, id_column, descending=descending, as_shown=as_shown)
+
+    def step(part, key, tip, target):
+        b = icon_only(name + part, key, tip, record_logic.open_record(target, current, id_column), "outline", 32, 16)
+        _set(_press(b), DisplayMode=f"If(IsBlank({target}.{id_column}), DisplayMode.Disabled, DisplayMode.Edit)")
+        return child(b, 0)
+    where = f'=Text({spot}) & {_text(f" {of} ")} & Text(CountRows({rows}))'
+    return [step("Prev", keys[0], previous_tip, back), step("Next", keys[1], next_tip, forth),
+            child(T(f"lbl{name}Where", where, "Muted"), 1)]
+
+
+def drawer(name, visible, close, key, title, bodies, footer=None, footer_visible=None, w=500, head=None, *, close_tip=None):
+    """Floating side panel near the right edge: fixed head, a body that scrolls and an optional fixed footer; it covers a
+    phone. bodies: {visible formula or None: controls}, so the panels of one screen share the frame. The default head has
+    the icon key, the title and a close button, whose tooltip is close_tip; head replaces it. Returns the con<name>Drawer layer."""
+    if head is None:
+        if not close_tip:
+            raise ValueError(f"{name}: the close button of the drawer needs its text (close_tip)")
+        tile = H(f"con{name}Tile", [child(icon(f"img{name}Tile", key, 18), 0)], 0, h=36, pad=(9, 9, 9, 9), r="varTheme.Radius.M")
+        child(_set(tile, Fill="varTheme.Color.Primary.Soft"), 0, "Center", w=36)
+        head = child(H(f"con{name}Head", [tile, child(T(f"lbl{name}Title", title, "Heading"), 1),
+                                          child(icon_only(name + "Close", "Close", close_tip, close, "ghost", 36, 18), 0)], 12, h=64, pad=(8, 14, 8, 20)), 0, "Stretch")
+    kids = [head, rule(f"rct{name}Line")]
+    for i, (when, body) in enumerate(bodies.items()):
+        inside = V(f"con{name}Body{i or ''}", [*body, pb.scroll_end(f"rct{name}End{i or ''}", 20)], 16, pad=(18, 20, 2, 20))
+        child(_set(inside, LayoutOverflowY="LayoutOverflow.Scroll"), 1, "Stretch")
+        kids.append(_set(inside, Visible=when) if when else inside)
+    if footer:
+        kids.append(_set(footer, Visible=footer_visible) if footer_visible else footer)
+    card = card_props(V(f"con{name}Card", kids, 0, pad=(1, 1, 1, 1)))
+    m = f"If({NARROW}, 0, 12)"
+    _set(card, X=f"Parent.Width - Self.Width - {m}", Y=m, Width=f"Min({w}, Parent.Width)", Height=f"Parent.Height - 2 * {m}", DropShadow="DropShadow.Bold")
+    return layer(name + "Drawer", visible, [card], True, close)
+
+
+DATE_TEXTS = ("label", "month", "year", "previous", "next", "weeks", "week", "records", "chosen", "hint", "clear")
+
+
+def date_filter(name, value, month, days, visible, open_, close, path, *, rows, column, months, weekdays, language, texts,
+                w=138, years_back=2, years_ahead=0, count="Total", dot="varTheme.Color.Primary.Base"):
+    """Outline button that shows the chosen day, and its month popover: arrows, month and year, six weeks from Monday, a dot
+    on the days with records, today outlined, the chosen day filled and a clear button. Returns (button, popover layer).
+
+    value and month are the variables of the chosen day and of the open month, days the collection of its 42 cells (count is
+    its column with the records). visible, open_ and close drive the popover (modal_mode); path as in anchored, ending in
+    con<name>. rows and column are the records and their date. months are 12 names, weekdays 7 initials from Monday, language a
+    tag such as "en-US" and texts a dict with every key of DATE_TEXTS. The years go from years_back ago to the current one;
+    years_ahead adds future years, and their months, for due dates.
+    The list filters itself with: IsBlank(value) || (column >= value && column < DateAdd(value, 1, TimeUnit.Days))."""
+    if set(texts) != set(DATE_TEXTS):
+        raise ValueError(f"{name}: texts needs exactly these keys: {', '.join(DATE_TEXTS)}")
+    if len(months) != 12 or len(weekdays) != 7:
+        raise ValueError(f"{name}: provide 12 months and 7 weekday initials")
+    if any(isinstance(n, bool) or not isinstance(n, int) or n < 0 for n in (years_back, years_ahead)):
+        raise ValueError(f"{name}: years_back and years_ahead are whole numbers from 0")
+
+    def show(first):
+        return record_logic.month_cells(first, month, days, rows, column, count)
+
+    def text(expr, fmt):
+        return f'Text({expr}, "[$-en-US]{fmt}", "{language}")'
+
+    trigger = icon_button(name, "CalendarInk", f"=If(IsBlank({value}), {_text(texts['label'])}, {text(value, 'd mmm yyyy')})",
+                          show(f"With({{shown: Coalesce({value}, Today())}}, Date(Year(shown), Month(shown), 1))") + "; " + open_, "outline", w, 36)
+    _set(_regular(_press(trigger)), BorderColor=f"If(IsBlank({value}), varTheme.Color.Border, varTheme.Color.Primary.Base)")
+
+    chosen = "Self.Selected.Value"
+    numbers = ", ".join(f"{_text(m)}, {i}" for i, m in enumerate(months, 1))
+    number = f"Switch({chosen}, {numbers})"
+    pick_month = child(dropdown(f"drp{name}Month", "Table(" + ", ".join(f"{{Value: {_text(m)}}}" for m in months) + ")",
+                                "Index([" + ", ".join(_text(m) for m in months) + f"], Month({month})).Value", texts["month"], 34,
+                                f"If(!IsBlank({chosen}) && {number} <> Month({month}), {show(f'Date(Year({month}), {number}, 1)')})"), 1)
+    years = "Table(" + ", ".join(f"{{Value: Text(Year(Today()) - {n})}}" for n in range(years_back, -1, -1)) + "".join(
+        f", {{Value: Text(Year(Today()) + {n})}}" for n in range(1, years_ahead + 1)) + ")"
+    pick_year = child(dropdown(f"drp{name}Year", years, f"Text(Year({month}))", texts["year"], 34,
+                               f"If(!IsBlank({chosen}) && Value({chosen}) <> Year({month}), {show(f'Date(Value({chosen}), Month({month}), 1)')})"), 0, w=88)
+    for d in (pick_month, pick_year):
+        _set(d, BorderThickness=0, Fill="varTheme.Color.Transparent")
+
+    def move(part, key, tip, by, stop):
+        b = icon_only(name + part, key, tip, show(f"DateAdd({month}, {by}, TimeUnit.Months)"), "ghost", 34, 18)
+        _set(_press(b), DisplayMode=f"If({stop}, DisplayMode.Disabled, DisplayMode.Edit)")
+        return child(b, 0, "Center")
+
+    def line(part, kids, gap, h):
+        return child(H(f"con{name}{part}", kids, gap, h=h, pad=(2, 2, 2, 2)), 0, "Stretch")
+    last = f"Date(Year(Today()) + {years_ahead}, 12, 1)" if years_ahead else "Date(Year(Today()), Month(Today()), 1)"
+    head = line("MonthHead", [move("MonthBack", "BackInk", texts["previous"], -1, f"{month} <= Date(Year(Today()) - {years_back}, 1, 1)"), pick_month, pick_year,
+                              move("MonthForth", "ForthInk", texts["next"], 1, f"{month} >= {last}")], 4, 38)
+
+    # Wrapped tiles do not shrink under about 50 px in Studio: a gallery of weeks with seven days inside keeps every day.
+    g = f"gal{name}Weeks"
+    letters = [_set(TX(f"lbl{name}Weekday{i}", c, "Caption", 0, 3, 10, align="Center"), X=f"Parent.Width / 7 * {i}", Width="Parent.Width / 7")
+               for i, c in enumerate(weekdays)]
+    initials_row = child(pb.manual(f"con{name}Weekdays", letters, h=24), 0, "Stretch")
+    d, on, size = "ThisItem.Day", f"{value} = ThisItem.Day", f"{g}.Width / 7"
+    cell = _regular(button(f"btn{name}Day", f"=Text(Day({d}))", f"Set({value}, If({on}, Blank(), {d})); {close}", "ghost", 36, 34, 14))
+    ink = f"If({on}, varTheme.Color.White, Month({d}) <> Month({month}), varTheme.Color.Muted, varTheme.Color.Ink)"
+    _set(cell, X=f"({size} - 36) / 2", Y=2, Color=ink, HoverColor=ink, PressedColor=ink,
+         Fill=f"If({on}, varTheme.Color.Primary.Base, varTheme.Color.Transparent)",
+         HoverFill=f"If({on}, varTheme.Color.Primary.Hover, varTheme.Color.Hover)",
+         BorderThickness=f"If({d} = Today(), 1, 0)", BorderColor="varTheme.Color.Primary.Base",
+         Tooltip=f'{text(d, "d mmmm yyyy")} & ", " & ThisItem.{count} & {_text(" " + texts["records"])} & If({on}, {_text(", " + texts["chosen"])}, "")')
+    mark = _set(pb.manual(f"con{name}DayDot", [], x=0, y=29, w=4, h=4, r=2), X=f"({size} - 4) / 2", Fill=dot, Visible=f"ThisItem.{count} > 0")
+    week = pb.gallery(f"gal{name}Days", f"=Filter({days}, Week = ThisItem.Value)", size, 0, 0, f"{g}.Width", 38, [mark, cell], "Horizontal", label=texts["week"])
+    weeks = pb.gallery(g, "=Sequence(6, 0)", 38, None, None, None, 228, [expanded_gallery(week, child_actions=True)], label=texts["weeks"])
+    clear = button(f"btn{name}ClearDay", texts["clear"], f"Set({value}, Blank()); {close}", "ghost", w=max(120, int(text_width(texts["clear"])) + 32), h=36)
+    _set(clear, DisplayMode=f"If(IsBlank({value}), DisplayMode.Disabled, DisplayMode.Edit)")
+    foot = line("CalendarFoot", [child(T(f"lbl{name}CalendarHint", texts["hint"], "Caption"), 1), child(clear, 0)], 8, 40)
+    card = card_props(fit(V(f"con{name}CalendarCard", [head, initials_row, child(expanded_gallery(weeks, child_actions=True), 0, "Stretch"),
+                                                       rule(f"rct{name}Calendar"), foot], 6, pad=(10, 12, 8, 12))))
+    return trigger, layer(name + "Calendar", visible, [anchored(card, path, 336)], False, close)

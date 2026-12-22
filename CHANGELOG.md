@@ -1,5 +1,32 @@
 # Changelog
 
+## [5.1](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.1) - 2026-12-22
+
+### Right from the start
+
+- An inventory comes before every new build. `docs/inventory.yaml` lists what the video, image or brief shows, the component of each element and what each click opens. `scripts/check_inventory.py --plan` checks it before building, and the same script checks the built preview against it: missing, hidden or cut controls, another component, clicks that open something else.
+- Nothing is simplified in silence: the summary the user confirms says what will not be the same as the reference.
+- One approval, then the whole app: the user approves the HTML of the complete app, already checked, and receives that same app in YAML to paste in Studio.
+- For an app that starts from a description, the interview proposes real products as the visual reference. It still has seven questions.
+- Five new components: `SplitButtonJoined`, `DateFilter`, `RecordStepper`, `RecordPreview` and `TableCompact`. They pass strict validation in light and dark colors; Studio has not confirmed them yet.
+- `app_kit.py` adds `split_button`, `anchored`, `action_menu`, `record_stepper`, `drawer` and `date_filter`. See `references/app-kit.md`, "Panels".
+- `build/preview.py` prints a note when a project has no inventory.
+
+### Private projects
+
+- The skill, the validator and the catalog no longer name any app, client or brand: each fact says what Studio did. A test checks it against the local projects of whoever runs it.
+
+### Professional finish
+
+- `scripts/compare_reference.py` puts a reference image and the same view of the built app side by side, at the same size, and measures the table rows of both. Flow A requires it before a preview is shown.
+- `references/ux-principles.md` adds "Professional finish": density, weight, neutral color, lines instead of boxes, shaped data, working table tools and floating panels, with numbers. `layout.md` separates table rows of one line (40 to 44 px) from rows of two lines.
+- The validator warns about table rows of one line taller than 48 px, several bold columns per row, and a solid hover color that hides the icon of its button. Sortable table headers no longer count as repeated rows.
+- The preview draws inputs without a border when their thickness is 0, and names its test user in the app's language.
+- `form_actions` aligns its save button, which Studio could load 0 px wide and invisible. The validator warns about any fixed-width container that stretches in a row whose direction is a formula.
+- The icon of a disabled button no longer gets the gray square Studio paints behind disabled images.
+- Flow A reads a reference video second by second, so panels that open between two views are not missed.
+- `check_mock.py` uses the installed Chrome or Edge when Playwright has no browser of its own.
+
 ## [5.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.0) - 2026-12-21
 
 ### Projects

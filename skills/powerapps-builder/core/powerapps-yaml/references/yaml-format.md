@@ -59,7 +59,7 @@ The screen properties are in `catalog/catalog.json` under `context.screen`. The 
 
 ## Naming
 
-Use a lowercase type prefix plus a PascalCase name, in English, unique across the app, with the screen's subject after the prefix (`galProjectsGrid`, `txtProjectsSearch`). Pasting a screen whose control name already exists elsewhere makes Studio rename the new one to `name_1`; every formula that says `name` keeps reading the other screen's control (2026-12-15: the projects grid vanished because `galProjects` and `txtSearch` already existed). `validate.py` warns when a name breaks the prefix rule or also appears in another `.pa.yaml` of the same folder; `pa_build.write_screen(..., subject="Projects")` scopes every name.
+Use a lowercase type prefix plus a PascalCase name, in English, unique across the app, with the screen's subject after the prefix (`galProjectsGrid`, `txtProjectsSearch`). Pasting a screen whose control name already exists elsewhere makes Studio rename the new one to `name_1`; every formula that says `name` keeps reading the other screen's control (Studio 2026-12-15: a grid vanished because its gallery and search names already existed). `validate.py` warns when a name breaks the prefix rule or also appears in another `.pa.yaml` of the same folder; `pa_build.write_screen(..., subject="Projects")` scopes every name.
 
 | Prefix | Controls |
 |---|---|

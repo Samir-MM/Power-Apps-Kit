@@ -10,7 +10,9 @@ python3 library/spec/app_spec.py build      src/app.spec.yaml   # output/: YAML,
 python3 library/spec/app_spec.py sharepoint src/app.spec.yaml   # output/sharepoint/, docs/connect-sharepoint.md, CSV and list script
 ```
 
-Order: summary → user confirms → preview → user approves → build → paste in Studio → sharepoint when the user wants real data. A change is one edit in the spec and the same commands again. Never edit what they write.
+Order: interview → spec and `docs/inventory.yaml` → `check` and `check_inventory.py --plan` → summary with its differences → user confirms → preview and build → `check_inventory.py` on the preview and the other checks of step 5 of `flow-a-build.md` → user approves the preview → the same app is handed over → paste in Studio → sharepoint when the user wants real data. A change is one edit in the spec and the same commands again. Never edit what they write.
+
+The inventory is step 2 of `../../../references/flow-a-build.md`. Here it lists what the brief asks for and the look the user chose; the welcome and the users screen need no view. A piece that a template draws is `component: "custom: table of the list template"`, and its control is in the built YAML. Every screen comes out at once, `custom` screens included, and the user approves the preview of the complete app.
 
 ## Example
 

@@ -1,6 +1,6 @@
 # Component library (`library/components/shadcn.py`)
 
-213 ready-made components in a shadcn/ui style. Every template is validated and was reviewed in Studio. Every control of an app comes from here (`GUIDE.md`, "Library components only"). Customize color, size and style through `theme`, `variant`, `size`, `width`, `height` and `overrides`. A control is built by hand only when no component can be used, composed, adapted or customized for its role, marked `pa_build.custom(node, reason)` with the components tried.
+218 ready-made components in a shadcn/ui style. Every template is validated and was reviewed in Studio, except the five added last, still pending there: `SplitButtonJoined`, `DateFilter`, `RecordStepper`, `RecordPreview` and `TableCompact`. Every control of an app comes from here (`GUIDE.md`, "Library components only"). Customize color, size and style through `theme`, `variant`, `size`, `width`, `height` and `overrides`. A control is built by hand only when no component can be used, composed, adapted or customized for its role, marked `pa_build.custom(node, reason)` with the components tried.
 
 The library is built on `build/pa_build.py` (`shadcn` imports it), so its output follows the same house rules and passes `validate.py --strict`.
 
@@ -23,7 +23,7 @@ Append the returned nodes to the screen tree built with `pa_build`, then run `va
 
 ```python
 shadcn.component(name, instance, *, variant=None, size=None, text=None, action=None,
-                 width=None, height=None, theme=None, overrides=None, layout=False, data=None)
+                 width=None, height=None, theme=None, overrides=None, layout=False, data=None, path=None)
 ```
 
 It returns `[main, *screen_layers]`. `main` is the component root. The extra nodes are layers that must sit at screen level, after the root container (scrims, popovers, toast cards).
@@ -38,8 +38,9 @@ It returns `[main, *screen_layers]`. `main` is the component root. The extra nod
 | `width`, `height` | Pixels for the root. Unless `layout=True`, the width is capped at `Parent.Width - 32` and the root is centered with `X`/`Y` formulas. |
 | `theme` | Color, radius and font tokens (see the next section). |
 | `overrides` | `{templateName: {Property: "=formula"}}`. Use the template name as the `--describe` tree prints it (for example `chkSdOpt`), before scoping. Every value must start with `=`. An unknown template name raises `KeyError`. |
-| `layout` | `True` turns the root into an auto-layout child: centered, `Width` capped at `Parent.Width - 4`, `FillPortions: =0`, zero minimum sizes. Use it inside a horizontal or vertical container. Anchored components (`DropdownMenu`, `Popover`, `DropdownMenuRow`, `HoverCard`) reject it: place them directly on the screen. |
+| `layout` | `True` turns the root into an auto-layout child: centered, `Width` capped at `Parent.Width - 4`, `FillPortions: =0`, zero minimum sizes. Use it inside a horizontal or vertical container. Anchored components (`DropdownMenu`, `Popover`, `DropdownMenuRow`, `HoverCard`, `SplitButtonJoined`, `DateFilter`) also need `path`; without it, place them directly on the screen. |
 | `data` | `{table: "Power Fx expression"}`. Replaces the sample rows of a boards component (see "Your own data"). An unknown table raises `KeyError` with the options. |
+| `path` | Only for anchored components: the names of every container around the trigger, from the screen down, for example `["conOrdersMain", "conOrdersBar"]`. The popover opens under the trigger. It does not follow a container that scrolls. |
 
 Sidebars, navigation menus and `Shell*` roots ignore the centering and take `child(main, "Stretch")` when `layout=True`.
 
@@ -62,7 +63,8 @@ Sidebars, navigation menus and `Shell*` roots ignore the centering and take `chi
 | Accordion | multiple, steps, settings |
 | Toggle | ghost, favorite, list |
 | Tabs | vertical, counts |
-| Table | list, grid |
+| Table | list, grid, compact |
+| SplitButton | joined |
 | LauncherGrid | compact |
 | FilterBar | chips |
 | Attachment | multiple, types |
@@ -84,6 +86,11 @@ Start from what the person does with the data. Only the names listed under `Your
 | Files of several types to recognize at a glance | `AttachmentTypes` | `Attachment` or `AttachmentMultiple` to pick and upload files |
 | Parents and children: areas, folders, accounts | `Tree` | `Accordion` or `Collapsible` for one level of text |
 | Records by group with subtotals | `TableGrouped` | `DataTable` to search and sort without groups |
+| Many records to compare, sort and select | `TableCompact` | `DataTable` with search and pages; `TableList` for a few rows without sorting |
+| Look at a record without leaving its list | `RecordPreview` | `Drawer` to edit or to show free content; a full page when the record has tabs or long forms |
+| Go through the records from an open one | `RecordStepper` | `Pagination` to change the page of a list |
+| Keep the records of one day | `DateFilter` | `DatePicker` to fill in a date of a form; `EventCalendar` to see the events |
+| One main action with less used variants | `SplitButtonJoined` | `SplitButton` when the main action and the menu are apart; `DropdownMenu` when no action is the main one |
 | Work that moves through stages | `KanbanBoard` | `TableGrouped` when nobody changes the stage; `Stepper` for the stage of one record |
 | Events of a month and the agenda of a day | `EventCalendar` | `Calendar` without events, `DatePicker` to fill in a date |
 | Tasks with start, end and progress | `Gantt` (read-only) | `Timeline` for a history of changes |
@@ -123,7 +130,7 @@ nodes = ui("Button", "ScrOrdersSave", text="Save", action="Set(varOrderSaved, tr
 
 ## Your own data
 
-The components of `shadcn_boards.py` take their rows through `data`, so a template needs no edits to show real records:
+The components of `shadcn_boards.py` and `shadcn_panels.py` take their rows through `data`, so a template needs no edits to show real records:
 
 ```python
 shadcn.component("KanbanBoard", "ScrTasksBoard", layout=True, theme={"primary": "varTheme.Color.Primary.Base"},
@@ -151,12 +158,26 @@ Give the expression the same columns. Rename the ones of your source with `Renam
 | `Gantt` | `plan` | `Id`, `Title`, `Owner`, `StartOn`, `EndOn`, `Done`, `Tone` |
 | `SlotPicker` | `slots` | `Slot` |
 | `SlotPicker` | `booked` | `Day`, `Slot` |
+| `SplitButtonJoined` | `options` | `Title`, `Glyph` |
+| `DateFilter` | `records` | `Day` |
+| `RecordStepper` | `rows` | `Id` |
+| `RecordPreview` | `records` | `Id`, `Name`, `Detail`, `Stage`, `Tone`, `Tag` |
+| `RecordPreview` | `kpis` | `Idx`, `Label`, `Value`, `Note`, `Tone` |
+| `RecordPreview` | `facts` | `Idx`, `Label`, `Value`, `CanCopy` |
+| `RecordPreview` | `related` | `Id`, `Code`, `Title`, `Stage`, `Tone`, `Kind`, `Priority`, `PriorityTone`, `Owner`, `Due` |
+| `RecordPreview` | `activity` | `Idx`, `Title`, `Stamp`, `Glyph` |
+| `TableCompact` | `rows` | `Id`, `Title`, `Contact`, `Owner`, `Stage`, `Tone`, `Amount`, `Day` |
 
 - `Tone` is `"success"`, `"info"`, `"warning"`, `"danger"` or `""` (neutral). `Hex` is a color text. `Glyph` is an icon of the Lucide library as an image text.
 - `Path` in `Tree` is the position of the node, with a slash after each level: `"1/"`, `"1/2/"`, `"1/2/1/"`. Sort the source by it.
 - `Idx` gives the order. `Id` must be unique.
 - Moves in `KanbanBoard`, bookings in `SlotPicker` and removed files in `AttachmentTypes` stay in local collections (`colSdMoves` and similar). Add the `Patch` or `Remove` of your source to that button's `OnSelect` with `overrides`.
 - Give the shortcuts of `LauncherGrid` and the menu of `DataCardDetails` their real action: `overrides={"btnSdLink": {"OnSelect": "=Navigate(...)"}}` and `btnSdItem`. The samples only store the choice or show a notice.
+- In the notes below `<Instance>` is the `instance` you give. `SplitButtonJoined` stores the chosen `Title` in `var<Instance>Choice`; give `btnSdMain` and `btnSdOption` their real action.
+- `DateFilter` stores the day in `var<Instance>Day`, blank for all. Filter your list with `Filter(colOrders, IsBlank(var<Instance>Day) || Day = var<Instance>Day)`. `Day` must be a date without time (`DateValue`). The months go from the first record to the last one and include today, so due dates work.
+- `RecordStepper` keeps the order of `rows` and stores the `Id` in `var<Instance>Id`. Give it the table as the list shows it, already sorted and filtered.
+- `RecordPreview` brings its own list. To open it from another table, add only its layers, `shadcn.component(...)[1:]`, and open it from the row: `Set(var<Instance>Id, ThisItem.Id); Set(var<Instance>Open, true)`. Replace its five tables together: `kpis`, `facts`, `related` and `activity` hold the rows of the open record, so filter them by `var<Instance>Id`. An empty `related` or `activity` shows its text. Give `btnSdFull` and `btnSdRelated` their real destination.
+- `TableCompact` stores the pressed row in `var<Instance>Row`, the selection in `col<Instance>Picked` (`Id`) and the order in `var<Instance>Sort` and `var<Instance>Down`. It starts in the order of `rows`. It shows up to ten rows and scrolls the rest; `height` changes that. Give `btnSdRow` and `btnSdExport` their real action.
 
 ## Components manifest
 
@@ -221,7 +242,7 @@ Replace recipient and subject with validated values. For scheduled sends or work
 
 ## Component index
 
-Generated from `shadcn.library`: 213 entries in 25 sections. Component notes inside `shadcn.py` stay in Spanish; the descriptions here are English summaries. Names that are variants (for example `ButtonOutline`) can also be built as `component("Button", ..., variant="outline")`.
+Generated from `shadcn.library`: 218 entries in 26 sections. Component notes inside `shadcn.py` stay in Spanish; the descriptions here are English summaries. Names that are variants (for example `ButtonOutline`) can also be built as `component("Button", ..., variant="outline")`.
 
 ### Basics
 
@@ -560,3 +581,13 @@ Generated from `shadcn.library`: 213 entries in 25 sections. Component notes ins
 | `EventCalendar` | Month of events with the agenda of the chosen day; dots on narrow screens. |
 | `Gantt` | Read-only plan by dates with progress and a line for today. |
 | `SlotPicker` | Pick a working day and a free time, then book it. |
+
+### Panels and records
+
+| Name | What it is |
+|---|---|
+| `SplitButtonJoined` | One button with a divider and a chevron: the main action and a menu of its variants. |
+| `DateFilter` | Button that filters by day: a month with a dot on the days with records. |
+| `RecordStepper` | Previous, next and position of the open record, in the order of your table. |
+| `RecordPreview` | Side panel opened by a row: person, figures, facts, related record and activity, with a stepper. |
+| `TableCompact` | Dense edge-to-edge table: 42 px rows, sorting by column, multiple selection with a count, cards on phones. |

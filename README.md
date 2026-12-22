@@ -27,7 +27,7 @@ Confirm the paste in Power Apps Studio. Report missing controls or properties fo
 Each app has its own folder in `screens/`. Create it from the installed skill directory:
 
 ```sh
-python3 core/powerapps-yaml/build/project_tree.py new "Ruta Norte" --root /path/to/project
+python3 core/powerapps-yaml/build/project_tree.py new "Order Desk" --root /path/to/project
 ```
 
 Edit `src/`, approve `design/preview.html` and paste `output/`. The builders refuse to write outside that tree and the strict validator checks it. See [the project structure](skills/powerapps-builder/references/project-structure.md).

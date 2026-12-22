@@ -147,7 +147,7 @@ Rules from the catalog that the user's original system broke:
 
 ## Icon set (`varIcons`)
 
-Each icon is written once with its color already in the SVG (the user's call, 2026-12-15: no placeholder to substitute). A control only reads it:
+Each icon is written once with its color already in the SVG (no placeholder to substitute). A control only reads it:
 
 ```
 Set(varIcons, {

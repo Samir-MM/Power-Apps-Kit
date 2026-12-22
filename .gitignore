@@ -12,3 +12,6 @@ development/
 
 # ODD feature logbooks (local agent tracking)
 odd/
+
+# Work plans (local)
+plans/

@@ -6160,11 +6160,11 @@
     "Template children read the row with ThisItem.<Column>. Position them from the gallery's own size (X =galName.Width - 96); X =Parent.TemplateWidth - 96 rendered at the left edge on top of the row name (2026-12-15).",
     "Inside an AutoLayout container a gallery that shows all its rows takes Height =Self.AllItemsCount * <the TemplateSize number>, FillPortions 0 (menu that grows and shrinks as its Items filter changes, confirmed 2026-12-15).",
     "WrapCount and TemplateSize cannot be read in a formula (galX.WrapCount, Self.TemplateSize are \"El nombre no es válido\"); repeat the formula that sets them (2026-12-15).",
-    "Gallery geometry (TemplateSize, the template children's Y and Height) uses numbers, not varTheme tokens. When a screen is pasted OnVisible has not run, a token TemplateSize is 0, and Studio fits every template child inside it by rewriting its Y to a constant (2026-12-15, card labels stacked at the top).",
+    "Gallery geometry (TemplateSize, the template children's Y and Height) uses numbers, not varTheme tokens. When a screen is pasted OnVisible has not run, a token TemplateSize is 0, and Studio fits every template child inside it by rewriting its Y to a constant (Studio 2026-12-15, labels stacked at the top).",
     "The Horizontal variant lays tiles side by side; TemplateSize is the tile width (=galName.Width / 4 for four tiles, confirmed 2026-12-15).",
     "Per-row colors, icons and flags go in Items columns (Ink \"#C2410C\" -> Color =ColorValue(ThisItem.Ink); an SVG data URI text -> Image =ThisItem.Icon; IsChip true -> Visible =ThisItem.IsChip). Never name a column Parent, Self, ThisItem or ThisRecord.",
     "Text(n, \"$#,##0\") shows the currency symbol of the user's locale, not a dollar sign.",
-    "WrapCount does not shrink tiles below a minimum width. WrapCount =29 was kept in the code but Studio drew 11 columns of a 545 px gallery (2026-12-15, contribution heatmap); draw dense cell grids as one Image with an SVG built by Concat over the collection."
+    "WrapCount does not shrink tiles below a minimum width. WrapCount =29 was kept in the code but Studio drew 11 columns of a 545 px gallery (Studio 2026-12-15); draw dense cell grids as one Image with an SVG built by Concat over the collection."
    ],
    "example": "- galOrders:\n    Control: Gallery@2.15.0\n    Variant: Vertical\n    Properties:\n      TemplateSize: =50\n      Items: |-\n        =Table({Name: \"Order 1001\", Amount: 120}, {Name: \"Order 1002\", Amount: 75})\n    Children:\n      - lblOrderName:\n          Control: ModernText@1.0.2\n          Properties:\n            X: =10\n            Y: =10\n            Width: =200\n            Text: =ThisItem.Name",
    "properties": {
@@ -7054,7 +7054,7 @@
    "notes": [
     "Verified 2026-12-09: linear-gradient, radial-gradient, border-radius, box-shadow, opacity and absolute positioning inside a position:relative root render.",
     "Size the HTML root in pixels from the control: \"<div style='position:relative;width:\" & (Self.Width - 20) & \"px;height:\" & (Self.Height - 20) & \"px;overflow:hidden'>\". width:100%;height:100% renders nothing.",
-    "Content that fits exactly still shows a vertical scrollbar. Inside a container Studio keeps every child within the container, so a control made 20 px larger is cut back to the container size and the scrollbar stays visible, or the root div sized from Self.Width - 20 leaves a 20 px gap (Huddly hero, 2026-12-15). Do not use an HtmlViewer as a full-size background inside a container; use an Image with an SVG gradient (references/catalog.md).",
+    "Content that fits exactly still shows a vertical scrollbar. Inside a container Studio keeps every child within the container, so a control made 20 px larger is cut back to the container size and the scrollbar stays visible, or the root div sized from Self.Width - 20 leaves a 20 px gap (Studio 2026-12-15). Do not use an HtmlViewer as a full-size background inside a container; use an Image with an SVG gradient (references/catalog.md).",
     "Write CSS inline; default browser styles are removed for some elements.",
     "Use it only for decoration that does not fill its container (a glow, a circle, a shape in a corner). A gradient background that fills a card is an Image with an SVG gradient (see Image)."
    ],
@@ -7280,11 +7280,11 @@
    "visual": "Fill and border render; without an Image value a gray placeholder picture shows.",
    "notes": [
     "Image takes a URL text, a media file name or a data URI.",
-    "An SVG built from a collection redraws when the collection changes - =\"data:image/svg+xml;utf8,\" & EncodeUrl(\"<svg ...>\" & Concat(colHeat, \"<rect x='\" & ... & \"'/>\") & \"</svg>\") drew a 29 x 6 contribution heatmap from 174 rows, and a gauge arc read stroke-dasharray from a variable (TalentSync, 2026-12-15).",
+    "An SVG built from a collection redraws when the collection changes - =\"data:image/svg+xml;utf8,\" & EncodeUrl(\"<svg ...>\" & Concat(colHeat, \"<rect x='\" & ... & \"'/>\") & \"</svg>\") drew a 29 x 6 contribution heatmap from 174 rows, and a gauge arc read stroke-dasharray from a variable (Studio 2026-12-15).",
     "Image takes SampleImage (the default placeholder, dropped on copy) or a URL text such as =\"https://.../logo.png\"; both render (2026-12-14).",
     "Image renders inline SVG as =\"data:image/svg+xml;utf8, \"&EncodeUrl(\"<svg xmlns='http://www.w3.org/2000/svg' viewBox='...' fill='#FFFFFF'>...</svg>\") (copied from Studio, 2026-12-15, evidence/svg-data-uri.studio.yaml). Write SVG attributes with single quotes inside the Power Fx string; EncodeUrl keeps # in colors from ending the URI. Generate it with build/svg_to_image.py.",
-    "A gradient background that fills a card renders with no scrollbar and no gap as an Image placed first in the card: X =0, Y =0, Width =Parent.Width, Height =Parent.Height, ImagePosition =ImagePosition.Stretch, the card radii, and an SVG with viewBox='0 0 100 100' preserveAspectRatio='none' made of stacked <rect width='100' height='100'> filled by linearGradient and radialGradient (stop-opacity for glows). Confirmed in Studio on the Huddly hero and chat cards (2026-12-15, evidence/huddly-dashboard.studio.yaml, patterns/gradient-card.pa.yaml).",
-    "Inside an Image, fill='currentColor' renders black; replacing currentColor with a hex color (svg_to_image.py --color) renders that color (2026-12-15, evidence/svg-color-test.studio.yaml)."
+    "A gradient background that fills a card renders with no scrollbar and no gap as an Image placed first in the card: X =0, Y =0, Width =Parent.Width, Height =Parent.Height, ImagePosition =ImagePosition.Stretch, the card radii, and an SVG with viewBox='0 0 100 100' preserveAspectRatio='none' made of stacked <rect width='100' height='100'> filled by linearGradient and radialGradient (stop-opacity for glows). Confirmed in Studio (2026-12-15).",
+    "Inside an Image, fill='currentColor' renders black; replacing currentColor with a hex color (svg_to_image.py --color) renders that color (2026-12-15)."
    ],
    "example": null,
    "properties": {
@@ -11715,7 +11715,7 @@
    "visual": "Fill, BorderColor and Radius* render as set; with nothing selected it shows the localized placeholder.",
    "notes": [
     "SelectMultiple defaults to true.",
-    "Use it for a choice list where several items can be picked (SelectMultiple true) or a searchable single pick (SelectMultiple false); a plain single pick is ModernDropdown (user rule, 2026-12-15).",
+    "Use it for a choice list where several items can be picked (SelectMultiple true) or a searchable single pick (SelectMultiple false); a plain single pick is ModernDropdown (house rule).",
     "With Items as a plain list, set ItemDisplayText to =ThisItem.Value."
    ],
    "example": "- cmbTags:\n    Control: ModernCombobox@1.1.3\n    Properties:\n      DefaultSelectedItems: =[\"Beta\", \"Gamma\"]\n      ItemDisplayText: =ThisItem.Value\n      Items: =[\"Alpha\", \"Beta\", \"Gamma\"]",
@@ -14285,7 +14285,7 @@
    "notes": [
     "Precision values are digits, so quote them as identifiers: =DecimalPrecision.'2'. =DecimalPrecision.2 is a formula error.",
     "The initial value is Default (a number). Value is output only.",
-    "Read the number as numName.Value inside Patch; Reset(numName) goes back to Default (TalentSync job form, Play mode 2026-12-15)."
+    "Read the number as numName.Value inside Patch; Reset(numName) goes back to Default (Studio, Play mode 2026-12-15)."
    ],
    "example": null,
    "properties": {
@@ -15235,7 +15235,7 @@
    "visual": "Fill, BorderColor and Radius* style the whole group box; label text renders in Color.",
    "notes": [
     "Without Items it shows the sample options 1 and 2.",
-    "Items =[\"On-site\", \"Hybrid\", \"Remote\"] with ItemDisplayText =ThisItem.Value, Default ={Value:\"Hybrid\"} and Layout =OptionLayout.Horizontal render one row; read the choice as rdoName.Selected.Value (TalentSync job form, 2026-12-15)."
+    "Items =[\"On-site\", \"Hybrid\", \"Remote\"] with ItemDisplayText =ThisItem.Value, Default ={Value:\"Hybrid\"} and Layout =OptionLayout.Horizontal render one row; read the choice as rdoName.Selected.Value (Studio 2026-12-15)."
    ],
    "example": "- radSize:\n    Control: ModernRadio@1.0.2\n    Properties:\n      Default: |-\n        ={Value: \"Gamma\"}\n      Items: =[\"Alpha\", \"Beta\", \"Gamma\"]",
    "properties": {
@@ -16585,8 +16585,8 @@
    "visual": "Fill, BorderColor, Radius*, Padding* render as set; Placeholder text stays gray.",
    "notes": [
     "The initial value is Default. Value and Text are output properties and are rejected as inputs.",
-    "Read what the user typed as txtName.Text (or Self.Text). txtName.Value is \"El nombre no es válido\" in Studio (2026-12-15, scrProjects search and rename).",
-    "Type =TextInputType.Multiline gives a long-text box; ValidationState \"Error\" draws the error border; Reset(txtName) clears it (TalentSync job form, Play mode 2026-12-15)."
+    "Read what the user typed as txtName.Text (or Self.Text). txtName.Value is \"El nombre no es válido\" in Studio (Studio 2026-12-15).",
+    "Type =TextInputType.Multiline gives a long-text box; ValidationState \"Error\" draws the error border; Reset(txtName) clears it (Studio, Play mode 2026-12-15)."
    ],
    "example": "- txtPassword:\n    Control: ModernTextInput@1.1.4\n    Properties:\n      Default: =\"Prefilled\"\n      Type: =TextInputType.Password",
    "properties": {
@@ -16920,7 +16920,7 @@
    ],
    "visual": "Label renders in Color.",
    "notes": [
-    "Read the state as tglName.Checked inside Patch; Reset(tglName) goes back to Default (TalentSync job form, Play mode 2026-12-15)."
+    "Read the state as tglName.Checked inside Patch; Reset(tglName) goes back to Default (Studio, Play mode 2026-12-15)."
    ],
    "example": null,
    "properties": {

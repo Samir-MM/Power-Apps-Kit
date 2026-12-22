@@ -1,6 +1,6 @@
 # UX principles
 
-The single source for how a generated app should feel and behave. Apply these rules to the A/B comparison and to the YAML. `GUIDE.md` lists them by name only. Sources: rules confirmed by the user on real apps (Initiatives Catalog, 2026-12-18) and the product-UI criteria of the impeccable and frontend-design skills, kept only where they fit Power Apps.
+The single source for how a generated app should feel and behave. Apply these rules to the A/B comparison and to the YAML. `GUIDE.md` lists them by name only. Sources: rules confirmed in Studio and the product-UI criteria of the impeccable and frontend-design skills, kept only where they fit Power Apps.
 
 ## The goal
 
@@ -43,7 +43,7 @@ Keep the user's mind on the task: what is not needed right now stays out of sigh
 ## 3. Nothing looks clickable without doing something
 
 - Every chevron, icon or row that looks interactive works. If it does nothing, remove it.
-- The brand block (logo, app title, subtitle) in a top bar, nav bar or sidebar is visual only: no button, hover, chevron or keyboard stop over it. Make it act (a workspace switcher, a link home) only when the user asks, and mark that button with `pa_build.brand_action(node, reason)`; `validate.py` fails any other action there (incidentes-relevantes, 2026-12-21).
+- The brand block (logo, app title, subtitle) in a top bar, nav bar or sidebar is visual only: no button, hover, chevron or keyboard stop over it. Make it act (a workspace switcher, a link home) only when the user asks, and mark that button with `pa_build.brand_action(node, reason)`; `validate.py` fails any other action there (Studio 2026-12-21).
 - The user row at the bottom of the sidebar opens the `UserMenu`: avatar, name and email, the theme choice (Light, Dark) and "Exit app" at least.
 - On phones the menu button opens the sidebar as a drawer.
 - Every create or edit action has a working form, even with a single field: the user must be able to try it in the demo. Create adds the record to the list; edit opens the same form filled with the record, titled "Edit …", with Cancel and Save changes, and Cancel leaves the record as it was. One form serves both: the form above a list adds, and the row's pencil loads that row into it. Required fields show their error in place and keep the form open.
@@ -58,7 +58,7 @@ Keep the user's mind on the task: what is not needed right now stays out of sigh
 ## 5. Color and contrast
 
 - Every text passes WCAG 2.2 AA against what is actually behind it: 4.5:1 for normal text, 3:1 for large text (24 px, or 18.66 px bold), icons and control borders. Muted text on gray surfaces and copy over gradients or images are where it fails most; put a scrim under text on an image.
-- A brand color that fails with white text (Interbank green `#05BE50` gives 2.5:1) is an accent only: bars, dots, selected tint. Fills with text use a darker shade of the same hue (`#00843A`, 4.8:1). Keep both in the tokens.
+- A brand color that fails with white text (a bright green such as `#05BE50` gives 2.5:1) is an accent only: bars, dots, selected tint. Fills with text use a darker shade of the same hue (`#00843A`, 4.8:1). Keep both in the tokens.
 - The accent marks primary actions, the current selection and states. It is not decoration.
 - State colors keep one meaning across the app and both themes: success, warning, info, danger.
 - Every app has Light and Dark sets with the same keys (`references/design-system.md`). Both pass the contrast check.
@@ -67,7 +67,7 @@ Keep the user's mind on the task: what is not needed right now stays out of sigh
 
 - One sans family carries headings, labels, body and data. Steps of about 1.125 to 1.2 between sizes.
 - Numbers use the UI font with tabular figures. Never a monospace font as decoration for "data".
-- Sentence case. No all-caps labels, no small label above every heading, no 01/02/03 numbering unless the content is a real sequence.
+- Sentence case. Capitals only for the 12 px name of a group in a sidebar, a details column or a strip of figures; no small label above every heading, no 01/02/03 numbering unless the content is a real sequence.
 - Show amounts in the positive direction of the message: "102 h saved / month", not "−102 h".
 - Text never gets cut: short placeholders ("Search initiative", with the full hint in the accessible label), columns sized to their content, titles that wrap instead of ending in "…" when there is room.
 
@@ -121,7 +121,22 @@ Avoid them unless the user asks for them:
 - emoji or text glyphs instead of real icons; one icon set, one stroke width;
 - middle dots joining every meta string, arrows appended to every button.
 
-## 12. Check before handing over
+## 12. Professional finish
+
+An app can work, pass the validator and still look like a toy. Measured against commercial products, this is what separates them:
+
+- **Density.** Table rows of one line are 40 to 44 px, chips 26 px, toolbar controls 36 px, nav items 34 to 36 px. Rows of 52 px or more are for two lines of text.
+- **Weight.** Data is regular. Semibold is for the page title, section titles, figures and the main button; one column per table at most.
+- **Neutral color.** Text is near black without a tint, surfaces are white and one cool gray. The selected nav item is gray with ink text. The brand color appears on the main button, the open tab and chosen options, nothing else.
+- **Lines, not boxes.** The main table of a screen runs from edge to edge under a header bar and a toolbar, each closed by a 1 px line, with hairlines between columns. A details column sits on the page without a card. Never page padding + card + table.
+- **Data with a shape.** Email and phone in an outlined chip, type in a gray chip with its icon, state in a soft pill with a brighter dot, an organization with its mark. Plain text for the rest.
+- **Real tools.** Columns sort from their header, rows can be ticked and get an action, filters carry an icon and no box, two views of the same data share a segmented control. Each one works; leave out what would not.
+- **Floating panels.** A side panel sits 12 px inside the window with rounded corners. Its head has an icon tile, the title and the close button. The record's fields are cells of one card, its history is colored discs joined by a line.
+- **Alignment.** Texts, chips and icons of a row share one center line. Heads of the sidebar and of the page end at the same height.
+
+A dense table costs controls: draw choices, tabs, tiles and figures once in a gallery over `Table(...)`, share one panel between modes of a screen, and put the icon and button of a row action straight in the row, without a container.
+
+## 13. Check before handing over
 
 For YAML iterations, run the strict Canvas validator and the project's YAML tests. Keep the design directory and mock sources unchanged unless explicitly requested.
 

@@ -3,13 +3,14 @@
 Every component reads its rows from sample tables registered in `samples`: `component(..., data={"tasks": "colTasks"})`
 replaces them everywhere at once. The columns of each table are listed in references/shadcn.md, "Your own data".
 """
+from types import SimpleNamespace
 
 # Studio test screens for these components, one list of columns per screen (component_sets.py).
 groups = [
     ["KpiGrid RecordStrip", "LauncherGrid LauncherGridCompact"],
-    ["DataCardDetails SegmentedBar", "FilterBarChips", "AttachmentTypes Tree"],
-    ["TableGrouped", "SlotPicker"],
-    ["KanbanBoard"],
+    ["DataCardDetails SegmentedBar", "SplitButtonJoined DateFilter RecordStepper FilterBarChips", "AttachmentTypes Tree"],
+    ["TableGrouped", "SlotPicker RecordPreview"],
+    ["KanbanBoard TableCompact"],
     ["EventCalendar"],
     ["Gantt"],
 ]
@@ -676,3 +677,7 @@ def register(u):
                 gap=16, pad=16, frame=True,
                 axis="=If(Self.Width >= 560, LayoutDirection.Horizontal, LayoutDirection.Vertical)")),
         slots=slots, booked=booked)
+
+    # shadcn_panels.py draws with the same pieces.
+    return SimpleNamespace(add=add, edit=edit, shown=shown, table=table, q=q, glyph=glyph, tone=tone, text=text, chip=chip, pic=pic,
+                           gallery=gallery, hit=hit, cell=cell, initials=initials, top=top, tiled=tiled)

@@ -354,7 +354,7 @@ class TemplateLooks(unittest.TestCase):
 
 class RowAlignment(unittest.TestCase):
     """A container without its own AlignInContainer stretches in a centered row, so its content sits at the top
-    (Ruta Norte, conWelcomeIdText: 41 px in a 72 px row, Studio 2026-12-21)."""
+    (41 px in a 72 px row, Studio 2026-12-21)."""
 
     def check(self, child=None, row=None, control="GroupContainer@1.5.0", variant="AutoLayout", content=True):
         row = {"Height": "=72", "LayoutDirection": "=LayoutDirection.Horizontal",
