@@ -1,6 +1,6 @@
 # Component library (`library/components/shadcn.py`)
 
-218 ready-made components in a shadcn/ui style. Every template is validated and was reviewed in Studio, except the five added last, still pending there: `SplitButtonJoined`, `DateFilter`, `RecordStepper`, `RecordPreview` and `TableCompact`. Every control of an app comes from here (`GUIDE.md`, "Library components only"). Customize color, size and style through `theme`, `variant`, `size`, `width`, `height` and `overrides`. A control is built by hand only when no component can be used, composed, adapted or customized for its role, marked `pa_build.custom(node, reason)` with the components tried.
+218 ready-made components in a shadcn/ui style. Every template is validated and was reviewed in Studio. Every control of an app comes from here (`GUIDE.md`, "Library components only"). Customize color, size and style through `theme`, `variant`, `size`, `width`, `height` and `overrides`. A control is built by hand only when no component can be used, composed, adapted or customized for its role, marked `pa_build.custom(node, reason)` with the components tried.
 
 The library is built on `build/pa_build.py` (`shadcn` imports it), so its output follows the same house rules and passes `validate.py --strict`.
 

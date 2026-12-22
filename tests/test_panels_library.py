@@ -59,6 +59,17 @@ class Look(unittest.TestCase):
         self.assertEqual([main["Radius" + c] for c in ("TopLeft", "BottomLeft", "TopRight", "BottomRight")], ["=7", "=7", "=0", "=0"])
         self.assertEqual([more["Radius" + c] for c in ("TopLeft", "BottomLeft", "TopRight", "BottomRight")], ["=0", "=0", "=7", "=7"])
 
+    def test_studio_has_no_reason_to_move_a_row_while_it_pastes(self):
+        # Studio replaces the X or Y of a control that falls outside its parent with a fixed number (2026-12-22).
+        for name in NAMES:
+            for node in nodes(name):
+                if node["control"].startswith("Gallery"):
+                    self.assertNotRegex(node["props"].get("Width", ""), r"^=\d+$", f"{name}: {node['name']}")
+        for key in ("Title", "Contact", "Owner", "Stage", "Day"):
+            self.assertTrue(named("TableCompact", f"btnTSort{key}")["props"]["X"].startswith("=Max(0, "), key)
+        for key in ("Stage", "Under", "Title", "Amount"):
+            self.assertTrue(named("TableCompact", f"lblT{key}")["props"]["Y"].startswith("=If(recTRowSize.Width > 42, "), key)
+
     def test_the_days_count_their_records_once(self):
         for node in nodes("DateFilter"):
             if node["name"] in ("btnTDay", "conTDayDot", "galTDays"):

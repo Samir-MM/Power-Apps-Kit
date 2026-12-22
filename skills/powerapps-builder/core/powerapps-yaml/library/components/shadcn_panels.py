@@ -11,8 +11,16 @@ def register(u, b):
     p, child, btn, label, box, row = u.p, u.child, u.btn, u.label, u.box, u.row
     INK, MUTED, WHITE, SOFT, EDGE, PRIMARY, SUBTLE, CLEAR = (
         u.INK, u.MUTED, u.WHITE, u.SOFT, u.EDGE, u.PRIMARY, u.SUBTLE, u.CLEAR)
-    add, edit, shown, table, q, glyph, text, chip, pic, gallery, hit, top = (
-        b.add, b.edit, b.shown, b.table, b.q, b.glyph, b.text, b.chip, b.pic, b.gallery, b.hit, b.top)
+    add, edit, shown, table, q, glyph, text, chip, pic, hit, top = (
+        b.add, b.edit, b.shown, b.table, b.q, b.glyph, b.text, b.chip, b.pic, b.hit, b.top)
+
+    def gallery(key, items, ts, w, h, kids, name, **props):
+        """A gallery whose container gives it the width. With a fixed Width, Studio places the rows for that width while it
+        pastes, finds them outside a hidden or narrower panel and replaces their X and Y with numbers (layout.md)."""
+        made = b.gallery(key, items, ts, w, h, kids, name, **props)
+        if w == 320:      # the days of a week sit inside another gallery and keep theirs
+            made["props"].pop("Width")
+        return made
     close = "Set(varSdOpen, false)"
 
     def faded(name):
@@ -64,10 +72,10 @@ def register(u, b):
     joined = p.auto("conSdSplit", [child(main, "Center"), child(seam, "Center"), child(more, "Center")], "H", 0,
                     w="btnSdMain.Width + 37", h=36, align="Center")
     rows = gallery("Options", options, 40, 320, f"CountRows({options}) * 40", [
-        pic("Option", "ThisItem.Glyph", 12, 12, 16),
-        text("Option", "=ThisItem.Title", 38, 9, "galSdOptions.Width - 48", 22, 14, INK),
+        pic("Option", "ThisItem.Glyph", 14, 12, 16),
         edit(p.overlay_button("btnSdOption", 2, 2, "galSdOptions.Width - 4", 36, f"Set(varSdChoice, ThisItem.Title); {close}",
-                              "=RGBA(100, 100, 100, 0.09)", "=RGBA(100, 100, 100, 0.16)", 6, "=ThisItem.Title"), Text="=ThisItem.Title"),
+                              "=RGBA(100, 100, 100, 0.09)", "=RGBA(100, 100, 100, 0.16)", 6, "=ThisItem.Title"), Text="=ThisItem.Title",
+             Align="=Align.Left", PaddingLeft="=38", FontWeight="=FontWeight.Normal", Color=INK, HoverColor=INK, PressedColor=INK),
     ], "Más opciones")
     card = box("Options", [child(rows)], f"CountRows({options}) * 40 + 10", 240, pad=5, frame=True)
     add("SplitButtonJoined", "Un solo botón con divisor y flecha: la acción principal y un menú con sus variantes.",
@@ -197,6 +205,7 @@ def register(u, b):
         text("KpiValue", "=ThisItem.Value", 16, 31, "Len(ThisItem.Value) * 11 + 6", 28, 18, INK, True, clip=False),
         shown(chip("KpiNote", "ThisItem.Note", "ThisItem.Tone", "lblSdKpiValue.X + lblSdKpiValue.Width + 2", 34), "!IsBlank(ThisItem.Note)"),
     ], "Indicadores", *steps)
+    view["props"].pop("Width")
     strip = edit(top(child(box("Kpis", [child(view)], "galSdKpis.Height + 2", gap=0, pad=1, frame=True))), **p.radius(8))
     steps = ((520, 2),)
     view, w = b.tiled("Facts", facts, 40, [], "", *steps)
@@ -212,6 +221,7 @@ def register(u, b):
         shown(copy, "ThisItem.CanCopy"),
         p.rect("recSdFact", x0, 39, w, 1, EDGE),
     ], "Datos del registro", *steps)
+    view["props"].pop("Width")
     rw = "galSdRelated.Width"
 
     shares = (0, .22, .46, .77, 1)      # the names of the four cells fit on a phone
@@ -309,7 +319,7 @@ def register(u, b):
         act = f'Set(varSdDown, varSdSort = "{key}" && !varSdDown); Set(varSdSort, "{key}")'
         b_ = btn("Sort" + key, name, act, size + 30, "ghost", 30)
         edge = f"{x(key)} + {width(key)}"
-        edit(b_, X=f"={edge} - Self.Width + 6" if right else f"={x(key)} - 6", Y="=5", Size="=9.75", FontWeight="=FontWeight.Normal", Color=MUTED,
+        edit(b_, X=f"={edge} - Self.Width + 6" if right else f"=Max(0, {x(key)} - 6)", Y="=5", Size="=9.75", FontWeight="=FontWeight.Normal", Color=MUTED,
              Align="=Align.Right" if right else "=Align.Left", PaddingRight="=6" if right else "=0", PaddingLeft="=0" if right else "=6",
              HoverFill="=RGBA(100, 100, 100, 0.09)", PressedFill="=RGBA(100, 100, 100, 0.16)",
              Tooltip=f'="Ordenar por {name.lower()}" & If(varSdSort = "{key}", If(varSdDown, ", descendente", ", ascendente"), "")')
@@ -319,7 +329,9 @@ def register(u, b):
     ts = "recSdRowSize.Width"
 
     def line(n, wide_y, phone_y):
-        return edit(n, Y=f"=If({phone}, {phone_y}, {wide_y})")
+        # Read from the row height itself: while loading, the width can say phone when the row is still 42 px, and Studio
+        # replaces a Y that leaves the row with a fixed number.
+        return edit(n, Y=f"=If({ts} > 42, {phone_y}, {wide_y})")
     chip_w = "Len(ThisItem.Stage) * 6.8 + 16"
     stage = line(chip("Stage", "ThisItem.Stage", "ThisItem.Tone", f"If({phone}, {gw} - 14 - Self.Width, {x('Stage')})", 0, chip_w), 10, 34)
     under = line(shown(text("Under", "=ThisItem.Contact", start, 0, f"{gw} - {start + 26} - lblSdStage.Width", 20, 13, INK), phone), 0, 34)

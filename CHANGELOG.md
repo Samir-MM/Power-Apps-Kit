@@ -1,5 +1,10 @@
 # Changelog
 
+## [5.1.1](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.1.1) - 2026-12-22
+
+- `SplitButtonJoined`, `DateFilter`, `RecordStepper`, `RecordPreview` and `TableCompact` are confirmed in Studio (2026-12-22).
+- Fixed what Studio moved while pasting them: icons over the names in the menu of `SplitButtonJoined`, and column titles on top of each other and labels off center in `TableCompact`. Their galleries take the width of their container. `layout.md` explains the cause.
+
 ## [5.1](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.1) - 2026-12-22
 
 ### Right from the start
