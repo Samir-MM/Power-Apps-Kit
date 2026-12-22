@@ -285,12 +285,15 @@ class Structure(ListCase):
 
 
 class Search(ListCase):
-    def test_the_search_is_wide_and_never_changes_its_alignment(self):
+    def test_the_search_has_a_fixed_width_beside_the_filters(self):
         for layout in tpl_list.LAYOUTS:
-            box = props(screen_of(self.orders, layout=layout, filters=("Estado",)), "conSearch")
+            screen = screen_of(self.orders, layout=layout, filters=("Estado",))
+            box, field = props(screen, "conSearch"), props(screen, "txtSearch")
             self.assertEqual(box["AlignInContainer"], "=AlignInContainer.Center", layout)
-            self.assertEqual(box["LayoutMinWidth"], "=240")
-            self.assertIn("Min(400, Max(240, ", box["Width"])
+            self.assertEqual(box["LayoutMinWidth"], "=0")
+            self.assertTrue(box["Width"].endswith(", 280)"), box["Width"])
+            self.assertTrue(field["Width"].endswith(", 274)"), field["Width"])
+            self.assertEqual(box["Width"].split(",")[0], field["Width"].split(",")[0])      # both change together
 
 
 class Data(ListCase):

@@ -23,7 +23,6 @@
 - The app's logo is in the bar of every screen, not only in the welcome.
 - The welcome greets, says the role and has one button that starts the app. The menu (`navigation`, or `nav` in an app spec) is in the bar of the lists, details and users, and folds into a button on narrow screens.
 - Users are a table by default, and an app spec always adds the table of access by role.
-- The search of a list is 240 to 400 px wide with a constant alignment: Studio cut its field when the alignment was a formula.
 
 ### Customization
 
@@ -33,8 +32,15 @@
 - People show as initials in their own color, never as a profile photo.
 - A container with its own height inside a centered row is now centered. Studio stretched it to the row height.
 
+### Dialogs, search and switches (confirmed in Studio)
+
+- Dialogs are at most 640 px wide and 640 px tall on a computer: the fields scroll, and the title and the buttons stay. On a tall monitor a form took more than 1100 px.
+- The search of a list and of the users has a fixed width of 280 px next to the filters. Studio drew its input at the minimum width of the container, without the left border and with a gap before the filters.
+- The "Sí / No" text of a switch has the size of the other fields and sits next to it.
+
 ### Strict validation
 
+- `validate.py` warns about a dialog without a maximum height and about an input that follows a container with a minimum and a formula width. It also warns about a switch text without `Size`, and asks for a review of dialogs wider than 640 px.
 - Two apps in one folder, each with its own `.OnStart.txt`, no longer report each other's control names as duplicates.
 - New errors in a complete app: `Navigate` to a screen that is not in the file, and collections or variables that nothing defines.
 - New review: a detail or form screen with 14 fields or fewer, which fits in a modal. It never fails the check.

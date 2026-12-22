@@ -26,6 +26,46 @@ def capture(check, *args):
     return lines
 
 
+class DialogSize(unittest.TestCase):
+    def check(self, check, variant, props, kid=""):
+        lines = ["- conCard:", f"    Variant: {variant}", "    Properties:", *(f'      {k}: "{v}"' for k, v in props.items()),
+                 "    Children:", "    - txtA:", "        Properties:", f'          Width: "{kid or "=10"}"']
+        return capture(check, validate.yaml.compose("\n".join(lines)))
+
+    def test_a_dialog_needs_a_maximum_height(self):
+        card = dict(Y="=Max((Parent.Height - Self.Height) / 2, 16)", Width="=Min(640, Parent.Width - 32)")
+        for height, bad in (("=Min(lblA.Height + 48, Parent.Height - 32)", 1),
+                            ("=Min(If(App.Width < 640 && lblA.Visible, lblA.Height, 90), Parent.Height - 32)", 1),
+                            ("=Min(lblA.Height + 48, 640, Parent.Height - 32)", 0),
+                            ("=Min(lblA.Height, If(App.Width < 640, Parent.Height - 32, 640), Parent.Height - 32)", 0)):
+            with self.subTest(height):
+                self.assertEqual(len(self.check(validate.check_modal_size, "AutoLayout", {**card, "Height": height})), bad)
+
+    def test_the_kit_gives_every_dialog_the_same_maximum(self):
+        self.assertEqual((app_kit.DIALOG_W, app_kit.DIALOG_H), (validate.MODAL_MAX,) * 2)
+        self.assertIn("640), Parent.Height - 32)", app_kit.dialog_card("Card", [])["props"]["Height"])
+
+    def test_an_input_that_follows_a_container_with_a_minimum_is_reported(self):
+        fluid = dict(LayoutMinWidth="=240", Width="=Min(400, Parent.Width - 331)")
+        for props, kid, bad in ((fluid, "=Parent.Width - 6", 1), ({**fluid, "LayoutMinWidth": "=0"}, "=Parent.Width - 6", 0),
+                                ({**fluid, "Width": "=280"}, "=Parent.Width - 6", 0), (fluid, "=274", 0)):
+            with self.subTest(props=props, kid=kid):
+                self.assertEqual(len(self.check(validate.check_fluid_inputs, "ManualLayout", props, kid)), bad)
+
+
+class ToggleText(unittest.TestCase):
+    def test_a_visible_text_needs_its_size(self):
+        for props, bad in (({}, 1), ({"ShowLabel": "=true"}, 1), ({"ShowLabel": "=false"}, 0), ({"Size": "=10.5"}, 0)):
+            lines = ["- tglA:", "    Control: Classic/Toggle@2.1.0", "    Properties:", '      Width: "=104"',
+                     *(f'      {k}: "{v}"' for k, v in props.items())]
+            with self.subTest(props):
+                root = validate.yaml.compose("\n".join(lines))
+                self.assertEqual(len(capture(validate.check_toggle_text, root, {"tglA": "Classic/Toggle"})), bad)
+
+    def test_the_toggle_of_the_kit_has_it(self):
+        self.assertIn("Size", app_kit.toggle("tglA", "false", "Urgente", "false")["props"])
+
+
 class SparseScreens(unittest.TestCase):
     """A short record on its own screen is a review, never a failure: the user may want the screen."""
 

@@ -534,7 +534,7 @@ def detail_dialog(entity, *, form="screen", texts=None):
     here = "!conEmpty.Visible"
     set_props(body, Visible=here)
     set_props(actions, Visible=both(" || ".join(f"({c})" for c in can), here))
-    card = kit.dialog_card("ViewCard", [head, body, actions, gone], 720)
+    card = kit.dialog_card("ViewCard", [head, body, actions, gone], kit.DIALOG_W)
     set_props(card, LayoutOverflowY="LayoutOverflow.Hide")      # the fields scroll; the title and the buttons stay
     layers = _delete_layers(e, [], close, texts)
     _bind(e, [card, *layers])

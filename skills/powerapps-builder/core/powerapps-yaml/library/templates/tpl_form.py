@@ -444,7 +444,7 @@ def form_dialog(entity, *, delete=False, related=(), texts=None):
 
     note = texts["required_note"] if _required(e.fields) else ""
     head = base.wrap_title(kit.dialog_head("DialogHead", _by_mode(e, e.texts["new"], e.texts["edit"]), note, close))
-    limit = 720 if wide else 520
+    limit = kit.DIALOG_W if wide else 520
     content = [body, _summary(texts, errors),
                _footer(e, texts, close, _save(e, done), lambda app: min(limit, app - 32) - 48)]
     for part in filter(None, content):

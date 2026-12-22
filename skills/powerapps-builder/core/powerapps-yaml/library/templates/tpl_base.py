@@ -21,7 +21,7 @@ from app_kit import H, P, T, V, card_props, child, fit, height_of, icon, icon_bu
 
 KEYS = ("Lector", "Editor", "Admin")      # stored in Rol and RolMinimo, lowest rank first; never shown
 SMALL = "App.Width < 540"                 # the title row stacks
-SEARCH_MAX, SEARCH_MIN = 400, 240          # px of a search field beside its tools
+SEARCH_W = 280                            # px of a search field beside its tools
 SAFE_BUTTON = 240                         # px that fit in the title row of any screen from 320 px on
 ENTRY = "Navigate(scrWelcome)"             # where the menu's exit goes: the entry screen of the app
 GUTTER = "Max(16, Min(48, RoundDown(Parent.Width * 0.025, 0)))"   # side margin of the bar and the page
@@ -587,11 +587,14 @@ def query(name="Search"):
     return f"Trim(txt{name}.Text)"
 
 
-def search_field(hint, label, *, name="Search", limit=SEARCH_MAX, inset=4):
-    """A search field up to limit px wide. hint is the short text inside the empty field, label the full one for screen
+def search_field(hint, label, *, name="Search", inset=4, stacked=SMALL):
+    """A search field of SEARCH_W px, or as wide as its row while stacked holds. hint is the short text inside the empty field, label the full one for screen
     readers. inset is the width its row keeps for the rest: paddings, gaps and siblings."""
-    node = kit.bounded_search(kit.search_box(name, hint, label), limit=limit, inset=inset, align="Center")
-    return set_props(node, LayoutMinWidth=min(limit, SEARCH_MIN))
+    node = child(kit.search_box(name, hint, label), 0, "Center", w=f"If({stacked}, Parent.Width - {inset}, {SEARCH_W})")
+    # The input repeats the fixed width: reading a Parent.Width that comes from a formula, with a LayoutMinWidth, Studio
+    # drew it at that minimum, cut its left border and left a gap before the next tool (2026-12-21).
+    set_props(node["children"][0], Width=f"If({stacked}, Parent.Width - 6, {SEARCH_W - 6})")
+    return node
 
 
 def count_label(name, items, texts, style="Caption", align="Left"):

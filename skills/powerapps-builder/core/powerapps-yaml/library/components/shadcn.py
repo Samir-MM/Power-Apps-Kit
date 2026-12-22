@@ -1870,7 +1870,7 @@ def popup(name, title, kids, height, note, placement="center", width=384):
     card = box(
         "Panel",
         kids,
-        "Min(" + content_height(kids) + ", Parent.Height - 24)",
+        "Min(" + content_height(kids) + ", 640, Parent.Height - 24)",
         "Min(" + str(width) + ", Parent.Width - 32)",
         gap=12,
         pad=12 if anchored else 20,

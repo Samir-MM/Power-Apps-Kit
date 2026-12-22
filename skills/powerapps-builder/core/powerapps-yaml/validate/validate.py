@@ -456,6 +456,9 @@ def validate(path, catalog, context, require_components=False, source=None, list
     check_bottom_space(root, rep)
     check_navigation(root, rep)
     check_sparse_screens(root, rep)
+    check_modal_size(root, rep)
+    check_fluid_inputs(root, rep)
+    check_toggle_text(root, types, rep)
     check_cross_size(root, rep)
     check_token_refs(text, rep)
     check_app_names(path, text, rep)
@@ -2682,6 +2685,58 @@ def check_navigation(root, rep):
         if reached.get(name) and reached[name] <= entry:
             rep.warn(lines[name], f"'{name}' opens only from the welcome: once inside nobody can reach it. Add it to the "
                                   "navigation of the other screens")
+
+
+MODAL_MAX = 640        # px, the same number as DIALOG_W and DIALOG_H in library/components/app_kit.py
+
+
+def _first_call(formula, function):
+    """The arguments of formula when it is one call to function; None when it is anything else."""
+    call = re.fullmatch(r"=\s*" + function + r"\s*\((.*)\)\s*", formula, re.S)
+    return [part.strip() for part in _split_args(call[1])] if call else None
+
+
+def check_modal_size(root, rep):
+    """A dialog as tall as the monitor is hard to read: it needs a maximum in px and its fields scroll (user rule,
+    2026-12-21). Capped only at Parent.Height it took 1135 px on a tall screen."""
+    for name, (props, variant, _, line) in _control_index(root).items():
+        height = _first_call(props.get("Height", ""), "Min")
+        if variant != "AutoLayout" or not height or "Self.Height" not in props.get("Y", ""):
+            continue
+        screen = [part for part in height if re.fullmatch(r"(?:Parent|App)\.Height\s*-\s*\d+", part)]
+        fixed = [part for part in height if re.fullmatch(r"\d+", part)
+                 or re.fullmatch(r"If\s*\(.*,\s*\d+\s*\)", part, re.S) and "App.Width" in part and ".Visible" not in part]
+        if screen and not fixed:
+            rep.warn(line, f"'{name}': the dialog grows as tall as the screen; add a maximum, Min(<content>, {MODAL_MAX}, "
+                           f"{screen[0]}), and let its fields scroll")
+        width = [int(part) for part in _first_call(props.get("Width", ""), "Min") or () if part.isdigit()]
+        if width and min(width) > MODAL_MAX:
+            rep.review("UX", f"dialog wider than {MODAL_MAX} px: keep it only for a table or a preview", name)
+
+
+def check_fluid_inputs(root, rep):
+    """Studio drew the search input at the LayoutMinWidth of its container, 240 of 400 px, with the left border cut and a
+    gap before the next tool (Ruta Norte, 2026-12-21)."""
+    index = _control_index(root)
+    for name, (props, variant, kids, line) in index.items():
+        least = rep.number(props.get("LayoutMinWidth", "")) or 0
+        if variant != "ManualLayout" or least <= 0 or rep.number(props.get("Width", "")) is not None:
+            continue
+        for kid in kids:
+            if kid in index and re.fullmatch(r"=\s*Parent\.Width(\s*-\s*\d+)?", index[kid][0].get("Width", "")):
+                rep.warn(line, f"'{name}': LayoutMinWidth {least:g} with a Width formula, and '{kid}' follows Parent.Width; "
+                               "Studio can draw it at the minimum, cut and apart from its neighbor. Set LayoutMinWidth: =0 "
+                               "and give both a fixed width while the row is horizontal")
+                break
+
+
+def check_toggle_text(root, types, rep):
+    """Without Size, Studio writes the text of a toggle larger than the other fields (Ruta Norte, 2026-12-21)."""
+    for name, (props, _, _, line) in _control_index(root).items():
+        if types.get(name) == "Classic/Toggle" and "Size" not in props \
+                and props.get("ShowLabel", "=true").replace(" ", "").lower() != "=false":
+            rep.warn(line, f"'{name}': the text of the toggle has no Size and Studio draws it larger than the other fields; "
+                           "set Size as in the inputs, or ShowLabel: =false beside a visible label")
 
 
 MODAL_FIELDS = 14      # the same number as library/templates/tpl_entity.py

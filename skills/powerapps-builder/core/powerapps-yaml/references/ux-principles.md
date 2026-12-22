@@ -107,7 +107,8 @@ Keep the user's mind on the task: what is not needed right now stays out of sigh
 - A modal is for a confirmation, a short record or a focused task.
 - **Short record, modal by default:** a record of up to 14 fields (two of them long at most) is created and edited in a modal over its list. It is also read in a modal when it has no related rows. On its own screen it leaves most of the space empty and loses the place in the list.
 - **A screen of its own** when the user asks for it, or when the content needs it: related tables, tabs, steps, charts, files or more than 14 fields.
-- In the modal, short fields go in two columns (one on a phone). Only the fields scroll; the title and the buttons stay.
+- In the modal, short fields go in two columns (one on a phone). It is at most 640 px wide and 640 px tall on a computer: what does not fit scrolls, and only the fields scroll; the title and the buttons stay.
+- **Tools of a list go together:** search, sort and filters 8 px apart at the right edge. A wide gap between the search and the filters reads as a mistake.
 
 ## 11. Patterns that make an app look generated
 

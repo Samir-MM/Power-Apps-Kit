@@ -68,7 +68,6 @@ MENU = 232                                # least width of the sort menu
 ARROW = 44                                # px of the sort menu that hold no text: side paddings and arrow
 PHONE_MENU = 292                          # px the sort menu gets alone in its row at 360 px
 NARROWEST = 360                           # px of the smallest phone the toolbar is measured for
-SEARCH = base.SEARCH_MIN                              # least width of the search beside the other tools
 LIMITS = {"table": 6, "cards": 4, "compact": 2}
 _PERSON = 'Nombre & " (" & Correo & ")"'  # the mail tells two people with one name apart
 
@@ -322,7 +321,7 @@ def _toolbar(record, items, menu, menu_on_phone, button, texts, pad):
     wide = (0 if menu_on_phone else menu_w) + (button[1] if button else 0) + (0 if menu_on_phone or not button else 8)
     taken = 2 * side + 140 + (wide + 4 + 8 if wide else 0) + 8
     # The page is at least 95% of the window from 640 px on.
-    limit = 800 if menu_on_phone else max(800, math.ceil((taken + SEARCH) / 0.95))
+    limit = 800 if menu_on_phone else max(800, math.ceil((taken + base.SEARCH_W) / 0.95))
     stacked = PHONE if limit == 800 else f"App.Width < {limit}"
     count = child(base.count_label("lblCount", items, words, "Label"), _at(0, 1, stacked))
     set_props(count, Text=record.search_scope(QUERY, count["props"]["Text"][1:]))
@@ -347,11 +346,9 @@ def _toolbar(record, items, menu, menu_on_phone, button, texts, pad):
         set_props(menu, FillPortions="0" if piled == stacked else f"If({piled}, 0, {stacked}, 1, 0)",
                   AlignInContainer=f"If({piled}, AlignInContainer.Stretch, AlignInContainer.Center)")
         set_props(button[0], AlignInContainer=f"If({piled}, AlignInContainer.Start, AlignInContainer.Center)")
-    search = base.search_field(_raw(record.texts["search"]), _raw(record.texts["search"]))
-    set_props(search, Width=_at(f"Parent.Width - {2 * side}", f"Min({base.SEARCH_MAX}, Max({base.SEARCH_MIN}, Parent.Width - {taken}))", stacked))
+    search = base.search_field(_raw(record.texts["search"]), _raw(record.texts["search"]), inset=2 * side, stacked=stacked)
     kids = [count, search, actions]
-    # The search keeps one alignment: with a formula that switched to Stretch, Studio drew its input at the default
-    # width and cut its left border (2026-12-21). Its width is already the whole row when stacked.
+    # The search keeps one alignment: its width is already the whole row when stacked.
     for node in (count, actions):
         set_props(node, AlignInContainer=f"If({stacked}, AlignInContainer.Stretch, AlignInContainer.Center)")
     phone_h = top + 21 + 8 + 44 + 8 + 44 + bottom

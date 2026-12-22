@@ -288,12 +288,12 @@ def height_of(k):
     return f"{k['name']}.Height"
 
 
-def fit(c, cap=None):
+def fit(c, *caps):
     """Height of a vertical stack = its padding + the visible children's heights + the gaps between them.
     The formula reads each child's real Height, so wrapped text (AutoHeight) and hidden rows never clip or leave
-    holes. Children must not size themselves from Parent.Height. cap: a maximum (a modal never grows past the screen)."""
+    holes. Children must not size themselves from Parent.Height. caps: its maximums (a modal never grows past the screen)."""
     total = fit_expr(c)
-    c["props"]["Height"] = f"=Min({total}, {cap})" if cap else f"={total}"
+    c["props"]["Height"] = f"=Min({total}, {', '.join(caps)})" if caps else f"={total}"
     return c
 
 
@@ -661,7 +661,7 @@ def toggle(name, default, label, onchange, *, external_label=False):
         t["focus_role"] = "compact-switch"
     t["props"]["ShowLabel"] = "=false" if external_label else "=true"
     if not external_label:
-        t["props"].update(Width="=146", TrueText='="Sí"', FalseText='="No"')
+        t["props"].update(Width="=104", Size="=10.5", Color="=varTheme.Color.Ink", TrueText='="Sí"', FalseText='="No"')
     return child(t, 0, "Center")
 
 
@@ -746,14 +746,18 @@ def layer(name, visible, kids, scrim=True, close=None):
     return l
 
 
+DIALOG_W, DIALOG_H = 640, 640       # the largest dialog on a computer; what does not fit scrolls inside
+
+
 def dialog_card(name, kids, w=480, h=None, gap=16):
-    """Centered dialog card (vertical AutoLayout) inside a layer."""
+    """Centered dialog card (vertical AutoLayout) inside a layer. As tall as its content up to DIALOG_H; a phone gives it
+    the whole screen."""
     c = V("con" + name, kids, gap, pad=(24, 24, 24, 24), fill="#FFFFFF")
     card_props(c)
     c["props"].update({"X": "=(Parent.Width - Self.Width) / 2", "Y": "=Max((Parent.Height - Self.Height) / 2, 16)",
                        "Width": f"=Min({w}, Parent.Width - 32)",
                        "DropShadow": "=DropShadow.Bold", "LayoutOverflowY": "=LayoutOverflow.Scroll"})
-    return fit(c, "Parent.Height - 32")
+    return fit(c, f"If({NARROW}, Parent.Height - 32, {DIALOG_H})", "Parent.Height - 32")
 
 
 def dialog_head(name, title, subtitle, close):
@@ -938,7 +942,7 @@ def filter_panel(key, title, controls, apply, clear, visible, close, *, large_pa
                              DropShadow="=DropShadow.Regular", **pb.radius(0))
         return layer(key + "Drawer", visible, [card], True, close)
     card = card_props(V("con" + key + "Card", content, 10, pad=(14, 16, 14, 16)))
-    fit(card, "Parent.Height - 24")
+    fit(card, str(DIALOG_H), "Parent.Height - 24")
     # The screen-level layer must include each ancestor's offset from the toolbar.
     trigger = "con" + key
     path = [*ancestors, trigger]
