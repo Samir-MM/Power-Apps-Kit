@@ -2,9 +2,11 @@
 
 Get the latest version with `npx skills update powerapps-builder -g`. Older versions: see [Upgrading](#upgrading).
 
-## Unreleased
+## [5.1.5](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.1.5) - 2026-12-22
 
 - `examples/` has the YAML of the demos: customer service, personal finance and the components sheet, for Power Apps with decimal comma or decimal point.
+- The README links each demo with its reference design and its YAML, and shows the finance demo next to its reference.
+- The skill works the same as in 5.1.4.
 
 ## [5.1.4](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.1.4) - 2026-12-22
 
