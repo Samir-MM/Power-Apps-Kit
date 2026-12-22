@@ -9,7 +9,7 @@
 *Sample app made with this kit after several rounds of changes. The demo is in Spanish; your app is in the language you ask for.*
 
 - **Reference design:** [KirriDesk, by Fikri Studio](https://dribbble.com/shots/23136873-KirriDesk-Explore-Customer-SaaS-Customer-Service-Management)
-- **YAML code:** [for Power Apps in Spanish](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/customer-service.pa.yaml) · [for Power Apps in English](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/customer-service.decimal-point.pa.yaml)
+- **YAML code:** [Spanish](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/customer-service.pa.yaml) · [English](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/customer-service.decimal-point.pa.yaml)
 
 ## How it works
 
@@ -39,14 +39,14 @@ The kit brings 218 styled components. These are pieces built and customized with
 ![Sheet with buttons, a calendar, charts, menus, notices and other components in Power Apps](.github/assets/components.jpg)
 
 - **Reference design:** [shadcn/ui](https://ui.shadcn.com)
-- **YAML code:** [see the code](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/components.pa.yaml)
+- **YAML code:** [View](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/components.pa.yaml)
 
 ## Another example: personal finance
 
 ![Finance board with balance, income, expenses, savings goals and transactions](.github/assets/finance.jpg)
 
 - **Reference design:** [Fintrack, by Yasir Noori](https://dribbble.com/shots/27867493-Finance-Dashboard-UI-Design-Fintrack)
-- **YAML code:** [for Power Apps in Spanish](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/finance.pa.yaml) · [for Power Apps in English](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/finance.decimal-point.pa.yaml)
+- **YAML code:** [Spanish](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/finance.pa.yaml) · [English](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/finance.decimal-point.pa.yaml)
 
 ## Install it
 
