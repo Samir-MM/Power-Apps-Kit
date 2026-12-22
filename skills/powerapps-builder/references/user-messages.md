@@ -106,15 +106,14 @@ For an app ready to paste. The result first, then what to do, and nothing about 
 ### ✅ <App> is ready to paste
 Validation: 0 errors and 0 warnings. Not tested in Studio yet.
 
-**Paste in this order, in a blank app** (Settings → Display → App layout: Adaptable)
+**You paste one file:** [<App>.pa.yaml](</absolute/path/output/<App>.pa.yaml>)
 
-| | File | Where it goes |
-|---|---|---|
-| 1 | [Screens](</absolute/path/output/<App>.pa.yaml>) | Tree view: select a screen and paste |
-| 2 | [Formulas](</absolute/path/output/<App>.Formulas.txt>) | App → Formulas |
-| 3 | [OnStart](</absolute/path/output/<App>.OnStart.txt>) | App → OnStart, then **Run OnStart** |
+1. In a blank app (Settings → Display → App layout: Adaptable), select a screen in the Tree view and paste.
+2. Open `scr0WelcomeSetup` in Preview and follow its three steps: its buttons copy the code and it says where each one goes.
+3. Press **Open the app**.
 
-Prefer not to open the files? Say "copy 1" and I leave it in the clipboard.
+Prefer not to open the file? Say "copy" and I leave it in the clipboard.
+If a copy button fails, the same code is in [Formulas](</absolute/path/output/<App>.Formulas.txt>) and [OnStart](</absolute/path/output/<App>.OnStart.txt>).
 
 **What to check in Studio**
 - <at most 3, the most likely to fail in this app>
@@ -126,9 +125,10 @@ Prefer not to open the files? Say "copy 1" and I leave it in the clipboard.
 
 - Links are absolute, inside `<>` because of the spaces, and only to files that exist. Leave out a row or a part with nothing in it.
 - With errors, warnings or `Project: FAIL` it is not ready: say so in the title instead of ✅, with what is missing.
-- "copy 1": on macOS `LC_ALL=en_US.UTF-8 pbcopy < <file>`. Leave that line out where you cannot reach the user's clipboard.
-- Standalone screen: one row, plus the text files when it has them. A control list goes on the canvas: click it and paste.
-- App over SharePoint: before the table, link `docs/connect-sharepoint.md` and say that the lists are created and connected first. The files are those in `output/sharepoint/`.
+- The button names are the ones of the setup screen: in Spanish, **Abrir la app**. Without that screen, the text files are steps: Formulas in App → Formulas, OnStart in App → OnStart, then **Run OnStart**.
+- "copy": on macOS `LC_ALL=en_US.UTF-8 pbcopy < <file>`. Leave that line out where you cannot reach the user's clipboard.
+- Standalone screen: the file, plus the text files as steps when it has them. A control list goes on the canvas: click it and paste.
+- App over SharePoint: before the steps, link `docs/connect-sharepoint.md` and say that the lists are created and connected first. The files are those in `output/sharepoint/`.
 - A control or property missing from the catalog goes in "Keep in mind".
 
 ### After a fix
@@ -149,7 +149,7 @@ Validation: 0 errors and 0 warnings. Check it in Studio.
 | 1 | [Screens](</absolute/path/output/<App>.pa.yaml>) | Delete the previous screens first, then paste in the tree view |
 ```
 
-Compare the three files with the previous ones and list those that changed, in the same order as above.
+Compare the three files with the previous ones. When Formulas or OnStart changed, add: "Then repeat the steps of `scr0WelcomeSetup`, replacing the previous code". When only one of them changed, name it. Never ask for a step that changed nothing.
 
 ### Reviews and questions
 

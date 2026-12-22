@@ -839,11 +839,12 @@ def app_startup(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="
     return Startup(";\n".join(actions), definitions, bool(loads))
 
 
-def write_guide(startup, path, *, palette, decimal_comma=True):
+def write_guide(startup, path, *, palette, decimal_comma=None, lang="es"):
     """Generate the standalone installation template with both copy actions."""
+    decimal_comma = _separators(decimal_comma, lang)
     payload = onstart_text(startup.onstart, decimal_comma)
     definitions = startup.definitions(decimal_comma)
-    guide = installation_guide(payload, palette=palette, formulas=definitions)
+    guide = installation_guide(payload, palette=palette, formulas=definitions, lang=lang)
     count = write_screens([guide], path)
     base = Path(path).with_suffix("")
     base.with_suffix(".Formulas.txt").write_text(definitions, encoding="utf-8")
@@ -893,9 +894,44 @@ def _hover(bg, text):
     return bg
 
 
-def installation_guide(payload, target=None, preview=None, *, palette, formulas=None):
-    """Self-contained Spanish guide. No dependency on theme tokens at paste time."""
+# The texts of the setup screen. validate.py finds it by "heading" and by the captions of "copy".
+SETUP_WORDS = {
+    "es": dict(
+        screen="scrGuiaInstalacion", heading="Configura tu app", file="Configuración", copy="Copiar", launch="Abrir la app  →",
+        summary="Configuración compartida por todas las pantallas.",
+        failed="No se pudo copiar. Usa el archivo .{key}.txt.", copied="Código copiado. Pégalo en App.{key}.",
+        steps=(("Pega App.Formulas", "Pulsa Copiar Formulas. Sal con Esc y pega el código en App → Formulas."),
+               ("Pega App.OnStart", "Vuelve a la vista previa. Copia OnStart y pégalo en App → OnStart."),
+               ("Ejecuta OnStart", "En el menú de App, elige Ejecutar OnStart. Comprueba la vista previa.")),
+        theme="el tema", icons="el tema y los iconos",
+        only_onstart=(("Copia el código", "En vista previa, pulsa Copiar OnStart. Usa Esc para volver al editor."),
+                      ("Pégalo en App.OnStart", "Selecciona App y elige OnStart. Añade el bloque una sola vez sin borrar tu código."),
+                      ("Ejecuta OnStart", "En el menú ⋯ de App, elige Ejecutar OnStart para cargar {resources}."))),
+    "en": dict(
+        screen="scrSetupGuide", heading="Set up your app", file="Setup", copy="Copy", launch="Open the app  →",
+        summary="Settings shared by every screen.",
+        failed="Could not copy. Use the .{key}.txt file.", copied="Code copied. Paste it into App.{key}.",
+        steps=(("Paste App.Formulas", "Press Copy Formulas. Leave with Esc and paste the code into App → Formulas."),
+               ("Paste App.OnStart", "Go back to the preview. Copy OnStart and paste it into App → OnStart."),
+               ("Run OnStart", "In the App menu, choose Run OnStart. Check the preview.")),
+        theme="the theme", icons="the theme and the icons",
+        only_onstart=(("Copy the code", "In the preview, press Copy OnStart. Use Esc to go back to the editor."),
+                      ("Paste it into App.OnStart", "Select App and choose OnStart. Add the block once, without deleting your code."),
+                      ("Run OnStart", "In the ⋯ menu of App, choose Run OnStart to load {resources}."))),
+}
+
+
+def _separators(decimal_comma, lang):
+    """The separators of the text files: the ones given, or the usual ones of a Studio in that language."""
+    if lang not in SETUP_WORDS:
+        raise ValueError(f"The setup screen has no {lang!r}; use one of: {', '.join(SETUP_WORDS)}")
+    return lang != "en" if decimal_comma is None else decimal_comma
+
+
+def installation_guide(payload, target=None, preview=None, *, palette, formulas=None, lang="es"):
+    """Self-contained guide in the language of the app. No dependency on theme tokens at paste time."""
     import re
+    words_of = SETUP_WORDS[lang]
     keys = ("Canvas", "Surface", "Ink", "Accent")
     if not palette or any(not re.fullmatch(r"#[0-9a-fA-F]{6}", str(palette.get(k))) for k in keys):
         raise ValueError("Map the app's Canvas, Surface, Ink and Accent to #RRGGBB for the guide")
@@ -914,7 +950,7 @@ def installation_guide(payload, target=None, preview=None, *, palette, formulas=
                             grid=_mix(panel_bg, panel_text, .32), base=_mix(panel_bg, accent, .22),
                             middle=_mix(panel_bg, accent, .58))
     font = "=Font.'Segoe UI'"
-    name = target + "Setup" if target else "scrGuiaInstalacion"
+    name = target + "Setup" if target else words_of["screen"]
     wide = f"{name}.Width >= 840"
     small = f"{name}.Width < 460"
     centered = {"AlignInContainer": "=AlignInContainer.Center"}
@@ -945,23 +981,13 @@ def installation_guide(payload, target=None, preview=None, *, palette, formulas=
     def copy_action(key, text):
         literal = ' & Char(10) &\n'.join('"' + line.replace('"', '""') + '"' for line in text.splitlines())
         formula = ('IfError(Copy(\n' + literal + '\n),\n'
-                   f'Notify("No se pudo copiar. Usa el archivo .{key}.txt.", NotificationType.Error),\n'
-                   f'Notify("Código copiado. Pégalo en App.{key}.", NotificationType.Success))')
-        return action("Copy" if key == "OnStart" else "CopyFormulas", "Copiar " + key,
+                   f'Notify("{words_of["failed"].format(key=key)}", NotificationType.Error),\n'
+                   f'Notify("{words_of["copied"].format(key=key)}", NotificationType.Success))')
+        return action("Copy" if key == "OnStart" else "CopyFormulas", f"{words_of['copy']} {key}",
                       formula, highlight, copy_text, _hover(highlight, copy_text))
 
-    resources = "el tema y los iconos" if "IconSets" in payload else "el tema"
-    steps = [
-        ("Copia el código", "En vista previa, pulsa Copiar OnStart. Usa Esc para volver al editor."),
-        ("Pégalo en App.OnStart", "Selecciona App y elige OnStart. Añade el bloque una sola vez sin borrar tu código."),
-        ("Ejecuta OnStart", f"En el menú ⋯ de App, elige Ejecutar OnStart para cargar {resources}."),
-    ]
-    if formulas:
-        steps = [
-            ("Pega App.Formulas", "Pulsa Copiar Formulas. Sal con Esc y pega el código en App → Formulas."),
-            ("Pega App.OnStart", "Vuelve a la vista previa. Copia OnStart y pégalo en App → OnStart."),
-            ("Ejecuta OnStart", "En el menú de App, elige Ejecutar OnStart. Comprueba la vista previa."),
-        ]
+    resources = words_of["icons" if "IconSets" in payload else "theme"]
+    steps = [(head, body.format(resources=resources)) for head, body in words_of["steps" if formulas else "only_onstart"]]
     rows = []
     for key, (head, body) in zip(("One", "Two", "Three"), steps):
         number = item(label_mid("lblNumber" + key, str(len(rows)+1), None, None, 34, 34, 16, badge_text,
@@ -971,13 +997,13 @@ def installation_guide(payload, target=None, preview=None, *, palette, formulas=
                      "V", 4, fp=0, w="Parent.Width - 48", align="Stretch", h="Parent.Height")
         rows.append(auto("conRow"+key, [number, words], "H", 14, fp=0, align="Start",
                          h=f"If({small}, 124, 92)"))
-    instructions = auto("conInstructions", [title("Heading", "Configura tu app", 30, bold=True), *rows],
+    instructions = auto("conInstructions", [title("Heading", words_of["heading"], 30, bold=True), *rows],
                         "V", 14, fp=0, w=f"If({wide}, Parent.Width - 410, Parent.Width - 32)",
                         h=f"If({small}, 474, 378)", align="Stretch", extra=centered)
     panel = auto("conCode", [
-        title("File", "Configuración" if formulas else "App.OnStart", 18, panel_text, True, "Center"),
+        title("File", words_of["file"] if formulas else "App.OnStart", 18, panel_text, True, "Center"),
         item(svg_img("imgLayers", art, None, None, None, 92 if formulas else 156, "")),
-        title("Summary", "Configuración compartida por todas las pantallas.", 15, panel_text, False, "Center"),
+        title("Summary", words_of["summary"], 15, panel_text, False, "Center"),
         *([copy_action("Formulas", formulas)] if formulas else []),
         copy_action("OnStart", payload)
     ], "V", 14, w=f"If({wide}, 326, Parent.Width - 32)", h=f"If({wide}, 402, 356)",
@@ -988,7 +1014,7 @@ def installation_guide(payload, target=None, preview=None, *, palette, formulas=
                 pad=(24,16,24,f"If({wide}, 36, 16)"), align="Center", fill=surface, r=24, extra=centered)
     children = [main]
     if target:
-        launch = action("Launch", "Abrir la app  →", f"Navigate({target}, ScreenTransition.Fade)",
+        launch = action("Launch", words_of["launch"], f"Navigate({target}, ScreenTransition.Fade)",
                         accent, button_text, _hover(accent, button_text), 164)
         launch["props"].update(centered)
         children.append(launch)
@@ -1000,12 +1026,15 @@ def installation_guide(payload, target=None, preview=None, *, palette, formulas=
     return screen(name, [root], canvas, preview, name[3:])
 
 
-def write_app(screens, path, shared_init, setup=True, decimal_comma=True, *, palette=None, order=True):
+def write_app(screens, path, shared_init, setup=True, decimal_comma=None, *, palette=None, order=True, lang="es"):
     """Write business screens, OnStart and (with app_startup) Formulas. First screen is the entry point.
     order numbers the business screens in the order given (scrWelcome -> scr1Welcome): Studio lists pasted screens
     by name, so without the number the entry screen landed after the others (2026-12-19). The setup guide takes 0
-    and sorts first (scr0WelcomeSetup). Control names are not renamed."""
+    and sorts first (scr0WelcomeSetup). Control names are not renamed.
+    lang is the language of that guide (es, en) and proposes the separators of the text files; decimal_comma decides
+    them when the maker's Studio uses others."""
     import re
+    decimal_comma = _separators(decimal_comma, lang)
     project_tree.check_write(path)
     pages = list(screens)
     target = pages[0]["name"]
@@ -1025,7 +1054,8 @@ def write_app(screens, path, shared_init, setup=True, decimal_comma=True, *, pal
         preview = f'If(Coalesce(varAppBuild, "") <> "{build}",\n{onstart_text(shared_init, False)}\n)'
     payload = onstart_text(shared_init, decimal_comma)
     if setup:
-        pages.insert(0, installation_guide(payload, target, None if definitions else preview, palette=palette, formulas=definitions))
+        pages.insert(0, installation_guide(payload, target, None if definitions else preview, palette=palette, formulas=definitions,
+                                            lang=lang))
     entry = 1 if setup else 0
     local = pages[entry].get("on_visible")
     # Never replay data initialization from the entry screen while OnStart is running.

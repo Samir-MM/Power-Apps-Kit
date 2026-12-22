@@ -18,8 +18,8 @@ flowchart TD
     C["<b>3. You confirm the summary</b><br/>of what your app will have"]:::you
     D["<b>4. The AI creates the app</b><br/>and looks for errors"]:::ai
     E["<b>5. You try it in your browser</b><br/>and approve it"]:::you
-    F["<b>6. The AI gives you 3 files</b><br/>ready to paste"]:::ai
-    G(["<b>7. You paste them into Power Apps and your app runs</b>"]):::done
+    F["<b>6. The AI gives you the app</b><br/>in one file, ready to paste"]:::ai
+    G(["<b>7. You paste it into Power Apps and it runs</b>"]):::done
     A --> B --> C --> D --> E --> F --> G
     E -.->|"Want changes?"| D
     classDef you fill:#DCFCE7,stroke:#15803D,color:#14532D
@@ -53,15 +53,10 @@ Employees create orders, managers approve them and everyone sees the status.
 
 ## Paste it into Power Apps
 
-Open a blank app and paste the three files in this order:
-
-| | File | Where to paste it |
-|---|---|---|
-| 1 | The one ending in `.pa.yaml` | In the **Tree view**: select a screen and paste |
-| 2 | The one ending in `.Formulas.txt` | In **App**, property **Formulas** |
-| 3 | The one ending in `.OnStart.txt` | In **App**, property **OnStart**. Then choose **Run OnStart** |
-
-The app opens with sample data, so you can try it right away.
+1. **Open a blank app.** In the **Tree view**, select a screen and paste.
+2. **Open the screen `scr0WelcomeSetup`** and press **Preview** (▷). It is a guide that comes inside your app.
+3. **Follow its three steps.** It has a button to copy each code and tells you where to paste it.
+4. **Press Open the app.** You can try it with sample data.
 
 | Customer list | Customer page |
 |---|---|

@@ -204,6 +204,7 @@ class Spec:
             "",
             dict(
                 app=text,
+                language=self.one_of(*pb.SETUP_WORDS),
                 tagline=text,
                 support=text,
                 roles=raw,
@@ -220,6 +221,7 @@ class Spec:
             ("app", "tagline", "roles", "brand", "welcome", "users", "entities"),
         )
         self.name, self.support = app.get("app", "App"), app.get("support")
+        self.language = app.get("language", "es")
         names = self.take(app["roles"], "roles", dict.fromkeys(ROLES, text), ROLES) if "roles" in app else {}
         self.roles = [(key, names.get(key, key)) for key in ROLES]
         nodes = app["entities"] if "entities" in app and app["entities"].kind == "map" else Node("map", {}, 1)
@@ -1003,7 +1005,7 @@ def write(app, out):
     path = Path(out) / f"{ascii_name(app.name) or 'App'}.pa.yaml"
     project_tree.check_write(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    return path, pb.write_app(app.screens, path, app.init, palette=app.palette)
+    return path, pb.write_app(app.screens, path, app.init, palette=app.palette, lang=app.language)
 
 
 def validate(path, *options):

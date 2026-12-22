@@ -71,7 +71,7 @@ entities:
 
 Anything not listed as required can be left out: the template decides.
 
-- **App**: `app`, `tagline`, `roles` (labels for Lector, Editor, Admin) required. `support` (mail), `formulas` ({name: formula}).
+- **App**: `app`, `tagline`, `roles` (labels for Lector, Editor, Admin) required. `support` (mail), `formulas` ({name: formula}), `language` (what the user answered: `es` by default, or `en`; it sets the setup screen and the separators of the code it copies; the other texts are the ones of the spec and `texts`).
 - **brand**: `light` and `dark` required, each {color name: "#RRGGBB"}; missing colors come from the kit palette. `logo` (SVG file; it shows in the welcome and in the bar of every screen, so it must read on the light and the dark surface), `canvas` [light, dark], `corners` [S, M, L], `font`.
 - **welcome**: required; it greets, says the role and has one button that starts the app, never a menu. `layout: split | centered`; `split` also takes `drawing: {svg, fill, alt}`. `start` (text of the button), `facts` [users column], `request_access` (mail subject).
 - **nav**: the menu in the bar of every list, detail and the users screen; each person sees what their role opens, and the button of the welcome opens the first one. Rows `{title, icon, visible}` with one of `open` (entity or `users`), `mail` (subject), `action` (`=formula`); icon is a Lucide name. Left out, it lists every entity and the users. A section nobody can reach is an error.

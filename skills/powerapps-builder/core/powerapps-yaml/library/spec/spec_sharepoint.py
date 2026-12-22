@@ -366,7 +366,7 @@ GUIDE = {
 1. **Crea las listas.** Con el script `sharepoint/create-lists.ps1` (sus requisitos están en las primeras líneas) o a mano, con las tablas de abajo.
 2. **Agrégate como administrador** en la lista **{users}**: tu correo, Rol `Admin` y Activo `Sí`. El script lo hace con `-AdminMail`. La app no deja entrar a quien no está en esa lista.
 3. **Conecta las listas.** En una app vacía de Power Apps Studio: Datos → Agregar datos → SharePoint, elige el sitio y marca {names}. Hazlo antes de pegar.
-4. **Pega la app** desde `{file}`, con sus archivos `.Formulas.txt` y `.OnStart.txt`, como indica su pantalla de instalación.
+4. **Pega la app** desde `{file}` y sigue su pantalla `scr0WelcomeSetup`: copia Formulas y OnStart con sus botones y dice dónde va cada uno.
 5. **Prueba con dos personas** de rol distinto: crear, editar y eliminar un registro, y revisar la fila en SharePoint.
 
 ## Crear una lista a mano
@@ -391,7 +391,7 @@ GUIDE = {
 1. **Create the lists.** With the script `sharepoint/create-lists.ps1` (its first lines say what it needs) or by hand, with the tables below.
 2. **Add yourself as administrator** in the **{users}** list: your mail, Rol `Admin` and Activo `Yes`. The script does it with `-AdminMail`. The app keeps out anyone who is not in that list.
 3. **Connect the lists.** In a blank app of Power Apps Studio: Data → Add data → SharePoint, choose the site and tick {names}. Do it before pasting.
-4. **Paste the app** from `{file}`, with its `.Formulas.txt` and `.OnStart.txt` files, as its setup screen explains.
+4. **Paste the app** from `{file}` and follow its screen `scr0WelcomeSetup`: its buttons copy Formulas and OnStart, and it says where each one goes.
 5. **Test with two people** of different roles: create, edit and delete a record, and check the row in SharePoint.
 
 ## Create a list by hand

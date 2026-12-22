@@ -1360,7 +1360,7 @@ def check_startup(path, text, rep, source, lists):
     base = Path(path).with_suffix("")
     definitions = base.with_suffix(".Formulas.txt")
     startup = base.with_suffix(".OnStart.txt")
-    guide = 'Text: ="Copiar Formulas"' in text
+    guide = bool(re.search(r'Text: ="(?:Copiar|Copy) Formulas"', text))
     init = startup.read_text(encoding="utf-8") if startup.is_file() else ""
     startup_contract = guide or "// App.Formulas required" in text or "// App.Formulas required" in init
     if not definitions.is_file():
@@ -1382,9 +1382,9 @@ def check_startup(path, text, rep, source, lists):
         if loose:
             rep.error(1, f"{name}: {loose[0]} is outside quotes and Studio rejects the whole formula; write a color as text "
                          '("#1A2B3C") or with ColorValue("#1A2B3C")')
-    if guide or 'Text: ="Copiar OnStart"' in text or 'Text: ="Configura tu app"' in text:
+    if guide or re.search(r'Text: ="(?:(?:Copiar|Copy) OnStart|Configura tu app|Set up your app)"', text):
         for key, content in (("Formulas", raw), ("OnStart", init)):
-            button = re.search(rf'Text: ="Copiar {key}"(?P<props>.*?)(?=\n *- \w+:|\Z)', text, re.S)
+            button = re.search(rf'Text: ="(?:Copiar|Copy) {key}"(?P<props>.*?)(?=\n *- \w+:|\Z)', text, re.S)
             lines = ['"' + line.replace('"', '""') + '"' for line in content.splitlines()]
             expected = "Copy(\n" + " & Char(10) &\n".join(lines) + "\n),"
             if not button or expected not in re.sub(r"\n +", "\n", button["props"]):
@@ -1876,7 +1876,7 @@ def check_token_refs(text, rep):
                     if part not in node:
                         definitions = Path(rep.path).with_suffix("").with_suffix(".Formulas.txt")
                         formulas_active = definitions.is_file() and (
-                            "// App.Formulas required" in text or 'Text: ="Copiar Formulas"' in text)
+                            "// App.Formulas required" in text or re.search(r'Text: ="(?:Copiar|Copy) Formulas"', text))
                         origin = "App.Formulas" if formulas_active else "OnVisible"
                         rep.error(n, f"'{var}.{'.'.join(walked + [part])}' is not defined in the {var} record set in {origin} (keys here: {', '.join(node)})")
                         break

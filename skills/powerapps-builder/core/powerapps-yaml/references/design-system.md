@@ -20,7 +20,7 @@ All business screens in an app read one shared set of tokens and icons. A screen
 
 Apply this order even with one business screen. Reuse equivalent screens already requested. Respect an exact screen list or explicit omissions. For a standalone screen, guide alone or existing app, keep the requested scope. When extending an app, reconcile any existing guide and initializer without changing the entry point.
 
-1. **Onboarding for the maker** — let `write_app` prepend the installation guide. It shows how to copy App.Formulas and App.OnStart separately. “Abrir la app” opens welcome. Keep setup out of end-user menus.
+1. **Onboarding for the maker** — let `write_app` prepend the installation guide. It shows how to copy App.Formulas and App.OnStart separately. “Abrir la app” opens welcome. For an app in English pass `lang="en"`. Keep setup out of end-user menus.
 2. **Bienvenida / login** (`scrWelcome`) — show the app name and current Microsoft identity using `User().FullName` and `User().Email`. Never collect credentials. Resolve access from the agreed source on entry. Clear stale permissions before checking. While pending, block protected actions. When the startup load fails, ask the person to close and reopen the app, as the templates do: OnStart runs only when the app opens, so do not add a retry button. For denied or inactive accounts explain how to request access and offer exit. It holds the greeting, the role, one button that starts the app and at most small extras (theme, release notes): never the navigation, support or a list of screens.
 3. **Usuarios y permisos** (`scrUsers`) — administrators reach it from the navigation. People are a table by default, with the access of each role by screen as a second table below. Provide search, account status, role and effective permissions, permitted edits, confirmation for access removal, save feedback and a way to continue to the main task. Refresh effective access after changes. Keep management reachable for administrators: in the navigation of every screen.
 4. **Business screens** — every one shows the same navigation (top bar or sidebar) with the sections the role may open. Send other authorized users directly from welcome to their allowed landing screen. Apply the same permission rules to menus, deep links, reads and writes. Check access before loading restricted data, including on direct entry.
@@ -31,7 +31,7 @@ Check a cold start, admin navigation and save failure, regular access and attemp
 
 ## Default installation guide for new apps
 
-For a standalone setup template call `write_guide(shared_init, path, palette=app_palette)`. It emits both files and both copy buttons without a navigation target.
+For a standalone setup template call `write_guide(shared_init, path, palette=app_palette, lang="es")`. It emits both files and both copy buttons without a navigation target.
 
 When omitting just the guide, pass `write_app(..., setup=False)`. The first supplied screen remains the entry point.
 
@@ -58,12 +58,12 @@ shared_init = app_startup(light, dark, all_icons, light_hex, dark_hex, user=need
 # Project-defined screen builders, each returning a pa_build.screen record.
 pages = [build_welcome(), build_user_permissions(), build_home(), build_details()]
 app_palette = {role: light_hex[role] for role in ("Canvas", "Surface", "Ink", "Accent")}
-write_app(pages, path, shared_init, palette=app_palette, decimal_comma=True)
+write_app(pages, path, shared_init, palette=app_palette, lang="es")
 ```
 
 Use a unique prefix for independent designs in the same environment. Pass all runtime screens to write_app exactly once. The helper only generates the guide. Check one guide, correct navigation, and matching localized .Formulas.txt and .OnStart.txt files. Test an icon used only by the last screen, local state isolation and changing the accent color. The template is bundled in pa_build.py and requires no example files.
 
-1. The setup screen uses literal colors and works before installation. In preview copy Formulas, exit with Esc and paste into App.Formulas. Each named expression ends with `;` for decimal points or `;;` for decimal commas. Keep the YAML invariant.
+1. The setup screen uses literal colors and works before installation. In preview copy Formulas, exit with Esc and paste into App.Formulas. Each named expression ends with `;` for decimal points or `;;` for decimal commas. `lang` proposes them (`es` commas, `en` points), but they belong to the maker's Studio, not to the app: when Studio rejects the pasted code, rebuild with `decimal_comma=False` or `True`. Keep the YAML invariant.
 2. Return to preview, copy OnStart and paste into App.OnStart. Include the generated shared data steps when present. Use the two text files if clipboard access fails.
 3. Run OnStart and check that the guide opens welcome. The open button only navigates. For production set App.StartScreen to the first numbered screen (`scr1Welcome`: `write_app` numbers the screens in flow order), test cold start and navigation in both modes, and remove the guide after checking that no control depends on it. Existing StartScreen settings take precedence over paste order. OnStart can run concurrently with the first screen, so guard dependent actions and keep layout geometry independent of startup.
 4. Replace both managed blocks when regenerating. The entry guard initializes state only. It cannot install or update formulas. Run the validator alongside both files to check clipboard parity, duplicate declarations, prohibited actions and Set collisions.

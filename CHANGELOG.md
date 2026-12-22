@@ -2,8 +2,10 @@
 
 Get the latest version with `npx skills update powerapps-builder -g`. Older versions: see [Upgrading](#upgrading).
 
-## Unreleased
+## [5.1.3](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.1.3) - 2026-12-22
 
+- **You paste one file.** The final message hands over the YAML and sends you to `scr0WelcomeSetup`, the screen inside your app that copies Formulas and OnStart. The two text files stay as a backup.
+- **The setup screen speaks English too.** Write `language: en` in the spec, or `lang="en"` in `write_app`. It also proposes the separators of the copied code: before, they were always the ones of a Studio in Spanish. Apps in Spanish do not change.
 - The README is in Spanish, shorter and in plain words, with a diagram of the process. English is in `README.en.md`. The upgrade notes are at the end of this file.
 
 ## [5.1.2](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.1.2) - 2026-12-22

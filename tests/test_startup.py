@@ -134,6 +134,35 @@ class StartupTests(unittest.TestCase):
         self.assertIn("Copiar Formulas", self.path.read_text())
         self.assertIn("Copiar OnStart", self.path.read_text())
 
+    def test_the_setup_screen_follows_the_language_of_the_app(self):
+        page = pb.screen("scrHome", [pb.image("imgHome", pb.icon("Dot"), 0, 0, 32, 32, "Dot")])
+        startup = self.startup()
+        pb.write_app([page], self.path, startup, palette=PALETTE, lang="en")
+        self.check()
+        text = self.path.read_text()
+        for words in ("Set up your app", "Copy Formulas", "Copy OnStart", "Open the app"):
+            self.assertIn(words, text)
+        for words in ("Copiar", "Configura", "Pega ", "Abrir la app", "No se pudo"):
+            self.assertNotIn(words, text)
+        # A Studio in English separates with commas and one semicolon.
+        self.assertNotIn(";;", self.definitions.read_text() + self.init.read_text())
+        self.init.write_text("Set(varOther, true)")
+        self.check("does not match .OnStart.txt")
+
+    def test_the_language_only_proposes_the_separators(self):
+        page = pb.screen("scrHome", [pb.image("imgHome", pb.icon("Dot"), 0, 0, 32, 32, "Dot")])
+        pb.write_app([page], self.path, self.startup(), palette=PALETTE, lang="en", decimal_comma=True)
+        self.check()
+        self.assertIn(";;", self.definitions.read_text())
+        with self.assertRaises(ValueError):
+            pb.write_app([page], self.path, self.startup(), palette=PALETTE, lang="fr")
+
+    def test_standalone_guide_in_english(self):
+        pb.write_guide(self.startup(), self.path, palette=PALETTE, lang="en")
+        self.check()
+        self.assertIn("Copy Formulas", self.path.read_text())
+        self.assertNotIn("Copiar", self.path.read_text())
+
     def test_missing_and_stale_files(self):
         self.build()
         self.init.write_text("Set(varOther; true)")

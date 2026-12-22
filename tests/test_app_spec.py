@@ -87,6 +87,18 @@ class Spec(unittest.TestCase):
                          ["scrWelcomeSetup", "scrWelcome", "scrUsers", "scrMachineList", "scrMachineDetail", "scrMachineForm",
                           "scrCheckList", "scrCheckDetail", "scrCheckForm"])
 
+    def test_the_language_of_the_app_reaches_its_setup_screen(self):
+        for language, words in ((None, "Copiar Formulas"), ("es", "Copiar Formulas"), ("en", "Copy Formulas")):
+            with self.subTest(language):
+                change = [("app: Taller\n", f"app: Taller\nlanguage: {language}\n")] if language else []
+                out = self.folder / f"made-{language}"
+                code, said = run("build", spec_file(self.folder, *change), "--out", out)
+                self.assertEqual(code, 0, said)
+                self.assertIn(f'Text: ="{words}"', (out / "Taller.pa.yaml").read_text(encoding="utf-8"))
+        code, said = run("check", spec_file(self.folder, ("app: Taller\n", "app: Taller\nlanguage: fr\n")))
+        self.assertEqual(code, 1)
+        self.assertIn("'fr' is not valid", said)
+
     def test_every_mistake_is_reported_at_once_with_its_line_and_nothing_is_written(self):
         path = spec_file(self.folder, ("icon: wrench", "icon: wrnch"), ("{type: person}", "{type: persona}"),
                          ("title: Folio", "title: Folios"), ("| EQ-2 | sí", "| EQ-9 | sí"))

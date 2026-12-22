@@ -42,9 +42,15 @@ class BeforeBuilding(unittest.TestCase):
 
 
 class Report(unittest.TestCase):
-    def test_the_files_are_linked_in_the_order_they_are_pasted(self):
-        rows = re.findall(r"^\| (\d) \| \[\w+\]\(</absolute/path/output/<App>(\.\S+?)>\)", templates()["report: new"], re.M)
-        self.assertEqual(rows, [("1", ".pa.yaml"), ("2", ".Formulas.txt"), ("3", ".OnStart.txt")])
+    def test_one_file_is_pasted_and_the_setup_screen_does_the_rest(self):
+        text = templates()["report: new"]
+        linked = re.findall(r"\(</absolute/path/output/<App>(\.\S+?)>\)", text)
+        self.assertEqual(linked, [".pa.yaml", ".Formulas.txt", ".OnStart.txt"])
+        setup = text.index("scr0WelcomeSetup")
+        self.assertLess(text.index(".pa.yaml"), setup)
+        backup = text.index("If a copy button fails")
+        self.assertLess(setup, backup)
+        self.assertLess(backup, text.index(".Formulas.txt"))
 
     def test_the_result_comes_first_and_studio_is_pending(self):
         first, second = templates()["report: new"].splitlines()[:2]

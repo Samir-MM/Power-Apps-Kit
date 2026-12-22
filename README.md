@@ -18,8 +18,8 @@ flowchart TD
     C["<b>3. Confirmas el resumen</b><br/>con lo que tendrá tu app"]:::tu
     D["<b>4. La IA crea la app</b><br/>y busca errores"]:::ia
     E["<b>5. La pruebas en tu navegador</b><br/>y la apruebas"]:::tu
-    F["<b>6. La IA te da 3 archivos</b><br/>listos para pegar"]:::ia
-    G(["<b>7. Los pegas en Power Apps y tu app funciona</b>"]):::fin
+    F["<b>6. La IA te entrega la app</b><br/>en un archivo listo para pegar"]:::ia
+    G(["<b>7. La pegas en Power Apps y funciona</b>"]):::fin
     A --> B --> C --> D --> E --> F --> G
     E -.->|"¿Quieres cambios?"| D
     classDef tu fill:#DCFCE7,stroke:#15803D,color:#14532D
@@ -53,15 +53,10 @@ Los empleados crean pedidos, los jefes los aprueban y todos ven el estado.
 
 ## Pégala en Power Apps
 
-Abre una app en blanco y pega los tres archivos en este orden:
-
-| | Archivo | Dónde se pega |
-|---|---|---|
-| 1 | El que termina en `.pa.yaml` | En la **Vista de árbol**: selecciona una pantalla y pega |
-| 2 | El que termina en `.Formulas.txt` | En **App**, propiedad **Formulas** |
-| 3 | El que termina en `.OnStart.txt` | En **App**, propiedad **OnStart**. Después elige **Ejecutar OnStart** |
-
-La app abre con datos de ejemplo, para que la pruebes enseguida.
+1. **Abre una app en blanco.** En la **Vista de árbol**, selecciona una pantalla y pega.
+2. **Abre la pantalla `scr0WelcomeSetup`** y pulsa **Vista previa** (▷). Es una guía que ya viene en tu app.
+3. **Sigue sus tres pasos.** Tiene un botón para copiar cada código y te dice dónde pegarlo.
+4. **Pulsa Abrir la app.** Ya puedes probarla con datos de ejemplo.
 
 | Lista de clientes | Ficha de un cliente |
 |---|---|
