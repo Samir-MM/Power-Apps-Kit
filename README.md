@@ -1,117 +1,84 @@
 # Power Apps Kit
 
-**Describe a Power Apps canvas app, approve it in your browser and paste it into Studio.** A free skill for Claude Code and Codex.
+**Español** · [English](README.en.md)
 
-![A sample helpdesk app: approved in the browser, pasted into Power Apps Studio and used](.github/assets/demo.gif)
+**Crea aplicaciones de Power Apps conversando con una IA.** Cuentas lo que necesitas, ves la app en tu navegador y la pegas en Power Apps. Es gratis y funciona con Claude Code y Codex.
 
-*A sample helpdesk made with this kit over several rounds of feedback. The demo is in Spanish; your app is in the language you ask for.*
+![Una app de atención al cliente: aprobada en el navegador, pegada en Power Apps y funcionando](.github/assets/demo.gif)
 
-## Install
+*App de ejemplo hecha con este kit, después de varias rondas de cambios.*
 
-You need [Claude Code](https://claude.com/claude-code) or [Codex](https://openai.com/codex/), [Node.js](https://nodejs.org), Python 3.9 or later and access to Power Apps Studio.
+## Cómo funciona
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 460, "rankSpacing": 26, "padding": 10}}}%%
+flowchart TD
+    A["<b>1. Cuentas tu idea</b><br/>con un texto, una imagen o un video"]:::tu
+    B["<b>2. Respondes una entrevista corta</b><br/>quién la usa, qué datos guarda, qué estilo quieres"]:::tu
+    C["<b>3. Confirmas el resumen</b><br/>con lo que tendrá tu app"]:::tu
+    D["<b>4. La IA crea la app</b><br/>y busca errores"]:::ia
+    E["<b>5. La pruebas en tu navegador</b><br/>y la apruebas"]:::tu
+    F["<b>6. La IA te da 3 archivos</b><br/>listos para pegar"]:::ia
+    G(["<b>7. Los pegas en Power Apps y tu app funciona</b>"]):::fin
+    A --> B --> C --> D --> E --> F --> G
+    E -.->|"¿Quieres cambios?"| D
+    classDef tu fill:#DCFCE7,stroke:#15803D,color:#14532D
+    classDef ia fill:#EEF0F3,stroke:#646B78,color:#1F2937
+    classDef fin fill:#15803D,stroke:#15803D,color:#FFFFFF
+```
+
+En verde, lo que haces tú. En gris, lo que hace la IA.
+
+## Instálalo
+
+Necesitas [Claude Code](https://claude.com/claude-code) o [Codex](https://openai.com/codex/), [Node.js](https://nodejs.org), [Python](https://www.python.org/downloads/) y acceso a Power Apps.
+
+Copia estas dos líneas en la terminal:
 
 ```sh
 npx skills add Samir-MM/Power-Apps-Kit -g -a claude-code codex
 python3 -m pip install pyyaml
 ```
 
-Open a new session so that the skill loads. Later, get the latest version with `npx skills update powerapps-builder -g`.
+Después abre una conversación nueva. ¿No usas la terminal o algo falló? Pega las dos líneas en Claude Code o Codex y pídele que lo instale por ti.
 
-<details>
-<summary>Install without Node.js</summary>
+## Pide tu primera app
 
-Download this repository and copy the whole [`skills/powerapps-builder`](skills/powerapps-builder/) folder into `~/.claude/skills/` (Claude Code) or `~/.codex/skills/` (Codex).
-
-</details>
-
-<details>
-<summary>Compare the app with your reference image (optional)</summary>
-
-The automatic checks in the browser also need Playwright and Pillow:
-
-```sh
-python3 -m pip install playwright pillow
-python3 -m playwright install chromium
-```
-
-</details>
-
-## Build your first app
-
-Ask for it in your own words. Attach a screenshot if you have a design to follow:
+Escribe lo que necesitas, con tus palabras. Si tienes una imagen de referencia, adjúntala:
 
 ```text
-Use powerapps-builder to create Order Desk, an app to track purchase orders.
-People create orders, managers approve them, and everyone sees the status.
+Usa powerapps-builder para crear una app de pedidos de compra.
+Los empleados crean pedidos, los jefes los aprueban y todos ven el estado.
 ```
 
-1. **Answer a few questions**, then confirm the summary. It says what will differ from your reference.
-2. **Approve the app in your browser.** It is a working preview of every screen.
-3. **Paste it into a blank app in Studio**, in this order:
+## Pégala en Power Apps
 
-| | File | Where it goes |
+Abre una app en blanco y pega los tres archivos en este orden:
+
+| | Archivo | Dónde se pega |
 |---|---|---|
-| 1 | `<App>.pa.yaml` | Tree view: select a screen and paste |
-| 2 | `<App>.Formulas.txt` | App → Formulas |
-| 3 | `<App>.OnStart.txt` | App → OnStart, then **Run OnStart** |
+| 1 | El que termina en `.pa.yaml` | En la **Vista de árbol**: selecciona una pantalla y pega |
+| 2 | El que termina en `.Formulas.txt` | En **App**, propiedad **Formulas** |
+| 3 | El que termina en `.OnStart.txt` | En **App**, propiedad **OnStart**. Después elige **Ejecutar OnStart** |
 
-It runs on sample data as soon as you paste it.
+La app abre con datos de ejemplo, para que la pruebes enseguida.
 
-| List | Record |
+| Lista de clientes | Ficha de un cliente |
 |---|---|
-| ![Customer list with filters and status labels](.github/assets/customers.jpg) | ![Customer page with figures, tabs and tickets](.github/assets/customer.jpg) |
+| ![Lista de clientes con filtros y etiquetas](.github/assets/customers.jpg) | ![Ficha de un cliente con cifras, pestañas y tickets](.github/assets/customer.jpg) |
 
-## What else it does
+## Antes de empezar, ten en cuenta
 
-| Ask for | You get |
-|---|---|
-| A screen from an image or video | The design rebuilt with Power Apps controls |
-| Help with a paste error | The control or formula that fails, corrected |
-| A review of your YAML or Power Fx | Findings about layout, contrast, accessibility, delegation and performance |
-| Your app over SharePoint | The app connected to lists, and a script that creates them |
+- **Puede necesitar varias rondas.** Si algo se ve mal en Power Apps, envía una captura a la IA y pídele que lo corrija.
+- **Los datos de ejemplo no se guardan.** Para usar la app de verdad, pide conectarla a SharePoint.
+- **Tú tienes el control.** El kit no entra en tu cuenta: tú pegas, guardas y publicas.
 
-Inside there are 218 components in the style of shadcn/ui, every Lucide icon, five screen templates and a validator.
+¿Tienes un problema? [Cuéntalo aquí](https://github.com/Samir-MM/Power-Apps-Kit/issues) con una captura, sin datos privados.
 
-## Limits
+## Para quien quiera más detalle
 
-- **Studio has the last word.** The preview is close, not identical. Check the app after pasting and send the agent a screenshot of anything that looks wrong.
-- **Expect a few rounds.** A detailed design rarely comes out right the first time.
-- **You paste, save and publish.** The kit does not sign in to Power Apps.
-- **Sample data is temporary.** Changes are lost when the app closes, until you connect a data source.
-- **Hiding a button does not protect data.** Set the permissions in the data source.
+[Guía técnica](skills/powerapps-builder/core/powerapps-yaml/GUIDE.md) · [Los 218 componentes](skills/powerapps-builder/core/powerapps-yaml/references/shadcn.md) · [Cambios y actualización](CHANGELOG.md)
 
-Found a problem? [Open an issue](https://github.com/Samir-MM/Power-Apps-Kit/issues) with the error and a screenshot, without private data.
+---
 
-## Reference
-
-- [YAML guide](skills/powerapps-builder/core/powerapps-yaml/GUIDE.md): rules, controls and tools
-- [App spec](skills/powerapps-builder/core/powerapps-yaml/references/app-spec.md): a whole app of records from one short file
-- [Components](skills/powerapps-builder/core/powerapps-yaml/references/shadcn.md) and [screen templates](skills/powerapps-builder/core/powerapps-yaml/references/templates.md)
-- [Project structure](skills/powerapps-builder/references/project-structure.md): where each app is saved
-- [Changelog](CHANGELOG.md)
-
-<details>
-<summary>Validate a file yourself</summary>
-
-From the folder of the installed skill:
-
-```sh
-python3 core/powerapps-yaml/validate/validate.py --strict /path/to/screen.pa.yaml
-```
-
-</details>
-
-<details>
-<summary>Upgrade from an earlier version</summary>
-
-- **Upgrading from 3.x** — Replace the whole `powerapps-builder` folder. `core/powerapps-yaml/scripts` is gone: build scripts add `core/powerapps-yaml` to `sys.path` and `import kit_paths` before `pa_build`, `app_kit`, `shadcn` or `icons`. Run the validator from `core/powerapps-yaml/validate/validate.py`.
-- **Upgrading from 3.0 or earlier** — Move `powerapps-screen-builder` and any standalone `powerapps-yaml` outside the skills directory before installing the new folder. Update build scripts to use `skills/powerapps-builder/scripts` for mockups and `skills/powerapps-builder/core/powerapps-yaml` (then `import kit_paths`) for YAML. The [YAML guide](skills/powerapps-builder/core/powerapps-yaml/GUIDE.md), catalog, patterns and tools are bundled with the builder.
-- **Upgrading a project** — `python3 core/powerapps-yaml/build/project_tree.py check /path/to/project/screens` lists what to move and where. Move `<app>.app.yaml` to `src/app.spec.yaml`, keep one app per folder and build again.
-
-</details>
-
-## Credits
-
-The demo is inspired by [KirriDesk](https://dribbble.com/shots/23136873-KirriDesk-Explore-Customer-SaaS-Customer-Service-Management), by Fikri Studio. Icons by [Lucide](https://lucide.dev) (ISC). Component style inspired by [shadcn/ui](https://ui.shadcn.com).
-
-[MIT License](LICENSE). Not affiliated with Microsoft.
+Ejemplo inspirado en [KirriDesk](https://dribbble.com/shots/23136873-KirriDesk-Explore-Customer-SaaS-Customer-Service-Management), de Fikri Studio. Íconos de [Lucide](https://lucide.dev). Estilo inspirado en [shadcn/ui](https://ui.shadcn.com). [Licencia MIT](LICENSE). Sin relación con Microsoft.

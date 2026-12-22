@@ -1,5 +1,11 @@
 # Changelog
 
+Get the latest version with `npx skills update powerapps-builder -g`. Older versions: see [Upgrading](#upgrading).
+
+## Unreleased
+
+- The README is in Spanish, shorter and in plain words, with a diagram of the process. English is in `README.en.md`. The upgrade notes are at the end of this file.
+
 ## [5.1.2](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.1.2) - 2026-12-22
 
 ### Install
@@ -358,3 +364,11 @@ Seven library components changed names. Update direct calls using the table belo
 ## [1.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v1.0) - 2026-12-17
 
 - Introduce `powerapps-screen-builder` for creating and verifying canvas screens and `powerapps-yaml` for the control catalog, patterns and validation tools.
+
+## Upgrading
+
+- **Without Node.js** — Download the repository and copy the whole `skills/powerapps-builder` folder into `~/.claude/skills/` (Claude Code) or `~/.codex/skills/` (Codex).
+- **Browser checks (optional)** — `python3 -m pip install playwright pillow` and `python3 -m playwright install chromium`.
+- **Upgrading from 3.x** — Replace the whole `powerapps-builder` folder. `core/powerapps-yaml/scripts` is gone: build scripts add `core/powerapps-yaml` to `sys.path` and `import kit_paths` before `pa_build`, `app_kit`, `shadcn` or `icons`. Run the validator from `core/powerapps-yaml/validate/validate.py`.
+- **Upgrading from 3.0 or earlier** — Move `powerapps-screen-builder` and any standalone `powerapps-yaml` outside the skills directory before installing the new folder. Update build scripts to use `skills/powerapps-builder/scripts` for mockups and `skills/powerapps-builder/core/powerapps-yaml` (then `import kit_paths`) for YAML. The [YAML guide](skills/powerapps-builder/core/powerapps-yaml/GUIDE.md), catalog, patterns and tools are bundled with the builder.
+- **Upgrading a project** — `python3 core/powerapps-yaml/build/project_tree.py check /path/to/project/screens` lists what to move and where. Move `<app>.app.yaml` to `src/app.spec.yaml`, keep one app per folder and build again.

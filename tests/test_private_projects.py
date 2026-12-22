@@ -11,7 +11,7 @@ SOURCE = re.compile(r"\((?!(?:Studio|Sidebar|screenshot|templates check)\b)[A-Z]
 
 
 def shipped():
-    listed = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "skills", "tests", "README.md", "CHANGELOG.md"],
+    listed = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "skills", "tests", "README.md", "README.en.md", "CHANGELOG.md"],
                             cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
     return [ROOT / f for f in listed if Path(f).suffix in TEXT and (ROOT / f).is_file() and ROOT / f != Path(__file__).resolve()]
 
