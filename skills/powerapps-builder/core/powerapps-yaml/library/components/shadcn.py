@@ -265,18 +265,9 @@ add(
 )
 add(
     "Avatar",
-    "Iniciales del usuario actual.",
-    ctl(
-        "ModernAvatar",
-        "avaSdUser",
-        44,
-        44,
-        Name="=User().FullName",
-        Fill=SOFT,
-        Color=INK,
-        Badge="=PresenceBadge.None",
-        **p.radius(22),
-    ),
+    "Iniciales del usuario actual (nunca una foto).",
+    # Initials, never a photo: ModernAvatar shows the profile picture and ignored Fill in Studio (2026-12-21).
+    p.label_mid("lblSdUser", '=With({avName: Trim(User().FullName)}, Upper(Left(avName, 1) & If(IsBlank(Find(" ", avName)), "", Mid(avName, Find(" ", avName) + 1, 1))))', 0, 0, 44, 44, 15, INK, "Semibold", "Center", fill=SOFT, r=22),
 )
 add(
     "Spinner",
@@ -788,6 +779,16 @@ def design(**defaults):
     return make
 
 
+# A named formula or token (varTheme.Radius.M), a call (If(...)) or arithmetic that starts with one.
+RADIUS_FORMULA = re.compile(r"=?\s*[A-Za-z_]\w*(\.[A-Za-z_]\w*)*\s*(\(.*\)|[-+*/].*)?\s*", re.S)
+
+
+def valid_radius(value):
+    if isinstance(value, str):
+        return bool(RADIUS_FORMULA.fullmatch(value))
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
 def prepare_theme(theme):
     palette = {}
     for key, val in theme.items():
@@ -799,8 +800,8 @@ def prepare_theme(theme):
             raise ValueError("Expected #RRGGBB")
         palette[colors[key][1:]] = p.rgba(val)[1:] if val.startswith("#") else val.lstrip("=")
     for key in ("radius", "panelRadius"):
-        if key in theme and (not isinstance(theme[key], int) or theme[key] < 0):
-            raise ValueError(key + " must be a nonnegative integer")
+        if key in theme and not valid_radius(theme[key]):
+            raise ValueError(key + " must be a nonnegative integer or a formula such as varTheme.Radius.M")
     return palette
 
 
@@ -811,7 +812,7 @@ def apply_styles(kind, props, theme, background):
     if radius in theme and kind != "ModernAvatar":
         for key, v in list(props.items()):
             if key.startswith("Radius") and v in ("=6", "=7", "=8", "=10", "=12", "=14"):
-                props[key] = "=" + str(theme[radius])
+                props[key] = "=" + str(theme[radius]).lstrip("= ")
     if background in (PRIMARY, RED, success, info, warning):
         token = "onDanger" if background == RED else "onPrimary"
         color = theme.get(token, WHITE)
@@ -1151,7 +1152,7 @@ def side_identity(profile=False, switcher=False):
     title = "=User().FullName" if profile else '=Coalesce(varSdSpace, "Acme Inc")'
     detail = '="Usuario"' if profile else "Enterprise"
     photo = (
-        p.image("imgSdAvatar", "=User().Image", 8, 12, 32, 32, "Perfil", 16, "Fill")
+        p.label_mid("lblSdAvatar", '=With({avName: Trim(User().FullName)}, Upper(Left(avName, 1) & If(IsBlank(Find(" ", avName)), "", Mid(avName, Find(" ", avName) + 1, 1))))', 8, 12, 32, 32, 12, INK, "Semibold", "Center", fill=SOFT, r=16)
         if profile
         else mark("Logo")
     )

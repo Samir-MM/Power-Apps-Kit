@@ -1,5 +1,46 @@
 # Changelog
 
+## [4.1](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v4.1) - 2026-12-21
+
+### App spec
+
+- One short file describes an app of records: brand, people, roles, entities, fields and sample rows. `library/spec/app_spec.py` checks it, sums it up in plain words and builds the app. Every mistake is reported at once with its line. See `references/app-spec.md`.
+- `app_spec.py preview` writes `design/preview.html`: the generated app running in the browser, with its own Power Fx, forms, roles, themes and widths. There is no separate mock to write or keep. `build/preview.py` does it for any built app.
+- `app_spec.py sharepoint` writes the same app over SharePoint lists, a connection guide, one CSV per list and a PnP PowerShell script that only creates. Writes reach the list before the app shows them, and lists over 500 rows are read in delegated pages.
+
+### Documentation
+
+- `SKILL.md`, `GUIDE.md` and `flow-a-build.md` went from 77,000 to 20,000 characters. What strict validation enforces is no longer explained there.
+- `validate.py` prints the same finding on several controls once and names each control and line. Review items name the first eight; `--all` names every one.
+- `validate.py` no longer warns about lookups in a button of a gallery row, code shown as text, or a list refreshed on entry with the same read as OnStart.
+
+### Screen templates
+
+- `library/templates` builds whole screens with one call each: welcome (`split`, `centered`), users (`table`, `cards`), record list (`table`, `cards`, `compact`), record detail (`single`, `tabs`, `panel`, with related lists) and create/edit (`page`, `steps`, or a dialog). They read the app's theme, texts and roles, and share one entity definition per record type.
+- `templates.py` lists the templates, and `templates.py <name>` prints the parameters, text keys and an example. `references/templates.md` holds a complete app.
+- `screen_access` connects the access matrix of the users screen to the screens and menu items it controls.
+- A short record (up to 14 fields) is created, edited and, without related rows, read in a modal over its list. An app spec chooses it when `form` and `detail.layout` are left out; `list_screen(detail="modal")` does it in Python. A screen of its own is for longer records, related tables or when the user asks.
+- The app's logo is in the bar of every screen, not only in the welcome.
+- The welcome greets, says the role and has one button that starts the app. The menu (`navigation`, or `nav` in an app spec) is in the bar of the lists, details and users, and folds into a button on narrow screens.
+- Users are a table by default, and an app spec always adds the table of access by role.
+- The search of a list is 240 to 400 px wide with a constant alignment: Studio cut its field when the alignment was a formula.
+
+### Customization
+
+- `theme_mode` takes corner radii, a font and a page color. The adapters and `shadcn.component` read `varTheme.Radius.*` instead of fixed corners.
+- Navigation tints, icons and the red confirmation button follow the app's own theme.
+- `profile_trigger` and `profile_menu` accept a role label and a stored person color, and `form_actions` a formula as the save text.
+- People show as initials in their own color, never as a profile photo.
+- A container with its own height inside a centered row is now centered. Studio stretched it to the row height.
+
+### Strict validation
+
+- Two apps in one folder, each with its own `.OnStart.txt`, no longer report each other's control names as duplicates.
+- New errors in a complete app: `Navigate` to a screen that is not in the file, and collections or variables that nothing defines.
+- New review: a detail or form screen with 14 fields or fewer, which fits in a modal. It never fails the check.
+- New warnings: a welcome that works as a menu, a screen that opens only from the welcome, profile photos, containers that stretch in a centered row, and literal colors or corners in a template screen.
+- Repeated rows inside a gallery that is already nested are allowed, since a third gallery level is not.
+
 ## [4.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v4.0) - 2026-12-21
 
 ### Folder layout

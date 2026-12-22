@@ -37,10 +37,21 @@ def _style(size, weight, color):
     return {"Size": size, "Weight": f"FontWeight.{weight}", "Color": rgba(color)}
 
 
-def theme_mode(c):
-    """One mode's theme record from a palette dict."""
+def _font(name):
+    if not re.fullmatch(r"[A-Za-z]+( [A-Za-z]+)*", name):
+        raise ValueError(f"font must be the name of a Power Apps font, not {name!r}")
+    return f"Font.'{name}'" if " " in name else f"Font.{name}"
+
+
+def theme_mode(c, *, radii=(6, 8, 12), font="Segoe UI", canvas=None):
+    """One mode's theme record from a palette dict. radii are the S, M and L corners in px, font is a Power Apps font
+    name and canvas is the #RRGGBB page color behind the surfaces (None: the surface color)."""
+    if len(radii) != 3 or any(isinstance(r, bool) or not isinstance(r, int) or r < 0 for r in radii):
+        raise ValueError("radii must be three nonnegative integers: S, M and L")
+    if canvas is not None and not re.fullmatch("#[0-9a-fA-F]{6}", canvas):
+        raise ValueError("canvas must be #RRGGBB")
     return {
-        "Font": "Font.'Segoe UI'",
+        "Font": _font(font),
         "Text": {
             "Display": _style(40, "Bold", "#FFFFFF"),
             "Title": _style(28, "Semibold", c["ink"]),
@@ -57,7 +68,7 @@ def theme_mode(c):
         },
         "Color": {
             "Focus": rgba(c.get("focus") or pb._mix(c["muted"], c["surface"], .20)),
-            "Background": rgba(c["surface"]), "Surface": rgba(c["surface"]), "Sidebar": rgba(c["sidebar"]),
+            "Background": rgba(canvas or c["surface"]), "Surface": rgba(c["surface"]), "Sidebar": rgba(c["sidebar"]),
             "Soft": rgba(c["soft"]), "Subtle": rgba(c["subtle"]), "Border": rgba(c["edge"]),
             "BorderStrong": rgba(c["edgeStrong"]), "Ink": rgba(c["ink"]), "Text2": rgba(c["text2"]),
             "Muted": rgba(c["muted"]), "OnInk": rgba(c["onInk"]), "White": rgba("#FFFFFF"),
@@ -78,7 +89,7 @@ def theme_mode(c):
         "Hex": {"Ink": _q(c["ink"]), "Muted": _q(c["muted"]), "Border": _q(c["edge"]), "Grid": _q(c["grid"]),
                 "Surface": _q(c["surface"]), "Soft": _q(c["soft"]), "Primary": _q(c["primary"]),
                 "PrimaryText": _q(c["primaryText"])},
-        "Radius": {"S": 6, "M": 8, "L": 12},
+        "Radius": dict(zip("SML", radii)),
     }
 
 
@@ -336,10 +347,25 @@ def icon(name, key, size=16, alt="", **kw):
 import shadcn  # noqa: E402
 
 DANGER = "varTheme.Color.Danger.Base"
-UI = shadcn.design(primary="varTheme.Color.Primary.Base", hover="varTheme.Color.Primary.Hover",
-                   surface="varTheme.Color.Surface", edge="varTheme.Color.Border", soft="varTheme.Color.Soft",
-                   ink="varTheme.Color.Ink", muted="varTheme.Color.Muted", danger=DANGER,
-                   onPrimary="varTheme.Color.White", onDanger="varTheme.Color.White", radius=8, font="varTheme.Font")
+_CORNERS = ("RadiusTopLeft", "RadiusTopRight", "RadiusBottomLeft", "RadiusBottomRight")
+_RADIUS_STEPS = {"=6": "=varTheme.Radius.S", "=8": "=varTheme.Radius.M", "=12": "=varTheme.Radius.L"}
+_library = shadcn.design(primary="varTheme.Color.Primary.Base", hover="varTheme.Color.Primary.Hover",
+                         surface="varTheme.Color.Surface", edge="varTheme.Color.Border", soft="varTheme.Color.Soft",
+                         ink="varTheme.Color.Ink", muted="varTheme.Color.Muted", danger=DANGER,
+                         onPrimary="varTheme.Color.White", onDanger="varTheme.Color.White", radius="varTheme.Radius.M",
+                         font="varTheme.Font")
+
+
+def UI(name, instance, **options):
+    """Library component in the app's theme. Panels keep their own step of the radius scale (6, 8 and 12 are S, M and
+    L); pills and circles, whose radius is half their size, stay numeric."""
+    nodes = _library(name, instance, **options)
+    for p in (n["props"] for root in nodes for n in _walk(root)):
+        for corner in _CORNERS:
+            step = _RADIUS_STEPS.get(p.get(corner))
+            if step and f"={2 * int(p[corner][1:])}" not in (p.get("Width"), p.get("Height")):
+                p[corner] = step
+    return nodes
 
 # kind -> (library variant of Button, extra theme)
 _VARIANTS = {
@@ -394,6 +420,14 @@ def lib(component, name, variant=None, theme=None, **kw):
     return _rename(nodes, {nodes[0]["name"]: name})
 
 
+def _danger_fills():
+    """Fills of a red button with a white label. The light red in both modes: the dark palette's reds are text colors,
+    too pale under a white label."""
+    red = "varTheme" if pb.THEME and pb.THEME_DARK is pb.THEME else pb.THEME_SETS + ".Light"
+    pressed = "=" + _rgba_fx(_darken(_theme_rgb("Danger.Hover")[0], .175))
+    return {"Fill": f"={red}.Color.Danger.Hover", "HoverFill": pressed, "PressedFill": pressed}
+
+
 def button(name, label, action, kind="primary", w=120, h=36, size=14, align="Center", pad_left=0, tip=None):
     """Library Button in the given variant. label is literal text or a formula starting with '='."""
     variant, theme = _VARIANTS[kind]
@@ -401,6 +435,8 @@ def button(name, label, action, kind="primary", w=120, h=36, size=14, align="Cen
     p = b["props"]
     p.update({"Text": _q_or_fx(label), "OnSelect": "=" + action, "Width": f"={w}", "Height": f"={h}",
               "Size": f"={round(size * 0.75, 2)}"})
+    if kind == "danger":
+        p.update(_danger_fills())
     if kind in ("primary", "danger"):
         p["FocusedBorderColor"] = "=varTheme.Color.White"
     elif kind.startswith("danger"):
@@ -499,7 +535,7 @@ def theme_choice(name="Um", labels=("Claro", "Oscuro")):
             BorderThickness=f"=If({selected}, 1, 0)", BorderColor="=varTheme.Color.Border",
             Tooltip=pb._q(label))
         modes.append(child(b, 1))
-    seg = H("con" + name + "Theme", modes, 2, h=40, pad=(4, 4, 4, 4), r=8)
+    seg = H("con" + name + "Theme", modes, 2, h=40, pad=(4, 4, 4, 4), r="varTheme.Radius.M")
     seg["props"]["Fill"] = "=varTheme.Color.Soft"
     return child(seg, 0)
 
@@ -533,14 +569,48 @@ def badge(name, text_fx, color, fill, edge, w=None, h=26, dot=False):
     return con
 
 
-def avatar(name, name_fx, size=32, text=12):
-    """Library Avatar (ModernAvatar): initials from the person's name."""
-    a = _unplace(lib("Avatar", "ava" + name)[0])
-    a["props"].update({"Name": "=" + name_fx, "AccessibleLabel": "=" + name_fx, "Width": f"={size}",
-                       "Height": f"={size}", "Fill": "=varTheme.Color.Soft", "Color": "=varTheme.Color.Ink"})
-    for k in ("RadiusTopLeft", "RadiusTopRight", "RadiusBottomLeft", "RadiusBottomRight"):
-        a["props"][k] = f"={size / 2:g}"
-    return a
+# Profile colors: deep, muted hues. The avatar fills a light tint (dark shade in dark mode) and writes the initials in
+# the deep tone, 6.8:1 or more in both themes. Store one per person in a Color column, picked at random on create.
+AVATAR_COLORS = ["#3B5B92", "#0F766E", "#4F46E5", "#7C3AED", "#A21CAF", "#BE123C",
+                 "#B45309", "#4D7C0F", "#15803D", "#0E7490", "#475569", "#9A3412"]
+# Color of the signed-in person's avatar in the shared profile row and menu (an app sets it, e.g. "myAccount.Color").
+PROFILE_COLOR = None
+
+
+def avatar_palette():
+    """App.Formulas table of the profile colors (name it appAvatarColors)."""
+    return "Table(" + ", ".join(f'{{Hex: "{c}"}}' for c in AVATAR_COLORS) + ")"
+
+
+def random_avatar_color(current=None, table="appAvatarColors"):
+    """A random profile color, different from current when given."""
+    pool = f"Filter({table}, Hex <> curColor)" if current else table
+    pick = f"With({{colorPool: {pool}}}, Index(colorPool, RandBetween(1, CountRows(colorPool))).Hex)"
+    return f"With({{curColor: {current}}}, {pick})" if current else pick
+
+
+def _name_color(name_fx):
+    """Stable fallback color from the name, for records without a stored Color."""
+    hues = "[" + ", ".join(f'"{c}"' for c in AVATAR_COLORS) + "]"
+    return (f'Index({hues}, Mod(Len(Trim({name_fx})) * 7 + Coalesce(Find(Upper(Left(Trim({name_fx}), 1)), '
+            f'"ABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0), {len(AVATAR_COLORS)}) + 1).Value')
+
+
+def avatar(name, name_fx, size=32, text=12, color_fx=None):
+    """Initials avatar: a round text chip tinted with the person's color. Apps never show profile photos.
+    color_fx is the stored hex (e.g. ThisItem.Color); without it the color comes from the name."""
+    hex_fx = f"Coalesce({color_fx}, {_name_color(name_fx)})" if color_fx else _name_color(name_fx)
+    # First and Last of Split run once per gallery row: take the first letter of the first two words instead.
+    letters = (f'With({{avName: Trim({name_fx})}}, Upper(Left(avName, 1) & '
+               f'If(IsBlank(Find(" ", avName)), "", Mid(avName, Find(" ", avName) + 1, 1))))')
+    a = pb.label_mid("ava" + name, "=" + letters, 0, 0, size, size, text, "#000000", "Semibold", "Center",
+                     fill="#FFFFFF", r=size / 2)
+    a["props"].pop("X", None), a["props"].pop("Y", None)
+    a["props"].update({
+        "Font": "=varTheme.Font", "AccessibleLabel": "=" + name_fx, "PaddingLeft": "=0", "PaddingRight": "=0",
+        "Fill": f"=With({{avColor: ColorValue({hex_fx})}}, If({pb.MODE}, ColorFade(avColor, -0.55), ColorFade(avColor, 0.85)))",
+        "Color": f"=With({{avColor: ColorValue({hex_fx})}}, If({pb.MODE}, ColorFade(avColor, 0.75), ColorFade(avColor, -0.3)))"})
+    return pb.custom(a, "Library Avatar (ModernAvatar) ignores Fill in Studio and shows photos; initials chip with the person's color")
 
 
 # ---------------------------------------------------------------- inputs
@@ -627,10 +697,12 @@ def error_text(name, s, visible):
     return n
 
 
-def tab_bar(name, tabs, current, select):
+def tab_bar(name, tabs, current, select, open_text="pestaña abierta"):
     """Tabs with a visible selection: each tab is a ghost button with a 2 px primary bar under the selected one.
     ModernTabList (Transparent) showed no selection line in Studio, so the indicator is drawn. current is the
-    formula of the selected tab; select(t) returns the OnSelect formula for tab t."""
+    formula of the selected tab; select(t) returns the OnSelect formula for tab t. open_text (text or a formula that
+    starts with '=') follows the name of the open tab in its Tooltip, which the bar repeats for screen readers."""
+    opened = _q_or_fx(open_text).removeprefix("=")
     kids = []
     for i, t in enumerate(tabs):
         on = f'{current} = "{t}"'
@@ -639,9 +711,11 @@ def tab_bar(name, tabs, current, select):
         b["focus_role"] = "underline-tab"
         b["props"].update({"X": "=0", "Y": "=0", "FocusedBorderThickness": "=0",
                            "Color": f"=If({on}, varTheme.Color.Ink, varTheme.Color.Muted)",
-                           "HoverColor": "=varTheme.Color.Ink", "PressedColor": "=varTheme.Color.Ink"})
+                           "HoverColor": "=varTheme.Color.Ink", "PressedColor": "=varTheme.Color.Ink",
+                           "Tooltip": f'=If({on}, Self.Text & ", " & {opened}, "")'})
         bar = pb.rect(f"rct{name}{i}", 8, "Parent.Height - 2", "Parent.Width - 16", 2, "#000000")
-        bar["props"].update({"Fill": "=varTheme.Color.Primary.Base", "Visible": "=" + on})
+        bar["props"].update({"Fill": "=varTheme.Color.Primary.Base", "Visible": "=" + on,
+                             "AccessibleLabel": f"={b['name']}.Tooltip"})
         kids.append(child(pb.manual(f"con{name}{i}", [b, bar], w=w, h=44), 0, "Stretch", w=w))
     c = H(f"con{name}", kids, 4, align="Stretch", h=44)
     c["props"]["LayoutOverflowX"] = "=LayoutOverflow.Scroll"
@@ -674,7 +748,7 @@ def layer(name, visible, kids, scrim=True, close=None):
 
 def dialog_card(name, kids, w=480, h=None, gap=16):
     """Centered dialog card (vertical AutoLayout) inside a layer."""
-    c = V("con" + name, kids, gap, pad=(24, 24, 24, 24), fill="#FFFFFF", r=12)
+    c = V("con" + name, kids, gap, pad=(24, 24, 24, 24), fill="#FFFFFF")
     card_props(c)
     c["props"].update({"X": "=(Parent.Width - Self.Width) / 2", "Y": "=Max((Parent.Height - Self.Height) / 2, 16)",
                        "Width": f"=Min({w}, Parent.Width - 32)",
@@ -711,8 +785,8 @@ def alert_dialog(name, visible, title_fx, body_fx, confirm_label, confirm, cance
                              "HoverFill": "=varTheme.Color.Scrim", "PressedFill": "=varTheme.Color.Scrim"})
     ttl["props"]["Text"] = "=" + title_fx
     body["props"]["Text"] = "=" + body_fx
-    ok["props"].update({"Text": f'="{confirm_label}"', "OnSelect": "=" + confirm,
-                        "Fill": "=RGBA(185,28,28,1)", "FocusedBorderColor": "=varTheme.Color.White"})
+    ok["props"].update({"Text": f'="{confirm_label}"', "OnSelect": "=" + confirm, **_danger_fills(),
+                        "FocusedBorderColor": "=varTheme.Color.White"})
     no["props"]["OnSelect"] = "=" + cancel
     return layer_
 
@@ -722,23 +796,73 @@ def bounded_search(node, *, limit=360, inset=4, align="Start"):
     return child(node, 0, align, w=f"Min({limit}, Max(0, Parent.Width - {inset}))")
 
 
+def _longest_text(label):
+    """The label itself, or the longest quoted text of a formula that starts with '=' (None when it has none)."""
+    if not label.startswith("="):
+        return label
+    texts = [t.replace('""', '"') for t in re.findall(r'"((?:[^"]|"")*)"', label)]
+    return max(texts, key=len, default=None)
+
+
 def form_actions(cancel_text, cancel, save_text, save):
-    """Trailing, content-sized actions. Stack on narrow screens, retaining tab order."""
+    """Trailing, content-sized actions. Stack on narrow screens, retaining tab order. save_text is literal text or a
+    formula that starts with '='; the button then fits the longest quoted text in it (208 px when it quotes none)."""
+    longest = _longest_text(save_text)
+    save_w = 208 if longest is None else min(208, int(text_width(longest.lstrip("="))) + 56)
     secondary = button("btnCancel", cancel_text, cancel, "outline", min(200,int(text_width(cancel_text))+38))
     secondary["props"].update(BorderColor="=varTheme.Color.BorderStrong", HoverFill="=varTheme.Color.Hover", PressedFill="=varTheme.Color.Pressed")
-    primary = icon_button("Save", "CheckWhite", save_text, save, w=min(208,int(text_width(save_text))+56))
+    primary = icon_button("Save", "CheckWhite", save_text, save, w=save_w)
     vertical = "App.Width<460"
     return child(pb.auto("conSaveRow", [child(secondary),child(primary)],
         f"=If({vertical},LayoutDirection.Vertical,LayoutDirection.Horizontal)",8,
         h=f"If({vertical},104,60)",pad=(12,16,12,16),align="End",justify="End",fill="=varTheme.Color.Soft"),0,"Stretch")
 
 
+def _theme_rgb(path):
+    """(light, dark) channels of a color of the registered theme, or of the default palettes before one exists.
+    An SVG and a translucent tint need the channels as literals, which also lets validate.py measure their contrast."""
+    themes = (pb.THEME, pb.THEME_DARK) if "Primary" in pb.THEME.get("Color", {}) else (
+        theme_mode(LIGHT_PALETTE), theme_mode(DARK_PALETTE))
+    out = []
+    for value in (theme["Color"] for theme in themes):
+        for part in path.split("."):
+            value = value[part]
+        out.append(tuple(int(n) for n in re.findall(r"\d+", value)[:3]))
+    return tuple(out)
+
+
+def _darken(rgb, share):
+    return tuple(round(c * (1 - share)) for c in rgb)
+
+
+def _rgba_fx(rgb, alpha="1", sep=", "):
+    return "RGBA(" + sep.join(str(v) for v in (*rgb, alpha)) + ")"
+
+
+def _hex(rgb):
+    return "#" + bytes(rgb).hex().upper()
+
+
+def _tint(alpha):
+    """A translucent brand color, per mode only when the two modes differ."""
+    light, dark = (_rgba_fx(rgb, alpha, ",") for rgb in _theme_rgb("Primary.Base"))
+    return f"={light}" if light == dark else f"=If({pb.MODE},{dark},{light})"
+
+
+# Icon tone (the keys of LIGHT_HEX) -> theme color in the light and in the dark mode
+_TONES = {"Canvas": ("Background",) * 2, "Surface": ("Surface",) * 2, "Ink": ("Ink",) * 2, "Muted": ("Muted",) * 2,
+          "Accent": ("Primary.Base",) * 2, "Primary": ("Primary.Base", "Primary.Text"),
+          "PrimaryText": ("Primary.Text",) * 2, "Danger": ("Danger.Base",) * 2, "White": ("White",) * 2}
+
+
 def themed_glyph(node, svg, tone, light_override=None):
-    """Embed both SVG branches so replacing screens cannot retain a stale icon record."""
+    """Embed both SVG branches, in the registered theme's colors, so replacing screens cannot retain a stale icon
+    record."""
     image = next(k for k in node["children"] if k["control"].startswith("Image"))
-    dark = pb.svg_colored(svg, DARK_HEX[tone])
-    light = pb.svg_colored(svg, light_override or LIGHT_HEX[tone])
-    image["props"]["Image"] = f"=If(varDarkMode,{dark},{light})"
+    light_path, dark_path = _TONES[tone]
+    dark = pb.svg_colored(svg, _hex(_theme_rgb(dark_path)[1]))
+    light = pb.svg_colored(svg, light_override or _hex(_theme_rgb(light_path)[0]))
+    image["props"]["Image"] = f"=If({pb.MODE},{dark},{light})"
     return node
 
 
@@ -747,23 +871,24 @@ def return_button(name, label, action, width=194):
     return themed_glyph(node, lucide(LUCIDE["Back"]), "Ink")
 
 
-def nav_item(name, symbol, label, action, active, width, compact=False):
-    """Flat top navigation with a persistent selected tint and a separate focus ring."""
+def nav_item(name, symbol, label, action, active, width, compact=False, svg=None):
+    """Flat top navigation with a persistent selected tint and a separate focus ring. Colors come from the registered
+    theme. svg is the drawing (lucide_icon) of an icon that is not in ICONS. In light mode the selected label is the primary text 18% darker: it stays above 4.5:1 on the pressed tint."""
+    strong = _darken(_theme_rgb("Primary.Text")[0], .18)
     node = (icon_only(name, symbol, label, action, "ghost", 36) if compact
             else icon_button(name, symbol, label, action, "ghost", width))
-    themed_glyph(node, ICONS[symbol][0], "PrimaryText" if active else "Ink", "#005A28" if active else None)
+    themed_glyph(node, svg or ICONS[symbol][0], "PrimaryText" if active else "Ink", _hex(strong) if active else None)
     node["props"].update(Fill="=varTheme.Color.Transparent", BorderThickness="=0")
     target = next(k["props"] for k in node["children"] if k["control"].startswith("Classic/Button"))
     target.update(Fill="=varTheme.Color.Transparent", BorderThickness="=0",
                   FocusedBorderColor="=varTheme.Color.Ink", FocusedBorderThickness="=1",
-                  HoverFill="=RGBA(0,132,58,0.10)",
-                  PressedFill="=RGBA(0,132,58,0.16)")
+                  HoverFill=_tint("0.10"), PressedFill=_tint("0.16"))
     if not compact:
-        ink = "=If(varDarkMode,varTheme.Color.Primary.Text,RGBA(0,90,40,1))" if active else "=varTheme.Color.Ink"
+        ink = f"=If({pb.MODE},varTheme.Color.Primary.Text,{_rgba_fx(strong, sep=',')})" if active else "=varTheme.Color.Ink"
         target.update(Color=ink, HoverColor=ink, PressedColor=ink)
     if active:
-        node["props"].update(pb.radius(8), Fill="=RGBA(0,132,58,0.18)")
-        target.update(HoverFill="=RGBA(0,132,58,0.05)", PressedFill="=RGBA(0,132,58,0.10)")
+        node["props"].update(pb.radius("varTheme.Radius.M"), Fill=_tint("0.18"))
+        target.update(HoverFill=_tint("0.05"), PressedFill=_tint("0.10"))
         if not compact:
             target["FontWeight"] = "=FontWeight.Bold"
     return child(node, 0, "Center")
@@ -840,11 +965,12 @@ def search_toolbar(search, actions):
                    gap=5, h="If(App.Width<720,93,44)", align="End", justify="End")
 
 
-def profile_trigger(compact="App.Width < 720"):
-    """Shared account target for top navigation and sidebars."""
+def profile_trigger(compact="App.Width < 720", *, role_fx="varRole", color_fx=None):
+    """Shared account target for top navigation and sidebars. role_fx is the formula of the role text (map the stored
+    key to a display label here); color_fx is the person's stored color, PROFILE_COLOR by default."""
     identity = V(
         "conAccount",
-        [T("lblAccount", "=varMe.FullName", "Label"), T("lblAccountRole", "=varRole", "Caption")],
+        [T("lblAccount", "=varMe.FullName", "Label"), T("lblAccountRole", "=" + role_fx.lstrip("= "), "Caption")],
         0,
         h=44,
     )
@@ -854,7 +980,7 @@ def profile_trigger(compact="App.Width < 720"):
     person = H(
         "conAccountRow",
         [
-            child(avatar("Account", "varMe.FullName")),
+            child(avatar("Account", "varMe.FullName", color_fx=color_fx or PROFILE_COLOR)),
             child(identity, 1),
             child(icon("imgChevron", "UpDown")),
         ],
@@ -865,23 +991,23 @@ def profile_trigger(compact="App.Width < 720"):
         h=48,
         pad=(2, 4, 2, 4),
     )
-    trigger = overlay("btnProfileOpen", "Set(varUserMenu,true)", r=8, hover="varTheme.Color.Hover", pressed="varTheme.Color.Pressed", tip="Abrir menú de perfil")
+    trigger = overlay("btnProfileOpen", "Set(varUserMenu,true)", r="varTheme.Radius.M", hover="varTheme.Color.Hover", pressed="varTheme.Color.Pressed", tip="Abrir menú de perfil")
     inset_target(trigger)
     identity["props"]["Visible"] = f"=!({compact})"
-    hit = pb.manual("conAccountHit", [person, trigger], w=f"If({compact},76,206)", h=48, r=8)
+    hit = pb.manual("conAccountHit", [person, trigger], w=f"If({compact},76,206)", h=48, r="varTheme.Radius.M")
     hit["props"]["Fill"] = "=If(varUserMenu,varTheme.Color.Hover,varTheme.Color.Transparent)"
     return child(hit)
 
 
-def profile_menu(exit_action="Navigate(scrWelcome)", *, sidebar=False, gutter="16"):
-    """Pair with profile_trigger in any app shell. Keep the caller’s unsaved-change guard."""
+def profile_menu(exit_action="Navigate(scrWelcome)", *, sidebar=False, gutter="16", color_fx=None):
+    """Pair with profile_trigger in any app shell. Keep the caller’s unsaved-change guard. color_fx as in the trigger."""
     close = "Set(varUserMenu,false)"
     name = V(
         "conMeInfo", [T("lblMeName", "=varMe.FullName", "Label"), T("lblMeMail", "=varMe.Email", "Caption")], 2, h=44
     )
     for txt, expr in zip(name["children"], ["varMe.FullName", "varMe.Email"]):
         txt["props"].update(Text=pb.ellipsis(expr, "Self.Width/7"), AccessibleLabel="=" + expr)
-    head = child(H("conMeHead", [child(avatar("MeAv", "varMe.FullName"), 0), child(name, 1)], gap=8, h=50), 0, "Stretch")
+    head = child(H("conMeHead", [child(avatar("MeAv", "varMe.FullName", color_fx=color_fx or PROFILE_COLOR), 0), child(name, 1)], gap=8, h=50), 0, "Stretch")
     out = icon_button("Exit", "Exit", "Salir de la app", close + "; " + exit_action, "dangerGhost", 216)
     exit_btn = next(n for n in out["children"] if n["name"]=="btnExit")
     exit_btn["props"].update(HoverColor="=If(varDarkMode, varTheme.Color.Danger.Base, RGBA(153,27,27,1))",

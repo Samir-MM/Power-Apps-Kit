@@ -321,9 +321,7 @@ def audit(index, types, roots, rep, split):
         )
     for name, state in sorted(unchanged):
         rep.review("Contrast", "same text, border and fill on interaction, check feedback", f"{name} {state}")
-    if unknown:
-        rep.review(
-            "Contrast", "unresolved backgrounds, formulas or images: inspect in Studio", ", ".join(sorted(unknown))
-        )
+    for name in sorted(unknown):
+        rep.review("Contrast", "unresolved backgrounds, formulas or images: inspect in Studio", name)
     if not counts:
         rep.review("Contrast", "no measurable static colors", str(rep.path))

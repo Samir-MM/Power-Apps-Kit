@@ -16,6 +16,7 @@ A business app is a tool the user should trust at first sight.
 
 - Use standard patterns: sidebar plus top bar, breadcrumbs, tabs, tables, cards, standard inputs. Never invent a control for flavor.
 - The test: someone who uses apps like this one knows where everything is before noticing the look.
+- The welcome is a door, not a menu: greeting, role and one button. The navigation lives inside, on every screen, and always shows how to reach each section the role may open, users included.
 - Brand shows in details (accent color, logo, one signature element such as the welcome hero), never in the controls or the navigation model.
 
 ## 2. One pattern per job
@@ -103,7 +104,10 @@ Keep the user's mind on the task: what is not needed right now stays out of sigh
 ## 10. Motion and modals
 
 - Motion shows a change (open, close, confirm) and lasts 150 to 250 ms. No decorative entrance animations.
-- A modal is for a confirmation, a short create form or a focused task. Prefer inline editing or a panel for everything else.
+- A modal is for a confirmation, a short record or a focused task.
+- **Short record, modal by default:** a record of up to 14 fields (two of them long at most) is created and edited in a modal over its list. It is also read in a modal when it has no related rows. On its own screen it leaves most of the space empty and loses the place in the list.
+- **A screen of its own** when the user asks for it, or when the content needs it: related tables, tabs, steps, charts, files or more than 14 fields.
+- In the modal, short fields go in two columns (one on a phone). Only the fields scroll; the title and the buttons stay.
 
 ## 11. Patterns that make an app look generated
 

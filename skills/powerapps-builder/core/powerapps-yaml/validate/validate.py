@@ -17,6 +17,7 @@ _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
 import kit_paths  # noqa: E402,F401  every code folder of the kit on sys.path
 import argparse
 import ast
+import difflib
 import json
 import operator
 import re
@@ -45,14 +46,18 @@ GRID_VARIANTS = {"GridLayout"}
 
 
 class Report:
+    every = False        # --all: name every control of a review item
+
     def __init__(self, path):
         self.path, self.errors, self.warnings = path, 0, 0
         # Design-system records set in a screen's OnVisible: {"varTheme": {"Text": {"Title": {"Size": "24"}}}}
         self.tokens = {}
         self.reviews = {}
         self.focus_roles = {}
+        self.templates = {}  # control name -> screen template that drew it, from the components manifest
         self.brand_actions = set()
         self.results = {}
+        self.found = None    # a list: the findings wait there and summary() prints them grouped
 
     def review(self, section, reason, name):
         self.reviews.setdefault((section, reason), []).append(name)
@@ -67,7 +72,10 @@ class Report:
 
     def summary(self):
         for (section, reason), names in self.reviews.items():
-            self.note(0, f"{section}: {reason} ({len(names)}): " + ", ".join(names))
+            some = names if self.found is None or self.every else names[:8]
+            self.note(0, f"{section}: {reason} ({len(names)}): " + ", ".join(some)
+                      + (f" and {len(names) - len(some)} more (--all names them)" if len(some) < len(names) else ""))
+        self.flush()
         other = self.errors + self.warnings - sum(self.results.values())
         status = {"YAML/layout": "FAIL" if other else "PASS"}
         for section, count in self.results.items():
@@ -79,15 +87,34 @@ class Report:
 
     def error(self, line, msg):
         self.errors += 1
-        print(f"{self.path}:{line}: error: {msg}")
+        self.tell("error", line, msg)
 
     def warn(self, line, msg):
         self.warnings += 1
-        print(f"{self.path}:{line}: warning: {msg}")
+        self.tell("warning", line, msg)
 
     def note(self, line, msg):
         """Information that never fails a check, even with --strict."""
-        print(f"{self.path}:{line}: note: {msg}")
+        self.tell("note", line, msg)
+
+    def tell(self, severity, line, msg):
+        if self.found is None:
+            print(f"{self.path}:{line}: {severity}: {msg}")
+        else:
+            self.found.append((severity, line, msg))
+
+    def flush(self):
+        """Prints what was found. The same finding on three or more controls is one line, with every control and its line."""
+        kinds = {}
+        for severity, line, msg in self.found or ():
+            kind = re.sub(r"\d+", "#", re.sub(r"'[^']*'", "''", msg)) if "'" in msg else (line, msg)
+            kinds.setdefault((severity, kind), []).append((line, msg))
+        for (severity, _), same in kinds.items():
+            for line, msg in same if len(same) < 3 else same[:1]:
+                print(f"{self.path}:{line}: {severity}: {msg}")
+            if len(same) >= 3:
+                others = [re.search("'([^']*)'", msg)[1] + (f":{line}" if line else "") for line, msg in same[1:]]
+                print(f"    the same {severity} on {len(others)} more: {', '.join(others)}")
 
 
 def load_catalog():
@@ -364,6 +391,8 @@ def check_components(path, types, rep, required):
     rep.focus_roles = {n: entry["focus_role"] for n, entry in manifest.items()
                        if isinstance(entry, dict) and "focus_role" in entry}
     rep.brand_actions = {n for n, entry in manifest.items() if isinstance(entry, dict) and entry.get("brand_action")}
+    rep.templates = {n: entry["template"] for n, entry in manifest.items()
+                     if isinstance(entry, dict) and entry.get("template")}
     custom = []
     for name, ctype in sorted(types.items()):
         if not INTERACTIVE.match(ctype):
@@ -381,11 +410,13 @@ def check_components(path, types, rep, required):
         else:
             custom.append((name, ctype, reason))
     for name, ctype, reason in custom:
-        print(f"{rep.path}:0: note: custom control '{name}' ({ctype}): {reason}")
+        rep.note(0, f"custom control '{name}' ({ctype}): {reason}")
 
 
-def validate(path, catalog, context, require_components=False, source=None, lists=None):
+def validate(path, catalog, context, require_components=False, source=None, lists=None, grouped=False, every=False):
     rep = Report(path)
+    if grouped:
+        rep.found, rep.every = [], every
     try:
         text = Path(path).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as err:
@@ -417,18 +448,25 @@ def validate(path, catalog, context, require_components=False, source=None, list
     rep.run("Power Fx", check_select_targets, text, types, catalog, rep)
     check_svgs_and_icons(text, rep)
     check_library_icons(text, rep)
+    check_profile_photos(text, rep)
     check_containment(root, rep)
     check_children_fit(root, rep)
+    check_row_alignment(root, rep)
     check_scroll_end(root, rep)
     check_bottom_space(root, rep)
+    check_navigation(root, rep)
+    check_sparse_screens(root, rep)
     check_cross_size(root, rep)
     check_token_refs(text, rep)
     check_app_names(path, text, rep)
+    rep.run("Power Fx", check_missing_names, path, root, rep, source, lists)
     rep.run("Power Fx", check_studio_reads, text, types, rep)
     check_forms_and_grids(text, rep)
     check_theme_modes(text, rep)
     whole_app = isinstance(root, yaml.MappingNode) and body_get(root, "Screens") is not None
     rep.run("Architecture", check_components, path, types, rep, require_components or whole_app)
+    if rep.templates:
+        rep.run("Architecture", check_template_looks, _control_index(root), rep)
     rep.run("Accessibility", check_brand_targets, root, rep)
     rep.run("Performance", check_performance, root, rep, path, source, lists)
     return rep
@@ -685,13 +723,13 @@ def check_performance(root, rep, path=None, source=None, lists=None):
     for s, n, ct, prop, line, f, gal in formulas:
         if len(f) > MAX_FORMULA:
             rep.warn(line, f"'{n}'.{prop}: a formula of {len(f):,} characters; split it (Microsoft finds formulas near 256,000 characters in almost every app with a slow Studio)")
-        for body in _calls_inside(f, "ForAll"):
+        for body in _calls_inside(_code_only(f), "ForAll"):       # not the code that a text only shows
             if _writes_per_row(body):
                 rep.warn(line, f"'{n}'.{prop}: ForAll writes once per row; use Collect(colY, ForAll(...)) or Patch(source, ForAll(...))")
                 break
         if re.search(r"CountRows\(\s*\w+\.AllItems\s*\)", f):
             rep.warn(line, f"'{n}'.{prop}: CountRows(gallery.AllItems) loads every row; use gallery.AllItemsCount")
-        if gal:
+        if gal and not prop.startswith("On"):       # an action runs for the row that is clicked
             for m in PER_ROW_CALL.finditer(f):
                 row_source, local = _per_row_source(m)
                 if not local:
@@ -761,7 +799,11 @@ def check_collection_loads(formulas, startup, rep):
         if re.match(r"\s*\w+\s*\)", code[match.end():]):
             rep.warn(1, f"OnStart copies a whole source into {match[1]}; check row limits and use delegable Items for large lists")
 
-    shared = set(owners)
+    def reads(text):
+        """The ClearCollect calls that read the columns of a list. Repeating one refreshes it; it resets no edits."""
+        return {re.sub(r"[\s;,]", "", body) for body in _calls_inside(text, "ClearCollect")
+                if re.match(r"\s*\w+\s*[,;]\s*ShowColumns\(\s*(?!col[A-Z])\w+\s*[,;]", body)}
+    shared, loaded = set(owners), reads(code)
     for screen, _, kind, prop, line, formula, _ in formulas:
         if kind != "Screen" or prop != "OnVisible":
             continue
@@ -769,7 +811,7 @@ def check_collection_loads(formulas, startup, rep):
             for match in target.finditer(visible):
                 key = match[1].lower()
                 previous = owners.setdefault(key, screen)
-                if previous != screen:
+                if previous != screen and not (reads(visible) and reads(visible) <= loaded):
                     rep.warn(line, f"{screen}.OnVisible resets {match[1]} already initialized by {previous}; "
                              "give shared collections one owner and preserve edits on navigation")
                 elif re.match(r"\s*(?:Table\s*\(|\{|\[)", visible[match.end():], re.I) and not re.search(
@@ -1195,15 +1237,20 @@ def check_forms_and_grids(text, rep):
                         "(29 drew 11); draw a dense grid as one SVG Image built with Concat")
 
 
+def _own_startup(file):
+    return Path(file).with_suffix("").with_suffix(".OnStart.txt").is_file()
+
+
 def check_app_names(path, text, rep):
     """Control names are unique across the whole app. Studio renames a pasted duplicate to name_1 and every formula
     that says name then reads the other screen's control (2026-12-15: galProjects and txtSearch of scrProjects
     pointed at scrProject and scrHuddly, the grid vanished). Other .pa.yaml files in the same folder stand in for
-    the rest of the app."""
+    the rest of the app, except when both files have their own <stem>.OnStart.txt: those are two separate apps."""
     mine = {m.group(1): text.count("\n", 0, m.start()) + 1 for m in APP_NAME.finditer(text)}
     here = Path(path).resolve()
+    is_app = _own_startup(here)
     for other in sorted(here.parent.glob("*.pa.yaml")):
-        if other == here:
+        if other == here or (is_app and _own_startup(other)):
             continue
         for name in sorted(set(mine) & names_in(other)):
             rep.warn(mine[name], f"'{name}' also exists in {other.name}; Studio renames the pasted one to {name}_1 and formulas that use '{name}' read the other screen's control. Include the screen's subject in the name (for example galProjectsGrid)")
@@ -1276,6 +1323,12 @@ def parse_record(formula, i=0):
     return record, i
 
 
+def _invariant(code):
+    """Restore invariant separators outside strings so parse_record sees normal field boundaries."""
+    return re.sub(r'"(?:[^"]|"")*"|;;|;|(?<=\d),(?=\d)',
+                  lambda m: {";;": ";", ";": ",", ",": "."}.get(m[0], m[0]), code)
+
+
 def check_startup(path, text, rep, source, lists):
     """Validate the generated App.Formulas / App.OnStart pair and the setup clipboard."""
     base = Path(path).with_suffix("")
@@ -1308,9 +1361,7 @@ def check_startup(path, text, rep, source, lists):
     code = _strip_comments(raw).strip()
     localized = code.endswith(";;")
     if localized:
-        # Restore invariant separators outside strings so parse_record sees normal field boundaries.
-        code = re.sub(r'"(?:[^"]|"")*"|;;|;|(?<=\d),(?=\d)',
-                      lambda m: {";;": ";", ";": ",", ",": "."}.get(m[0], m[0]), code)
+        code = _invariant(code)
     if not code.endswith(";"):
         rep.error(1, f"{definitions.name}: expected terminated named formulas")
     masked = _code_only(code)
@@ -1348,6 +1399,360 @@ def check_startup(path, text, rep, source, lists):
     for name in re.findall(r"\bSet\(\s*(\w+)\s*[,;]", _code_only(init) + "\n" + _code_only(text), re.I):
         if name.lower() in names:
             rep.error(1, f"Set cannot overwrite named formula {name}")
+
+
+APP_VALUE = re.compile(r"(?:col|var)[A-Z0-9_]\w*")
+SCREEN_NAME = re.compile(r"scr[A-Z0-9_]\w*")
+FX_TOKEN = re.compile(r"""\$?"|'(?:[^']|'')*'|\w+|\S""")
+# Arguments after the first are read with the columns of the row in scope.
+ROW_SCOPE = {"filter", "lookup", "forall", "sort", "sortbycolumns", "search", "addcolumns", "dropcolumns", "showcolumns",
+             "renamecolumns", "groupby", "ungroup", "summarize", "sum", "average", "max", "min", "stdevp", "varp", "countif",
+             "concat", "distinct", "removeif", "updateif", "with"}
+COLUMN_NAMES = {"addcolumns", "dropcolumns", "showcolumns", "renamecolumns", "groupby", "ungroup"}
+SAME_RECORD = {"", "if", "switch", "iferror", "coalesce", "patch"}  # the record they return is one of their arguments
+# Bare names of Power Fx itself: words, records and functions without parentheses, columns that functions return and the
+# enum values that old apps write without their enum.
+FX_NAMES = {name.lower() for name in RESERVED_NAMES | RESERVED_VARIABLES} | set("""
+    true false null blank app host thisgroup connection location acceleration compass firsterror allerrors
+    value result fullmatch startmatch submatches email fullname image entraobjectid kind message source observed details
+    name displayname absoluteuri id key url
+    ascending descending milliseconds seconds minutes hours days months quarters years none fade cover uncover coverright
+    uncoverright left right center justify top middle bottom bold semibold normal lighter solid dashed dotted edit view new
+    disabled contains""".split())
+# Enums and objects read as Name.Value. Any other unknown Name.Value is a choice or a connector: outside data.
+FX_NAMES |= {name.lower() for name in """
+    Align AlignInContainer Appearance AvatarColor AvatarGroupLayout AvatarGroupOverflowIndicator AvatarShape
+    BadgeAppearance BadgeIconPosition BadgeIntent BadgeShape BarcodeType BorderStyle ButtonAppearance ButtonLayout
+    Calendar Clock Color DataSourceInfo DatePickerFormat DateTimeFormat DateTimeZone DecimalPrecision Direction
+    DisplayMode DropShadow Environment ErrorKind Font FontWeight FormMode FormPattern GridStyle Icon IconStyle
+    ImagePlacement ImagePosition ImageRotation JSONFormat LabelPosition Layout LayoutAlignItems LayoutDirection
+    LayoutJustifyContent LayoutOverflow LinkAppearance Live LoadingSpinner LoadingSpinnerColor Match MatchOptions
+    MetricCardHighlightPosition MetricCardTrendType NotificationType OptionLayout Orientation Overflow Pagination
+    PDFPasswordState PenMode PersonaTextAlignment PersonaTextPosition PresenceBadge ProgressBarColor ProgressColor
+    ProgressShape ProgressThickness RatingStep RecordInfo RemoveFlags ScreenSize ScreenTransition SelectedState
+    SliderSize SortOrder SpinnerAppearance SpinnerLabelPosition SpinnerSize StartOfWeek TabListAppearance TabSize
+    TeamsTheme TextFormat TextInputType TextMode TextPosition TextRole Theme Themes TimeUnit ToggleLabelPosition
+    TraceOptions TraceSeverity Transition TriggerOutput ValidationState VerticalAlign VirtualKeyboardMode Zoom""".split()}
+MATCH_GROUP = re.compile(r"\(\?<([A-Za-z_]\w*)>")
+CAMEL_NAME = re.compile(r"[a-z][a-z0-9]*[A-Z]\w*")
+SCALAR_SIGNS = set("&|!=<>+-*/^%")
+SCALAR_WORDS = {"and", "or", "not", "in", "exactin"}
+# A list, a connector or a media file cannot be the argument of these functions, nor the value of these properties.
+SCALAR_CALLS = {"not", "and", "or", "len", "upper", "lower", "trim", "mid", "round", "roundup", "rounddown", "int", "mod",
+                "abs", "sqrt", "datediff", "dateadd", "startswith", "endswith", "substitute", "encodeurl", "colorvalue",
+                "colorfade", "rgba", "notify"}
+SCALAR_PROPERTY = re.compile(r"Visible|DisplayMode|Text|Tooltip|HintText|AccessibleLabel|X|Y|Size|Width|Height|TabIndex|"
+                             r"FillPortions|Color|Fill|\w+(?:Color|Fill|Thickness|Width|Height)|(?:Padding|Radius|Layout)\w+")
+CONDITIONS = {"filter", "lookup", "countif", "removeif"}  # after the table
+BRANCHES = {"if", "switch", "iferror", "coalesce"}  # they return one of their arguments
+
+
+def _fx_tokens(code):
+    """(kind, text) of a formula without comments; kind is text, name or sym. The code inside {} of $"..." is a group."""
+    i, holes, inside = 0, [], False  # holes: open braces per interpolated text; inside: reading the text itself
+    while i < len(code):
+        if inside:
+            i = re.compile(r'(?:[^"{]|""|\{\{)*').match(code, i).end()
+            if code[i:i + 1] == "{":
+                yield "sym", "("
+            else:
+                holes.pop()
+            i, inside = i + 1, False
+            continue
+        m = FX_TOKEN.search(code, i)
+        if not m:
+            return
+        tok, i = m.group(), m.end()
+        if tok == '$"':
+            holes.append(0)
+            inside = True
+        elif tok == '"':
+            m = re.compile(r'((?:[^"]|"")*)"?').match(code, i)
+            i = m.end()
+            yield "text", m.group(1)
+        elif tok == "}" and holes and not holes[-1]:
+            inside = True
+            yield "sym", ")"
+        else:
+            if holes and tok in "{}":
+                holes[-1] += 1 if tok == "{" else -1
+            named = tok[0] == "'" and len(tok) > 1 or re.match(r"\w", tok)
+            yield ("name", tok.strip("'")) if named else ("sym", tok)
+
+
+class _AppNames:
+    """Names that the formulas of an app define and read. Compared without case, like the rest of this file."""
+
+    def __init__(self):
+        self.defined, self.fields, self.screens = set(), set(), {}
+        self.reads = []  # (name, is a Navigate target, (line, place), gallery, read with a row in scope)
+        self.others = []  # the same for a name without a prefix; the second value tells that only a scalar fits there
+        self.spelling = {}  # lower case -> as written where it is defined
+        self.outside = False  # LoadData brings columns that no formula shows
+        self.galleries = {}  # gallery -> (names its Items declares with As, enclosing gallery)
+
+    def define(self, name):
+        self.defined.add(name.lower())
+        self.spelling.setdefault(name.lower(), name)
+
+    def add(self, code, place, gallery=None, scalar=False, params=()):
+        """Walk one formula in invariant separators. Returns the names declared with As outside any call.
+        scalar: the property takes no table, record or media file. params: names the formula can read, or None when it
+        can read names that the file does not show."""
+        tokens = [("sym", "")] * 3 + list(_fx_tokens(code)) + [("sym", "")]
+        frames, declared = [], set()
+
+        def role():
+            """What the keys of a record written here define: a With frame, "app" (context variables) or None."""
+            top = frames[-1] if frames else None
+            if top is None or top.kind != "(":
+                return None
+            if top.func == "with":
+                return None if top.arg else top
+            if top.func in ("updatecontext", "navigate"):
+                return "app" if top.arg == (2 if top.func == "navigate" else 0) else None
+            return top.role if top.func in SAME_RECORD else None
+
+        def only_scalar(i):
+            """No list, connector, choice or media file can be written at this token."""
+            prev, follow = tokens[i - 1], tokens[i + 1]
+            if follow[1] == ".":
+                return False
+            if (prev[0] == "sym" and prev[1] in SCALAR_SIGNS or follow[0] == "sym" and follow[1] in SCALAR_SIGNS
+                    or follow[0] == "name" and follow[1].lower() in SCALAR_WORDS
+                    or prev[0] == "name" and prev[1].lower() in ("and", "or", "not")):
+                return True
+            for f in reversed(frames):
+                if f.func in CONDITIONS and f.arg:
+                    return True
+                if f.kind != "(" or f.func not in BRANCHES and f.func not in SCALAR_CALLS and f.func:
+                    return False
+                if f.func in SCALAR_CALLS or f.func in ("if", "switch") and not f.arg:
+                    return True
+            return scalar
+
+        for i in range(3, len(tokens) - 1):
+            (kind, tok), (before, prev), follow = tokens[i], tokens[i - 1], tokens[i + 1][1]
+            top = frames[-1] if frames else None
+            func, arg = (top.func, top.arg) if top else (None, 0)
+            if kind == "text":
+                if func in ROW_SCOPE and arg:  # older apps pass column names as texts
+                    self.fields.add(tok.lower())
+                if "(?<" in tok:
+                    self.fields.update(name.lower() for name in MATCH_GROUP.findall(tok))
+            elif kind == "sym":
+                if tok in ("(", "{", "["):
+                    call = prev.lower() if tok == "(" and before == "name" else "" if tok == "(" else None
+                    frames.append(argparse.Namespace(kind=tok, func=call, arg=0, role=role(), names=set(), later=set()))
+                elif tok in (")", "}", "]") and frames:
+                    frames.pop()
+                elif tok == "," and top:
+                    top.arg += 1
+                    top.names |= top.later
+            elif prev == "." or follow == "(":
+                self.outside = self.outside or follow == "(" and tok.lower() == "loaddata"
+            elif prev == "@" and tokens[i - 2][1] == "[" and (tokens[i - 3][0] == "name" or tokens[i - 3][1] in (")", "]")):
+                continue  # Table[@Column]
+            elif before == "name" and prev.lower() == "as":
+                next((f.names for f in reversed(frames) if f.func), declared).add(tok.lower())
+                if func == "summarize":
+                    self.fields.add(tok.lower())
+            elif follow == ":" and top and top.kind == "{":
+                target = top.role
+                if target == "app":
+                    self.define(tok)
+                else:
+                    (target.later if target else self.fields).add(tok.lower())
+            elif func in ("set", "collect", "clearcollect") and prev == "(":
+                self.define(tok)
+            elif func in COLUMN_NAMES and arg and (func != "addcolumns" or arg % 2):
+                self.fields.add(tok.lower())
+            elif not any(tok.lower() in f.names for f in frames):
+                target = any(f.func == "navigate" and not f.arg for f in frames) and (
+                    SCREEN_NAME.fullmatch(tok) or func == "navigate" and prev == "(" and follow in (",", ")"))
+                value = APP_VALUE.fullmatch(tok)
+                if value or target:
+                    row = any(f.func in ROW_SCOPE and f.arg for f in frames)
+                    self.reads.append((tok, not value, place, gallery, row))
+                elif (params is not None and tok.lower() not in FX_NAMES and tok.lower() not in params
+                      and tok.isidentifier() and not any(f.func == "type" for f in frames)):
+                    row = gallery is not None or any(f.func in ROW_SCOPE and f.arg for f in frames)
+                    self.others.append((tok, only_scalar(i), place, gallery, row))
+        return declared
+
+    def add_file(self, root):
+        """Every formula of a paste file: a Screens: block or a list of controls."""
+        screens = body_get(root, "Screens") if isinstance(root, yaml.MappingNode) else None
+        groups = [(k.value, k, s) for k, s in screens.value] if isinstance(screens, yaml.MappingNode) else [("", None, None)]
+        for screen, key, node in groups:
+            children = root
+            if key is not None:
+                self.screens[_screen_key(screen)] = screen
+                children, props = body_get(node, "Children"), body_get(node, "Properties")
+                for k, v in props.value if isinstance(props, yaml.MappingNode) else ():
+                    if isinstance(v, yaml.ScalarNode) and v.value.startswith("="):
+                        self.add(_strip_comments(v.value[1:]), (line_of(k), f"'{screen}'.{k.value}"))
+            for _, name, ctype, props, gallery, *_ in _controls(children, screen):
+                self.define(name)
+                # An instance of a component can read the parameters of its component by name.
+                params = None if not ctype or "Component" in ctype else ()
+                if ctype == "Gallery":
+                    self.galleries[name] = (set(), gallery)
+                for prop, (line, formula) in props.items():
+                    if formula.startswith("="):
+                        inner = name if ctype == "Gallery" else gallery
+                        declared = self.add(_strip_comments(formula[1:]), (line, f"'{name}'.{prop}"), inner,
+                                            bool(SCALAR_PROPERTY.fullmatch(prop)), params)
+                        if ctype == "Gallery" and prop == "Items":
+                            self.galleries[name][0].update(declared)
+
+    def add_formulas(self, raw):
+        """The named formulas of a .Formulas.txt file, in either separator style."""
+        code = _strip_comments(raw).strip()
+        for statement in _split_args(_invariant(code) if code.endswith(";;") else code, ";"):
+            named = re.match(r"([A-Za-z_]\w*)\s*=(?!=)", statement)
+            if named:
+                self.define(named[1])
+            # A function or a type of the user (Name(x: Number): Number = ..., Name := Type(...)) has names of its own.
+            self.add(statement[named.end():] if named else statement,
+                     (1, f"App.Formulas {named[1]}" if named else "App.Formulas"), params=() if named else None)
+
+    def has(self, name, target):
+        return name.lower() in self.defined or target and _screen_key(name) in self.screens
+
+    def _declared(self, name, gallery):
+        while gallery:
+            declared, gallery = self.galleries[gallery]
+            if name.lower() in declared:
+                return True
+        return False
+
+    def missing(self):
+        """{(name, is a Navigate target): [(line, place)]} for the reads that nothing here defines."""
+        found = {}
+        for name, target, place, gallery, row in self.reads:
+            if not (self.has(name, target) or row and name.lower() in self.fields or self._declared(name, gallery)):
+                found.setdefault((name, target), []).append(place)
+        return found
+
+    def unknown(self, external):
+        """({name: places}, {name: places}) of the names without a prefix that nothing here defines: the sure ones and
+        the near misses. A list, a connector, a choice or a media file is in no file of the app, so where one fits only a
+        near miss of a defined name counts. Any other name there means that the app reads outside data (as external
+        does), and then a name read with a row in scope can be a column of it."""
+        reads = [read for read in self.others if read[0].lower() not in self.fields and not self.has(read[0], True)
+                 and not self._declared(read[0], read[3])]
+        near = {name: self.near(name) for name in {read[0] for read in reads}}
+        external = external or self.outside or any(not scalar and not near[name] for name, scalar, *_ in reads)
+        sure, close = {}, {}
+        for name, scalar, place, _, row in reads:
+            if not (row and external) and (scalar or near[name]):
+                (sure if scalar else close).setdefault(name, []).append(place)
+        return sure, close
+
+    def near(self, name):
+        """The defined name that is one letter away. Only for a name such as opensOrders, which lists rarely have,
+        and never for a plural: a list openOrders and a formula openOrder can live together."""
+        if len(name) < 6 or not name[0].islower():
+            return None
+        return next((known for known in self.spelling.values() if CAMEL_NAME.fullmatch(known) and _one_edit(name, known)
+                     and not re.fullmatch(r"(\w*[^s])(?: \1s|s \1)", f"{name} {known}")), None)
+
+    def suggest(self, name):
+        known = {**{key: key for key in self.fields}, **self.spelling, **{s.lower(): s for s in self.screens.values()}}
+        match = difflib.get_close_matches(name.lower(), known, 1, 0.8)
+        return f" (did you mean '{known[match[0]]}'?)" if match else ""
+
+
+def _one_edit(a, b):
+    """a and b differ in one letter that changes, is missing or is extra, or in two neighbors that swap."""
+    if a == b or abs(len(a) - len(b)) > 1:
+        return False
+    i = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+    x, y = a[i:], b[i:]
+    return x[1:] == y[1:] or x[1:] == y or x == y[1:] or x[:2] == y[:2][::-1] and x[2:] == y[2:]
+
+
+def _screen_key(name):
+    """write_app numbers the screens (scrHome -> scr1Home): both names are the same screen."""
+    return re.sub(r"^scr\d+(?=[a-z_])", "scr", name.lower())
+
+
+def check_missing_names(path, root, rep, source, lists):
+    """A name that nothing defines breaks the app in Studio, and it passed --strict with 0/0 (templates check, D1,
+    2026-12-21): Navigate to a screen that is not in the file, a col* that nothing creates, a var* that nothing sets.
+    Only for a Screens: file with its own .OnStart.txt; a snippet can read names of the app that receives it.
+    A name without a prefix (opensOrdrs) is checked only when the named formulas are there to compare with. It is an
+    error where only a value fits, because nothing outside the files can define it, and a warning where a list or a
+    connector also fits and a defined name is one letter away (N1, 2026-12-21)."""
+    if not (_own_startup(path) and isinstance(root, yaml.MappingNode) and body_get(root, "Screens") is not None):
+        return
+    here = Path(path).resolve()
+    base = here.with_suffix("")
+    app = _AppNames()
+    app.add_file(root)
+    raw = base.with_suffix(".OnStart.txt").read_text(encoding="utf-8", errors="replace")
+    start = _strip_comments(raw)
+    masked = _code_only(raw)
+    # ;; exists only in localized code. A single localized statement has ; and no comma, except in decimals.
+    if ";;" in masked or ";" in masked and not re.search(r"(?<!\d),|,(?!\d)", masked):
+        start = _invariant(start)
+    app.add(start, (1, "App.OnStart"))
+    definitions = base.with_suffix(".Formulas.txt")
+    unused, active = None, False
+    if definitions.is_file():
+        active = "// App.Formulas required" in raw
+        target = app if active else _AppNames()
+        target.add_formulas(definitions.read_text(encoding="utf-8", errors="replace"))
+        unused = None if active else target
+    missing = app.missing()
+    if source:  # these collections are lists or tables of the source, which no file of the app creates
+        connected = {c.lower() for c in lists or ()}
+        missing = {key: places for key, places in missing.items()
+                   if not (key[0].startswith("col") and (not connected or key[0].lower() in connected))}
+    # Nothing shows the columns of a list, nor those of a collection that is missing here.
+    unseen = bool(source) or any(name.startswith("col") for name, _ in missing)
+    sure, close = app.unknown(unseen) if active else ({}, {})
+    if not (missing or sure or close):
+        return
+    neighbors = []
+    for other in sorted(here.parent.glob("*.pa.yaml")):  # the rest of the app, as in check_app_names
+        if other != here and not _own_startup(other):
+            try:
+                tree = yaml.compose(other.read_text(encoding="utf-8"), Loader=LOADER)
+            except (OSError, UnicodeDecodeError, yaml.YAMLError):
+                continue
+            names = _AppNames()
+            names.add_file(tree)
+            neighbors.append((other.name, names))
+    kinds = {**missing, **{(name, "sure"): places for name, places in sure.items()},
+             **{(name, "near"): places for name, places in close.items() if name not in sure}}
+    for (name, target), places in sorted(kinds.items(), key=lambda item: (min(item[1]), item[0][0], str(item[0][1]))):
+        places = sorted(set(places))
+        used = ", ".join(place for _, place in places[:5]) + (f" and {len(places) - 5} more" if len(places) > 5 else "")
+        line = places[0][0]
+        file = next((file for file, names in neighbors if names.has(name, target)), None)
+        if file:
+            rep.note(line, f"'{name}' is defined in {file}, not here: paste both files in the app. Used by {used}")
+        elif target == "sure":
+            if not any(name.lower() in names.fields for _, names in neighbors):
+                rep.error(line, f"'{name}' is not a control, variable, named formula or column of the app"
+                                f"{app.suggest(name)}. Used by {used}")
+        elif target == "near":
+            rep.warn(line, f"nothing in the app defines '{name}'; did you mean '{app.near(name)}'? If it is a list or a "
+                           f"connector, ignore this. Used by {used}")
+        elif unused and unused.has(name, target):
+            rep.warn(line, f"'{name}' is defined only in {definitions.name}, and {base.name}.OnStart.txt does not start with "
+                           f"'// App.Formulas required': the file can be an old one. Used by {used}")
+        elif target:
+            rep.error(line, f"Navigate to '{name}', a screen that is not in the file (screens here: "
+                            f"{', '.join(app.screens.values())}){app.suggest(name)}. Used by {used}")
+        elif name.startswith("col"):
+            rep.error(line, f"collection '{name}' is read and nothing in the app creates it (ClearCollect, Collect, Set or a "
+                            f"named formula){app.suggest(name)}. Used by {used}")
+        else:
+            rep.error(line, f"variable '{name}' is read and nothing in the app sets it (Set, UpdateContext, Navigate's context "
+                            f"record or a named formula){app.suggest(name)}. Used by {used}")
 
 
 def load_tokens(root, rep):
@@ -1740,7 +2145,8 @@ def check_screen_contract(root, types, rep):
                     if not (bp.get("OnSelect") == "=false" or re.search(r"(Tab|Admin|NavLink)(Mini)?$", target)):
                         continue
                     base = frame.get("Fill", "=Color.Transparent").replace(" ", "")
-                    selected = bool(re.fullmatch(r"=RGBA\(\d+,\d+,\d+,0\.\d+\)", base))
+                    tint = r"RGBA\(\d+,\d+,\d+,0\.\d+\)"   # one tint, or one per mode when the primary color differs
+                    selected = bool(re.fullmatch(rf"=(?:{tint}|If\(\w*DarkMode,{tint},{tint}\))", base))
                     if ((base not in clear and not selected) or
                             bp.get("Fill", "=Color.Transparent").replace(" ", "") not in clear or
                             any(x.get("BorderThickness", "=0") != "=0" for x in (frame, bp))
@@ -1986,6 +2392,34 @@ def check_children_fit(root, rep):
                                          "height from its children (pa_build fit / fit_expr)")
 
 
+def check_row_alignment(root, rep):
+    """A container in a horizontal row stretches to the row height unless it sets AlignInContainer itself, even when
+    the row centers its items: its content then sits at the top (Ruta Norte, Studio 2026-12-21; references/layout.md). Empty spacers are skipped."""
+    index, types = _control_index(root), control_types(root)
+    for name, (values, variant, kids, _line) in index.items():
+        if (variant not in AUTOLAYOUT_VARIANTS or values.get("LayoutDirection") != "=LayoutDirection.Horizontal"
+                or values.get("LayoutAlignItems") != "=LayoutAlignItems.Center"):
+            continue
+        sizes = [_static_height(name, index, rep),
+                 *(rep.number(values.get(k, "=0")) for k in ("PaddingTop", "PaddingBottom"))]
+        if None in sizes:
+            continue
+        inner = sizes[0] - sizes[1] - sizes[2]
+        for kid in kids:
+            own, _layout, content, line = index[kid]
+            if not content or types.get(kid) != "GroupContainer" or own.get("AlignInContainer") not in (
+                    None, "=AlignInContainer.SetByContainer"):
+                continue
+            if (own.get("LayoutDirection") == "=LayoutDirection.Vertical"
+                    and own.get("LayoutJustifyContent") == "=LayoutJustifyContent.Center"):
+                continue
+            height = rep.number(own.get("Height"))
+            if height is not None and inner - height >= 4:
+                rep.warn(line, f"'{kid}' is {height:g} px tall but stretches to the {inner:g} px of its row '{name}', so "
+                               "its content sits at the top; set AlignInContainer: =AlignInContainer.Center on "
+                               f"'{kid}' (app_kit.child(node, fp, \"Center\"))")
+
+
 def check_scroll_end(root, rep):
     """The end of a scrolling page keeps no bottom padding in Studio: the last section touched the bottom of every
     page while PaddingBottom was 32 (catalogo-iniciativas, 2026-12-18). A page that fills the screen and scrolls ends
@@ -2058,6 +2492,120 @@ def check_library_icons(text, rep):
                   "or use the native Icon property of a Power Apps control")
 
 
+PROFILE_PHOTO = re.compile(r"User\(\)\.Image|pravatar\.cc|\bModernAvatar(?:Group)?@")
+
+
+def _owner_at(lines, row):
+    """Name of the control, or of the screen, whose properties hold lines[row]. Works on fragments: None when no
+    header encloses the line."""
+    indent = len(lines[row]) - len(lines[row].lstrip())
+    in_properties = False
+    for line in reversed(lines[:row]):
+        depth = len(line) - len(line.lstrip())
+        if not line.strip() or depth >= indent:
+            continue
+        indent = depth
+        header = re.match(r"\s*(- )?([A-Za-z_]\w*):\s*(?:#.*)?$", line)
+        if header and (header[1] or in_properties):
+            return header[2]
+        in_properties = bool(header) and header[2] == "Properties"
+    return None
+
+
+def check_profile_photos(text, rep):
+    """People are shown as initials in their own color (app_kit.avatar), never as photos: ModernAvatar shows the
+    profile picture and ignored Fill in Studio (escalamiento-proveedores, 2026-12-21). One warning per kind of match."""
+    lines, kinds = text.split("\n"), {}
+    for m in PROFILE_PHOTO.finditer(text):
+        kinds.setdefault(m[0], []).append(text.count("\n", 0, m.start()))
+    for kind, rows in kinds.items():
+        names = list(dict.fromkeys(filter(None, (_owner_at(lines, row) for row in rows))))
+        where = ": " + ", ".join(names[:5]) if names else ""
+        if len(names) > 5:
+            where += f" and {len(names) - 5} more"
+        rep.warn(rows[0] + 1,
+                 f"'{kind}' shows a profile photo ({len(rows)}){where}; show people as initials with their stored color "
+                 "(app_kit.avatar(name, name_fx, size, text, color_fx), Color column from app_kit.random_avatar_color)")
+
+
+LOOK_TOKENS = {
+    "Fill": "varTheme.Color.Surface, Soft, Primary.Base or another varTheme.Color fill",
+    "Color": "varTheme.Color.Ink, Text2, Muted, White or varTheme.Text.<Style>.Color",
+    "BorderColor": "varTheme.Color.Border, BorderStrong or Primary.Edge",
+}
+RADIUS_TOKENS = {6: "varTheme.Radius.S", 8: "varTheme.Radius.M", 12: "varTheme.Radius.L"}
+LITERAL_HEX = re.compile(r'"(#(?:[0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8}))"')
+LITERAL_RGBA = re.compile(r"\bRGBA\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,([^()]*)\)")
+# A color kept with the person, or one picked from a list by the person's name (app_kit.avatar).
+PERSON_COLOR = re.compile(r"\bCoalesce\(\s*(?!varTheme\b)[\w.]*Color\s*,|\bIndex\(\s*\[")
+
+
+def _without_person_colors(formula):
+    """Drop each ColorValue(...) that reads a person's color: its literals are data or a fallback, not a look."""
+    out, start = [], 0
+    for m in re.finditer(r"\bColorValue\(", formula):
+        if m.start() < start:
+            continue
+        depth, quote, end = 1, False, m.end()
+        while end < len(formula) and depth:
+            c = formula[end]
+            quote ^= c == '"'
+            depth += 0 if quote else (c == "(") - (c == ")")
+            end += 1
+        if PERSON_COLOR.search(formula, m.end(), end):
+            out.append(formula[start:m.start()])
+            start = end
+    return "".join(out) + formula[start:]
+
+
+def _literal_color(formula, scrim):
+    """The first literal color of a formula that is a look, or None. Transparent colors are allowed, and so is a dark
+    translucent one when the control is a scrim."""
+    formula = _without_person_colors(_strip_comments(formula))
+    for m in LITERAL_RGBA.finditer(formula):
+        alpha = _literal("=" + m[4].strip().rstrip("%"), {})
+        if alpha == 0 or (scrim and alpha is not None and alpha < 1 and max(map(float, m.group(1, 2, 3))) <= 40):
+            continue
+        return m[0]
+    found = LITERAL_HEX.search(formula)
+    return found and found[1]
+
+
+def _literal_radii(formula):
+    """Theme-sized radii written as numbers: =8, or a branch of If(..., 8, 12)."""
+    expr = _strip_comments(formula).strip().removeprefix("=").strip()
+    if expr.startswith("If(") and expr.endswith(")"):
+        return {r for arg in _split_args(expr[3:-1]) for r in _literal_radii(arg)}
+    value = _literal("=" + expr, {})
+    return {int(value)} if value in RADIUS_TOKENS else set()
+
+
+def check_template_looks(index, rep):
+    """A screen template takes its look from varTheme, so that every app keeps its own style. Only controls marked
+    with "template" in the components manifest are checked: custom screens of the same app may differ."""
+    for name, (values, _variant, _children, line) in index.items():
+        template = rep.templates.get(name)
+        if not template and name.startswith("con") and name.endswith("IconFill"):
+            # pa_build draws the fill of a button with an icon as a layer that the manifest does not list.
+            template = rep.templates.get("btn" + name[3:-len("IconFill")])
+        if not template:
+            continue
+        width, height = (re.sub(r"\s", "", values.get(k) or "") for k in ("Width", "Height"))
+        scrim = width in ("=Parent.Width", "=App.Width") and height in ("=Parent.Height", "=App.Height")
+        for prop, tokens in LOOK_TOKENS.items():
+            literal = _literal_color(values.get(prop) or "", scrim and prop == "Fill")
+            if literal:
+                rep.warn(line, f"'{name}' (template '{template}') has the literal {literal} in {prop}; "
+                               f"use {tokens} so the app's theme applies")
+        sizes = [n for n in (rep.number(values.get("Width")), rep.number(values.get("Height"))) if n is not None]
+        radii = {r for prop, value in values.items() if "Radius" in prop for r in _literal_radii(value)
+                 if not sizes or 2 * r < min(sizes)}  # half the size is a pill or a circle
+        if radii:
+            rep.warn(line, f"'{name}' (template '{template}') has a literal radius of "
+                           f"{', '.join(map(str, sorted(radii)))}; use "
+                           f"{', '.join(RADIUS_TOKENS[r] for r in sorted(radii))} so the app's theme applies")
+
+
 def check_svgs_and_icons(text, rep):
     """Every SVG written as a literal must be well-formed XML: Studio shows nothing for a broken one. Every
     varIcons.Key a control reads must be defined in the icon sets this file loads (an icon added to a control but
@@ -2101,6 +2649,75 @@ def check_cross_size(root, rep):
                 rep.warn(kline, f"'{kid}': is aligned {align.split('.')[-1]} in '{name}' and has no {cross}; Studio "
                                 f"gives it a default {cross.lower()}, so it does not line up with its siblings. Use "
                                 f"AlignInContainer.Stretch, or give it a {cross}")
+
+
+def check_navigation(root, rep):
+    """The welcome greets and starts the app; the menu lives inside, on the screens (user rule, 2026-12-21)."""
+    screens = body_get(root, "Screens")
+    if not isinstance(screens, yaml.MappingNode):
+        return
+    reached, lines = {}, {}      # screen -> the screens with a control that opens it
+    for screen, body in screens.value:
+        name = re.sub(r"^scr\d+", "scr", screen.value)
+        lines[name] = line_of(screen)
+        if name.endswith("WelcomeSetup"):
+            continue
+        ways, first = {}, None
+        for _, control, _, props, _, _, key in _controls(body_get(body, "Children"), screen.value):
+            action = _code_only(props.get("OnSelect", (0, ""))[1])
+            targets = {re.sub(r"^scr\d+", "scr", t) for t in re.findall(r"\bNavigate\s*\(\s*'?(\w+)", action)} - {name}
+            for target in targets:
+                reached.setdefault(target, set()).add(name)
+            if targets:
+                ways[control] = targets
+                first = first or line_of(key)
+                if "ThisItem" in action:
+                    ways[control + " (rows)"] = targets
+        if re.search("Welcome|Bienvenida", name) and len(ways) > 1:
+            rep.warn(first, f"'{screen.value}' works as a menu ({', '.join(ways)}): the welcome has one button that starts "
+                            "the app; move the destinations to the navigation of the screens")
+    entry = {n for n in lines if re.search("Welcome|Bienvenida", n)}
+    inside = [n for n in lines if n not in entry]
+    for name in inside if len(inside) > 1 else ():
+        if reached.get(name) and reached[name] <= entry:
+            rep.warn(lines[name], f"'{name}' opens only from the welcome: once inside nobody can reach it. Add it to the "
+                                  "navigation of the other screens")
+
+
+MODAL_FIELDS = 14      # the same number as library/templates/tpl_entity.py
+FIELD_INPUTS = {"Classic/TextInput", "Classic/Toggle", "Classic/ComboBox", "Classic/DatePicker", "Classic/DropDown",
+                "Classic/Radio", "Classic/Slider", "Classic/CheckBox", "ModernTextInput", "ModernCombobox",
+                "ModernDropdown", "ModernDatePicker", "ModernCheckbox", "ModernRadio", "ModernSlider", "ModernNumberInput",
+                "ModernToggle", "RichTextEditor"}
+WIDE_CONTENT = {"Gallery", "ModernCardGallery", "ModernDataGrid", "Table", "Form", "FormViewer", "BarChart", "LineChart",
+                "PieChart", "PDFViewer", "HtmlViewer"}      # content that needs the width of a screen
+RECORD_SCREEN = re.compile(r"(Form|Formulario|Detail|Detalle|Edit|Editar|New|Nuev[oa])$")
+
+
+def check_sparse_screens(root, rep):
+    """A short record on a screen of its own leaves it almost empty: a dialog over the list is the default (user rule,
+    2026-12-21). The user may want the screen, so this is a review and never a warning."""
+    screens = body_get(root, "Screens")
+    if not isinstance(screens, yaml.MappingNode) or len(screens.value) < 2:
+        return
+    for screen, body in screens.value:
+        if not RECORD_SCREEN.search(screen.value):
+            continue
+        top, content = body_get(body, "Children"), []
+        for item in top.value if isinstance(top, yaml.SequenceNode) else ():
+            # The layers (menus, questions) are the children that hide by themselves.
+            name = item.value[0][1] if isinstance(item, yaml.MappingNode) and item.value else None
+            if name is not None and body_get(body_get(name, "Properties"), "Visible") is None:
+                content.append(item)
+        kinds = [ctype for _, _, ctype, *_ in _controls(yaml.SequenceNode(top.tag, content), screen.value)] if content else []
+        if WIDE_CONTENT & set(kinds):
+            continue
+        inputs = sum(k in FIELD_INPUTS for k in kinds)
+        texts = sum(k in ("ModernText", "Label") for k in kinds)
+        # A read-only value takes two texts, its label and itself; the heading and the states take about ten.
+        if 0 < inputs <= MODAL_FIELDS or not inputs and 0 < texts <= 2 * MODAL_FIELDS + 10:
+            rep.review("UX", f"a screen for {MODAL_FIELDS} fields or fewer: open it in a modal over the list, unless the "
+                             "user asked for a screen", screen.value)
 
 
 def check_bottom_space(root, rep):
@@ -2306,10 +2923,13 @@ def check_containment(root, rep):
     def scalar(node):
         return node.value if isinstance(node, yaml.ScalarNode) else None
 
-    def walk(seq, parent, parent_edge=None):
+    def walk(seq, parent, parent_edge=None, galleries=0):
         if not isinstance(seq, yaml.SequenceNode):
             return
-        rep.run("Architecture", check_repeated_rows, seq, rep)
+        # Inside a gallery that is already nested, a third gallery level is not allowed (Microsoft limit), so a few
+        # repeated slots are the only way to draw the rows there (escalamiento-proveedores matrix, 2026-12-21).
+        if galleries < 2:
+            rep.run("Architecture", check_repeated_rows, seq, rep)
         check_text_spacing(seq, rep)
         check_hover_order(seq, rep)
         for item in seq.value:
@@ -2392,7 +3012,7 @@ def check_containment(root, rep):
             edge = (variant, key.value, pads) if variant in ("AutoLayout", "ManualLayout", "Gallery") else None
             walk(get(body, "Children"),
                  (key.value, height) if variant in ("ManualLayout", "Gallery") and height is not None else None,
-                 edge)
+                 edge, galleries + (variant == "Gallery"))
 
     screens = get(root, "Screens")
     if isinstance(screens, yaml.MappingNode):
@@ -2417,8 +3037,9 @@ def check_select_targets(text, types, catalog, rep):
 def main(argv):
     parser = argparse.ArgumentParser(
         prog="validate.py", description=__doc__.strip().splitlines()[0],
-        epilog="Prints `file:line: error|warning: message`. Exits 1 when any error is found, 2 on bad arguments.")
+        epilog="Prints `file:line: error|warning: message`; a finding repeated on several controls is one line that names them all. Exits 1 when any error is found, 2 on bad arguments.")
     parser.add_argument("--strict", action="store_true", help="also fail on warnings; use it before copying to Studio")
+    parser.add_argument("--all", action="store_true", help="name every control of each review item, not only the first ones")
     parser.add_argument("--require-components", action="store_true",
                         help="also require the components manifest for a list-of-controls snippet (a Screens: app always needs it)")
     parser.add_argument("--source", choices=("sharepoint", "dataverse", "sql"),
@@ -2433,7 +3054,7 @@ def main(argv):
     for path in args.files:
         source = args.source or ("sharepoint" if args.sharepoint else None)
         lists = [c.strip() for c in args.lists.split(",") if c.strip()]
-        rep = validate(path, catalog, context, args.require_components, source, lists)
+        rep = validate(path, catalog, context, args.require_components, source, lists, grouped=True, every=args.all)
         rep.summary()
         errors += rep.errors
         warnings += rep.warnings

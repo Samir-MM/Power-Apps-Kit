@@ -41,7 +41,7 @@ __all__ = ["rgba", "wl", "radius", "node", "free", "manual", "auto", "responsive
 
 LARGE = "scrMain.Size >= ScreenSize.Large"
 FONT = "=Font.Lato"
-THEME_VAR, THEME = "varTheme", {}
+THEME_VAR, THEME, THEME_DARK = "varTheme", {}, {}   # THEME is the light (or only) mode
 ICONS_VAR = "varIcons"
 NAMED_MODE = False
 MODE, THEME_SETS, ICON_SETS = "varDarkMode", "varThemes", "varIconSets"
@@ -103,8 +103,9 @@ def fx_record(record, indent=0):
 
 def use_theme(record, var="varTheme"):
     """Register the screen's design system and return its Set(...) for OnVisible. Keys starting with '//' are comments."""
-    global THEME_VAR, THEME, FONT
+    global THEME_VAR, THEME, THEME_DARK, FONT
     THEME_VAR, THEME = var, {k: v for k, v in record.items() if not k.startswith("//")}
+    THEME_DARK = THEME
     FONT = f"={var}.Font" if "Font" in THEME else "=Font.Lato"
     return f"Set(\n    {var},\n    {fx_record(record, 4)}\n)"
 
@@ -132,11 +133,11 @@ def use_themes(light, dark, var="varTheme", sets="varThemes", mode="varDarkMode"
     """Light and dark design systems with the same keys. Returns the OnVisible formula:
     Set(varThemes, {Light: {...}, Dark: {...}}); Set(varTheme, If(varDarkMode, varThemes.Dark, varThemes.Light)).
     Controls keep reading varTheme.<path>; switching the mode is apply_mode(), which sets varTheme again."""
-    global THEME_VAR, THEME, FONT, MODE, THEME_SETS, NAMED_MODE
+    global THEME_VAR, THEME, THEME_DARK, FONT, MODE, THEME_SETS, NAMED_MODE
     NAMED_MODE = definitions is not None
     clean = lambda r: {k: v for k, v in r.items() if not k.startswith("//")}
     _same_shape(clean(light), clean(dark))
-    THEME_VAR, THEME, MODE, THEME_SETS = var, clean(light), mode, sets
+    THEME_VAR, THEME, THEME_DARK, MODE, THEME_SETS = var, clean(light), clean(dark), mode, sets
     FONT = f"={var}.Font" if "Font" in THEME else "=Font.Lato"
     body = fx_record({"Light": light, "Dark": dark}, 4)
     return _mode_pair(var, sets, body, mode, definitions)
@@ -261,9 +262,21 @@ def manual(name, kids, x=None, y=None, w=None, h=None, fill=None, r=0, border=No
     return node(name, "GroupContainer@1.5.0", p, kids, "ManualLayout")
 
 
+def _row_child(parent, kid):
+    """The alignment a row must write on this child, or None. Studio stretches a container to the row height even when
+    the row centers its items (leaf controls do center), so one with its own Height is centered itself. A direction
+    given as a formula is left alone: the same property would stop the child from filling the column."""
+    row, p = parent["props"], kid["props"]
+    if (row.get("LayoutDirection") == "=LayoutDirection.Horizontal"
+            and row.get("LayoutAlignItems") == "=LayoutAlignItems.Center"
+            and kid["control"].startswith("GroupContainer@") and "Height" in p and "AlignInContainer" not in p):
+        return "=AlignInContainer.Center"
+
+
 def auto(name, kids, direction, gap=0, x=None, y=None, w=None, h=None, fp=None, pad=(0, 0, 0, 0), align=None,
          justify=None, fill=None, r=0, border=None, extra=None):
-    """AutoLayout container. direction: "H", "V" or a LayoutDirection formula. pad: (top, right, bottom, left)."""
+    """AutoLayout container. direction: "H", "V" or a LayoutDirection formula. pad: (top, right, bottom, left).
+    align="Center" in a row also centers the child containers that have a Height and no alignment of their own."""
     p = _place({}, x, y, w, h)
     if direction in ("H", "V"):
         direction = "=LayoutDirection." + ("Horizontal" if direction == "H" else "Vertical")
@@ -277,7 +290,12 @@ def auto(name, kids, direction, gap=0, x=None, y=None, w=None, h=None, fp=None, 
     if justify:
         p["LayoutJustifyContent"] = f"=LayoutJustifyContent.{justify}"
     _container(p, fp, fill, r, border, extra)
-    return node(name, "GroupContainer@1.5.0", p, kids, "AutoLayout")
+    row = node(name, "GroupContainer@1.5.0", p, kids, "AutoLayout")
+    for kid in row["children"]:
+        align_kid = _row_child(row, kid)
+        if align_kid:
+            kid["props"]["AlignInContainer"] = align_kid
+    return row
 
 
 def pill(name, kids, w, h, fill, r, gap=0):
@@ -507,6 +525,9 @@ def ellipsis(text_expr, capacity):
             f'Left({text_expr}, Max(0, slotChars - 1)) & "…", {text_expr}))')
 
 
+_TINT = r"RGBA\([^)]*,\s*0(?:\.\d+)?\)"   # a translucent literal
+
+
 def _icon_layers(frame):
     """Normalize the two-child library frame after bindings, before serialization."""
     children = frame["children"]
@@ -549,7 +570,7 @@ def _icon_layers(frame):
         elif color == "=varTheme.Color.Soft":
             props[key] = "=varTheme.Color.Hover"
         elif color not in ("=varTheme.Color.DangerHover", "=varTheme.Color.Hover", "=varTheme.Color.Pressed") and not re.fullmatch(
-                r"=RGBA\([^)]*,\s*0(?:\.\d+)?\)", color):
+                rf"={_TINT}|=If\({MODE},\s*{_TINT},\s*{_TINT}\)", color):
             props[key] = "=RGBA(100, 100, 100, 0.12)"
     props.setdefault("DisabledFill", clear)
     layers.extend((dict(icon, props=image_props), dict(button, props=props)))
@@ -623,6 +644,9 @@ def _emit(n, indent, siblings=()):
         out.append(f"{pad}    Children:")
         layers = _icon_layers(n)
         for c in layers:
+            align = _row_child(n, c)   # a Height set after the row was built
+            if align:
+                c = dict(c, props=dict(c["props"], AlignInContainer=align))
             out += _emit(c, indent + 6, layers)
     return out
 
@@ -673,6 +697,8 @@ def _manifest(n, subject, out):
         entry = dict(entry or {}, focus_role=n["focus_role"])
     if n.get("brand_action"):
         entry = dict(entry or {}, brand_action=n["brand_action"])
+    if n.get("template"):   # validate.py asks these controls to take their look from the theme
+        entry = dict(entry or {}, template=n["template"])
     if entry:
         out[_scoped(n["name"], subject)] = dict(entry, control=n["control"])
     for c in n["children"]:
@@ -768,9 +794,11 @@ class Startup:
                          for key, expr in self.formulas.items())
 
 
-def app_startup(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="var", formulas=None, loads=()):
+def app_startup(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="var", formulas=None, loads=(),
+                load_failed="No se pudieron cargar los datos. Vuelve a abrir la aplicación."):
     """Provide one invariant behavior expression per startup step, in dependency order.
     IfError stops at the first failure. Steps must be safe to repeat after a partial load.
+    load_failed is the notice the user reads when a load fails.
     """
     global ICON_SETS
     mode = prefix + "DarkMode"
@@ -794,7 +822,7 @@ def app_startup(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="
             "Set(varLoading, true);\nSet(varLoadFailed, false);\n"
             f"Set(varLoaded, IfError(\n{steps}, false,\ntrue));\n"
             "Set(varLoadFailed, !varLoaded);\nSet(varLoading, false);\n"
-            'If(varLoadFailed, Notify("No se pudieron cargar los datos. Vuelve a abrir la aplicación.", NotificationType.Error))\n)'
+            'If(varLoadFailed, Notify("' + load_failed.replace('"', '""') + '", NotificationType.Error))\n)'
         )
     for key, expr in (formulas or {}).items():
         if not re.fullmatch(r"[A-Za-z_]\w*", key) or key.lower() in reserved or not expr.strip():

@@ -1,0 +1,92 @@
+# App spec: one short file, the whole app
+
+For an app of records (welcome, users, lists, details, forms), write `<app>.app.yaml` in the project folder and let the kit build the rest. Do not write a Python build, an HTML mock or a sample-data script for it. The commands say what is wrong with the file and its line, so this page and the example are all you need to read. Build from templates (`templates.md`) or components when a reference image or approved mock defines another structure.
+
+```bash
+python3 library/spec/app_spec.py check      app.yaml   # every problem at once
+python3 library/spec/app_spec.py summary    app.yaml   # the app in plain words: confirm it with the user (--lang es|en)
+python3 library/spec/app_spec.py preview    app.yaml   # design/preview.html: the real app running in a browser, to approve
+python3 library/spec/app_spec.py build      app.yaml   # output/: YAML, Formulas and OnStart on sample data, strictly validated
+python3 library/spec/app_spec.py sharepoint app.yaml   # output/sharepoint/, docs/connect-sharepoint.md, CSV and list script
+```
+
+Order: summary → user confirms → preview → user approves → build → paste in Studio → sharepoint when the user wants real data. A change is one edit in the spec and the same commands again. Never edit what they write.
+
+## Example
+
+```yaml
+app: Taller
+tagline: Equipos y revisiones en un solo lugar.
+support: soporte@example.com
+roles: {Lector: Consulta, Editor: Técnico, Admin: Jefatura}
+brand:
+  light: {primary: "#0F766E", primaryHover: "#0B5C56", primaryText: "#0B5C56"}
+  dark: {primary: "#0F766E", primaryHover: "#0B5C56", primaryText: "#7FE3D3"}
+welcome:
+  layout: centered
+nav:
+  - {title: Equipos, icon: wrench, open: Machine}
+  - {title: Revisiones, icon: clipboard-check, open: Check}
+  - {title: Usuarios, icon: users, open: users}
+  - {title: Ayuda, icon: mail, mail: Ayuda con Taller}
+users:
+  title: Usuarios
+  subtitle: Personas y roles
+  field: {Area: [Planta, Oficina]}
+  sample: |
+    Nombre | Correo | Area | Rol
+    Ana Soto | ana@example.com | Planta | Admin
+    Luis Vera | luis@example.com | Oficina | Editor
+entities:
+  Machine:
+    names: [equipo, equipos, m]
+    title: Codigo
+    status: Estado
+    fields:
+      Codigo: {label: Código, type: text, required: yes, unique: yes, max: 10}
+      Estado: {type: choice, required: yes, initial: Activo, options: {Activo: success, Baja: neutral}}
+      Encargado: {type: person}
+      Compra: {label: Fecha de compra, type: date}
+    list: {columns: [Estado, Encargado, Compra], filters: [Estado]}
+    sample: |
+      Codigo | Estado | Encargado | Compra
+      EQ-1 | Activo | Ana Soto | 2026-01-15
+      EQ-2 | Baja | |
+  Check:
+    names: [revisión, revisiones, f]
+    title: Folio
+    fields:
+      Folio: {type: text, required: yes, max: 10}
+      EquipoID: {label: Equipo, type: record, of: Machine, required: yes}
+      Conforme: {type: bool}
+    form: modal
+    sample: |
+      Folio | EquipoID | Conforme
+      R-1 | EQ-2 | sí
+```
+
+## Keys
+
+Anything not listed as required can be left out: the template decides.
+
+- **App**: `app`, `tagline`, `roles` (labels for Lector, Editor, Admin) required. `support` (mail), `formulas` ({name: formula}).
+- **brand**: `light` and `dark` required, each {color name: "#RRGGBB"}; missing colors come from the kit palette. `logo` (SVG file; it shows in the welcome and in the bar of every screen, so it must read on the light and the dark surface), `canvas` [light, dark], `corners` [S, M, L], `font`.
+- **welcome**: required; it greets, says the role and has one button that starts the app, never a menu. `layout: split | centered`; `split` also takes `drawing: {svg, fill, alt}`. `start` (text of the button), `facts` [users column], `request_access` (mail subject).
+- **nav**: the menu in the bar of every list, detail and the users screen; each person sees what their role opens, and the button of the welcome opens the first one. Rows `{title, icon, visible}` with one of `open` (entity or `users`), `mail` (subject), `action` (`=formula`); icon is a Lucide name. Left out, it lists every entity and the users. A section nobody can reach is an error.
+- **users**: `title`, `subtitle`, `field` ({column: [options]}), `sample` required. `layout: table` (default; `cards` only when the user asks), `tester`, `size`, `sharepoint`.
+- **access**: rows `{screen, description, role, fixed, opens}`; the lowest role that opens each screen, a table editable in the users screen. Left out, every section starts open to all roles. **news**: rows `{version, date, kind, changes}`.
+- **entities.<Key>** (English, singular): `names` [singular, plural, m or f], `title` (field) and `fields` required.
+  - `subtitle`, `status` (fields); `edit`, `delete` (lowest role).
+  - `list: {layout, title, subtitle, columns, filters, sort, texts}`, `detail: {layout: single | tabs | panel | modal, related, texts}` or `no`, `form: page | steps | modal | none`. **Leave out `layout` and `form` unless the user asks for a pattern:** up to 14 fields the record opens and is edited in a modal over its list; a longer one, or the detail of one with related rows, gets a screen. The rows of other entities that point here appear in the detail by themselves.
+  - `size` (rows expected; over 500 the app reads the list in pages, up to 5000) and `sharepoint` (list name, one word).
+- **Field**: `type` required: text, long, number, date, choice, person, record, bool. `label`, `required`, `unique`, `min`, `max`, `options` (list, or {option: tone}), `initial`, `hint`, `section`, `of` (entity of a `record`).
+- **sample**: `|` between cells, first row the columns. A person is written by name, a parent by its title, a date as 2026-01-31.
+- **texts**: replaces any text of a template; the keys are in the `TEXTS` of its file. **custom**: list of `{screen, python}`, extra screens built with the kit.
+
+Give each app its own layouts, colors, icons and words. An image or a brand decides them before any default.
+
+## Limits
+
+- The preview runs the same formulas and sizes as the app; fonts, native pickers and rendering belong to Studio. Its bar counts what it could not reproduce: report it.
+- More than 5000 rows, approvals across several people, or a screen that is not a list, detail or form: build that screen with the kit (`custom`) or from components.
+- A role in the app hides actions; it does not protect a list. `docs/connect-sharepoint.md` says so to the user.

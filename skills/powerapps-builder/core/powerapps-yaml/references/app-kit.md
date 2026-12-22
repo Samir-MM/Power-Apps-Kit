@@ -19,7 +19,7 @@ An app's own file (`src/app/kit.py`) keeps only what belongs to that app: its pa
 
 ## Theme
 
-`theme_mode(palette)` returns one mode of `varTheme`. Light and Dark share the keys the adapters read:
+`theme_mode(palette, *, radii=(6, 8, 12), font="Segoe UI", canvas=None)` returns one mode of `varTheme`. `radii` are the S, M and L corners, `font` is a Power Apps font name and `canvas` is the `#RRGGBB` page color behind the surfaces (`Color.Background`; the surface color when omitted). Pass the same radii and font to both modes. Light and Dark share the keys the adapters read:
 
 | Key | Use |
 |---|---|
@@ -28,7 +28,9 @@ An app's own file (`src/app/kit.py`) keeps only what belongs to that app: its pa
 | `Color.Hover`, `Pressed`, `DangerHover`, `DangerPressed`, `RowHover`, `RowSel` | Translucent tints: a ghost button never hides the icon under it |
 | `Field.Fill`, `Text`, `Border` | Dropdowns and date pickers (their open list is always white) |
 | `Hex.*` | Quoted colors for SVG drawings |
-| `Radius.S/M/L` | 6, 8 and 12 |
+| `Radius.S/M/L` | 6, 8 and 12 by default. Every adapter reads them; only pills and circles (radius = half the size) are numeric |
+
+Register the theme (`pb.app_startup`) before building any control: `nav_item`, `themed_glyph`, `return_button` and `alert_dialog` read the registered Light and Dark colors at build time, because an SVG and a translucent tint need them as literals.
 
 Start from `LIGHT_PALETTE` and `DARK_PALETTE` and override only the brand keys. Check every pair for WCAG 2.2 AA (`references/ux-principles.md`).
 
@@ -39,7 +41,7 @@ Start from `LIGHT_PALETTE` and `DARK_PALETTE` and override only the brand keys. 
 ## Layout primitives
 
 - `T` one-line text, `P` wrapping text (literal size, so `AutoHeight` measures it), `TX` positioned text in galleries.
-- `V`, `H` auto-layout stacks; `child(n, fp, align, w, h)` makes a node an auto-layout child.
+- `V`, `H` auto-layout stacks. `H` (and `pb.auto` in a horizontal row with `align="Center"`) also centers each child container that has a Height and no alignment of its own: Studio stretches it to the row height otherwise. A direction given as a formula is not covered: set `AlignInContainer` on those children; `child(n, fp, align, w, h)` makes a node an auto-layout child.
 - `fit(c, cap)` sets a vertical stack's height from its visible children; never guess a fixed height.
 - `rule`, `spacer`, `img`, `icon`, `card_props`.
 
@@ -54,14 +56,23 @@ Each one builds the library component, renames it to the app's names (`lib`) and
 | `icon_only` | `ButtonIcon` | A ghost button goes over its icon with a translucent hover, so the icon stays visible and the whole button takes the click |
 | `text_input`, `dropdown`, `date_input`, `toggle`, `search_box` | `Input`/`Textarea`, `Select`, `DatePicker`, `Switch`, `SearchInput` | Stretch to the column; search icon inside; `Switch` keeps 54 × 32 with external_label=True, otherwise reserves state text |
 | `field(name, label, control)` | label over a control | No own alignment: it stretches with its siblings and keeps 2 px for the border |
-| `tab_bar` | ghost `Button` per tab | 2 px selection underline, TabIndex 0, no rectangular frame. Check focus in Play |
-| `badge`, `avatar` | `Badge`/`Status`, `Avatar` | Width from the text |
+| `tab_bar` | ghost `Button` per tab | 2 px selection underline, TabIndex 0, no rectangular frame. The open tab says so in its Tooltip and for screen readers; change the words with `open_text`. Check focus in Play |
+| `badge` | `Badge`/`Status` | Width from the text |
+| `avatar(name, name_fx, size, text, color_fx)`, `avatar_palette()`, `random_avatar_color(current)` | initials chip (custom: `ModernAvatar` shows photos) | Initials in the person's stored `Color`, readable in both themes; a stable color from the name when the record has none. Never a profile photo |
 | `overlay` | `table_target` | Whole row or card clickable, visible keyboard focus |
 | `layer`, `dialog_card`, `dialog_head`, `close_button` | modal layer and card | Height from content, capped at the screen; scroll only when needed |
 | `modal_mode(variable, *modes)` | explicit text modes | Returns `(visible, close)` without leading equals signs. Supply `layer(name, visible, kids, close=close)`, `dialog_head(..., close)` and the Cancel button with that same action. Both dark and transparent backdrops require an explicit action. |
-| `alert_dialog` | `AlertDialog` | Confirmation before every destructive action |
+| `alert_dialog` | `AlertDialog` | Confirmation before every destructive action. The red button uses the light `Danger.Hover` in both modes, dark enough for its white label |
+| `theme_choice(name, labels)` | `ButtonWithIcon` per mode | One mode variable drives the active pill and its action |
+| `profile_trigger(compact, *, role_fx="varRole", color_fx=None)`, `profile_menu(exit_action, *, sidebar, gutter, color_fx=None)` | avatar row, `overlay`, `layer` | `role_fx` is the formula of the role text: map the stored key to its label here. `color_fx` is the person's stored color (`"myAccount.Color"`); without it both read `PROFILE_COLOR` |
+| `form_actions(cancel_text, cancel, save_text, save)` | `Button`, `ButtonWithIcon` | `save_text` is literal text or a formula that starts with `=`; the button fits the longest quoted text in it (208 px when it quotes none) |
+| `nav_item(name, symbol, label, action, active, width, compact)` | `ButtonWithIcon`, `ButtonIcon` | Translucent tints of `Primary.Base`; the selected label and glyph use `Primary.Text`, 18% darker in light mode to stay above 4.5:1 |
+| `return_button`, `themed_glyph(node, svg, tone)` | `ButtonWithIcon` | Glyph in the theme's own colors for both modes |
+| `release_history(count)` | `WhatsNew` | Auto-layout rows bound to `latestVersions` |
 
 Adapters return a node without auto-layout placement. Inside an `AutoLayout` parent wrap it with `child(node, fp, align)`; a row that holds bordered buttons gets 2 px of padding (`pad=(2, 2, 2, 2)`) and its height includes it. `validate.py` warns on both.
+
+`UI(component, instance)` and `lib(component, name)` build any other library component in the app's theme. Outside the kit, `shadcn.component(theme=...)` accepts `radius` and `panelRadius` as a nonnegative integer or a formula such as `"varTheme.Radius.M"`.
 
 A new adapter goes here, not in an app: build it from the library component, add a test for it, and add its row to this table.
 
@@ -82,3 +93,14 @@ Use `MONTHS` for Spanish labels, `month_name("varFilter.Mes")` for the default a
 Count individual editable inputs per menu, including inputs nested inside rows. Each dropdown counts once regardless of its options. Labels, action buttons and statically hidden fields do not count. Conditional fields count toward the maximum. Five inputs still use a popover. Starting at six, use a scrolling drawer if the app uses drawers for comparable forms, otherwise a scrolling modal. Set the pattern once at app level and pass it to each call. The legacy `filter_popover` entry point also enforces this threshold.
 
 For portable validation use layer names ending in `PeriodPopup`, `FiltersModal` or `FiltersDrawer` and corresponding trigger and card names. The validator checks the field count per panel and compares large panels to a single clear form convention. In a mixed or standalone file it allows either large presentation. Verify the nearest comparable flow in Studio.
+
+## Navigation and focus
+
+- **Top bar and sidebar.** `nav_item` destinations are flat: a rounded primary tint, a little stronger than hover, marks the open one, with its icon and label in the same color and no underline. A bar shows the destinations the person may open; they are never entries of the welcome. The screen templates take them as `nav`.
+- **Profile.** Every shell shares `profile_trigger` and `profile_menu`, with the double chevron also on phones. Exit goes to the welcome, through the unsaved-changes guard on a form.
+- **Tools of a list.** Count on the left; search, period and filters at the right edge with 6 to 12 px between them, aligned with the title action. Bound the search with `bounded_search(search_box(...))`: between 240 and 400 px, beside the filters. Keep its `AlignInContainer` constant: with a formula, Studio cut the field. Stack on phones.
+- **Forms.** `form_actions` for a short Cancel and Save at the end; full width only when intended. `return_button` goes back to a list and is secondary next to a primary action; Cancel belongs to the form.
+- **Queues.** Cap the height to the space left in the window and scroll inside. Try 20 rows, one and none.
+- **Compound buttons.** One transparent `Classic/Button` on top of decorative images. Never `Select(button)` from an icon, nor a second keyboard stop. `vector_button` keeps an opaque fill under the image.
+- **Focus ring.** `Color.Focus` for neutral controls, the danger palette for destructive ones, a contrasting color on filled ones. Without the rectangular ring: only `tab_bar`, `toggle(external_label=True)` and an `expanded_gallery` whose rows all fit. Test those with Tab, and use an inset ring when focus is hard to follow.
+- **Tables.** Tinted selected row, the row target behind its actions, named tooltips, a confirmation before deactivating, and the person's own account protected.

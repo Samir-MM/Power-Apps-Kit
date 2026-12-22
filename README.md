@@ -31,6 +31,8 @@ core/powerapps-yaml/
 ├── catalog/              controls and properties verified in Studio (generated)
 ├── library/
 │   ├── components/       shadcn/ui components for Power Apps (shadcn.py) and the app kit (app_kit.py)
+│   ├── templates/        whole screens in your app's style (templates.py)
+│   ├── spec/             a whole app from one short file (app_spec.py)
 │   └── icons/            every Lucide icon (lucide.json, icons.py, ISC license)
 ├── build/                YAML builders (pa_build.py, svg_to_image.py)
 ├── validate/             strict validator and contrast check
@@ -46,3 +48,23 @@ python3 core/powerapps-yaml/library/icons/icons.py search delete
 ```
 
 A build script adds `core/powerapps-yaml` to `sys.path` and imports `kit_paths` first, then `pa_build`, `app_kit`, `shadcn` or `icons`.
+
+## App spec
+
+For an app of records you do not need a mock and a build script: one short file describes the brand, people, roles, records and fields, and the same file gives the preview, the app and its SharePoint lists.
+
+```bash
+python3 core/powerapps-yaml/library/spec/app_spec.py preview app.yaml      # the app running in your browser
+python3 core/powerapps-yaml/library/spec/app_spec.py build app.yaml        # paste-ready YAML on sample data
+python3 core/powerapps-yaml/library/spec/app_spec.py sharepoint app.yaml   # the app over SharePoint lists, and the lists
+```
+
+The format and a complete example are in [the spec reference](skills/powerapps-builder/core/powerapps-yaml/references/app-spec.md).
+
+## Screen templates
+
+Common screens come ready to adapt: welcome, user management, record list, record detail and create/edit form. Each has several layouts and takes your colors, corners, font, texts and fields, so two apps do not look the same. They are optional: the builder uses components for any screen a template does not fit. See [the template reference](skills/powerapps-builder/core/powerapps-yaml/references/templates.md) for a complete app, or list them from the installed skill directory:
+
+```sh
+python3 core/powerapps-yaml/library/templates/templates.py
+```
