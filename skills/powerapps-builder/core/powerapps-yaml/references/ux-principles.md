@@ -24,12 +24,12 @@ A business app is a tool the user should trust at first sight.
 The same kind of thing looks and behaves the same on every screen. If "save" looks different in two places, one is wrong.
 
 - **Form section:** a card with a header (title and description only), the fields, and a footer bar with the actions on the right. Never a submit button inside the field grid in one form and in a footer in another.
-- **Long form:** split it into titled groups (16 px title, optional one-line hint) separated by space and a 1 px rule, never by stacked card headers. Fields sit in at most two columns with 20 px between rows and 24 px between columns, one column on phones. Field labels are smaller and lighter than group titles (13 px medium) so the hierarchy reads. Keep labels short enough for one line; let the group title carry the context ("Before and after" → "Hours per month" under each side). Pair fields that belong together (description of the old process with its hours). A calculated value is plain text, not a gray input.
+- **Long form:** split it into titled groups (16 px title, optional one-line hint) separated by space and a 1 px rule, never by stacked card headers. Fields sit in at most two columns with 20 px between rows and 24 px between columns, one column on phones. Field labels use `Text.Label`, smaller than group titles, so the hierarchy reads. Keep labels short enough for one line; let the group title carry the context ("Before and after" → "Hours per month" under each side). Pair fields that belong together (description of the old process with its hours). A calculated value is plain text, not a gray input.
 - **Choosing a person:** never a free text box. The field shows the chosen person (avatar, name, email) with a "Change" action, and opens a picker dialog over the app's users: a search box (name, email, area), one row per person, the current one checked, a message when nobody matches, Esc and Cancel to close. In Power Apps: a button-like container that shows a dialog layer with a `Gallery` of the users list filtered by the search text. The same field and picker serve every place that asks for a person.
 - **Permissions by screen or feature:** a matrix, items as rows (name and a one-line purpose) and roles as narrow centered columns, with a check or a dash in each cell. Choosing a cell sets the minimum role, since each role includes the one before. Lock the rows that would lock the admin out (user management) and say why. Not a dropdown per row with colored role badges repeated beside it.
 - **Settings that change a preview** (a switch, a filter) sit on that preview, not in a form header.
-- **One look per control role:** technology picker with its logo, date, people picker, delete icon, empty state, badge per status. Reuse it everywhere.
-- **Same verb through the flow:** the button "Add contact" produces the toast "Contact added". A button names its action ("Save changes", "Create initiative"), never "Submit" or "OK".
+- **One look per control role:** a picker with its logo, date, people picker, delete icon, empty state, badge per status. Reuse it everywhere.
+- **Same verb through the flow:** the button "Add contact" produces the toast "Contact added". A button names its action ("Save changes", "Create order"), never "Submit" or "OK".
 
 ## 2b. Show it when it is needed
 
@@ -38,7 +38,6 @@ Keep the user's mind on the task: what is not needed right now stays out of sigh
 - Row actions (edit, delete, open) appear only on the row the user clicks, never repeated on every row. A Power Apps gallery cannot detect hover, so the pattern is click: `Visible = ThisItem.IsSelected` on the action icons, with the selected row tinted. A one-line hint under the table title says how it works ("Click a row to edit or remove it").
 - Secondary options sit behind one control (a menu, an "Advanced" section, a tab) instead of filling the screen.
 - Never hide the main action of a screen, the only way to do something, or information the user needs to decide.
-- In the mock, mark these rows with `data-reveal` so `check_mock.py` clicks each row before it tests its delete button.
 
 ## 3. Nothing looks clickable without doing something
 
@@ -50,7 +49,7 @@ Keep the user's mind on the task: what is not needed right now stays out of sigh
 
 ## 4. Forgive mistakes; destructive actions are red
 
-- Every destructive action (delete, remove, revoke access, discard changes) opens an `AlertDialog` first. The body names the item and what is lost ("Deletes **Vacation Requests** with its 3 contacts and 5 phases. Files in SharePoint stay"). **Cancel** has the focus. The `Remove` or `Patch` runs only from the red confirm button. The scrim, Esc and Cancel close it without changes.
+- Every destructive action (delete, remove, revoke access, discard changes) opens an `AlertDialog` first. The body names the item and what is lost ("Deletes **Order 1042** with its 3 lines. Files in SharePoint stay"). **Cancel** has the focus. The `Remove` or `Patch` runs only from the red confirm button. The scrim, Esc and Cancel close it without changes.
 - Destructive controls are red at rest, with the `danger` token: delete icons in rows (not only on hover), "Delete …" buttons, the confirm button and menu items such as "Exit app".
 - A "Delete …" button beside other actions is a red outline, placed apart on the left of the footer, and shown only to the role allowed to use it.
 - Exit the app with `Exit()` only. It closes the app and returns to the app list; the Microsoft session stays open. Never `Exit(true)`: it signs the user out of Microsoft on that device (Teams, Outlook and the rest). `validate/validate.py` rejects it. Microsoft sign-in precedes the app. The [welcome screen](design-system.md#new-app-entry-flow) can be revisited to show the current account. Returning there does not sign anyone out.
@@ -68,38 +67,38 @@ Keep the user's mind on the task: what is not needed right now stays out of sigh
 - One sans family carries headings, labels, body and data. Steps of about 1.125 to 1.2 between sizes.
 - Numbers use the UI font with tabular figures. Never a monospace font as decoration for "data".
 - Sentence case. Capitals only for the 12 px name of a group in a sidebar, a details column or a strip of figures; no small label above every heading, no 01/02/03 numbering unless the content is a real sequence.
-- Show amounts in the positive direction of the message: "102 h saved / month", not "−102 h".
-- Text never gets cut: short placeholders ("Search initiative", with the full hint in the accessible label), columns sized to their content, titles that wrap instead of ending in "…" when there is room.
+- Show amounts in the positive direction of the message: "12 h saved / month", not "−12 h".
+- Text never gets cut: short placeholders ("Search orders", with the full hint in the accessible label), columns sized to their content, titles that wrap instead of ending in "…" when there is room.
 
 ## 7. Layout and space
 
 - Use the space the screen gives. Diagrams and charts are drawn at the measured size of their box: they fill the width and the remaining height. On phones they stack (steps one under another) or scroll sideways only when the content needs a minimum width.
 - No container inside a container. A card never holds other bordered boxes: split its parts with a rule (a 1 px divider) or with space. Diagram steps inside a card are columns separated by divider lines, not boxes holding boxes.
 - Label-and-value data (owner, dates, hours) reads as fields: a small muted label over the value, laid out in a grid with space between, not a bordered table. Use a table or list only for repeated rows such as contacts.
-- Show each figure once. When a before/after comparison already holds the hours, the savings, percentage and payback go beside it as its result, not in a separate KPI row.
+- Show each figure once. When a comparison already holds the figures, its result goes beside it, not in a separate KPI row.
 - Group related things tightly and separate groups generously. More space above a heading than below it.
 - On phones, KPI rows stack and tables hide secondary columns before the main column shrinks.
 - A selected row or nav item is shown with a tint and colored text or a full border, never a bar on one side of a rounded box.
-- A card in a list holds what helps choose it and one quick action (a ghost "Go to app" link with an external icon, neutral hover). Figures and history live in the record's detail, where the same action is the primary button.
+- A card in a list holds what helps choose it and one quick action (a ghost link with an external icon, neutral hover). Figures and history live in the record's detail, where the same action is the primary button.
 - A timeline bar shows what it is: phase name and duration beside the row, the date range next to the bar, and a tooltip with all three. A flow diagram draws each step as a column separated by divider lines, with its name on top and a round chevron chip on the divider. The same diagram is drawn for every box it appears in (detail and edit preview): when a column is narrow the node puts its icon on top and grows in height so its title and description are never cut.
-- A detail summary reads in one column, top to bottom: the value of the record first (a full-width before, after and result block), then the description with its fields, then repeated rows such as contacts. Side-by-side blocks of different heights leave the eye with nowhere to go; use them only for true pairs (before and after).
-- Text with a few fields (a description) needs no container: a heading, the text and the fields on the page surface. Reserve a container for repeated rows (a contact list) or a block that groups several columns (the impact block).
+- A detail summary reads in one column, top to bottom: what matters most about the record first, full width, then the description with its fields, then repeated rows. Side-by-side blocks of different heights leave the eye with nowhere to go; use them only for true pairs (before and after).
+- Text with a few fields (a description) needs no container: a heading, the text and the fields on the page surface. Reserve a container for repeated rows or a block that groups several columns.
 - A "what's new" or version-history button sits in the screen's top-right corner. Its popover opens downward along the right edge and grows only up to the available screen height. Build it from the library component `WhatsNew` (button and list of versions), with `versions=` bound to the app's ordered collection; the list ends at the last version, with no empty space below it.
 
 ## 8. Every state is designed
 
 - Each control has default, hover, focus, pressed and disabled states. Keyboard focus is always visible.
 - Lists have an empty state that invites the next action ("No contacts yet. Add the owner first"), not "Nothing here".
-- A required field marks itself, and a failed save says what is wrong and how to fix it, next to the field ("Write the initiative name"). Errors do not apologize and are never vague.
+- A required field marks itself, and a failed save says what is wrong and how to fix it, next to the field ("Write the order name"). Errors do not apologize and are never vague.
 - Data a record does not have yet shows a neutral value (0 h, "Not assigned"), never a broken number (NaN, a negative percentage).
 
 ## 9. Content
 
-- Use the user's words: "initiatives", "contacts", "documents", not the list or column names.
-- Do not add fields nobody asked for. If every record shares a value (one area for all initiatives) or none has it (a repository link), drop the field.
-- A create form asks only for the essentials (name, main technology, status, owner, description) and then opens the record so the rest is completed in place.
+- Use the user's words for records and fields, not the list or column names.
+- Do not add fields nobody asked for. If every record shares a value or none has it, drop the field.
+- A create form asks only for the essentials (name, status, owner, description) and then opens the record so the rest is completed in place.
 - Do not show the same figure twice on one screen.
-- Each app keeps its own version history inside itself; a catalog of apps does not repeat it.
+- Each app keeps its own version history inside itself.
 
 ## 10. Motion and modals
 
@@ -127,7 +126,7 @@ An app can work, pass the validator and still look like a toy. Measured against 
 
 - **Density.** Table rows of one line are 40 to 44 px, chips 26 px, toolbar controls 36 px, nav items 34 to 36 px. Rows of 52 px or more are for two lines of text.
 - **Weight.** Data is regular. Semibold is for the page title, section titles, figures and the main button; one column per table at most.
-- **Neutral color.** Text is near black without a tint, surfaces are white and one cool gray. The selected nav item is gray with ink text. The brand color appears on the main button, the open tab and chosen options, nothing else.
+- **Neutral color.** Text is near black without a tint, surfaces are white and one cool gray. The selected nav item uses the primary tint and `Primary.Text` (`app_kit.nav_item`). The brand color appears on the main button, the open tab and chosen options, nothing else.
 - **Lines, not boxes.** The main table of a screen runs from edge to edge under a header bar and a toolbar, each closed by a 1 px line, with hairlines between columns. A details column sits on the page without a card. Never page padding + card + table.
 - **Data with a shape.** Email and phone in an outlined chip, type in a gray chip with its icon, state in a soft pill with a brighter dot, an organization with its mark. Plain text for the rest.
 - **Real tools.** Columns sort from their header, rows can be ticked and get an action, filters carry an icon and no box, two views of the same data share a segmented control. Each one works; leave out what would not.

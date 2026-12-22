@@ -45,7 +45,7 @@ FONT = "=Font.Lato"
 THEME_VAR, THEME, THEME_DARK = "varTheme", {}, {}   # THEME is the light (or only) mode
 ICONS_VAR = "varIcons"
 NAMED_MODE = False
-MODE, THEME_SETS, ICON_SETS = "varDarkMode", "varThemes", "varIconSets"
+MODE, THEME_SETS, ICON_SETS = "varDarkMode", "varThemes", None
 _COLOR_SLOT = "ICONCOLORSLOT"
 
 

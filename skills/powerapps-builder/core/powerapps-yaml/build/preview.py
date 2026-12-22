@@ -69,6 +69,8 @@ def _node(item):
 def read_app(path):
     """The app as preview.js takes it: the YAML and the two start-up files beside it."""
     path = Path(path)
+    if not path.name.endswith(".pa.yaml") or path.name == ".pa.yaml":
+        raise ValueError(f"{path.name} is not a <App>.pa.yaml file")
     screens = (yaml.load(path.read_text(encoding="utf-8"), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader)) or {}).get("Screens")
     if not screens:
         raise ValueError(f"{path.name} has no Screens: block; a preview needs a whole app")
@@ -79,7 +81,7 @@ def read_app(path):
         return file.read_text(encoding="utf-8") if file.is_file() else ""
     formulas, start = beside("Formulas"), beside("OnStart")
     code = re.sub(r'"(?:[^"]|"")*"|//[^\n]*', "", formulas + "\n" + start)
-    return dict(title=base, local=";;" in code, formulas=formulas, start=start, screens=[
+    return dict(title=base, file=base, local=";;" in code, formulas=formulas, start=start, screens=[
         dict(name=name, props={key: str(value) for key, value in (body.get("Properties") or {}).items()},
              children=[_node(kid) for kid in body.get("Children") or []]) for name, body in screens.items()])
 
@@ -97,7 +99,7 @@ def page(app, *, title=None, roles=None, lang="es"):
 <label hidden>{w['role']} <select id="role"></select></label><button type="button" id="restart">{w['restart']}</button>
 <details id="issues" hidden><summary><span id="issues-count"></span> {w['missing']}</summary><ul id="issues-list"></ul></details></header>
 <main id="stage"><div id="holder"><div id="frame"></div></div></main><div id="toasts" role="status"></div>
-<script type="application/json" id="app">{data.replace('</', '<' + chr(92) + '/')}</script>
+<script type="application/json" id="app">{data.replace('<', chr(92) + 'u003c')}</script>
 <script>{(HERE / 'preview.js').read_text(encoding='utf-8')}</script></body></html>
 """
 

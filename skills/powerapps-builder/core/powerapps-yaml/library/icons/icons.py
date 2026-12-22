@@ -22,7 +22,6 @@ import kit_paths  # noqa: E402,F401  every code folder of the kit on sys.path
 import argparse
 import json
 import re
-import sys
 import xml.etree.ElementTree as ET
 from functools import lru_cache
 from pathlib import Path

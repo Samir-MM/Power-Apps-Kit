@@ -14,7 +14,7 @@ All business screens in an app read one shared set of tokens and icons. A screen
 - **One standalone screen:** initialize in OnVisible. If intended for an existing app, reuse its shared records or namespace independent designs with the app or feature prefix.
 - **Multiple screens** share one set of named formulas. Register the union of all tokens and icons before building controls. Keep local state in screen events.
 - **Existing app:** inspect the current definitions first. Supply only the missing entries or a reconciled replacement of the shared block. Preserve unrelated startup logic, the selected mode and the app's entry screen. For independent apps use the custom variable names in `use_themes` and `icon_sets` and use their accessors everywhere.
-- **Migration** Remove old Set calls for theme, icon and technology records from the managed OnStart and screen events before declaring the same names. Preserve unrelated app logic. Keep App.StartScreen independent of OnStart.
+- **Migration:** remove old Set calls for theme, icon and reference records from the managed OnStart and screen events before declaring the same names. Preserve unrelated app logic. Keep App.StartScreen independent of OnStart.
 
 ## New app entry flow
 
@@ -23,9 +23,9 @@ Apply this order even with one business screen. Reuse equivalent screens already
 1. **Onboarding for the maker** — let `write_app` prepend the installation guide. It shows how to copy App.Formulas and App.OnStart separately. “Abrir la app” opens welcome. Keep setup out of end-user menus.
 2. **Bienvenida / login** (`scrWelcome`) — show the app name and current Microsoft identity using `User().FullName` and `User().Email`. Never collect credentials. Resolve access from the agreed source on entry. Clear stale permissions before checking. While pending, block protected actions. When the startup load fails, ask the person to close and reopen the app, as the templates do: OnStart runs only when the app opens, so do not add a retry button. For denied or inactive accounts explain how to request access and offer exit. It holds the greeting, the role, one button that starts the app and at most small extras (theme, release notes): never the navigation, support or a list of screens.
 3. **Usuarios y permisos** (`scrUsers`) — administrators reach it from the navigation. People are a table by default, with the access of each role by screen as a second table below. Provide search, account status, role and effective permissions, permitted edits, confirmation for access removal, save feedback and a way to continue to the main task. Refresh effective access after changes. Keep management reachable for administrators: in the navigation of every screen.
-4. **Business screens** — every one shows the same navigation (top bar or sidebar) with the sections the role may open. send other authorized users directly from welcome to their allowed landing screen. Apply the same permission rules to menus, deep links, reads and writes. Check access before loading restricted data, including on direct entry.
+4. **Business screens** — every one shows the same navigation (top bar or sidebar) with the sections the role may open. Send other authorized users directly from welcome to their allowed landing screen. Apply the same permission rules to menus, deep links, reads and writes. Check access before loading restricted data, including on direct entry.
 
-Document the role/action matrix and authoritative data source. Enforce rights at the data source or service. Hidden controls alone cannot secure data. Without an agreed backend, use clearly labeled sample roles for previews only. Keep live operations disabled and report the missing integration. Never default an unknown account to administrator.
+Document the role/action matrix and authoritative data source. Enforce rights at the data source or service. Hidden controls alone cannot secure data. Without an agreed backend, use clearly labeled sample roles for previews only. Keep live operations disabled and report the missing integration. Never default an unknown account to administrator; the only exception is `app_kit.local_demo_users` in the sample app.
 
 Check a cold start, admin navigation and save failure, regular access and attempted direct management entry, revoked access, missing account and lookup failure. Verify no protected content flashes during loading and that returning to welcome rechecks permissions.
 
@@ -33,7 +33,7 @@ Check a cold start, admin navigation and save failure, regular access and attemp
 
 For a standalone setup template call `write_guide(shared_init, path, palette=app_palette)`. It emits both files and both copy buttons without a navigation target.
 
-When omitting just the guide, pass `setup=False`. The first supplied screen remains the entry point.
+When omitting just the guide, pass `write_app(..., setup=False)`. The first supplied screen remains the entry point.
 
 ### Shared startup scope
 
@@ -127,7 +127,7 @@ Set(
 - An app that needs more keys (control sizes, heatmap levels) adds them to both modes in its own `src/app/kit.py`; `use_themes` refuses modes whose keys differ.
 - Comments (`// ...`) are allowed inside the formula.
 
-Rules from the catalog that the user's original system broke:
+Mistakes the catalog rejects:
 
 - The weight property of `ModernText` and the classic controls is `FontWeight` with `FontWeight.Bold/Semibold/Normal/Lighter`. `'TextCanvas.Weight'` and a `Medium` weight do not exist in this catalog: use `Semibold`.
 - YAML formulas use `,` between arguments, `.` for decimals and `;` between statements. Studio may display `;` and `,` instead (comma-decimal locales); the user's own Studio copies paste as `RGBA(0, 0, 0, 1)`.
@@ -192,4 +192,4 @@ write_screens([screen("scrTalent", [...], on_visible=themes + ";\n" + icons, sub
                screen("scrPeople", [...], on_visible=themes + ";\n" + icons, subject="People")], path)
 ```
 
-`use_themes` refuses Light and Dark records whose keys differ. `tok()` is a number for layout math that writes itself as the token; `tv()` is a token formula for colors, fonts and weights. `use_theme` / `icon_set` / `write_screen` remain for a single fixed theme, which `validate.py` now warns about.
+`use_themes` refuses Light and Dark records whose keys differ. `tok()` is a number for layout math that writes itself as the token; `tv()` is a token formula for colors, fonts and weights. `use_theme` / `icon_set` / `write_screen` remain for a single fixed theme, which `validate.py` warns about.

@@ -466,7 +466,7 @@ class Session:
 def _built_with(preview, page):
     """A function that gives the library components (or "custom") a control and what it holds were built with; None when the
     app has no build record."""
-    title = page.evaluate("preview.app.data.title")
+    title = page.evaluate("preview.app.data.file || preview.app.data.title")
     preview = Path(preview).resolve()
     record = next((f for f in (preview.parent.parent / "output" / f"{title}.components.json", preview.with_name(f"{title}.components.json"))
                    if f.is_file()), None)
@@ -499,12 +499,12 @@ def _wrong_component(element, built_with):
 
 def check(preview, data, browser_path=None):
     """(problems, notes) of the built app against the inventory."""
+    if not Path(preview).is_file():
+        raise InventoryError(f"{preview} does not exist: build the preview first with build/preview.py")
     try:
         from playwright.sync_api import Error, sync_playwright
     except ImportError:
         raise InventoryError("the check after building needs playwright: pip install playwright") from None
-    if not Path(preview).is_file():
-        raise InventoryError(f"{preview} does not exist: build the preview first with build/preview.py")
     problems, notes, missing, by_eye = [], [], 0, {}
     with sync_playwright() as p:
         browser = launch(p, browser_path)

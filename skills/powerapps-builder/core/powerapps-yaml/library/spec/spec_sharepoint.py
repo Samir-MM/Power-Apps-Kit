@@ -238,6 +238,11 @@ def write_csv(item, everything, folder):
 # ---------------------------------------------------------------- script
 
 
+def _line(value):
+    """Text for a script comment: one line, so a line break in a name can never start a command."""
+    return " ".join(str(value).split())
+
+
 def _ps(value):
     """A PowerShell literal."""
     if isinstance(value, bool):
@@ -280,7 +285,7 @@ def script(app, everything):
     users = everything[0]
     column, options = app.extra
     out = [
-        f"""# Creates the SharePoint lists of {app.name}. Generated from the app spec: change the spec, not this file.
+        f"""# Creates the SharePoint lists of {_line(app.name)}. Generated from the app spec: change the spec, not this file.
 # Needs PowerShell 7 and PnP.PowerShell (Install-Module PnP.PowerShell), with an app registered in your tenant
 # (Register-PnPEntraIDApp). It only creates: when one of the lists already exists it stops and changes nothing.
 #
@@ -310,7 +315,7 @@ function Add-Row($List, $Key, $Values, $Numbered) {{
     ]
     for item in everything:
         out.append(
-            f"# {item.purpose[1]}\nNew-PnPList -Title {_ps(item.name)} -Url {_ps('Lists/' + item.name)} -Template GenericList | Out-Null"
+            f"# {_line(item.purpose[1])}\nNew-PnPList -Title {_ps(item.name)} -Url {_ps('Lists/' + item.name)} -Template GenericList | Out-Null"
         )
         title = next((c for c in item.columns if c.name == item.title), None)
         values = f"Title = {_ps(title.name)}; Required = {_ps(title.required)}" if title else "Required = $false"

@@ -2390,7 +2390,7 @@ def _static_height(name, index, rep, seen=()):
         return None
     try:
         tree = _ast.parse(expr, mode="eval").body
-    except SyntaxError:
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
         return None
 
     def ev(n):
@@ -2417,7 +2417,10 @@ def _static_height(name, index, rep, seen=()):
                 return max(args) if n.func.id == "Max" else min(args)
         return None
 
-    return ev(tree)
+    try:
+        return ev(tree)
+    except RecursionError:
+        return None
 
 
 def check_children_fit(root, rep):

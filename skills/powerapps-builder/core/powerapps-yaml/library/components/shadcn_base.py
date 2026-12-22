@@ -4,7 +4,6 @@ import sys as _sys
 from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
 import kit_paths  # noqa: E402,F401  every code folder of the kit on sys.path
-from pathlib import Path
 import pa_build as p
 import icons
 

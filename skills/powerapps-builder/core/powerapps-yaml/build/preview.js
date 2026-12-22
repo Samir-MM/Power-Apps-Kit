@@ -270,7 +270,7 @@ class App {
       case "dot": return this.member(this.eval(tree.a, c), tree.name, c);
       case "op": return this.operate(tree, c);
       case "call": {
-        const f = FUNCTIONS[tree.name];
+        const f = Object.hasOwn(FUNCTIONS, tree.name) ? FUNCTIONS[tree.name] : undefined;
         if (!f) throw new FxError(`${tree.name}() is not part of the preview`);
         return f(this, tree.args, c);
       }
@@ -280,12 +280,12 @@ class App {
     if (name === "ThisItem") return c.rows.length ? c.rows.at(-1).item : null;
     if (name === "ThisRecord") return c.scope.at(-1) ?? null;
     if (name === "true" || name === "false") return name === "true";
-    for (let i = c.scope.length - 1; i >= 0; i--) if (name in c.scope[i]) return c.scope[i][name];
+    for (let i = c.scope.length - 1; i >= 0; i--) if (Object.hasOwn(c.scope[i], name)) return c.scope[i][name];
     for (let i = c.rows.length - 1; i >= 0; i--) if (c.rows[i].gallery.alias === name) return c.rows[i].item;
     if (name === "Self") return { control: c.node, rows: c.rows };
     if (name === "Parent") return c.node.parent ? { control: c.node.parent, rows: this.around(c.node.parent, c.rows) } : { screen: c.node.screen };
-    if (name in this.vars) return this.vars[name];
-    if (name in this.formulas) {
+    if (Object.hasOwn(this.vars, name)) return this.vars[name];
+    if (Object.hasOwn(this.formulas, name)) {
       const key = "formula " + name;
       if (!this.memo.has(key)) this.memo.set(key, this.eval(this.formulas[name], this.context()));
       return this.memo.get(key);

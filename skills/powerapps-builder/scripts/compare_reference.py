@@ -17,7 +17,9 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "core/powerapps-yaml/build"))
 from check_mock import launch  # noqa: E402
+import project_tree  # noqa: E402
 
 RESIZE = """([w, h]) => {
   preview.app.width = w; preview.app.height = h;
@@ -99,6 +101,8 @@ def main(argv=None):
         except ValueError:
             parser.error("--crop needs four whole numbers: X,Y,W,H")
         reference = reference.crop((x, y, x + w, y + h))
+    if not project_tree.SLUG.fullmatch(args.name):
+        parser.error("--name is lowercase letters, digits and hyphens: orders-list")
     built = capture(args.preview, reference.size, args.click, args.browser)
     out = args.preview.resolve().parents[1] / "validation/screenshots" / f"compare-{args.name}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
