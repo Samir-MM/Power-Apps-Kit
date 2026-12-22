@@ -6,7 +6,10 @@
 
 ![A customer service app: approved in the browser, pasted into Power Apps and running](.github/assets/demo.gif)
 
-*Sample app made with this kit after several rounds of changes. The demo is in Spanish; your app is in the language you ask for.* **[See the reference design: KirriDesk, by Fikri Studio](https://dribbble.com/shots/23136873-KirriDesk-Explore-Customer-SaaS-Customer-Service-Management)**
+*Sample app made with this kit after several rounds of changes. The demo is in Spanish; your app is in the language you ask for.*
+
+- **Reference design:** [KirriDesk, by Fikri Studio](https://dribbble.com/shots/23136873-KirriDesk-Explore-Customer-SaaS-Customer-Service-Management)
+- **YAML code of this app**, by how your Power Apps writes decimals: [comma (1,5)](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/customer-service.pa.yaml) · [point (1.5)](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/customer-service.decimal-point.pa.yaml)
 
 ## How it works
 
@@ -34,6 +37,16 @@ Green is what you do. Gray is what the AI does.
 The kit brings 218 styled components. These are pieces built and customized with the kit, running in Power Apps:
 
 ![Sheet with buttons, a calendar, charts, menus, notices and other components in Power Apps](.github/assets/components.jpg)
+
+- **Style reference:** [shadcn/ui](https://ui.shadcn.com)
+- **YAML code of this sheet:** [see and copy](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/components.pa.yaml)
+
+## Another example: personal finance
+
+![Finance board with balance, income, expenses, savings goals and transactions](.github/assets/finance.jpg)
+
+- **Reference design:** [Fintrack, by Yasir Noori](https://dribbble.com/shots/27867493-Finance-Dashboard-UI-Design-Fintrack)
+- **YAML code of this app**, by how your Power Apps writes decimals: [comma (1,5)](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/finance.pa.yaml) · [point (1.5)](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/finance.decimal-point.pa.yaml)
 
 ## Install it
 
@@ -68,17 +81,9 @@ Employees create orders, managers approve them and everyone sees the status.
 |---|---|
 | ![Customer list with filters and labels](.github/assets/customers.jpg) | ![Customer page with figures, tabs and tickets](.github/assets/customer.jpg) |
 
-## Before you start
-
-- **It cares about every detail, and you have the final say.** The AI reviews and validates your app before handing it over. Want to adjust something? Ask in your own words or send a screenshot, and it improves it with you.
-- **Sample data is not saved.** To use the app for real, ask to connect it to SharePoint.
-- **You stay in control.** The kit does not enter your account: you paste, save and publish.
-
-Do you have a problem? [Tell us here](https://github.com/Samir-MM/Power-Apps-Kit/issues) with a screenshot, without private data.
-
 ## More detail
 
-[Technical guide](skills/powerapps-builder/core/powerapps-yaml/GUIDE.md) · [The 218 components](skills/powerapps-builder/core/powerapps-yaml/references/shadcn.md) · [Changes and upgrades](CHANGELOG.md)
+[Technical guide](skills/powerapps-builder/core/powerapps-yaml/GUIDE.md) · [The 218 components](skills/powerapps-builder/core/powerapps-yaml/references/shadcn.md) · [Changes and upgrades](CHANGELOG.md) · [Report a problem or an idea](https://github.com/Samir-MM/Power-Apps-Kit/issues)
 
 ---
 

@@ -2,6 +2,10 @@
 
 Get the latest version with `npx skills update powerapps-builder -g`. Older versions: see [Upgrading](#upgrading).
 
+## Unreleased
+
+- `examples/` has the YAML of the demos: customer service, personal finance and the components sheet, for Power Apps with decimal comma or decimal point.
+
 ## [5.1.4](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.1.4) - 2026-12-22
 
 - **The code you paste matches your Power Apps.** The interview asks if it writes decimals as 1,5 or 1.5, because the separators of a formula depend on the language of your browser. In a spec: `decimals: comma` or `decimals: point`. Without it, the result is the same as in 5.1.3.

@@ -6,7 +6,10 @@
 
 ![Una app de atención al cliente: aprobada en el navegador, pegada en Power Apps y funcionando](.github/assets/demo.gif)
 
-*App de ejemplo hecha con este kit, después de varias rondas de cambios.* **[Ver el diseño de referencia: KirriDesk, de Fikri Studio](https://dribbble.com/shots/23136873-KirriDesk-Explore-Customer-SaaS-Customer-Service-Management)**
+*App de ejemplo hecha con este kit, después de varias rondas de cambios.*
+
+- **Diseño de referencia:** [KirriDesk, de Fikri Studio](https://dribbble.com/shots/23136873-KirriDesk-Explore-Customer-SaaS-Customer-Service-Management)
+- **Código YAML de esta app**, según cómo escribe los decimales tu Power Apps: [coma (1,5)](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/customer-service.pa.yaml) · [punto (1.5)](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/customer-service.decimal-point.pa.yaml)
 
 ## Cómo funciona
 
@@ -34,6 +37,16 @@ En verde, lo que haces tú. En gris, lo que hace la IA.
 El kit trae 218 componentes con estilo. Estas son piezas armadas y personalizadas con el kit, funcionando en Power Apps:
 
 ![Lámina con botones, calendario, gráficos, menús, avisos y otros componentes en Power Apps](.github/assets/components.jpg)
+
+- **Referencia de estilo:** [shadcn/ui](https://ui.shadcn.com)
+- **Código YAML de esta lámina:** [ver y copiar](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/components.pa.yaml)
+
+## Otro ejemplo: finanzas personales
+
+![Tablero de finanzas con saldo, ingresos, gastos, metas de ahorro y movimientos](.github/assets/finance.jpg)
+
+- **Diseño de referencia:** [Fintrack, de Yasir Noori](https://dribbble.com/shots/27867493-Finance-Dashboard-UI-Design-Fintrack)
+- **Código YAML de esta app**, según cómo escribe los decimales tu Power Apps: [coma (1,5)](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/finance.pa.yaml) · [punto (1.5)](https://raw.githubusercontent.com/Samir-MM/Power-Apps-Kit/main/examples/finance.decimal-point.pa.yaml)
 
 ## Instálalo
 
@@ -68,17 +81,9 @@ Los empleados crean pedidos, los jefes los aprueban y todos ven el estado.
 |---|---|
 | ![Lista de clientes con filtros y etiquetas](.github/assets/customers.jpg) | ![Ficha de un cliente con cifras, pestañas y tickets](.github/assets/customer.jpg) |
 
-## Antes de empezar, ten en cuenta
-
-- **Cuida cada detalle, y tú decides el final.** La IA revisa y valida tu app antes de entregártela. ¿Quieres ajustar algo? Pídelo con tus palabras o envía una captura, y lo mejora contigo.
-- **Los datos de ejemplo no se guardan.** Para usar la app de verdad, pide conectarla a SharePoint.
-- **Tú tienes el control.** El kit no entra en tu cuenta: tú pegas, guardas y publicas.
-
-¿Tienes un problema? [Cuéntalo aquí](https://github.com/Samir-MM/Power-Apps-Kit/issues) con una captura, sin datos privados.
-
 ## Para quien quiera más detalle
 
-[Guía técnica](skills/powerapps-builder/core/powerapps-yaml/GUIDE.md) · [Los 218 componentes](skills/powerapps-builder/core/powerapps-yaml/references/shadcn.md) · [Cambios y actualización](CHANGELOG.md)
+[Guía técnica](skills/powerapps-builder/core/powerapps-yaml/GUIDE.md) · [Los 218 componentes](skills/powerapps-builder/core/powerapps-yaml/references/shadcn.md) · [Cambios y actualización](CHANGELOG.md) · [Contar un problema o una idea](https://github.com/Samir-MM/Power-Apps-Kit/issues)
 
 ---
 
