@@ -38,6 +38,7 @@
           Control: ModernText@1.0.2
           Properties:
             Text: ="Product Design Weekly Sync"
+            AccessibleLabel: ="Product Design Weekly Sync"
             X: =24
             Y: =32
             Width: =Parent.Width - 48

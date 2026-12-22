@@ -1,6 +1,6 @@
 # Screen templates
 
-A template builds a whole screen (welcome, users, record list, record detail, create/edit) with one short call, in the app's own style. It is made of component library controls, so it already meets "Library components only"; it brings its icons, its states without data or permission, and both themes. This file is enough to build an app with them. For parameters, run from the YAML guide's directory: For a whole app of records do not call them by hand: write an app spec (`app-spec.md`).
+A template builds a whole screen (welcome, users, record list, record detail, create/edit) with one short call, in the app's own style. It is made of component library controls, so it already meets "Library components only"; it brings its icons, its states without data or permission, and both themes. This file is enough to build an app with them. For a whole app of records do not call them by hand: write an app spec (`app-spec.md`). For their parameters, run from the YAML guide's directory:
 
 ```sh
 python3 library/templates/templates.py          # the templates that exist, with their layouts

@@ -138,7 +138,8 @@ class Reader:
             try:
                 return json.loads(text)
             except ValueError:
-                raise ValueError(f"cannot read {text[:40]}") from None
+                self.fail(line, f"cannot read {text[:40]}")
+                return text.strip('"')
         return text[1:-1].replace("''", "'") if text[:1] == "'" else text
 
     def flow(self, text, at, first):

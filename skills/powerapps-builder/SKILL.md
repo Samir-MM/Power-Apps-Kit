@@ -1,9 +1,9 @@
 ---
 name: powerapps-builder
-description: "Build Power Apps canvas apps, screens, forms, dashboards and HTML mockups from a brief or reference image. Also use for direct .pa.yaml generation, review, validation, Studio paste errors, control properties, Power Fx, delegation and performance."
+description: "Builds Power Apps canvas apps, screens, forms and dashboards as paste-ready .pa.yaml, with an HTML preview to approve first. Use when the user asks for a Power Apps app, screen or form from a brief, image or video; to generate, review, validate or fix .pa.yaml or a Studio paste error; or about control properties, Power Fx, delegation or performance in canvas apps."
 metadata:
   author: "montalvansamir5"
-  version: "5.1.1"
+  version: "5.1.2"
 ---
 
 Install the whole `powerapps-builder` folder; use Python 3 with PyYAML. Paths start here; the YAML guide and its references start at `core/powerapps-yaml/`.

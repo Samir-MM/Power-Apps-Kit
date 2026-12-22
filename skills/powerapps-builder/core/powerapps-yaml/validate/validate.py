@@ -964,6 +964,11 @@ def check_left_counts(code, name, line, rep):
 def check_powerfx(formulas, controls, rep):
     """Microsoft's Power Fx guidance (references/powerfx.md, Writing Power Fx and Concurrency)."""
     set_types, set_names, context_names = {}, {}, {}
+    for _, n, _, prop, line, f, _ in formulas:
+        percent = re.search(r'"(?:\[\$-[\w-]+\])?[#0,.]*[#0]%"', _strip_comments(f))
+        if percent:
+            rep.warn(line, f"'{n}'.{prop}: the format {percent[0]} does not multiply by 100, so 0.61 shows 1%; write "
+                           'Text(100 * share, "0") & "%"')
     formulas = [(s, n, ct, prop, line, _code_only(f), gal) for s, n, ct, prop, line, f, gal in formulas]
     for s, n, ct, prop, line, f, gal in formulas:
         check_left_counts(f, f"{n}.{prop}", line, rep)
@@ -1117,6 +1122,7 @@ NESTED_EQUALS = re.compile(r"[{,]\s*('(?:[^']|'')+'|[A-Za-z_]\w*)\s*:\s*=")
 
 
 EMBEDDED_EQUALS = re.compile(r"[(,&]\s*=(?![=>])")
+SVG_OPTIONAL_DECIMALS = re.compile(r'"(?:\[\$-[\w-]+\])?[#0,]*\.#+"')
 SVG_NUMBER = re.compile(r"\b(x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height)='\" & (?!Text\()")
 
 
@@ -1160,8 +1166,13 @@ def check_nested_equals(root, rep):
                 if m:
                     rep.warn(line_of(node), f"'{key}': SVG attribute {m.group(1)}= takes a number joined as text; with "
                                             "a decimal-comma locale it becomes '12,5' and the drawing breaks (text "
-                                            "letters scattered, bars missing). Write Text(n, \"0.#\", \"en-US\") "
+                                            "letters scattered, bars missing). Write Text(n, \"0.0\", \"en-US\") "
                                             "(2026-12-18)")
+                m = SVG_OPTIONAL_DECIMALS.search(node.value)
+                if m:
+                    rep.warn(line_of(node), f"'{key}': the format {m[0]} writes a whole number as '12.', which an SVG "
+                                            "attribute refuses, and the shape disappears. Write Text(n, \"0.0\", "
+                                            "\"en-US\") (Studio 2026-12-22)")
 
 
 def control_types(root):
@@ -1366,6 +1377,11 @@ def check_startup(path, text, rep, source, lists):
     raw = definitions.read_text(encoding="utf-8")
     if not init.strip():
         rep.error(1, f"missing or empty {startup.name}")
+    for name, code in ((definitions.name, raw), (startup.name, init)):
+        loose = re.search(r"#\w*", _code_only(code))
+        if loose:
+            rep.error(1, f"{name}: {loose[0]} is outside quotes and Studio rejects the whole formula; write a color as text "
+                         '("#1A2B3C") or with ColorValue("#1A2B3C")')
     if guide or 'Text: ="Copiar OnStart"' in text or 'Text: ="Configura tu app"' in text:
         for key, content in (("Formulas", raw), ("OnStart", init)):
             button = re.search(rf'Text: ="Copiar {key}"(?P<props>.*?)(?=\n *- \w+:|\Z)', text, re.S)
@@ -2390,7 +2406,7 @@ def _static_height(name, index, rep, seen=()):
         return None
     try:
         tree = _ast.parse(expr, mode="eval").body
-    except SyntaxError:
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
         return None
 
     def ev(n):
@@ -2417,7 +2433,10 @@ def _static_height(name, index, rep, seen=()):
                 return max(args) if n.func.id == "Max" else min(args)
         return None
 
-    return ev(tree)
+    try:
+        return ev(tree)
+    except RecursionError:
+        return None
 
 
 def check_children_fit(root, rep):
@@ -2833,8 +2852,15 @@ def check_table_finish(index, types, rep):
 
 
 def check_toggle_text(root, types, rep):
-    """Without Size, Studio writes the text of a toggle larger than the other fields (Studio 2026-12-21)."""
-    for name, (props, _, _, line) in _control_index(root).items():
+    """Without Size, Studio writes the text of a toggle larger than the other fields (Studio 2026-12-21). Its state is Value:
+    Checked belongs to the modern controls, and reading it saves blank without a warning."""
+    controls = _control_index(root)
+    classic = {name for name, kind in types.items() if kind in ("Classic/Toggle", "Classic/CheckBox")}
+    for name, (props, _, _, line) in controls.items():
+        for prop, formula in props.items():
+            for read in re.finditer(r"\b(\w+)\.Checked\b", _code_only(str(formula))):
+                if read[1] in classic:
+                    rep.error(line, f"'{name}'.{prop}: '{read[1]}' is a classic control and has no Checked; read {read[1]}.Value")
         if types.get(name) == "Classic/Toggle" and "Size" not in props \
                 and props.get("ShowLabel", "=true").replace(" ", "").lower() != "=false":
             rep.warn(line, f"'{name}': the text of the toggle has no Size and Studio draws it larger than the other fields; "

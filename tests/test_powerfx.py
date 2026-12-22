@@ -35,6 +35,26 @@ class PowerFx(unittest.TestCase):
             self.assertNotIn("Left length", diagnostics(f"Left(ThisItem.Name, {count})"))
         self.assertEqual(diagnostics('"Left(name, -1)" // Left(name, -1)'), "")
 
+    def test_a_percent_format_does_not_multiply(self):
+        for text in ('Text(varShare, "0%")', 'Text(varShare, "[$-en-US]0.0%", "en-US")'):
+            self.assertIn("does not multiply by 100", diagnostics(text, prop="Text"))
+        for text in ('Text(100 * varShare, "0") & "%"', '"100%"', '"Sube 10%"'):
+            self.assertNotIn("does not multiply", diagnostics(text, prop="Text"), text)
+
+    def test_svg_numbers_never_use_optional_decimals(self):
+        def warnings(pattern):
+            text = f"""imgBar:\n  Image: |-\n    ="data:image/svg+xml;utf8," & EncodeUrl("<rect x='" & Text(varX, "{pattern}", "en-US") & "'/>")\n"""
+            report = validator.Report("test.yaml")
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                validator.check_nested_equals(validator.yaml.compose(text), report)
+            return output.getvalue()
+        for pattern in ("0.#", "0.##", "#,##0.##"):
+            self.assertIn("the shape disappears", warnings(pattern), pattern)
+        for pattern in ("0", "0.0", "0.00"):
+            self.assertEqual(warnings(pattern), "", pattern)
+        for node in shadcn.component("SegmentedBar", "TestParts"):
+            self.assertNotIn('"0.##"', str(node))
+
     def test_each_write_needs_its_own_check(self):
         patch = 'Patch(Orders, Defaults(Orders), {Title: "A"})'
         for formula in [

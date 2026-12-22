@@ -41,6 +41,7 @@ import tpl_welcome  # noqa: E402
 from spec_reader import Node, read  # noqa: E402
 
 BAD = object()
+MAIL = re.compile(r"[^\s@\"&<>]+@[^\s@\"&<>]+\.[^\s@\"&<>]+")
 ROLES = tpl_base.KEYS  # Lector, Editor, Admin
 CAN = dict(zip(ROLES, ("hasAccess", "varRank >= 2", "isAdmin")))
 FLAGS = {"yes": True, "sí": True, "si": True, "true": True, "no": False, "false": False}
@@ -165,11 +166,14 @@ class Spec:
 
     def svg(self, node, where):
         value = self.text(node, where)
-        if value is BAD or not (self.root / value).is_file():
-            return (
-                BAD if value is BAD else self.fail(node.line, where, f"the file {value} does not exist beside the spec")
-            )
-        return (self.root / value).read_text(encoding="utf-8").replace('"', "'").strip()
+        if value is BAD:
+            return BAD
+        path = (self.root / value).resolve()
+        if not path.is_relative_to(self.root.resolve()):
+            return self.fail(node.line, where, f"{value} is outside the project folder")
+        if not path.is_file():
+            return self.fail(node.line, where, f"the file {value} does not exist beside the spec")
+        return path.read_text(encoding="utf-8").replace('"', "'").strip()
 
     def raw(self, node, where):
         return node
@@ -239,9 +243,11 @@ class Spec:
                 )
                 for i, n in enumerate(app["news"].value, 1)
             ]
-            if "news" in app
+            if "news" in app and app["news"].kind == "list"
             else []
         )
+        if "news" in app and app["news"].kind != "list":
+            self.fail(app["news"].line, "news", "must be a list of {version, date, kind, changes}")
         loads = [self.sample(key) for key in self.shape]
         if self.sharepoint and not self.problems:
             loads = [step for entity in self.entities.values() for step in t.load_records(entity)]
@@ -828,14 +834,19 @@ class Spec:
         if value.startswith("="):
             return value[1:].strip()
         if not self.support:
-            self.fail(1, "support", "is missing: the mail address that receives the messages")
-        return f'Launch("mailto:{self.support}?subject=" & EncodeUrl({tpl_base.q(value)}))'
+            return self.fail(1, "support", "is missing: the mail address that receives the messages")
+        if not MAIL.fullmatch(self.support):
+            return self.fail(1, "support", f"{self.support!r} is not a mail address")
+        return f'Launch({tpl_base.q("mailto:" + self.support + "?subject=")} & EncodeUrl({tpl_base.q(value)}))'
 
     def custom(self, node, where):
         """A screen of the app's own: file.py:function, which receives this app and returns the screen."""
         got = self.take(node, where, dict(screen=self.text, python=self.text), ("screen", "python"))
         file, _, function = got.get("python", "").partition(":")
-        if not (self.root / file).is_file():
+        path = (self.root / file).resolve()
+        if not path.is_relative_to(self.root.resolve()):
+            return self.fail(node.line, where, f"{file} is outside the folder of the spec")
+        if not path.is_file():
             return self.fail(node.line, where, f"the file {file} does not exist beside the spec")
         module = importlib.util.module_from_spec(
             spec := importlib.util.spec_from_file_location(Path(file).stem, self.root / file)
@@ -989,7 +1000,7 @@ def report(app):
 
 def write(app, out):
     """Writes the app into a folder. Returns the path of its YAML and the number of controls."""
-    path = Path(out) / f"{ascii_name(app.name)}.pa.yaml"
+    path = Path(out) / f"{ascii_name(app.name) or 'App'}.pa.yaml"
     project_tree.check_write(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     return path, pb.write_app(app.screens, path, app.init, palette=app.palette)

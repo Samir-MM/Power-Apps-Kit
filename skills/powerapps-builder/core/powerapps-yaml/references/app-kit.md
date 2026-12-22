@@ -15,6 +15,8 @@ DARK = theme_mode(dict(DARK_PALETTE, primary="#0055A4", primaryText="#7FB2E5"))
 init = pb.app_startup(LIGHT, DARK, ICONS, LIGHT_HEX, DARK_HEX)
 ```
 
+Text parameters of the adapters (`label`, `hint`, `tip`, `confirm_label`) are the inside of a quoted text: double every `"` first (`text.replace('"', '""')`), or the formula breaks.
+
 An app's own file (`src/app/kit.py`) keeps only what belongs to that app: its palette overrides, extra icons, logos, roles, states, sample data and the guarded load.
 
 ## Theme
@@ -119,5 +121,5 @@ For portable validation use layer names ending in `PeriodPopup`, `FiltersModal` 
 - **Forms.** `form_actions` for a short Cancel and Save at the end; full width only when intended. `return_button` goes back to a list and is secondary next to a primary action; Cancel belongs to the form.
 - **Queues.** Cap the height to the space left in the window and scroll inside. Try 20 rows, one and none.
 - **Compound buttons.** One transparent `Classic/Button` on top of decorative images. Never `Select(button)` from an icon, nor a second keyboard stop. `vector_button` keeps an opaque fill under the image.
-- **Focus ring.** `Color.Focus` for neutral controls, the danger palette for destructive ones, a contrasting color on filled ones. Without the rectangular ring: only `tab_bar`, `toggle(external_label=True)` and an `expanded_gallery`: read-only rows that all fit, or rows with buttons (it may scroll, Tab moves through the buttons). Otherwise Studio frames the whole gallery after a click between its rows. Test those with Tab, and use an inset ring when focus is hard to follow.
+- **Focus ring.** `Color.Focus` for neutral controls, the danger palette for destructive ones, a contrasting color on filled ones. Only three controls drop the rectangular ring: `tab_bar`, `toggle(external_label=True)` and `expanded_gallery` (read-only rows that all fit, or rows with buttons, where Tab moves through the buttons). Any other gallery gets the ring, because Studio frames the whole gallery after a click between its rows. Test those with Tab, and use an inset ring when focus is hard to follow.
 - **Tables.** Tinted selected row, the row target behind its actions, named tooltips, a confirmation before deactivating, and the person's own account protected.

@@ -23,7 +23,7 @@ import record_logic
 
 WIDE = "App.Width >= 1024"        # sidebar beside the page
 NARROW = "App.Width < 640"        # phone: one column
-PAD = "If(App.Width >= 1024, 32, If(App.Width >= 640, 24, 16))"   # page padding
+PAD = "If(App.Width >= 1024, 32, If(App.Width >= 640, 24, 16))"   # page padding, for the build scripts of projects
 
 def rgba(h, a=1):
     h = h.lstrip("#")

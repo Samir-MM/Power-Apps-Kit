@@ -50,7 +50,7 @@ The builders refuse to write anywhere else in `screens/`, and `validate.py --str
 
 ## What to write in it
 
-Read the project README first and only the files the current step needs. Notes are in Spanish, code in English, the UI in the app's language. Leave out credentials, personal data and chat transcripts.
+Read the project README first and only the files the current step needs. Notes are in the user's language, code in English, the UI in the app's language. Leave out credentials, personal data and chat transcripts.
 
 | Path | What to keep |
 |---|---|
@@ -86,4 +86,4 @@ Use trusted HTML, scoped CSS and `html.escape` for data. Stop for the user's cho
 
 With an app spec this is `app_spec.py build`, and there is no src/build_app.py. Without one:
 
-Use src/build_app.py with the bundled `core/powerapps-yaml` helpers (add the folder to sys.path, `import kit_paths`, then `pa_build` and `app_kit`). Seed the app's collections from src/sample-data.json once in the guarded App.OnStart load so the pasted app works without any data source; no formula names a list or connector. Write docs/connect-sharepoint.md (or the project's source) for the later switch. Create output/ before calling write_app, and run `build/preview.py output/<App>.pa.yaml` for design/preview.html. For a new app pass welcome, user and permission management and business screens in that order, the result of app_startup and the palette. The helper adds onboarding once. Build the screens that fit a template with `from templates import ...` (`../core/powerapps-yaml/references/templates.md` has a complete src/build_app.py); never copy a template into the project. Follow the installation exceptions in `../core/powerapps-yaml/GUIDE.md`. Validate the actual output file with validate.py --strict and record the result. Verify both localized copy actions against their sibling files. Keep Studio acceptance separate from local validation.
+Use src/build_app.py with the bundled `core/powerapps-yaml` helpers (add the folder to sys.path, `import kit_paths`, then `pa_build` and `app_kit`). Seed the app's collections from src/sample-data.json once in the guarded App.OnStart load so the pasted app works without any data source; no formula names a list or connector. Write docs/connect-sharepoint.md (or the project's source) for the later switch. Create output/ before calling write_app, and run `build/preview.py output/<App>.pa.yaml` for design/preview.html. For a new app pass welcome, user and permission management and business screens in that order, the result of app_startup and the palette. The helper adds onboarding once. Build the screens that fit a template with `from templates import ...` (`../core/powerapps-yaml/references/templates.md` has a complete src/build_app.py); never copy a template into the project. Validate the actual output file with validate.py --strict and record the result. Keep Studio acceptance separate from local validation.

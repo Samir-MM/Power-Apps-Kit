@@ -276,7 +276,7 @@ def register(u):
     )
     total = f"Sum({parts}, Amount)"
     # One drawing with no text: every number goes through Text(..., "en-US") because the user's locale writes 12,5.
-    number = '"0.##", "en-US")'
+    number = '"0.0", "en-US")'
     bar = f'''=With({{whole: Max(1, {total})}},
     "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none' viewBox='0 0 1000 12'>" &
     Concat({parts} As part,

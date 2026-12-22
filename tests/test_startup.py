@@ -56,6 +56,24 @@ class StartupTests(unittest.TestCase):
             self.assertNotIn("OnVisible", screens["scr0HomeSetup"]["Properties"])
             self.assertIn("Navigate(scr1Home,", self.path.read_text())
 
+    def test_a_color_outside_quotes_is_an_error(self):
+        self.build(False, setup=False)
+        raw = self.definitions.read_text()
+        self.definitions.write_text(raw + '\nloudColor = #F76B15;')
+        self.check("#F76B15 is outside quotes")
+        self.definitions.write_text(raw + '\nloudColor = "#F76B15";')
+        self.check()
+
+    def test_a_classic_switch_is_read_by_value(self):
+        for read, error in (("Checked", "is a classic control and has no Checked"), ("Value", None)):
+            switch = pb.node("tglPaid", "Classic/Toggle@2.1.0", {
+                "X": "=0", "Y": "=40", "Width": "=104", "Height": "=32", "Size": "=11", "AccessibleLabel": '="Paid"', "Default": "=false"})
+            shown = pb.line("lblHome", "Paid", 14)
+            shown["props"]["Visible"] = f"=tglPaid.{read}"
+            pb.write_app([pb.screen("scrHome", [switch, shown])], self.path, self.startup(), decimal_comma=False, palette=PALETTE)
+            result = subprocess.run([sys.executable, str(CORE / "validate/validate.py"), "--strict", str(self.path)], text=True, capture_output=True)
+            self.assertEqual("has no Checked" in result.stdout, bool(error), result.stdout)
+
     def test_shared_loads_run_only_in_onstart(self):
         for localized in (False, True):
             startup = pb.app_startup({}, {}, {}, {}, {}, loads=[

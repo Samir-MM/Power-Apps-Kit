@@ -45,6 +45,11 @@ class KitCase(unittest.TestCase):
         return values.pop()
 
 
+class ProjectScripts(unittest.TestCase):
+    def test_page_padding_stays_for_the_build_scripts_of_projects(self):
+        self.assertIn("App.Width >= 1024", kit.PAD)
+
+
 class LibraryRadius(KitCase):
     def test_a_number_is_written_as_before(self):
         self.assertEqual(shadcn.component("Button", "Save", theme={"radius": 4})[0]["props"]["RadiusTopLeft"], "=4")

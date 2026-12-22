@@ -23,7 +23,7 @@ Append the returned nodes to the screen tree built with `pa_build`, then run `va
 
 ```python
 shadcn.component(name, instance, *, variant=None, size=None, text=None, action=None,
-                 width=None, height=None, theme=None, overrides=None, layout=False, data=None, path=None)
+                 width=None, height=None, theme=None, overrides=None, layout=False, versions=None, data=None, path=None)
 ```
 
 It returns `[main, *screen_layers]`. `main` is the component root. The extra nodes are layers that must sit at screen level, after the root container (scrims, popovers, toast cards).

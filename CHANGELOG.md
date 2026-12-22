@@ -1,5 +1,41 @@
 # Changelog
 
+## [5.1.2](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.1.2) - 2026-12-22
+
+### Install
+
+- One command installs the skill in Claude Code and Codex: `npx skills add Samir-MM/Power-Apps-Kit -g -a claude-code codex`.
+- The README starts with a demo, the installation, a first prompt and the limits.
+
+### Security
+
+- `create-lists.ps1` keeps app and list names inside its comments: a line break in `app:` or a plural can no longer add a PowerShell command.
+- `support:` must be a mail address, and the mail action quotes it, so it cannot add Power Fx to the app.
+- A `custom` screen and a `brand.logo` must be inside the project folder; `app_spec.py check` no longer runs a Python file outside it.
+- `compare_reference.py --name` takes a slug only, and the preview escapes every `<` in its app data.
+- The preview's formula engine looks up functions, variables and named formulas only among its own names.
+
+### Fixes
+
+- Percentages: a format such as `"0%"` does not multiply by 100 in Power Apps (0.61 shows `1%`). The preview now shows the same and the validator warns.
+- `SegmentedBar` shows its colored bar in Power Apps: its widths were written as `414.`, which an SVG refuses. The preview shows that point too, and the validator warns about formats such as `"0.##"` inside an SVG.
+- The validator stops a color written outside quotes in App.Formulas or App.OnStart, and `.Checked` read from a classic switch or checkbox, whose state is `.Value`.
+- `check_inventory.py` says that the preview is missing before it asks for playwright.
+- The component check after building finds the `.components.json` of an app with a name of several words.
+- An app name without ASCII letters writes `App.*` instead of hidden files; a preview needs a `<App>.pa.yaml`.
+- `apply_mode()` no longer writes `varIconSets` when no icon sets were registered.
+- `news:` that is not a list and a bad quoted key in a spec are problems with their line, not crashes; a very long height formula no longer crashes the validator.
+- New `tests/test_hostile_input.py`.
+
+### Skill text
+
+- The `description` says when to use the skill.
+- Names and data of real projects are gone from `layout.md` and `ux-principles.md`.
+- Fixed contradictions: the selected nav item (gray in a sidebar, tinted in a top bar), dropdowns in branded forms, the search width, tabs, field labels.
+- Fixed broken or garbled lines in `templates.md`, `project-structure.md`, `app-kit.md`, `design-system.md`, `layout.md` (a lost "Breakpoints" heading) and the `shadcn.component` signature. Removed `data-reveal`, which nothing implements.
+- Removed two unused imports.
+- Removed `patterns/responsive-shell.pa.yaml` and `patterns/screen-navigation.pa.yaml`: they failed `--strict` and the guide said not to use them. `gradient-card.pa.yaml` now passes `--strict`.
+
 ## [5.1.1](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.1.1) - 2026-12-22
 
 - `SplitButtonJoined`, `DateFilter`, `RecordStepper`, `RecordPreview` and `TableCompact` are confirmed in Studio (2026-12-22).
