@@ -116,7 +116,7 @@ Pieces that open over a page. Texts, variables, collections and actions are argu
 
 ## Data
 
-Use `theme_choice(name="Um", labels=("Claro", "Oscuro"))` for a theme menu. Use `inset_target(button, gutter=14)` on a full-size picker hit target to leave 2 px around its focus border plus room for the scrollbar. Align the selected background to the same width. Use gutter=0 on profile buttons.
+Use `theme_choice(name="Um", labels=("Claro", "Oscuro"))` for a theme menu. Use `inset_target(button, gutter=14)` on a full-size picker hit target to leave 2 px around its focus border plus room for the scrollbar. Align the selected background to the same width. Use gutter=0 on profile buttons. For row cards with their own margin, `row_gutter(gallery, row)` returns the space to leave at the right, wider only while the list scrolls.
 
 Use `expanded_gallery(gallery)` for non-scrolling KPI grids and `expanded_gallery(gallery, child_actions=True)` for fully expanded grids with reachable row buttons. Review any focus_role in the component manifest. Underlined tabs and compact switches keep keyboard stops but omit the rectangular frame, which may trigger Studio accessibility findings.
 

@@ -178,7 +178,8 @@ def _table(extra, roles, texts):
     def at(phone, wide):
         return f"If({PHONE}, {phone}, {wide})"
 
-    selected = pb.manual("conRow", [], x=2, y=2, w=f"{w} - 4", h=f"{row} - 4", r="varTheme.Radius.M")
+    row_w = f"{w} - 2 - {kit.row_gutter('galUsers', row, 2)}"
+    selected = pb.manual("conRow", [], x=2, y=2, w=row_w, h=f"{row} - 4", r="varTheme.Radius.M")
     set_props(selected, Fill=f"If({on}, varTheme.Color.Primary.Soft, varTheme.Color.Transparent)")
     face = set_props(avatar("Face", "ThisItem.Nombre", 36, 13, "ThisItem.Color"), X=16, Y=14)
     text_w = at(f"{w} - 80", f"{w} * 0.38 - 72")
@@ -188,7 +189,7 @@ def _table(extra, roles, texts):
                 "ThisItem." + extra, 7.6)
     role = set_props(_role_badge(roles), X=at(64, f"{w} * 0.57"), Y=at(56, 19))
     status = set_props(_status_badge(texts), X=at(f"{w} - {status_w + 16}", f"{w} * 0.75"), Y=at(56, 19))
-    hit = overlay("btnRow", f"Set(varUserRow, If({on}, Blank(), ThisItem.ID))", w=f"{w} - 4", h=f"{row} - 4", x=2, y=2,
+    hit = overlay("btnRow", f"Set(varUserRow, If({on}, Blank(), ThisItem.ID))", w=row_w, h=f"{row} - 4", x=2, y=2,
                   r="varTheme.Radius.M")
     set_props(hit, Tooltip=fx_text(texts["select_tip"], name="ThisItem.Nombre"))
     kids = [selected, face, name, mail, more, role, status, _own_mark(texts, f"{w} - 88", at(95, 23)), hit]
@@ -220,7 +221,7 @@ def _cards(extra, roles, texts):
     items = _filtered(extra, roles)
     cols = f"(3 - {below(720)} - {below(1180)})"
     tile, high = 232, 232 - 2 * EDGE
-    wide = f"(galUsers.Width / {cols} - {2 * EDGE})"
+    wide = f"(galUsers.Width / {cols} - {EDGE} - {kit.row_gutter('galUsers', tile, EDGE, cols)})"
     pad = EDGE + 20
 
     card = card_props(pb.manual("conCard", [], x=EDGE, y=EDGE, w=wide, h=high))

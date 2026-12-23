@@ -422,7 +422,7 @@ def register(u):
         text("Amount", f"=Text(ThisItem.Item.Amount, {money})", f"{gw} - 112", 11, 100, 22, 14, INK, align="Right",
              clip=False),
         p.rect("recSdLine", 0, 43, gw, 1, EDGE),
-        u.table_target("btnSdMember", gw, 43, "Set(varSdAccount, ThisItem.Item.Id)", "=ThisItem.Item.Title",
+        u.table_target("btnSdMember", gw + " - If(galSdLines.AllItemsCount > 12, 14, 0)", 43, "Set(varSdAccount, ThisItem.Item.Id)", "=ThisItem.Item.Title",
                        "varSdAccount = ThisItem.Item.Id"),
     ], 0, 0, gw, 44), "ThisItem.Spot = 1")
     rows = gallery("Lines", lines, 44, 320, f"Min(CountRows({lines}), 12) * 44", [group_line, account_line],

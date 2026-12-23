@@ -457,7 +457,7 @@ def _table(ctx):
     w = "galRecords.Width"
     row, kids, places = base.table_row(columns, record.title, status, w, end)
     kids += [*_arrow(action, f"({row} - 16) / 2"), _line(row),
-             *_hit(record, action, texts, w=f"{w} - 4", h=f"{row} - 4", x=2, y=2, r="varTheme.Radius.M")]
+             *_hit(record, action, texts, w=f"{w} - 2 - {kit.row_gutter('galRecords', row, 2)}", h=f"{row} - 4", x=2, y=2, r="varTheme.Radius.M")]
 
     tools, tools_h = ctx.toolbar((12, 14, 12), True)
     gal = _gallery(ctx, row, kids, total(ctx.items), (tools_h + 5, 68 + 40 + 5))
@@ -471,7 +471,10 @@ def _table(ctx):
 def _cards(ctx):
     record, action = ctx.record, ctx.action
     cols = f"(3 - {below(720)} - {below(1180)})"
-    wide = f"(galRecords.Width / {cols} - {2 * EDGE})"
+    facts_n = sum(f.kind != "person" for f in ctx.columns)
+    tile = (EDGE + 20 + 28 + (24 if record.subtitle else 0) + (12 + 48 * -(-facts_n // 2) if facts_n else 0)
+            + (56 if facts_n < len(ctx.columns) else 12) + EDGE)       # the widths need the height of a row first
+    wide = f"(galRecords.Width / {cols} - {EDGE} - {kit.row_gutter('galRecords', tile, EDGE, cols)})"
     pad, inner = EDGE + 20, f"({wide} - 40)"
     person = next((f for f in ctx.columns if f.kind == "person"), None)
     facts = [f for f in ctx.columns if f is not person]
@@ -512,7 +515,8 @@ def _cards(ctx):
     else:
         y += 12
     high = y - EDGE
-    tile = high + 2 * EDGE
+    if tile != high + 2 * EDGE:
+        raise ValueError(f"the card is {high} px high and its row {tile}")
     card = card_props(pb.manual("conCard", [], x=EDGE, y=EDGE, w=wide, h=high))
     kids = [card, *kids, *_hit(record, action, ctx.texts, w=f"{wide} - 4", h=high - 4, x=EDGE + 2, y=EDGE + 2,
                                r="varTheme.Radius.L")]
@@ -554,7 +558,7 @@ def _compact(ctx):
                          f"{room} - {name_w} - 12", 7.6)
         kids.append(set_props(subtitle, Visible=f"!({PHONE})"))
     kids += [*_arrow(action, 14), _line(row),
-             *_hit(record, action, ctx.texts, w=f"{w} - 4", h=row - 4, x=2, y=2, r="varTheme.Radius.S")]
+             *_hit(record, action, ctx.texts, w=f"{w} - 2 - {kit.row_gutter('galRecords', row, 2)}", h=row - 4, x=2, y=2, r="varTheme.Radius.S")]
     tools, tools_h = ctx.toolbar((2, 2, 2), False)
     gal = _gallery(ctx, row, kids, total(ctx.items), (tools_h + 17, 49 + 16))
     # No panel: the lines sit on the page, under one rule.

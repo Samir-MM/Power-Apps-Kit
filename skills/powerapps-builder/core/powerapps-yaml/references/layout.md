@@ -85,6 +85,8 @@ Use comma-separated Power Fx in YAML. Use the same filtered data expression as I
 
 A gallery wider than its container is cut at the right by Studio, and the browser preview hardly shows it: 6 px cut the last column of a matrix (2026-12-22). Give it the width of its container and divide that width among the columns. `validate.py` measures it at 390, 820 and 1366 px. [Studio]
 
+A list that scrolls loses the last 12 px of each row: Studio draws the scrollbar there and cuts the card, its border and its focus frame (2026-12-23). The browser preview does not show it. End the row 14 px or more before the right edge while the list scrolls, and move its right-hand tags and icons with it: `app_kit.row_gutter(gallery, row)` gives that space only when the rows do not fit. `validate.py` warns about row buttons that end under the bar. [Studio]
+
 **Vertical height.** With 2 columns, TemplateSize 40 and TemplatePadding 4, five items need three rows and a 136 px viewport. Use the same positive integer column count for wrapping and division. The outer padding model has one more space than rows. No items means zero content height.
 
 ```yaml

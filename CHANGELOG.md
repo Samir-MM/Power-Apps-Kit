@@ -2,6 +2,10 @@
 
 Get the latest version with `npx skills update powerapps-builder -g`. Older versions: see [Upgrading](#upgrading).
 
+## [5.2.2](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.2.2) - 2026-12-23
+
+- **Lists that scroll keep their rows whole.** Studio draws the scrollbar over the end of each row and cuts the card. `app_kit.row_gutter` leaves the space, the layout guide explains it and the validator warns about rows that end under the bar. The list and users templates, `RecordPreview`, `TableCompact` and `TableGrouped` had the defect and are fixed.
+
 ## [5.2.1](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.2.1) - 2026-12-22
 
 - **The Python of a project runs only with your permission.** The `custom` screens of a spec need `--allow-custom` in every command of `app_spec.py`. Without it the file is named and never run. If your project has `custom` screens, add the option.

@@ -520,6 +520,15 @@ def expanded_gallery(gallery, *, child_actions=False):
     return gallery
 
 
+def row_gutter(gallery, row, margin=6, cols=None):
+    """Formula of the free space at the right of a row card in a list that may scroll. While it scrolls, Studio draws its
+    bar over the last 12 px of the row and cuts what is there (2026-12-23); a short list keeps the plain margin.
+    Use it in the widths and the right-hand X of the row: Width = gallery.Width - left - row_gutter(...).
+    cols is the number of cards per line of a wrapped gallery."""
+    rows = f"RoundUp({gallery}.AllItemsCount / {cols}, 0)" if cols else f"{gallery}.AllItemsCount"
+    return f"If({rows} * ({row}) > {gallery}.Height, {12 + min(margin, 6)}, {margin})"
+
+
 def inset_target(node, *, gutter=0):
     """Inset a full-size hit area by 2 px per edge, plus any right scrollbar gutter."""
     p = node["props"]

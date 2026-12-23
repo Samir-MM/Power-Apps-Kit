@@ -590,6 +590,13 @@ def check_accessibility(ctls, rep):
                 f"={gallery}.Width", "=Parent.Width", "=Parent.TemplateWidth"):
             if rep.number(p.get("FocusedBorderThickness")):
                 rep.review("Accessibility", "full-width row near scrollbar: reserve a right gutter", name)
+        if kind == "Classic/Button" and gallery in scrollable and "OnSelect" in p:
+            # A literal right margin: X + Width = gallery width - margin. Studio draws the bar over the last 12 px.
+            inset = re.fullmatch(rf"=\s*{gallery}\.(?:Template)?Width\s*-\s*(\d+(?:\.\d+)?)", p.get("Width", ""))
+            left = rep.number(p.get("X", "=0"))
+            if inset and left is not None and float(inset.group(1)) - left < 14:
+                issue("Width", f"the row ends {float(inset.group(1)) - left:g} px from the right of '{gallery}', under its scrollbar, "
+                               "and Studio cuts it; leave 14 px or more while the list scrolls (references/layout.md)")
         image = kind in ("Image", "Rectangle", "Classic/Icon")
         action = image and not empty("OnSelect") and p.get("OnSelect") != "=false"
         if action:

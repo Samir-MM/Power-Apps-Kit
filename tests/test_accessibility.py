@@ -122,6 +122,19 @@ class QualityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             pb.accessible_props(gal)
 
+    def test_a_row_must_end_before_the_scrollbar(self):
+        def log(width, x="=6", bar="=true"):
+            button = {"btnRow": {"Control": "Classic/Button", "Properties": {
+                "Text": '=""', "Tooltip": '="Open"', "OnSelect": "=true", "X": x, "Width": width}}}
+            return self.inspect_controls([{"galList": {"Control": "Gallery", "Children": [button], "Properties": {
+                "ShowScrollbar": bar, "AccessibleLabel": '="List"'}}}])[1]
+        text = "under its scrollbar"
+        self.assertIn(text, log("=galList.Width - 12"))
+        self.assertNotIn(text, log("=galList.Width - 12", bar="=false"))
+        self.assertNotIn(text, log("=galList.Width - 26"))
+        self.assertNotIn(text, log("=Parent.Width - 1", x="=0"))      # its parent may be a container of the row
+        self.assertNotIn(text, log(f"=galList.Width - 6 - {kit.row_gutter('galList', 96)}"))
+
     def test_scrolling_gallery_leaves_focus_to_its_buttons(self):
         def rows(kids, **extra):
             gal = kit.expanded_gallery(pb.gallery("galCards", "=colCards", 40, 0, 0, 300, 120, kids, label="Cards"),

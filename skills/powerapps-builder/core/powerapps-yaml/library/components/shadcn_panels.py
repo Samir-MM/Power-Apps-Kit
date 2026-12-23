@@ -180,7 +180,7 @@ def register(u, b):
         chip("PersonStage", "ThisItem.Stage", "ThisItem.Tone", f"{g} - Self.Width - 40", 17),
         pic("PersonOpen", glyph("chevron-right"), f"{g} - 30", 20, 16),
         shown(p.rect("recSdPerson", 0, 55, g, 1, EDGE), f"ThisItem.Id <> Last({people}).Id"),
-        u.table_target("btnSdPerson", g, 55, "Set(varSdId, ThisItem.Id); Set(varSdOpen, true)", '="Ver a " & ThisItem.Name',
+        u.table_target("btnSdPerson", g + " - If(galSdPeople.AllItemsCount > 8, 14, 0)", 55, "Set(varSdId, ThisItem.Id); Set(varSdOpen, true)", '="Ver a " & ThisItem.Name',
                        "varSdOpen && varSdId = ThisItem.Id"),
     ], "Clientes", ShowScrollbar="=true")
     source = top(box("People", [child(listed)], "galSdPeople.Height + 2", 480, gap=0, pad=1, frame=True))
@@ -335,7 +335,7 @@ def register(u, b):
     chip_w = "Len(ThisItem.Stage) * 6.8 + 16"
     stage = line(chip("Stage", "ThisItem.Stage", "ThisItem.Tone", f"If({phone}, {gw} - 14 - Self.Width, {x('Stage')})", 0, chip_w), 10, 34)
     under = line(shown(text("Under", "=ThisItem.Contact", start, 0, f"{gw} - {start + 26} - lblSdStage.Width", 20, 13, INK), phone), 0, 34)
-    target = edit(u.table_target("btnSdRow", gw, 42, "Set(varSdRow, ThisItem.Id)", "=ThisItem.Title", "varSdRow = ThisItem.Id"), Height=f"={ts} - 3")
+    target = edit(u.table_target("btnSdRow", f"{gw} - If(galSdRows.AllItemsCount * {ts} > galSdRows.Height, 14, 0)", 42, "Set(varSdRow, ThisItem.Id)", "=ThisItem.Title", "varSdRow = ThisItem.Id"), Height=f"={ts} - 3")
     chosen = "ThisItem.Id in colSdPicked.Id"
     body = gallery("Rows", ordered, ts, 320, 320, [
         shown(p.rect("recSdPicked", 0, 0, gw, f"{ts} - 1", "=RGBA(120, 120, 120, 0.06)"), chosen),
