@@ -83,6 +83,13 @@ Los empleados crean pedidos, los jefes los aprueban y todos ven el estado.
 |---|---|
 | ![Lista de clientes con filtros y etiquetas](.github/assets/customers.jpg) | ![Ficha de un cliente con cifras, pestañas y tickets](.github/assets/customer.jpg) |
 
+## Qué hace en tu computadora
+
+- **Archivos:** crea y cambia los de la carpeta de tu proyecto.
+- **Programas:** usa Python y Node.js para generar y revisar la app. El kit no envía tus datos a ningún servidor; lo que escribes en la conversación lo procesa la IA que uses.
+- **Proyectos de otras personas:** pueden traer su propio código Python. Las pantallas propias (`custom`) no se ejecutan sin tu permiso (`--allow-custom`). Revisa ese código antes de aceptar.
+- **SharePoint:** el kit no se conecta. Si quieres datos reales, te da un script que ejecutas tú con tu cuenta. Solo crea listas y sus datos: si alguna ya existe, se detiene sin cambiar nada.
+
 ## Para quien quiera más detalle
 
 [Guía técnica](skills/powerapps-builder/core/powerapps-yaml/GUIDE.md) · [Los 218 componentes](skills/powerapps-builder/core/powerapps-yaml/references/shadcn.md) · [Cambios y actualización](CHANGELOG.md) · [Contar un problema o una idea](https://github.com/Samir-MM/Power-Apps-Kit/issues)

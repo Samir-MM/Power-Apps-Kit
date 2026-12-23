@@ -2,6 +2,12 @@
 
 Get the latest version with `npx skills update powerapps-builder -g`. Older versions: see [Upgrading](#upgrading).
 
+## [5.2.1](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.2.1) - 2026-12-22
+
+- **The Python of a project runs only with your permission.** The `custom` screens of a spec need `--allow-custom` in every command of `app_spec.py`. Without it the file is named and never run. If your project has `custom` screens, add the option.
+- The skill reads the Python of a project that came from someone else, and asks you before running it. It never runs the SharePoint script: you do.
+- The README says what the kit does on your computer.
+
 ## [5.2.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.2.0) - 2026-12-22
 
 - **Notices with the style of your app.** Saving, deleting or failing now shows a toast at the bottom right instead of the gray bar of Power Apps. It closes after 5 seconds; an error waits until you close it. Every template has it, and `app_kit.toast` and `toast_layer` add it to your own screens.

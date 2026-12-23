@@ -3,7 +3,7 @@ name: powerapps-builder
 description: "Builds Power Apps canvas apps, screens, forms and dashboards as paste-ready .pa.yaml, with an HTML preview to approve first. Use when the user asks for a Power Apps app, screen or form from a brief, image or video; to generate, review, validate or fix .pa.yaml or a Studio paste error; or about control properties, Power Fx, delegation or performance in canvas apps."
 metadata:
   author: "montalvansamir5"
-  version: "5.2.0"
+  version: "5.2.1"
 ---
 
 Install the whole `powerapps-builder` folder; use Python 3 with PyYAML. Paths start here; the YAML guide and its references start at `core/powerapps-yaml/`.
@@ -37,6 +37,8 @@ After YAML starts, stay in YAML: `design/variations.html` is a read-only referen
 
 - **Studio is the only proof.** Never call a screen done before Studio accepted the paste and the user confirmed it. Report untested paths as pending.
 - Never publish an app; never save it unless asked.
+- **Python that came with someone else's project** (`custom` screens, `src/build_app.py`) runs on the user's computer: read it, say what it does and wait for a yes before running it or adding `--allow-custom`.
+- Never run `create-lists.ps1` or connect to SharePoint: the user runs that script with their own account.
 - Controls, properties and versions come from the catalog; controls from the component library; icons from the Lucide library. Something missing is reported to the maintainer, not invented. Never edit `catalog.json` by hand.
 - People are initials with their stored color, never a photo (`app_kit.avatar`).
 - No preview is shown before the checks of `references/flow-a-build.md`, step 5, pass.

@@ -39,6 +39,46 @@ class Spec(unittest.TestCase):
         self.assertFalse(marker.exists())
         self.assertTrue(any("outside" in message for _, _, message in problems), problems)
 
+    def own_screen(self):
+        """A spec with a screen of its own that leaves a file behind when its Python runs."""
+        marker = self.folder / "ran.txt"
+        (self.folder / "own.py").write_text(
+            "from pathlib import Path\nimport app_kit as kit\nimport pa_build as pb\n"
+            f"Path({str(marker)!r}).touch()\n\n\ndef own(app):\n"
+            "    title = kit.V('conRoot', [kit.T('lblTitle', 'Propia', 'Title'), kit.T('lblRoles', str(len(app.roles)), 'Body')],\n"
+            "                  x=0, y=0, w='Parent.Width', h='Parent.Height', pad=(24, 24, 24, 24))\n"
+            "    return pb.screen('scrOwn', [title], fill='=varTheme.Color.Background', subject='Own')\n", encoding="utf-8")
+        return marker, spec_file(self.folder, ("users:\n", "custom:\n  - {screen: scrOwn, python: 'own.py:own'}\nusers:\n"))
+
+    def test_the_python_of_a_project_never_runs_without_permission(self):
+        for command in ("check", "summary", "preview", "build", "sharepoint"):
+            with self.subTest(command):
+                marker, path = self.own_screen()
+                code, out = run(command, path)
+                self.assertEqual(code, 1, out)
+                self.assertFalse(marker.exists())
+                self.assertRegex(out, r"taller\.app\.yaml:\d+: custom\[1\]: own\.py is Python code .* add --allow-custom")
+                self.assertIn("1 problem; nothing was written", out)
+                self.assertEqual(sorted(p.name for p in self.folder.iterdir()), ["own.py", "taller.app.yaml"])
+
+    def test_with_permission_the_screen_joins_the_app(self):
+        for command in ("check", "summary", "preview", "build", "sharepoint"):
+            with self.subTest(command):
+                marker, path = self.own_screen()
+                code, out = run(command, path, "--allow-custom")
+                self.assertEqual(code, 0, out)
+                self.assertTrue(marker.exists())
+                marker.unlink()
+        built = [p.read_text(encoding="utf-8") for p in self.folder.rglob("*.pa.yaml")]
+        self.assertEqual(len(built), 2)
+        self.assertTrue(all("Own:" in text for text in built))
+
+    def test_permission_does_not_open_the_rest_of_the_disk(self):
+        (self.folder.parent / f"{self.folder.name}.py").write_text("raise SystemExit('ran')\n", encoding="utf-8")
+        path = spec_file(self.folder, ("users:\n", f"custom:\n  - {{screen: scrX, python: '../{self.folder.name}.py:f'}}\nusers:\n"))
+        problems = app_spec.Spec(path, allow_custom=True).problems
+        self.assertTrue(any("outside" in message for _, _, message in problems), problems)
+
     def test_a_logo_outside_the_project_is_refused(self):
         path = spec_file(self.folder, ('  light: {primary: "#0F766E"}\n', '  light: {primary: "#0F766E"}\n  logo: ../../../etc/hostname\n'))
         self.assertTrue(any("outside" in message for _, _, message in app_spec.Spec(path).problems))

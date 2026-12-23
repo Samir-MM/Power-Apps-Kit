@@ -83,6 +83,13 @@ Employees create orders, managers approve them and everyone sees the status.
 |---|---|
 | ![Customer list with filters and labels](.github/assets/customers.jpg) | ![Customer page with figures, tabs and tickets](.github/assets/customer.jpg) |
 
+## What it does on your computer
+
+- **Files:** it creates and changes the ones in your project folder.
+- **Programs:** it uses Python and Node.js to build and check the app. The kit does not send your data to any server; what you write in the conversation is processed by the AI you use.
+- **Projects from other people:** they can bring their own Python code. Their own screens (`custom`) do not run without your permission (`--allow-custom`). Read that code before you accept.
+- **SharePoint:** the kit does not connect. If you want real data, it gives you a script that you run with your account. It only creates lists and their data: if one already exists, it stops and changes nothing.
+
 ## More detail
 
 [Technical guide](skills/powerapps-builder/core/powerapps-yaml/GUIDE.md) · [The 218 components](skills/powerapps-builder/core/powerapps-yaml/references/shadcn.md) · [Changes and upgrades](CHANGELOG.md) · [Report a problem or an idea](https://github.com/Samir-MM/Power-Apps-Kit/issues)

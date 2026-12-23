@@ -83,7 +83,7 @@ Anything not listed as required can be left out: the template decides.
   - `size` (rows expected; over 500 the app reads the list in pages, up to 5000) and `sharepoint` (list name, one word).
 - **Field**: `type` required: text, long, number, date, choice, person, record, bool. `label`, `required`, `unique`, `min`, `max`, `options` (list, or {option: tone}), `initial`, `hint`, `section`, `of` (entity of a `record`).
 - **sample**: `|` between cells, first row the columns. A person is written by name, a parent by its title, a date as 2026-01-31.
-- **texts**: replaces any text of a template; the keys are in the `TEXTS` of its file. **custom**: list of `{screen, python}`, extra screens built with the kit.
+- **texts**: replaces any text of a template; the keys are in the `TEXTS` of its file. **custom**: list of `{screen, python}`, extra screens built with the kit. `python` is `file.py:function` inside the project, and its code runs on this computer: every command needs `--allow-custom`. Add it for files you wrote in this project; for a project that came from someone else, read the files, tell the user what they do and wait for their yes.
 
 Give each app its own layouts, colors, icons and words. An image or a brand decides them before any default.
 

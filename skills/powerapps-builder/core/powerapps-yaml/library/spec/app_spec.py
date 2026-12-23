@@ -8,7 +8,8 @@
                                              docs/connect-sharepoint.md and the CSV and script that create the lists
 
 Folders are beside the spec, or in --out. The format is in references/app-spec.md. Everything is built through the public API of
-the screen templates, so a spec can only ask for what the templates do; other screens are Python functions (custom).
+the screen templates, so a spec can only ask for what the templates do; other screens are Python functions (custom), and
+that Python runs on this computer only with --allow-custom.
 """
 
 import argparse
@@ -63,9 +64,11 @@ def near(name, valid):
 
 class Spec:
     """A spec read, checked and turned into the screens and the start-up of its app. problems: [(line, where, message)].
-    sharepoint: the app reads and writes lists instead of sample collections."""
+    sharepoint: the app reads and writes lists instead of sample collections.
+    allow_custom: run the Python files that the spec names in custom; without it they are a problem and never run."""
 
-    def __init__(self, path, sharepoint=False):
+    def __init__(self, path, sharepoint=False, allow_custom=False):
+        self.allow_custom = allow_custom
         self.sharepoint, self.sources, self.typed = sharepoint, {}, {}
         self.path, self.root = Path(path), project_tree.spec_root(path)     # its files are named from the project folder
         self.tree, problems = read(self.path.read_text(encoding="utf-8"))
@@ -852,6 +855,12 @@ class Spec:
             return self.fail(node.line, where, f"{file} is outside the folder of the spec")
         if not path.is_file():
             return self.fail(node.line, where, f"the file {file} does not exist beside the spec")
+        if not self.allow_custom:
+            return self.fail(
+                node.line,
+                where,
+                f"{file} is Python code of this project and was not run; read it and, if you trust it, add --allow-custom",
+            )
         module = importlib.util.module_from_spec(
             spec := importlib.util.spec_from_file_location(Path(file).stem, self.root / file)
         )
@@ -969,9 +978,9 @@ def summary(app, lang):
         yield f"\n{w['own']}: {', '.join(own)}"
 
 
-def connect(path, out, lang):
+def connect(path, out, lang, allow_custom=False):
     """The app over SharePoint lists, with what is needed to create them. Returns the exit code."""
-    app = Spec(path, sharepoint=True)
+    app = Spec(path, sharepoint=True, allow_custom=allow_custom)
     if app.problems:
         return report(app)
     yaml_path, controls = write(app, out / "output/sharepoint")
@@ -1026,6 +1035,8 @@ def main(argv=None):
     parser.add_argument("spec", type=Path)
     parser.add_argument("--out", type=Path, help="folder that receives the result")
     parser.add_argument("--lang", choices=WORDS, default="es", help="language of the summary, the preview and the guide")
+    parser.add_argument("--allow-custom", action="store_true",
+                        help="run the Python files named in custom; only for a project you trust, after reading them")
     args = parser.parse_args(argv)
     try:
         project_tree.check_write(args.spec)
@@ -1037,11 +1048,11 @@ def main(argv=None):
 
 def run(args):
     root = project_tree.spec_root(args.spec)
-    app = Spec(args.spec)
+    app = Spec(args.spec, allow_custom=args.allow_custom)
     if app.problems:
         return report(app)
     if args.command == "sharepoint":
-        return connect(args.spec, args.out or root, args.lang)
+        return connect(args.spec, args.out or root, args.lang, args.allow_custom)
     if args.command == "summary":
         print("\n".join(summary(app, args.lang)))
         return 0
