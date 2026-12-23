@@ -59,6 +59,8 @@ npx skills add Samir-MM/Power-Apps-Kit -g -a claude-code codex
 python3 -m pip install pyyaml
 ```
 
+Esto instala la skill **`powerapps-builder`**. Nómbrala en tu pedido para usarla.
+
 Después abre una conversación nueva. ¿No usas la terminal o algo falló? Pega las dos líneas en Claude Code o Codex y pídele que lo instale por ti.
 
 ## Pide tu primera app
