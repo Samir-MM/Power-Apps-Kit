@@ -134,7 +134,7 @@ def _set_active(record, value, done, failed, after=""):
     """Activate or deactivate, never on the signed-in account."""
     write = tpl_source.update("colUsuarios", record + ".ID", f"{{Activo: {value}}}", base.source_of("colUsuarios"), "saved")
     return (f"If(isAdmin && Lower(Trim({record}.Correo)) <> myEmail, IfError({write}, "
-            f"Notify({q(failed)}, NotificationType.Error), Notify({q(done)}, NotificationType.Success){after}))")
+            f"{kit.toast('error', q(failed))}, {kit.toast('success', q(done))}{after}))")
 
 
 def _row_actions(shown, y, texts):
@@ -200,12 +200,11 @@ def _table(extra, roles, texts):
     cap = f"Max(248, App.Height - conTitleRow.Height - {at(226, 264)})"
     gal = _people_gallery(items, row, kids, f"Min({full}, {cap})", f"{full} > {cap}", texts)
 
-    heads = [TX("lblHead" + key, label, "Caption", x, 10, width) for key, label, x, width in (
-        ("User", texts["user"], 64, "Parent.Width * 0.38 - 72"),
-        ("Extra", texts["extra"], "Parent.Width * 0.4", "Parent.Width * 0.17 - 12"),
-        ("Role", texts["role"], "Parent.Width * 0.57", "Parent.Width * 0.17"),
-        ("Status", texts["status"], "Parent.Width * 0.75", status_w))]
-    head = set_props(stretch(pb.manual("conHead", heads, h=38)), Visible=f"!({PHONE})", Fill="varTheme.Color.Soft")
+    head = kit.header_row("conHead", [("lblHeadUser", texts["user"], "Parent.Width * 0.4 - 64"),
+                                      ("lblHeadExtra", texts["extra"], "Parent.Width * 0.17"),
+                                      ("lblHeadRole", texts["role"], "Parent.Width * 0.18"),
+                                      ("lblHeadStatus", texts["status"], None)], pad_left=64)
+    head = set_props(head, Visible=f"!({PHONE})", Fill="varTheme.Color.Soft")
 
     count = base.count_label("lblCount", items, texts["count"], align="Right")
     tools = stretch(H("conTools", [base.search_field(texts["search"], texts["search_label"], inset=142),
@@ -276,8 +275,6 @@ def _access(roles, texts):
     name_w = f"If({PHONE}, {w} - 32, {w} * 0.46 - 24)"
     kids = [clip(TX("lblScreen", "", "Label", 16, 11, name_w), "ThisItem.Pantalla", 8.2),
             clip(TX("lblScreenInfo", "", "Caption", 16, 34, name_w), "ThisItem.Descripcion", 6.8)]
-    heads = [set_props(TX("lblHeadScreen", texts["screen"], "Caption", 16, 10, "Parent.Width * 0.46 - 24"),
-                       Visible=f"!({PHONE})")]
     for i, (key, label) in enumerate(roles):
         left, width = column(i, w)
         top = f"If({PHONE}, 58, 12)"
@@ -297,15 +294,13 @@ def _access(roles, texts):
             write = tpl_source.update("colPantallas", "ThisItem.ID", f"{{RolMinimo: {minimum}}}",
                                       base.source_of("colPantallas"), "saved")
             action = (f"If(isAdmin && !ThisItem.Fijo, IfError({write}, "
-                      f"Notify({q(texts['access_failed'])}, NotificationType.Error)))")
+                      f"{kit.toast('error', q(texts['access_failed']))}))")
             tips = [fx_text(texts[key_].replace("{role}", label), screen="ThisItem.Pantalla")
                     for key_ in ("access_on", "access_off")]
             hit = overlay("btnCell" + key, action, w=40, h=40, x=f"{left} + ({width} - 40) / 2", y=top,
                           r="varTheme.Radius.M")
             kids.append(set_props(hit, Tooltip=f"If({on}, {tips[0]}, {tips[1]})",
                                   DisplayMode="If(isAdmin && !ThisItem.Fijo, DisplayMode.Edit, DisplayMode.Disabled)"))
-        left, width = column(i, "Parent.Width")
-        heads.append(TX("lblHead" + key, label, "Caption", left, 10, width, align="Center"))
     kids.append(set_props(pb.rect("rctScreen", 0, f"{row} - 1", w, 1, "#E5E5E5"), Fill="varTheme.Color.Border"))
     title, info = texts["access"]
     gal = pb.gallery("galAccess", "=colPantallas", row, None, None, None, f"CountRows(colPantallas) * ({row})", kids,
@@ -313,7 +308,12 @@ def _access(roles, texts):
     expanded_gallery(gal, child_actions=True)
     intro = fit(V("conAccessText", [T("lblAccess", title, "Subheading"), P("lblAccessInfo", info, "Muted")], 4,
                   pad=(16, 16, 16, 16)))
-    head = set_props(stretch(pb.manual("conAccessHead", heads, h=38)), Fill="varTheme.Color.Soft")
+    head = kit.header_row("conAccessHead", [("lblHeadScreen", texts["screen"], "Parent.Width * 0.46"),
+                                            *(("lblHead" + key, label, None) for key, label in roles)], pad_left=0)
+    set_props(head, Fill="varTheme.Color.Soft")
+    set_props(head["children"][0], Visible=f"!({PHONE})", PaddingLeft=16)
+    for cell in head["children"][1:]:
+        set_props(cell, Align="Align.Center")
     panel = V("conAccess", [stretch(intro), head, stretch(gal)], 0, pad=(2, 2, 2, 2))
     return stretch(fit(card_props(panel)))
 
@@ -382,13 +382,14 @@ def _user_form(extra, options, roles, texts):
               f"{extra}: Coalesce(drpExtra.Selected.Value, varEdUser.{extra}), "
               f"Rol: Coalesce({base.role_key('drpRole.Selected.Value', roles)}, varEdUser.Rol, \"Lector\"), "
               "Activo: Coalesce(varEdUser.Activo, true), Color: varUsColor}")
+    saved = f"If(IsBlank(varEdUser.ID), {q(texts['added'])}, {q(texts['saved'])})"
     save = (f"If(!isAdmin || IsBlank({name}) || {bad_mail}, Set(varUserTried, true),\n"
             f"    IfError(With({{locRecord: {record}}},\n"
             "        If(IsBlank(varEdUser.ID),\n"
             f"            {tpl_source.create('colUsuarios', 'locRecord', source, 'saved')},\n"
             f"            {tpl_source.update('colUsuarios', 'varEdUser.ID', 'locRecord', source, 'saved')})),\n"
-            f"    Notify({q(texts['save_failed'])}, NotificationType.Error),\n"
-            f"    Notify(If(IsBlank(varEdUser.ID), {q(texts['added'])}, {q(texts['saved'])}), NotificationType.Success);\n"
+            f"    {kit.toast('error', q(texts['save_failed']))},\n"
+            f"    {kit.toast('success', saved)};\n"
             f"    {CLOSE_FORM}))")
     actions = kit.form_actions(texts["cancel"], CLOSE_FORM, texts["save"], save)
     actions["props"].update(pb.radius("varTheme.Radius.M"))

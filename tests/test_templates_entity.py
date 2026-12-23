@@ -184,7 +184,7 @@ class Texts(Case):
         formulas = [e.save(), e.remove(), *(f.error() for f in e.fields), *(f.display("ThisItem") for f in e.fields),
                     *(f.default() for f in e.fields)]
         literals = {t for x in formulas for t in re.findall(r'"([^"]*)"', x)}
-        data = {*STATES, "", " (", ")", "[$-en-US]mm/dd/yyyy", "[$-en-US]#,##0", "[$-en-US]#,##0.######"}
+        data = {*STATES, "error", "success", "", " (", ")", "[$-en-US]mm/dd/yyyy", "[$-en-US]#,##0", "[$-en-US]#,##0.######"}
         self.assertEqual({t for t in literals if not t.startswith("EN ")} - data, set())
 
     def test_quotes_are_escaped(self):
@@ -399,7 +399,7 @@ class Actions(Case):
                                                     after or "Set(varOrderForm, false)", "Set(varSaving, false)")]
             self.assertEqual(places, sorted(places))      # only after a write that worked, and before leaving
             # The message is chosen by the record that was open: the variable already holds the new one.
-            self.assertIn('Notify(If(IsBlank(openRecord.ID), "Pedido agregado.", "Cambios guardados.")', save)
+            self.assertIn('Title: If(IsBlank(openRecord.ID), "Pedido agregado.", "Cambios guardados.")', save)
             self.assertEqual(save.count("Set(varOrderTried, true)"), 1)      # tpl_form._save replaces this statement
         self.assertIn("Set(varOrderId, Blank())", self.orders.open_new("modal"))
 
@@ -644,7 +644,7 @@ class StrictValidation(Case):
                                  *shown, *badges, *controls, *go, pb.scroll_end("rctEnd", 24)], 12,
                      x=0, y=0, w="Parent.Width", h="Parent.Height", pad=(24, 24, 2, 24))
         page["props"]["LayoutOverflowY"] = "=LayoutOverflow.Scroll"
-        return pb.screen(form, [page], fill="=varTheme.Color.Background", subject=subject)
+        return pb.screen(form, [page, *kit.toast_layer()], fill="=varTheme.Color.Background", subject=subject)
 
     def test_every_control_and_action_passes(self):
         visits = make_orders(key="Visit", collection="colVisitas", singular="cita", plural="citas", gender="f",

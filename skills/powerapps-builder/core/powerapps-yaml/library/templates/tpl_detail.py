@@ -320,7 +320,7 @@ def _delete_layers(e, related, leave, texts):
             filled = f"Distinct({filled}, Value)"       # several closed lists are told once
         links = f'Concat({filled}, Value, ", ")'
         # Rows may arrive while the question is open, so the count is made again before the write.
-        action = f"If({linked} > 0, Notify({q(title)}, NotificationType.Error), {action})"
+        action = f"If({linked} > 0, {kit.toast('error', q(title))}, {action})"
         done = kit.button("btnLinkedDone", texts["close"], close, "outline", base.button_width(texts["close"], 104, False), 40)
         card = kit.dialog_card("LinkedCard", [
             base.wrap_title(kit.dialog_head("Linked", title, "", close)),

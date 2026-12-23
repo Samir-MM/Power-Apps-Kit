@@ -29,6 +29,7 @@ const screen = part => [...app.screens.keys()].find(n => n.endsWith(part));
 const press = name => app.run(app.nodes.get(name), [], "OnSelect");
 const type = (name, value) => app.state.set(name, value);
 const out = eval(input.steps);
+for (const t of app.vars.colToasts || []) notes.push([t.Kind, t.Title]);
 console.log(JSON.stringify({ out, notes, issues: [...app.issues] }));
 """
 
@@ -130,7 +131,7 @@ class Writes(unittest.TestCase):
         saved, local = got["out"]["list"][-1], got["out"]["local"][-1]
         self.assertEqual((saved["ID"], saved["Codigo"], saved["Estado"], saved["NumeroFila"]), (4, "EQ-77", "Activo", 4))
         self.assertEqual((local["ID"], local["Codigo"]), (4, "EQ-77"))
-        self.assertEqual(got["notes"][0][0], "Success")
+        self.assertEqual(got["notes"][0][0], "success")
 
     def test_an_invalid_record_reaches_neither(self):
         got = self.play(self.FORM % "")
@@ -142,12 +143,12 @@ class Writes(unittest.TestCase):
     def test_a_delete_leaves_both(self):
         got = self.play(self.DELETE % "")
         self.assertEqual(got["out"], {"list": [1, 3], "local": [1, 3]})
-        self.assertEqual(got["notes"][0][0], "Success")
+        self.assertEqual(got["notes"][0][0], "success")
 
     def test_a_refused_delete_keeps_the_record_and_says_so(self):
         got = self.play(self.DELETE % 'const keep = app.vars.Equipos; Object.defineProperty(app.vars, "Equipos", { get: () => keep, set() {} });')
         self.assertEqual(got["out"], {"list": [1, 2, 3], "local": [1, 2, 3]})
-        self.assertEqual([kind for kind, _ in got["notes"]], ["Error"])
+        self.assertEqual([kind for kind, _ in got["notes"]], ["error"])
 
 
 if __name__ == "__main__":

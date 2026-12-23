@@ -10,6 +10,8 @@ import argparse
 import html
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -110,6 +112,20 @@ def write(path, out, **options):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page(read_app(path), **options), encoding="utf-8")
     return out
+
+
+def check(path, widths=(390, 820, 1366)):
+    """Run the app without a browser: {"problems": [[control.property, message]], "cut": [[gallery, {box, over, width}]]}.
+    None without Node, or when the app cannot run at all."""
+    node = shutil.which("node")
+    if not node:
+        return None
+    try:
+        done = subprocess.run([node, str(HERE / "run_check.js")], input=json.dumps(dict(app=read_app(path), widths=widths), default=str),
+                              capture_output=True, text=True, encoding="utf-8", timeout=120)
+        return json.loads(done.stdout) if done.returncode == 0 else None
+    except (OSError, ValueError, yaml.YAMLError, subprocess.TimeoutExpired):
+        return None
 
 
 def main(argv=None):

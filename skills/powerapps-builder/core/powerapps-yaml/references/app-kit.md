@@ -42,6 +42,8 @@ Start from `LIGHT_PALETTE` and `DARK_PALETTE` and override only the brand keys. 
 
 ## Layout primitives
 
+`header_row(name, cells, h=38, pad_left=16)` is the header of a table: `cells` are `(label name, text, width formula)`, and `None` as the width takes an equal share of the rest. Never place the headers with `X: =Parent.Width * 0.82`: Studio turned that formula into the number `1125.86` while pasting, which is an error where decimals use a comma (2026-12-22). `validate.py` warns about it.
+
 - `T` one-line text, `P` wrapping text (literal size, so `AutoHeight` measures it), `TX` positioned text in galleries.
 - `V`, `H` auto-layout stacks. `H` (and `pb.auto` in a horizontal row with `align="Center"`) also centers each child container that has a Height and no alignment of its own: Studio stretches it to the row height otherwise. A direction given as a formula is not covered: set `AlignInContainer` on those children; `child(n, fp, align, w, h)` makes a node an auto-layout child.
 - `fit(c, cap)` sets a vertical stack's height from its visible children; never guess a fixed height.
@@ -94,6 +96,23 @@ Pieces that open over a page. Texts, variables, collections and actions are argu
   `drawer("Order", visible, close, "File", "Order", {None: fields}, form_actions("Cancel", close, "Save", save), close_tip="Close")`
 - `date_filter(name, value, month, days, visible, open_, close, path, ...)`: button that shows the chosen day plus its month popover, with a dot on the days with records, counted once per month into `days`. `texts` takes the keys of `DATE_TEXTS`; the weeks start on Monday and the months end in the current one; for due dates, `years_ahead=1` or more also offers the years to come.
   `button, popover = date_filter("When", "varDay", "varMonth", "colDays", visible, 'Set(varPanel, "date")', close, ["conMain", "conTop", "conWhen"], rows="colOrders", column="Created", months=MONTHS, weekdays="LMXJVSD", language="es-ES", texts=texts)`
+
+## Toasts
+
+`Notify` draws the gray bar of Power Apps at the top, outside the theme. An app tells its results with its own toasts; only App.OnStart, which runs before any screen, keeps `Notify`.
+
+- `toast(kind, title, detail='""')` is the action. `kind` is `success`, `info`, `warning` or `error`; `title` and `detail` are formulas without `=`. It returns `true`, so it fits as an argument of `IfError`: `f"IfError({write}, {toast('error', '\"No se pudo guardar\"')}, {toast('success', '\"Cambios guardados\"')})"`.
+- `*toast_layer()` goes last in the controls of **every** screen: a toast raised before `Navigate` is read on the next one. It takes 10 controls. The newest is at the bottom, three at most, 5 seconds each; an error stays until it is closed.
+- The icons are in `ICONS` (`TOAST_ICONS`). `TOAST_STATE` is a startup step that creates the empty collection: add it to `loads` when a screen shows the layer and no action of the app raises a toast. The templates already do all this.
+- The copy buttons of library components taken with `lib()` already answer with a toast. Any other `Notify` of the library stands for an action you must write.
+- `validate.py` warns about `Notify` in the screens of an app, a toast raised where the screen or the one it navigates to does not show it, a layer without its timer and a layer with something drawn over it.
+
+### Move an existing app to toasts
+
+1. In the function that builds every screen, add `*toast_layer()` as the **last** child of the screen, after the dialogs and panels.
+2. Replace each `Notify(text, NotificationType.X)` with `toast("x", title, detail)`. The title says what happened ("Pedido creado"); the detail says to whom, or what to do next ("Revisa los datos e inténtalo de nuevo."). An error under a field stays under the field.
+3. Copy both files again in Studio: `App.Formulas` has the new icons.
+4. If a screen passes 300 controls, look here first, without touching the design: one dialog for every question that never coincides (delete and discard: `If` chooses the title, the text and the action), one sidebar per screen instead of a second copy for the phone, and `SpaceBetween` instead of empty spacers. After removing a control, build and validate again: heights that added it up still name it, and the validator says which.
 
 ## Data
 

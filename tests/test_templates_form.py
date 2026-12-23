@@ -292,7 +292,7 @@ class SecondClick(FormCase):
                     self.assertTrue(save.startswith("=If(!varOrderSaved, With("), save[:60])
                     done = f"Set(varOrderSaved, true); {back or self.ONCE}"
                     self.assertEqual(save.count(done), 1)
-                    self.assertGreater(save.index(done), save.index("NotificationType.Success"))     # only when it saved
+                    self.assertGreater(save.index(done), save.index('Kind: "success"'))     # only when it saved
                     self.assertIn("Set(varOrderSaved, false)", screen["on_visible"])
 
     def test_the_dialog_keeps_its_own_way(self):
@@ -339,7 +339,7 @@ class Delete(FormCase):
 
     def test_it_is_off_by_default_and_related_needs_it(self):
         for root in (form(self.orders), form(self.orders, "steps"), tpl_form.form_dialog(self.orders)):
-            self.assertNotIn("RemoveIf(", str([n["props"] for n in nodes(root)]))
+            self.assertNotIn("RemoveIf(colPedidos", str([n["props"] for n in nodes(root)]))
         for call in (form, tpl_form.form_dialog):
             with self.assertRaisesRegex(ValueError, "related"):
                 call(self.orders, related=self.linked())
@@ -467,9 +467,9 @@ class Page(FormCase):
         for back, expected in ((None, "Back()"), ("Navigate(scrOrderList)", "Navigate(scrOrderList)")):
             screen = form(self.orders, back=back)
             save = prop(screen, "btnSave", "OnSelect")
-            success = save.index("NotificationType.Success")
+            success = save.index('Kind: "success"')
             self.assertGreater(save.index(expected), success)
-            self.assertLess(save.index("NotificationType.Error"), success)
+            self.assertLess(save.index('Kind: "error"'), success)
             self.assertEqual(save.count("Set(varSaving, true)"), 1)
             self.assertEqual(prop(screen, "btnSave", "DisplayMode"), "=" + WRITE_MODE)
 
@@ -595,7 +595,7 @@ class Texts(FormCase):
                 for key in ("Text", "Tooltip", "AccessibleLabel", "HintText", "OnSelect", "Items", "TrueText", "FalseText"):
                     value = node["props"].get(key, "")
                     if key == "OnSelect":
-                        value = " ".join(re.findall(r"Notify\((.*?), NotificationType", value, re.S))
+                        value = " ".join(re.findall(r'Title: (.*?), Detail: "', value, re.S))
                     found |= set(re.findall(r'"((?:[^"]|"")*)"', value))
             shown = {t for t in found if re.search(r"[^\W\d_]{2}", t) and "§" not in t}
             self.assertEqual(shown - data, set())

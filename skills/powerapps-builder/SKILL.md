@@ -3,7 +3,7 @@ name: powerapps-builder
 description: "Builds Power Apps canvas apps, screens, forms and dashboards as paste-ready .pa.yaml, with an HTML preview to approve first. Use when the user asks for a Power Apps app, screen or form from a brief, image or video; to generate, review, validate or fix .pa.yaml or a Studio paste error; or about control properties, Power Fx, delegation or performance in canvas apps."
 metadata:
   author: "montalvansamir5"
-  version: "5.1.5"
+  version: "5.2.0"
 ---
 
 Install the whole `powerapps-builder` folder; use Python 3 with PyYAML. Paths start here; the YAML guide and its references start at `core/powerapps-yaml/`.
@@ -42,6 +42,8 @@ After YAML starts, stay in YAML: `design/variations.html` is a read-only referen
 - No preview is shown before the checks of `references/flow-a-build.md`, step 5, pass.
 - The approved design comes first: never flatten, shrink or split screens just to lower a control count.
 - Screens follow `core/powerapps-yaml/references/ux-principles.md`: one pattern per job, nothing dead, a confirmation before every destructive action, every state designed.
+- **The validator runs the app** when Node is installed: every formula with the sample data, hidden controls included, at three widths. A note that it was not run means those errors were not looked for: say so in the final report.
+- **Notices are toasts, never `Notify`:** `app_kit.toast()` raises them and `*app_kit.toast_layer()` shows them on every screen, bottom right (`core/powerapps-yaml/references/app-kit.md`, Toasts).
 - Demo roles and the automatic Admin exist only in the sample app. Hidden controls do not protect data.
 - Never add a demo account, role selector, brand or screen nobody asked for.
 - When maintaining this kit, work in the repository copy, and put a recurring fix in the template, component or validator with a test. Projects are private: what a project taught is written as a general rule. The skill never keeps the name of an app, client or person, nor its screens, data or brand.

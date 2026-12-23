@@ -103,6 +103,7 @@ Keep the user's mind on the task: what is not needed right now stays out of sigh
 ## 10. Motion and modals
 
 - Motion shows a change (open, close, confirm) and lasts 150 to 250 ms. No decorative entrance animations.
+- **Results are told with a toast, never with `Notify`:** saved, deleted, copied or failed. It opens at the bottom right over any dialog, the newest below, three at most. It closes by itself after 5 seconds; an error stays until the person closes it. A field to fill in is told under the field, not in a toast.
 - A modal is for a confirmation, a short record or a focused task.
 - **Short record, modal by default:** a record of up to 14 fields (two of them long at most) is created and edited in a modal over its list. It is also read in a modal when it has no related rows. On its own screen it leaves most of the space empty and loses the place in the list.
 - **A screen of its own** when the user asks for it, or when the content needs it: related tables, tabs, steps, charts, files or more than 14 fields.

@@ -111,7 +111,7 @@ class StartupTests(unittest.TestCase):
         self.check("reads colItems from OnStart")
         build("If(varLoaded, Set(varSelected, First(colItems)))", loads=[seed])
         self.check()
-        build('Notify("ClearCollect(colItems, Table())") /* ClearCollect(colItems, Table()) */', loads=[seed])
+        build('Set(varText, "ClearCollect(colItems, Table())") /* ClearCollect(colItems, Table()) */', loads=[seed])
         self.check()
         build('If(varLoaded, Set(varX, true)); Set(varY, First(SortByColumns(colItems, "ID")))', loads=[seed])
         self.check("reads colItems from OnStart")

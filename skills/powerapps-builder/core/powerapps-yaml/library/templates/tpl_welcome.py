@@ -24,6 +24,8 @@ NO_ACCESS = "varLoaded && !hasAccess"
 
 # {name} is the first name of the signed-in person. A pair is (title, explanation).
 TEXTS = {
+    "toasts": base.TEXTS["toasts"],
+    "close_toast": base.TEXTS["close_toast"],
     "greeting": "Hola, {name}",
     "role": "Rol",
     "waiting": ("Cargando tus datos", "Un momento, estamos comprobando tu acceso."),
@@ -250,6 +252,8 @@ def welcome_screen(*, app_name, tagline, layout="split", roles, start, visual=No
               LayoutOverflowY="LayoutOverflow.Scroll")
     nodes = [root, *(_news(versions, texts) if versions else [])]
     base.guard_writes(nodes)
+    if "colToasts" in start:
+        nodes += base.toasts(texts)
     # The fill of the visual panel is a color of the app, not of the theme.
     base.mark(nodes, "welcome", skip=("conPanel",))
     return pb.screen("scrWelcome", nodes, fill="=varTheme.Color.Background", subject="Welcome",

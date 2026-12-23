@@ -418,6 +418,10 @@ def _q_or_fx(label):
 def lib(component, name, variant=None, theme=None, **kw):
     """One library component, its root renamed to name. Returns the node list (root first)."""
     nodes = UI(component, _inst(name), variant=variant, theme=theme, **kw)
+    for node in (n for root in nodes for n in _walk(root)):      # its copy buttons answer with a toast
+        copied = re.fullmatch(r'(=?Copy\((.+)\)); Notify\("(Copiado)"\)', node["props"].get("OnSelect", ""))
+        if copied:
+            node["props"]["OnSelect"] = f"{copied[1]}; {toast('info', _text(copied[3]), copied[2])}"
     return _rename(nodes, {nodes[0]["name"]: name})
 
 
@@ -794,6 +798,84 @@ def alert_dialog(name, visible, title_fx, body_fx, confirm_label, confirm, cance
                         "FocusedBorderColor": "=varTheme.Color.White"})
     no["props"]["OnSelect"] = "=" + cancel
     return layer_
+
+
+TOAST_KINDS = ("success", "info", "warning", "error")
+TOAST_SECONDS = 5
+TOAST_ROW, TOAST_CARD = 96, 84
+# Literal colors that read on the light and the dark surface (3:1 or more), so an app needs no new palette names.
+TOAST_ICONS = {
+    "ToastSuccess": (lucide_icon("circle-check"), "#16A34A"), "ToastInfo": (lucide_icon("info"), "#8B5CF6"),
+    "ToastWarning": (lucide_icon("triangle-alert"), "#D97706"), "ToastError": (lucide_icon("circle-x"), "#EF4444"),
+}
+ICONS.update(TOAST_ICONS)
+
+
+# The empty collection with its columns, for the startup of an app whose screens show toast_layer.
+TOAST_STATE = ('ClearCollect(colToasts, Filter(Table({Id: 0, Kind: "", Title: "", Detail: "", Started: Now(), Ends: Now()}), '
+               "false))")
+
+
+def toast(kind, title, detail='""'):
+    """Action that shows a notice in toast_layer, in place of Notify. title and detail are formulas without '='.
+    It returns true, so it fits as any argument of IfError. An error stays until the person closes it."""
+    if kind not in TOAST_KINDS:
+        raise ValueError(f"kind must be one of {TOAST_KINDS}, not {kind!r}")
+    return ("With({shown: Collect(colToasts, {Id: Coalesce(Max(colToasts, Id), 0) + 1, "
+            f'Kind: "{kind}", Title: {title}, Detail: {detail}, Started: Now(), '
+            f"Ends: DateAdd(Now(), {TOAST_SECONDS}, TimeUnit.Seconds)}})}}, true)")
+
+
+def toast_layer(tip="Cerrar aviso"):
+    """[timer, gallery] of the notices, for the end of every screen that runs toast(): bottom right, the newest below,
+    three at most, over the dialogs. The library Toast draws three fixed cards (50 controls); one gallery needs 10."""
+    by_kind = lambda **values: ("Switch(ThisItem.Kind, " + ", ".join(f'"{k}", {v}' for k, v in values.items()) + ")")
+    timer = pb.node("tmrToast", "Timer@2.1.1", {
+        "X": "=0", "Y": "=0", "Width": "=1", "Height": "=1", "Visible": "=false", "Duration": "=100", "Repeat": "=true",
+        "AutoStart": "=false", "AutoPause": "=true", "TabIndex": "=-1",
+        "Start": '=CountIf(colToasts, Kind <> "error") > 0',
+        "OnTimerEnd": '=Set(varToastNow, Now()); RemoveIf(colToasts, Kind <> "error" && Ends <= varToastNow)'})
+    pb.custom(timer, "clock of the notices, from the library Toast")
+    g = "galToasts"
+    tw = f"({g}.Width - 16 - 104)"
+    card = pb.manual("conToast", [], x=8, y=4, w=f"{g}.Width - 16", h=TOAST_CARD, r=12)
+    card_props(card)
+    card["props"].update(DropShadow="=DropShadow.Regular", BorderColor="=" + by_kind(
+        success="varTheme.Color.Success.Edge", warning="varTheme.Color.Warning.Edge", error="varTheme.Color.Danger.Base",
+        info="varTheme.Color.Info.Edge"))
+    glyph = pb.image("imgToast", "=" + by_kind(success="varIcons.ToastSuccess", warning="varIcons.ToastWarning",
+                                               error="varIcons.ToastError", info="varIcons.ToastInfo"),
+                     24, 34, 20, 20, "")
+    alone = 'IsBlank(ThisItem.Detail) || ThisItem.Detail = ""'
+    # A notice without detail centers its title, in two lines if it needs them.
+    title = TX("lblToastTitle", "=ThisItem.Title", "Label", 56, f"If({alone}, 22, 21)", tw)
+    title["props"].update(Height=f"=If({alone}, 44, 22)", Wrap=f"={alone}", VerticalAlign="=VerticalAlign.Middle")
+    detail = TX("lblToastDetail", "=ThisItem.Detail", "Caption", 56, 45, tw)
+    detail["props"]["Visible"] = f"=!({alone})"
+    detail["props"]["Text"] = pb.ellipsis("ThisItem.Detail", f"{tw} / 6.6")
+    left = "DateDiff(ThisItem.Started, Coalesce(varToastNow, ThisItem.Started), TimeUnit.Milliseconds)"
+    bar = pb.rect("rctToast", 20, 79, f"({g}.Width - 40) * Max(0, Min(1, {left} / {TOAST_SECONDS * 1000}))", 3, "#16A34A")
+    bar["props"].update(Visible='=ThisItem.Kind <> "error"', Fill="=" + by_kind(
+        success="varTheme.Color.Success.Text", warning="varTheme.Color.Warning.Text", info="varTheme.Color.Info.Text"))
+    close = overlay("btnToastClose", "Remove(colToasts, ThisItem)", 32, 32, f"{g}.Width - 52", 28,
+                    hover="varTheme.Color.Hover", pressed="varTheme.Color.Pressed", r="varTheme.Radius.M", tip=tip)
+    cross = pb.image("imgToastClose", "=varIcons.Close", f"{g}.Width - 44", 36, 16, 16, "")
+    shown = f"Min(3, CountRows(colToasts)) * {TOAST_ROW}"
+    gal = pb.gallery(g, "=LastN(colToasts, 3)", TOAST_ROW, "Parent.Width - Self.Width - 8", "Parent.Height - Self.Height - 8",
+                     "Min(432, Parent.Width - 16)", shown, [card, glyph, title, detail, bar, close, cross], label="Avisos")
+    gal["props"]["Visible"] = "=!IsEmpty(colToasts)"
+    return [timer, expanded_gallery(gal, child_actions=True)]
+
+
+def header_row(name, cells, h=38, pad_left=16):
+    """Header of a table: cells are (label name, text, width formula or None for an equal share of the rest). The cells are
+    laid out by the row: Studio turned the X of a header placed at a share of its parent into a number (2026-12-22)."""
+    kids = []
+    for key, text, width in cells:
+        # A shared cell takes its width from the row; the nominal one is what its text needs.
+        cell = TX(key, text, "Caption", 0, 0, width or int(text_width(text)) + 24)
+        kids.append(child(cell, 0 if width else 1, "Center", w=width))
+    return child(H(name, kids, 0, h=h, pad=(0, 0, 0, pad_left)), 0, "Stretch")
 
 
 def bounded_search(node, *, limit=360, inset=4, align="Start"):

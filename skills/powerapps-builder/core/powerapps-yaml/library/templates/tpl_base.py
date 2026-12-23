@@ -56,6 +56,8 @@ TEXTS = {
     "exit": "Salir de la app",
     "close": "Cerrar",
     "close_layer": "Cerrar ventana",
+    "toasts": "Avisos",
+    "close_toast": "Cerrar aviso",
     "cancel": "Cancelar",
 }
 # The same texts as app_kit writes them, for the adapters that take no text parameter (see kit_texts).
@@ -232,6 +234,7 @@ def app_state(look, icons=None, *, people, extra_field, tester, versions=(), scr
                                                            "Color": tester.get("Color", kit.AVATAR_COLORS[0])})]
     if screens and not sources:
         steps.append(kit.seed("colPantallas", screens))
+    steps.append(kit.TOAST_STATE)      # a screen may show the notices before anything raised one
     # Without releases the table keeps its columns, so the formulas that sort and read it stay valid.
     history = kit.sample_table(versions or [dict(Version="", Fecha="2000-01-01", Tipo="", Cambios=[""])])
     shared = {
@@ -403,6 +406,12 @@ def mark(nodes, template, skip=()):
     return nodes
 
 
+def toasts(texts):
+    """The notices of a screen (app_kit.toast_layer) with the app's words."""
+    timer, gallery = kit.toast_layer(texts["close_toast"].replace('"', '""'))
+    return [timer, set_props(gallery, AccessibleLabel=q(texts["toasts"]))]
+
+
 def guard_writes(nodes):
     """Every button that writes to a collection runs once at a time: it sets varSaving and is disabled while it is on.
     An action that already mentions varSaving is left alone."""
@@ -469,7 +478,7 @@ def start_action(nav, texts=None):
     """Open the first screen of the navigation that the person may see, for the start of welcome_screen."""
     none = (texts or {}).get("no_screens", "Tu rol todavía no abre ninguna pantalla. Pide acceso a la administración.")
     steps = "".join(f"{item['visible']}, {item['action']}, " for item in nav if "Navigate(" in item["action"])
-    warn = f"Notify({q(none)}, NotificationType.Warning)"
+    warn = kit.toast("warning", q(none))
     return f"If({steps}{warn})" if steps else warn
 
 
@@ -777,6 +786,7 @@ def shell(name, subject, *, template, back, roles, texts, sections, allowed="has
     # The tint of the open section is worked out from the registered theme by nav_item, so it is a literal on purpose.
     tinted = [f"{kind}{active}{place}" for kind in ("con", "btn") for place in ("NavLink", "NavEntry")]
     nodes, left = mark(guard_writes([root, *layers, *menus]), template, skip=tinted), f"var{subject}Left"
+    nodes += mark(toasts(texts), template)      # last, so a notice is read over a dialog
     opened = ["Set(varUserMenu, false)", *(["Set(varNavMenu, false)"] if nav else []),
               *([f"Set({left}, false)"] if leave_once(nodes, left) else []),
               *([on_visible] if on_visible else [])]

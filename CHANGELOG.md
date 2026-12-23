@@ -2,6 +2,18 @@
 
 Get the latest version with `npx skills update powerapps-builder -g`. Older versions: see [Upgrading](#upgrading).
 
+## [5.2.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.2.0) - 2026-12-22
+
+- **Notices with the style of your app.** Saving, deleting or failing now shows a toast at the bottom right instead of the gray bar of Power Apps. It closes after 5 seconds; an error waits until you close it. Every template has it, and `app_kit.toast` and `toast_layer` add it to your own screens.
+- The validator warns about `Notify` in the screens of an app, a toast no screen shows, and a control placed at a share of its parent, which Studio can turn into a fixed number.
+- The validator also warns about `Index` with a fixed place in a table of the row, an error in the rows with fewer records.
+- **The validator runs your app.** With Node installed it calculates every formula with the sample data, hidden controls included, at phone, tablet and desktop width. It finds formulas that fail only in some rows and galleries that Studio would cut at the right.
+- The validator also finds formulas that read a control that no longer exists (`rctLine.Height`), an empty text compared with `Coalesce(x, "")`, and toasts that get lost, never close or stay under a dialog.
+- The copy buttons of library components answer with a toast. The guide explains how to move an existing app to toasts and what to join when a screen passes 300 controls.
+- The headers of the users table are laid out by their row, so Studio does not break them.
+- The preview runs timers and counts hours, minutes and seconds.
+- Apps you already pasted keep working. When you build or validate one again, the validator can show new warnings: the guide says how to solve them (`references/app-kit.md`, Toasts).
+
 ## [5.1.5](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.1.5) - 2026-12-22
 
 - `examples/` has the YAML of the demos: customer service, personal finance and the components sheet, for Power Apps with decimal comma or decimal point.

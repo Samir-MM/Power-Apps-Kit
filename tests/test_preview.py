@@ -136,8 +136,19 @@ class WholeApp(unittest.TestCase):
     def test_create_validates_then_saves(self):
         got = self.play("""app.open(screen("MachineForm")); press("btnMachineFormSave"); const before = app.vars.colEquipos.length;
             app.state.set("txtMachineFormMachineFieldCodigo", "EQ-9"); press("btnMachineFormSave");
-            return [before, app.vars.colEquipos.length, app.vars.colEquipos.at(-1).ID, notes];""")
-        self.assertEqual(got, [2, 3, 21, ["Success"]])
+            return [before, app.vars.colEquipos.length, app.vars.colEquipos.at(-1).ID, app.vars.colToasts.map(t => t.Kind)];""")
+        self.assertEqual(got, [2, 3, 21, ["success"]])
+
+    def test_a_toast_goes_after_its_five_seconds_and_an_error_waits(self):
+        got = self.play("""const RealDate = Date; let ahead = 0;
+            globalThis.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : [RealDate.now() + ahead])); } static now() { return RealDate.now() + ahead; } };
+            app.open(screen("MachineForm")); app.state.set("txtMachineFormMachineFieldCodigo", "EQ-9"); press("btnMachineFormSave");
+            app.vars.colToasts.push({ ...app.vars.colToasts[0], Id: 99, Kind: "error" });
+            const timer = [...app.nodes.values()].find(n => n.type === "Timer"), kinds = () => app.vars.colToasts.map(t => t.Kind), out = [];
+            for (const ms of [4000, 2000]) { ahead += ms; app.run(timer, [], "OnTimerEnd"); out.push(kinds()); }
+            globalThis.Date = RealDate;
+            return [out, [...app.issues]];""")
+        self.assertEqual(got, [[["success", "error"], ["error"]], []])
 
     def test_the_role_changes_what_can_be_done(self):
         got = self.play("""return ["Admin", "Lector"].map(role => { app.restart(role); app.open(screen("MachineList"));

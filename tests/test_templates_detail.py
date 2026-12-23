@@ -446,7 +446,7 @@ class Delete(DetailCase):
         screen = self.detail(related=given)
         self.assertEqual(props(screen, "conAsk")["Visible"], f"=hasAccess && {self.ASKING} && {self.COUNT} = 0")
         self.assertEqual(props(screen, "conLinkedRows")["Visible"], f"=hasAccess && {self.ASKING} && {self.COUNT} > 0")
-        self.assertIn(f"If({self.COUNT} > 0, Notify(", props(screen, "btnAskConfirm")["OnSelect"])
+        self.assertIn(f"If({self.COUNT} > 0, With({{shown: Collect(colToasts, ", props(screen, "btnAskConfirm")["OnSelect"])
         body = props(screen, "lblLinked")["Text"]
         for rule, title in (("isAdmin", "Entregas"), ("varRank = 2", "Facturas")):
             # The number and the name of the list only for who can open it.
@@ -459,7 +459,7 @@ class Delete(DetailCase):
 
     def test_the_count_is_made_again_before_the_write(self):
         action = props(self.detail(related=self.two), "btnAskConfirm")["OnSelect"]
-        self.assertTrue(action.startswith(self.confirmed(f"If({self.COUNT} > 0, Notify(")[:-1]), action[:160])
+        self.assertTrue(action.startswith(self.confirmed(f"If({self.COUNT} > 0, With({{shown: Collect(colToasts, ")[:-1]), action[:160])
         self.assertLess(action.index(self.COUNT), action.index("RemoveIf("))
         self.assertEqual(action.count("RemoveIf("), 1)
         self.assertTrue(action.endswith(self.orders.remove("Navigate(scrOrderList)") + "))"))
@@ -567,7 +567,7 @@ class Words(DetailCase):
                     for key in ("Text", "Tooltip", "AccessibleLabel", "HintText", "OnSelect", "TrueText", "FalseText"):
                         value = node["props"].get(key, "")
                         if key == "OnSelect":
-                            value = " ".join(re.findall(r"Notify\((.*?), NotificationType", value, re.S))
+                            value = " ".join(re.findall(r'Title: (.*?), Detail: "', value, re.S))
                         found |= set(re.findall(r'"((?:[^"]|"")*)"', value))
                 left = {t for t in found if re.search(r"[^\W\d_]{2}", t) and "§" not in t and "$-en-US" not in t}
                 self.assertEqual(left - data, set(), (layout, form))

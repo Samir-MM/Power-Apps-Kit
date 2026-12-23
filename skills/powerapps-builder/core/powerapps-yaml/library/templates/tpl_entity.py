@@ -619,7 +619,7 @@ class Entity:
         return f"With({{{_OPEN}: {self.record()}}}, {rule})" if _OPEN in rule else rule
 
     def _notify(self, key, kind):
-        return f"Notify({_lit(self.texts[key])}, NotificationType.{kind})"
+        return kit.toast(kind.lower(), _lit(self.texts[key]))
 
     def save(self, after=None):
         """Create or update the open record. after runs only when it was saved; it closes the dialog by default.
@@ -627,6 +627,7 @@ class Entity:
         record = ", ".join(f"{f.name}: {f.value(_OPEN)}" for f in self.fields)
         opened, col, texts = self.var("Id"), self.collection, self.texts
         rule = self._invalid(self.fields)
+        told = f"If(IsBlank({_OPEN}.ID), {_lit(texts['created'])}, {_lit(texts['updated'])})"
         invalid = "" if rule == "false" else f"    {rule}, Set({self.var('Tried')}, true),\n"
         return (f"With({{{_OPEN}: {self.record()}}}, If(\n"
                 f"    !({self.can_edit}), {self._notify('no_edit', 'Error')},\n"
@@ -638,8 +639,7 @@ class Entity:
                 f"            {tpl_source.create(col, 'locRecord', self.source)},\n"
                 f"            {tpl_source.update(col, _OPEN + '.ID', 'locRecord', self.source)})),\n"
                 f"    {self._notify('save_failed', 'Error')},\n"
-                f"    Notify(If(IsBlank({_OPEN}.ID), {_lit(texts['created'])}, {_lit(texts['updated'])}), "
-                "NotificationType.Success);\n"
+                f"    {kit.toast('success', told)};\n"
                 f"    If(IsBlank({_OPEN}.ID), Set({opened}, Max({col}, ID)));\n    {after or self.close()});\n"
                 "    Set(varSaving, false)))")
 

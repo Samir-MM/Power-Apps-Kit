@@ -58,7 +58,7 @@ def screen_of(record, **kw):
 def stub(name):
     """The screen another template will build, so Navigate has somewhere to go."""
     return pb.screen(name, [kit.V("conRoot", [kit.T("lblTitle", "Destino", "Title")], x=0, y=0, w="Parent.Width",
-                                  h="Parent.Height", pad=(24, 24, 24, 24))],
+                                  h="Parent.Height", pad=(24, 24, 24, 24)), *kit.toast_layer()],
                      fill="=varTheme.Color.Background", subject=name[3:])
 
 

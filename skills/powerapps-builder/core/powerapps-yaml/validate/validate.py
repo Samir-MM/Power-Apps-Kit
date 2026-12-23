@@ -28,6 +28,7 @@ import yaml
 
 import filter_policy
 import icons as icon_library
+import preview
 import project_tree
 
 CATALOG = Path(__file__).resolve().parent.parent / "catalog/catalog.json"
@@ -58,6 +59,7 @@ class Report:
         self.templates = {}  # control name -> screen template that drew it, from the components manifest
         self.brand_actions = set()
         self.results = {}
+        self.ran = set()     # "control.property" that check_running_app already reported
         self.found = None    # a list: the findings wait there and summary() prints them grouped
 
     def review(self, section, reason, name):
@@ -469,6 +471,11 @@ def validate(path, catalog, context, require_components=False, source=None, list
     rep.run("Power Fx", check_studio_reads, text, types, rep)
     check_forms_and_grids(text, rep)
     check_theme_modes(text, rep)
+    rep.run("Architecture", check_toasts, path, root, rep)
+    check_shared_positions(root, rep)
+    rep.run("Power Fx", check_running_app, path, root, rep)
+    check_row_index(root, rep)
+    check_blank_text(root, rep)
     whole_app = isinstance(root, yaml.MappingNode) and body_get(root, "Screens") is not None
     rep.run("Architecture", check_components, path, types, rep, require_components or whole_app)
     if rep.templates:
@@ -1267,6 +1274,132 @@ def _own_startup(file):
     return Path(file).with_suffix("").with_suffix(".OnStart.txt").is_file()
 
 
+def _screens(root):
+    """(screen name, [its controls as _controls gives them]) of a Screens: file."""
+    screens = body_get(root, "Screens") if isinstance(root, yaml.MappingNode) else None
+    for key, body in screens.value if isinstance(screens, yaml.MappingNode) else ():
+        props = body_get(body, "Properties")
+        own = {k.value: (line_of(k), v.value) for k, v in props.value
+               if isinstance(v, yaml.ScalarNode)} if isinstance(props, yaml.MappingNode) else {}
+        yield key, own, list(_controls(body_get(body, "Children"), key.value))
+
+
+def check_toasts(path, root, rep):
+    """An app tells its results with its own toasts (app_kit.toast), not with the bar of Notify. Only a whole app is
+    judged, the one with its App.OnStart beside it, without its installation guide: the demos of the library use Notify as a stand-in action."""
+    if not _own_startup(Path(path).resolve()):
+        return
+    showing, leaves = {}, []
+    bodies = {k.value: v for k, v in getattr(body_get(root, "Screens"), "value", ())}
+    timers = lambda controls: {name for _, name, kind, *_ in controls if kind == "Timer"}
+    for key, own, controls in _screens(root):
+        rows = [(key.value, own), *((name, props) for _, name, _, props, *_ in controls)]
+        raises = shows = None
+        layer = clock = None
+        for name, props in rows:
+            for prop, (line, formula) in props.items():
+                code = _code_only(formula)
+                # The installation guide copies the startup as one long literal, before the app has its theme and icons.
+                guide = re.match(r'=\s*IfError\(\s*Copy\(\s*"', formula)
+                if re.search(r"\bNotify\s*\(", code) and not guide:
+                    rep.warn(line, f"'{name}'.{prop}: Notify shows the system bar; use app_kit.toast(kind, title, detail) "
+                                   "and toast_layer() on the screen (references/app-kit.md, Toasts)")
+                if re.search(r"\bCollect\s*\(\s*colToasts\b", code):
+                    raises = raises or (line, name)
+                if prop == "Items" and re.search(r"\bcolToasts\b", code):
+                    shows, layer = True, name
+                if prop == "OnTimerEnd" and re.search(r"\bRemoveIf\s*\(\s*colToasts\b", code):
+                    clock = True
+                told = re.search(r"\bCollect\s*\(\s*colToasts\b", code)
+                if told:             # what comes before the toast is another branch: leaving without saving
+                    leaves += [(line, name, target) for target in re.findall(r"\bNavigate\s*\(\s*(\w+)", code[told.end():])]
+        showing[_screen_key(key.value)] = key.value if not shows else None
+        if shows and not clock:
+            rep.warn(line_of(key), f"{key.value}: nothing closes the toasts of '{layer}'; add the timer of toast_layer() "
+                                   "(references/app-kit.md, Toasts)")
+        top = [item.value[0][0].value for item in getattr(body_get(body, "Children"), "value", ())
+               if isinstance(item, yaml.MappingNode) and item.value] if (body := bodies.get(key.value)) is not None else []
+        if shows and layer in top:
+            above = [name for name in top[top.index(layer) + 1:] if name not in timers(controls)]
+            if above:
+                rep.warn(line_of(key), f"{key.value}: '{above[0]}' is drawn over the toasts of '{layer}'; put *toast_layer() last "
+                                       "(references/app-kit.md, Toasts)")
+        if raises and not shows:
+            rep.warn(raises[0], f"'{raises[1]}' raises a toast but {key.value} does not show it; add *toast_layer() at the "
+                                "end of the screen (references/app-kit.md, Toasts)")
+    for line, name, target in leaves:
+        if showing.get(_screen_key(target)):
+            rep.warn(line, f"'{name}' raises a toast and leaves for {showing[_screen_key(target)]}, which does not show it; add "
+                           "*toast_layer() there (references/app-kit.md, Toasts)")
+
+
+def check_shared_positions(root, rep):
+    """X that starts at a share of the parent, outside a gallery. Studio replaced =Parent.Width * 0.82 with 1125.86 while pasting the
+    header of a table, and that number is an error where decimals use a comma (Studio 2026-12-22)."""
+    for _, _, controls in _screens(root):
+        for _, name, _, props, gallery, *_ in controls:
+            line, formula = props.get("X", (0, ""))
+            if gallery is None and re.match(r"=\s*\(?\s*Parent\.Width\s*\*\s*\(?\s*0?\.\d", formula):
+                rep.warn(line, f"'{name}': X is a share of Parent.Width and Studio can turn it into a fixed number while "
+                               "pasting; lay the cells out in a horizontal AutoLayout row (app_kit.header_row)")
+
+
+def check_running_app(path, root, rep):
+    """Calculate the whole app as Studio does, also the hidden controls, on its own sample data and at three widths. It
+    finds what no reading of one formula shows: Index past the end in some rows, or a gallery 6 px wider than its page,
+    which Studio cut at the right (Studio 2026-12-22). Needs Node; without it the rest of the file still checks."""
+    file = Path(path).resolve()
+    if not (_own_startup(file) and body_get(root, "Screens") is not None):
+        return
+    result = preview.check(file)
+    if result is None:
+        rep.note(0, "the app was not run: install Node to find the errors that only appear with data, and the galleries "
+                    "Studio would cut")
+        return
+    lines = {name: (line_of(key), props) for _, _, controls in _screens(root) for _, name, _, props, _, _, key in controls}
+    for where, message in result["problems"]:
+        name, _, prop = where.partition(".")
+        line, props = lines.get(name, (1, {}))
+        rep.ran.add(where)
+        fix = (" A row with fewer records fails even if the control is hidden; use Last(FirstN(rows, n)) (references/powerfx.md)"
+               if message.startswith("Index") else "")
+        rep.warn(props.get(prop, (line,))[0], f"'{name}'.{prop}: fails when the app runs: {message}.{fix}")
+    for name, cut in result["cut"]:
+        rep.warn(lines.get(name, (1,))[0], f"'{name}' passes the right edge of '{cut['box']}' by {cut['over']:g} px at {cut['width']} px "
+                                          "wide, and Studio cuts it; its Width must fit in its container (references/layout.md)")
+
+
+def check_blank_text(root, rep):
+    """Coalesce(x, "") gives blank, not "", when x is empty: compared with a plain value, an untouched form asked to
+    discard its changes (2026-12-22)."""
+    empty = r'Coalesce\((?:[^()"]|\([^()]*\))*,\s*""\s*\)'
+    for screen, own, controls in _screens(root):
+        for name, props in [(screen.value, own), *((name, props) for _, name, _, props, *_ in controls)]:
+            for prop, (line, formula) in props.items():
+                if '""' not in formula or "Coalesce" not in formula:
+                    continue
+                for m in re.finditer(rf"({empty})\s*<>\s*(?!\s*(?:Coalesce\(|\"[^\"]))|(?<![\w)])([\w.]+)\s*<>\s*{empty}", formula):
+                    rep.warn(line, f"'{name}'.{prop}: {m[0].strip()[:80]}: Coalesce(x, \"\") is blank when x is empty, so two empty "
+                                   'texts count as different; compare them as text: a & "" <> b & "" (references/powerfx.md)')
+                    break
+
+
+def check_row_index(root, rep):
+    """Index with a fixed place in a table of the row. A row with fewer records is an error, also when Visible hides the
+    control: "the second argument of Index must be between 1 and 1" (Studio 2026-12-22)."""
+    for _, _, controls in _screens(root):
+        for _, name, _, props, *_ in controls:
+            for prop, (line, formula) in props.items():
+                code = _code_only(formula)
+                found = re.search(r"\bIndex\s*\(\s*((?:ThisItem|ThisRecord)\.\w+)\s*[,;]\s*(\d+)\s*\)", code)
+                if f"{name}.{prop}" in rep.ran:      # check_running_app already told it
+                    continue
+                if found and not re.search(r"\bCountRows\s*\(\s*" + re.escape(found[1]) + r"\s*\)", code):
+                    rows, place = found.groups()
+                    rep.warn(line, f"'{name}'.{prop}: Index({rows}, {place}) is an error in a row with fewer records, even if "
+                                   f"the control is hidden; use Last(FirstN({rows}, {place})) (references/powerfx.md)")
+
+
 def check_app_names(path, text, rep):
     """Control names are unique across the whole app. Studio renames a pasted duplicate to name_1 and every formula
     that says name then reads the other screen's control (Studio 2026-12-15: a gallery and a search box
@@ -1511,6 +1644,12 @@ def _fx_tokens(code):
             yield ("name", tok.strip("'")) if named else ("sym", tok)
 
 
+# A name with the prefix of a control, read through a property that only controls have.
+CONTROL_NAME = re.compile(r"(?:con|cont|lbl|rct|rec|img|btn|gal|txt|drp|cmb|dte|dat|tgl|chk|rad|sld|num|tmr|htm|ava|shp|ico|frm)[A-Z]")
+CONTROL_READS = {"Visible", "X", "Y", "Width", "Height", "Selected", "SelectedItems", "SelectedDate", "AllItems", "AllItemsCount",
+                 "Fill", "Text", "Value", "DisplayMode"}
+
+
 class _AppNames:
     """Names that the formulas of an app define and read. Compared without case, like the rest of this file."""
 
@@ -1547,8 +1686,8 @@ class _AppNames:
         def only_scalar(i):
             """No list, connector, choice or media file can be written at this token."""
             prev, follow = tokens[i - 1], tokens[i + 1]
-            if follow[1] == ".":
-                return False
+            if follow[1] == ".":  # rctLine.Height: only a control has these; a list or a connector does not
+                return bool(tokens[i + 2][0] == "name" and tokens[i + 2][1] in CONTROL_READS and CONTROL_NAME.match(tokens[i][1]))
             if (prev[0] == "sym" and prev[1] in SCALAR_SIGNS or follow[0] == "sym" and follow[1] in SCALAR_SIGNS
                     or follow[0] == "name" and follow[1].lower() in SCALAR_WORDS
                     or prev[0] == "name" and prev[1].lower() in ("and", "or", "not")):

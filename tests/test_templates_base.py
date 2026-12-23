@@ -450,7 +450,7 @@ class Screens(TemplateCase):
         alone = users(back="Navigate(scrHome)", exit="Navigate(scrHome)")
         self.assertNotIn("scrWelcome", "".join(v for n in nodes(alone) for v in n["props"].values()))
         self.assert_valid(self.init, own, alone)
-        self.assert_valid(self.init, welcome("centered", start="Notify(\"Hola\")"))
+        self.assert_valid(self.init, welcome("centered", start=kit.toast("info", '"Hola"')))
 
     def test_every_control_is_marked_except_the_app_fill(self):
         path = self.assert_valid(self.init, welcome(), users(access_matrix=True))
@@ -524,7 +524,7 @@ class Screens(TemplateCase):
 
     def test_the_start_opens_the_first_screen_the_person_may_see(self):
         action = base.start_action(base.navigation([*NAV_ITEMS, dict(NAV_ITEMS[0], key="Other", visible="varRank >= 2")]))
-        self.assertTrue(action.startswith("If(isAdmin, Navigate(scrUsers), varRank >= 2, Navigate(scrUsers), Notify("))
+        self.assertTrue(action.startswith("If(isAdmin, Navigate(scrUsers), varRank >= 2, Navigate(scrUsers), With({shown: Collect(colToasts, "))
         self.assertNotIn("Launch", action)
 
     def test_the_navigation_is_on_the_screen_and_fits_or_folds(self):
@@ -601,7 +601,7 @@ class Texts(TemplateCase):
             for prop in self.SHOWN:
                 value = node["props"].get(prop, "")
                 if prop == "OnSelect":
-                    value = " ".join(re.findall(r'Notify\((.*?), NotificationType', value, re.S))
+                    value = " ".join(re.findall(r'Title: (.*?), Detail: "', value, re.S))
                 found |= set(re.findall(r'"((?:[^"]|"")*)"', value))
         return {t for t in found if re.search(r"[^\W\d_]{2}", t)}
 

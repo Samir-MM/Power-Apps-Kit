@@ -686,7 +686,7 @@ def list_screen(entity, *, layout="table", title=None, subtitle=None, columns=No
     layers, on_visible = [], []
     if record.source and not record.source.paged:      # what other people saved meanwhile; many pages load only at start
         on_visible.append(f"If(varLoaded, IfError({tpl_entity.load_records(record)[0]}, "
-                          f"Notify({q(texts['refresh_failed'])}, NotificationType.Warning)))")
+                          f"{kit.toast('warning', q(texts['refresh_failed']))}))")
     if chosen:
         inside = ("conPage", *(("conPanel",) if layout == "table" else ()), "conTools", "conActions")
         layers.append(_filter_panel(record, chosen, texts, inside))

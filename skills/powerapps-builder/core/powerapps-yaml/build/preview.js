@@ -475,6 +475,8 @@ const matching = (app, rows, rules, c) => rows.filter(r => rules.every(rule => a
 const changed = app => app.memo.clear();
 const NEW = Symbol("a record that Patch creates");
 
+const CLOCK_UNITS = { Hours: 36e5, Minutes: 6e4, Seconds: 1e3, Milliseconds: 1 };
+const last = unit => String(unit).split(".").pop();
 const FUNCTIONS = {
   // choices and errors
   If(app, args, c) {
@@ -509,6 +511,7 @@ const FUNCTIONS = {
   First: each((app, rows) => rows[0] ?? null),
   Last: each((app, rows) => rows.at(-1) ?? null),
   FirstN: each((app, rows, [n], c) => rows.slice(0, n ? num(app.eval(n, c)) : 1)),
+  LastN: each((app, rows, [n], c) => rows.slice(-(n ? num(app.eval(n, c)) : 1) || rows.length)),
   Index: each((app, rows, [n], c) => { const r = rows[num(app.eval(n, c)) - 1]; if (!r) throw new FxError("Index out of the table"); return r; }),
   ForAll: each((app, rows, [body], c) => rows.map(r => app.eval(body, inside(c, r))).filter(v => v !== null && v !== undefined).map(row)),
   AddColumns: each((app, rows, rest, c) => rows.map(r => {
@@ -573,7 +576,8 @@ const FUNCTIONS = {
   Now: () => new Date(), Today: () => new Date(new Date().setHours(0, 0, 0, 0)),
   Date: plain((y, m, d) => new Date(y, m - 1, d)),
   DateValue: plain(v => { const d = new Date(str(v) + "T00:00:00"); if (isNaN(d)) throw new FxError("DateValue needs a date"); return d; }),
-  Year: plain(d => d ? d.getFullYear() : null), Month: plain(d => d ? d.getMonth() + 1 : null), Day: plain(d => d ? d.getDate() : null),
+  // A blank date counts as day zero of Power Fx, 30 December 1899, so Index(months, Month(blank)) is not an error.
+  Year: plain(d => d ? d.getFullYear() : 1899), Month: plain(d => d ? d.getMonth() + 1 : 12), Day: plain(d => d ? d.getDate() : 30),
   Hour: plain(d => d ? d.getHours() : null),
   Weekday: plain((d, start) => d ? (str(start).endsWith("Monday") || start === 2 ? (d.getDay() + 6) % 7 : d.getDay()) + 1 : null),
   ISOWeekNum: plain(d => { const t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 3 - (d.getDay() + 6) % 7); return 1 + Math.round((t - new Date(t.getFullYear(), 0, 4)) / 6048e5 - (3 - (new Date(t.getFullYear(), 0, 4).getDay() + 6) % 7) / 7); }),
@@ -581,13 +585,14 @@ const FUNCTIONS = {
     if (!d) return null;
     const out = new Date(d);
     if (/Month/.test(unit)) out.setMonth(out.getMonth() + num(n)); else if (/Year/.test(unit)) out.setFullYear(out.getFullYear() + num(n));
-    else if (/Hour/.test(unit)) out.setHours(out.getHours() + num(n)); else out.setDate(out.getDate() + num(n));
+    else if (CLOCK_UNITS[last(unit)]) out.setTime(out.getTime() + num(n) * CLOCK_UNITS[last(unit)]); else out.setDate(out.getDate() + num(n));
     return out;
   }),
   DateDiff: plain((a, b, unit = "TimeUnit.Days") => {
     if (!a || !b) return null;
     if (/Month/.test(unit)) return (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
     if (/Year/.test(unit)) return b.getFullYear() - a.getFullYear();
+    if (CLOCK_UNITS[last(unit)]) return Math.trunc((new Date(b) - new Date(a)) / CLOCK_UNITS[last(unit)]);
     return Math.round((new Date(b).setHours(0, 0, 0, 0) - new Date(a).setHours(0, 0, 0, 0)) / 864e5);
   }),
   // colors
@@ -662,6 +667,7 @@ const FUNCTIONS = {
   Launch(app, [url], c) { app.host.launch(str(app.eval(url, c))); return true; },
   Copy(app, [text], c) { app.host.copy(str(app.eval(text, c))); return true; },
   Exit(app) { app.host.launch("Exit()"); return true; },
+  GUID: () => crypto.randomUUID(),
   Refresh: () => true, Select: () => true, SetFocus: () => true,
 };
 FUNCTIONS.Collect.add = (app, name, made) => { app.vars[name] = [...app.vars[name], made]; changed(app); return made; };
@@ -676,7 +682,22 @@ class Page {
     this.frame.style.background = css(app.attempt(app.screen.name + ".Fill", () => app.screen.props.Fill ? app.eval(parse(app.screen.props.Fill), app.context()) : null));
     this.paint(this.frame, app.screen.children, []);
     for (const [key, el] of this.elements) if (el.turn !== this.turn) { el.remove(); this.elements.delete(key); }
+    this.clocks();
     this.after && this.after();
+  }
+  // A Timer of the open screen runs while its Start holds; AutoPause stops it when the person leaves the screen.
+  clocks() {
+    const app = this.app;
+    this.timers ||= new Map();
+    for (const node of app.nodes.values()) {
+      if (node.type !== "Timer" || node.screen !== app.screen || node.galleries.length) continue;
+      const value = prop => node.props[prop] ? app.get(node, [], prop) : null, clock = this.timers.get(node);
+      if (!value("Start") && !value("AutoStart")) { if (clock) { clearTimeout(clock.id); this.timers.delete(node); } continue; }
+      if (clock && (clock.running || !value("Repeat"))) continue;
+      const mine = { running: true };
+      mine.id = setTimeout(() => { mine.running = false; if (app.screen === node.screen) this.act(node, [], "OnTimerEnd"); }, Math.max(200, num(value("Duration"))));
+      this.timers.set(node, mine);
+    }
   }
   act(node, rows, prop) { this.app.run(node, rows, prop); this.draw(); }
   paint(host, nodes, rows, left = 0, top = 0) {
@@ -702,7 +723,7 @@ class Page {
   }
   control(node, rows, left, top) {
     const app = this.app, get = prop => app.get(node, rows, prop);
-    if (!app.shown(node, rows)) return null;
+    if (!app.shown(node, rows) || node.type === "Timer") return null;      // clocks() runs the timers
     const key = app.screen.name + ":" + app.id(node, rows), type = node.type, style = {}, off = str(get("DisplayMode")).split(".")[1] || "Edit";
     const n = prop => num(get(prop));
     Object.assign(style, { left: left + n("X") + "px", top: top + n("Y") + "px", width: n("Width") + "px", height: n("Height") + "px",

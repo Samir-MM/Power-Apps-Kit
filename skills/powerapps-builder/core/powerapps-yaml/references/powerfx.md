@@ -26,7 +26,7 @@ Each fact is tagged with its source. **[Studio]**: seen in Power Apps Studio on 
 | Run on entering / leaving a screen | screen `OnVisible` / `OnHidden` | [Studio] |
 | Global variable | `=Set(varVisits, varVisits + 1)`; an unset variable is Blank, and Blank + 1 = 1 | [Studio] |
 | Toggle a flag | `=Set(varMenuOpen, !varMenuOpen)` | [Studio] |
-| Message bar | `=Notify("Saved")` | [Studio] |
+| Message bar | `=Notify("Saved")`; in an app use the toast of the kit (`app-kit.md`, Toasts) | [Studio] |
 | Breakpoint | `=Switch(scrHome.Size, ScreenSize.Small, 1, ScreenSize.Medium, 2, 4)` | [Studio] |
 | Inline test data | `=Table({Name: "Lamp", Price: 20}, {Name: "Desk", Price: 90})` | [Studio] |
 | Preselect a gallery row | `Default: ={Name: "Lamp"}` (a record with the matching columns) | [Studio] |
@@ -47,6 +47,7 @@ Delegation means the data source runs the query. A query that cannot be delegate
 - Dataverse ([connect to Dataverse](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/connections/connection-common-data-service), 2026-10-16): `=` and `<>` on every type; `<`, `<=`, `>`, `>=` on Number, Text and DateTime but not Choice; `StartsWith`, `Search`, `Not` and `IsBlank` delegate (`IsBlank` not on Choice); `in` checks membership on every type, at most 15 tables per query; `Sum`, `Min`, `Max` and `Average` on Number up to 50,000 rows, not on views; `CountRows` returns a cached value, so count exactly with `CountIf(T, true)` under 50,000 rows. [Docs]
 - SQL Server ([SQL Server](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/connections/sql-connection-overview), 2026-10-16): `=` and `<>` on every type; `<`, `<=`, `>`, `>=` on Number and DateTime, not Text; `StartsWith(col, "x")` and `EndsWith(col, "x")` on Text; `Search`; `in` only as `"x" in col`; `IsBlank` does not delegate, use `col = Blank()` for NULL only. For text that can also be empty, check `col = Blank() || col = ""`; aggregates on Number, `Min` and `Max` not on dates. Through an on-premises gateway a date filter does not work directly: filter a numeric computed column. [Docs]
 - In every source ([delegation list](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/delegation-list), 2026-10-07): the column goes on the left (`Filter(T, Col = value)`); compute constants outside the predicate (a variable, a control's value and `Today()` keep it delegable); `If`, `*`, `/`, `Mod`, `Text`, `Value`, `&`, `Lower`, `Upper`, `Left`, `Mid`, `Len` and `Rand` inside a predicate stop it delegating; `in` delegates only on columns of the base table. [Docs]
+- `Index(ThisItem.People, 2)` is an error in a row with one person, and `Visible` does not prevent it: hidden controls are evaluated too. Use `Last(FirstN(ThisItem.People, 2))`, which is never an error, and keep the condition in `Visible`. [Studio]
 - Prefer `StartsWith` and `Filter` with `=` (they use an index) over `in`, which reads the whole table, unless the table is a collection or very small. Index the list columns you filter or sort on, and join in a server view instead of in the app (Microsoft Learn, "Optimize query data patterns"). [Docs]
 - These never delegate: `FirstN`, `Last`, `LastN`, `Choices`, `Concat`, `Collect`, `ClearCollect`, `GroupBy`, `Ungroup`, and text functions such as `Mid` and `Len` inside a `Filter`. [Docs]
 - In a delegable source, a delegation warning shows as a yellow triangle and a blue wavy underline. The formula still runs, but it can return incomplete results. [Docs]
@@ -63,7 +64,7 @@ From Microsoft's [variables](https://learn.microsoft.com/en-us/power-apps/maker/
 - `With({order: LookUp(colOrders, ID = varOrderId)}, ...)` names a sub-result once instead of repeating the same `LookUp`.
 - One record, not one `Set` per field: `Set(varProfile, Office365Users.MyProfile())` and read `varProfile.City`.
 - `ClearCollect(colX, ...)`, not `Clear(colX); Collect(colX, ...)`; `CountIf(colX, cond)`, not `CountRows(Filter(colX, cond))`; no `ForAll` inside a `ForAll`.
-- `Coalesce(a, b)`, not `If(IsBlank(a), b, a)`: `Coalesce` also treats `""` as blank.
+- `Coalesce(a, b)`, not `If(IsBlank(a), b, a)`: `Coalesce` also treats `""` as blank. So `Coalesce(x, "")` is blank, not `""`, when `x` is empty: to know whether a text changed, compare `a & "" <> b & ""`, or an untouched form asks to discard its changes. [Docs for `Coalesce`; the comparison was seen in the preview]
 - Errors: keep formula-level error management on, keep the result of each `Patch` and check it with `IfError` or `IsError`; `App.OnError` only reports or logs.
 - Comments (`//`, `/* */`) cost nothing in the package; format long formulas with line breaks.
 
@@ -76,7 +77,7 @@ From Microsoft's [Concurrent](https://learn.microsoft.com/en-us/power-platform/p
 - `Concurrent` runs only in behavior formulas (`On...`), with two or more arguments. An argument cannot read what another argument of the same `Concurrent` sets (Studio errors); chain dependent steps with `;` inside one argument. The order in which they finish is unpredictable, the first error in argument order is returned while the others keep running, and the device runs only a handful at a time.
 - Two people writing the same record: SharePoint reports it ("Conflicts exist with changes on the server"); `Errors(source, record)` shows `ErrorKind.Conflict`, so `Refresh(source)` and try again, or `Revert` to discard. In Dataverse tables Power Apps does not detect conflicts: the last write wins. Other kinds to handle: `NotFound` (someone deleted it), `EditPermission`, `MissingRequired`, `Validation`.
 - A new row is `Patch(List, Defaults(List), {...})`; the returned record holds the `ID` and the other fields the source generates. Never compute an ID with `Max(List, ID) + 1` on a shared list.
-- A save button is disabled while its write runs: `OnSelect: Set(varOrdersSaving, true); IfError(Patch(...), Notify(...)); Set(varOrdersSaving, false)` and `DisplayMode: If(varOrdersSaving, DisplayMode.Disabled, DisplayMode.Edit)`.
+- A save button is disabled while its write runs: `OnSelect: Set(varOrdersSaving, true); IfError(Patch(...), <toast>); Set(varOrdersSaving, false)` and `DisplayMode: If(varOrdersSaving, DisplayMode.Disabled, DisplayMode.Edit)`.
 - Throttling: SharePoint allows 600 calls per connection every 60 seconds. Dataverse allows each user 6,000 requests and 20 minutes of execution in 5 minutes, and 52 at once, then answers 429 with Retry-After. The daily quota is 40,000 requests per user in 24 hours with a Power Apps per-user license and 6,000 with per-app or Microsoft 365 licenses.
 
 ## Offline
