@@ -187,7 +187,7 @@ def _heading(e, status, form, texts, only_phone=False):
                 ("Delete", "Del", delete, e.open_delete(OPEN), "dangerOutline"))]
     if form:
         buttons.append((e.can_edit, base.button_width(edit, 104), ("Edit", "EditInk", edit, e.open_edit(OPEN, form), "outline")))
-    nodes = [set_props(child(icon_button(*args, width, 40), 0, "Center"), Visible=can) for can, width, args in buttons]
+    nodes = [set_props(child(icon_button(*args, width), 0, "Center"), Visible=can) for can, width, args in buttons]
     limit = f"If({PHONE}, Parent.Width, Parent.Width / 2)"
     crowded = sum(width + 8 for _, width, _ in buttons) > base.SAFE_BUTTON
     for i, node in enumerate(nodes if crowded else ()):
@@ -197,13 +197,13 @@ def _heading(e, status, form, texts, only_phone=False):
     red = TONES["danger"][0]        # Danger.Base is under 4.5:1 on its pressed fill
     set_props(next(n for n in base.walk(nodes[0]) if n["name"] == "btnDelete"), Color=red, HoverColor=red, PressedColor=red)
     room = " + ".join(f"If({can}, {width + 8}, 0)" for can, width, _ in buttons)
-    actions = child(H("conActions", nodes, 8, h=44, w=f"Min({room}, {limit})" if crowded else room, pad=(2, 2, 2, 2)), 0)
+    actions = child(H("conActions", nodes, 8, h=40, w=f"Min({room}, {limit})" if crowded else room, pad=(2, 2, 2, 2)), 0)
     set_props(actions, Visible=" || ".join(f"({can})" for can, _, _ in buttons),
               AlignInContainer="AlignInContainer.Start")
     high = height_of(names)
     return stretch(pb.auto(
         "conHeading", [names, actions], f"=If({PHONE}, LayoutDirection.Vertical, LayoutDirection.Horizontal)", 16,
-        h=f"If({PHONE}, {high} + If(conActions.Visible, 60, 0), Max({high}, 44))", align="Start"))
+        h=f"If({PHONE}, {high} + If(conActions.Visible, 56, 0), Max({high}, 40))", align="Start"))
 
 
 # ---------------------------------------------------------------- related lists
@@ -269,10 +269,10 @@ class _Related:
         cells.append(edge)
         kit._rename(cells, {n["name"]: n["name"] + tag for c in cells for n in base.walk(c)})
 
-        heads = [base.clip(kit.TX(f"lblHead{slug(f)}{tag}", "", "Caption", left, 11, width,
+        heads = [base.clip(kit.TX(f"lblHead{slug(f)}{tag}", "", "Caption", left, 10, width,
                                   align="Right" if f.kind == "number" and f is not r.title else "Left"), q(f.label), 6.8)
                  for f, (left, width) in zip(columns, places("Parent.Width"))]
-        head = set_props(stretch(pb.manual("conHead" + tag, heads, h=40)), Fill="varTheme.Color.Soft",
+        head = set_props(stretch(pb.manual("conHead" + tag, heads, h=38)), Fill="varTheme.Color.Soft",
                          Visible=f"!({base.FOLD}) && {self.count} > 0")
         gal = pb.gallery(gallery, f"=Sort({self.items}, ID, SortOrder.Descending)", row, None, None, None,
                          f"Min({self.count}, {ROWS}) * ({row})", cells, label=self.title)
@@ -321,7 +321,7 @@ def _delete_layers(e, related, leave, texts):
         links = f'Concat({filled}, Value, ", ")'
         # Rows may arrive while the question is open, so the count is made again before the write.
         action = f"If({linked} > 0, {kit.toast('error', q(title))}, {action})"
-        done = kit.button("btnLinkedDone", texts["close"], close, "outline", base.button_width(texts["close"], 104, False), 40)
+        done = kit.button("btnLinkedDone", texts["close"], close, "outline", base.button_width(texts["close"], 104, False))
         card = kit.dialog_card("LinkedCard", [
             base.wrap_title(kit.dialog_head("Linked", title, "", close)),
             stretch(P("lblLinked", "=" + fx_text(body, name=name, links=links), "Secondary")), child(done, 0, "End")], 440)
@@ -513,24 +513,24 @@ def detail_dialog(entity, *, form="screen", texts=None):
     body = set_props(child(fit(V("conViewBody", parts, 20, pad=BORDER)), 1, "Stretch"), LayoutOverflowY="LayoutOverflow.Scroll")
 
     delete, edit = e.texts["delete"], texts["edit_action"]
-    erase = icon_button("Delete", "Del", delete, e.open_delete(OPEN), "dangerOutline", base.button_width(delete, 112), 40)
+    erase = icon_button("Delete", "Del", delete, e.open_delete(OPEN), "dangerOutline", base.button_width(delete, 112))
     red = TONES["danger"][0]
     set_props(next(n for n in base.walk(erase) if n["name"] == "btnDelete"), Color=red, HoverColor=red, PressedColor=red)
     buttons, can = [(erase, e.can_delete)], [e.can_delete]
     if form:
         change = icon_button("Edit", "EditInk", edit, f"Set({e.var('View')}, false); {e.open_edit(OPEN, form)}", "outline",
-                             base.button_width(edit, 104), 40)
+                             base.button_width(edit, 104))
         buttons.append((change, e.can_edit))
         can.append(e.can_edit)
     for node, rule_ in buttons:
         base.cap_button(node, f"(Parent.Width - 40) / {len(buttons)}")
         set_props(child(node, 0, "Center"), Visible=rule_)
-    actions = H("conViewActions", [node for node, _ in buttons], 8, h=60, pad=(10, 16, 10, 16), justify="End")
+    actions = H("conViewActions", [node for node, _ in buttons], 8, h=56, pad=(10, 16, 10, 16), justify="End")
     set_props(child(actions, 0, "Stretch"), Fill="varTheme.Color.Soft")
     actions["props"].update(pb.radius("varTheme.Radius.M"))
 
-    done = kit.button("btnViewReturn", texts["close"], close, "outline", base.button_width(texts["close"], 104, False), 40)
-    gone = base.empty_state(f"IsBlank({OPEN}.ID)", q(e.texts["missing"]), q(texts["missing_info"]), glyph="File", action=done)
+    done = kit.button("btnViewReturn", texts["close"], close, "outline", base.button_width(texts["close"], 104, False))
+    gone = base.empty_state(f"IsBlank({OPEN}.ID)", q(e.texts["missing"]), q(texts["missing_info"]), art="search", action=done)
     here = "!conEmpty.Visible"
     set_props(body, Visible=here)
     set_props(actions, Visible=both(" || ".join(f"({c})" for c in can), here))
@@ -598,8 +598,8 @@ def detail_screen(entity, *, layout="single", related=(), form="screen", allowed
     for part in parts:
         shown, here = part["props"].get("Visible", "")[1:], "!conEmpty.Visible"
         set_props(part, Visible=both(shown, here) if shown else here)
-    out = kit.button("btnMissing", texts["return"], leave, "outline", base.button_width(texts["return"], 104, False), 40)
-    gone = card_props(base.empty_state(f"IsBlank({OPEN}.ID)", q(e.texts["missing"]), q(texts["missing_info"]), glyph="File",
+    out = kit.button("btnMissing", texts["return"], leave, "outline", base.button_width(texts["return"], 104, False))
+    gone = card_props(base.empty_state(f"IsBlank({OPEN}.ID)", q(e.texts["missing"]), q(texts["missing_info"]), art="search",
                                        action=out))
     sections = [child(part, 0, "Center", w=_column(width)) for part in (*parts, gone)]
     layers = _delete_layers(e, lists, leave, texts)

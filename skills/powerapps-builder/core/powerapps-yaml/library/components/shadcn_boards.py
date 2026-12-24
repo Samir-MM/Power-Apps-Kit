@@ -325,7 +325,7 @@ def register(u):
              '&& (StartsWith(drpSdArea.Selected.Value, "Tod") || Area = drpSdArea.Selected.Value))')
     chips = edit(row("Chips", [filter_chip("Stage", "Estado"), filter_chip("Area", "Área")], 40, gap=8, pad=2),
                  LayoutOverflowX="=LayoutOverflow.Scroll", LayoutJustifyContent="=LayoutJustifyContent.Start")
-    clean = btn("Clear", "Limpiar", "Reset(drpSdStage); Reset(drpSdArea)", 72, "ghost", 32)
+    clean = btn("Clear", "Limpiar", "Reset(drpSdStage); Reset(drpSdArea)", 92, "ghost", 36)
     strip = shown(child(row("Active", [child(chips, "Center", 1), child(clean, "Center")], 44)), any_on)
     lines = gallery("Rows", found, 44, 320, 176, [
         text("Name", "=ThisItem.Title", 8, 11, "galSdRows.Width - 240", 22, 14, INK, True),
@@ -520,7 +520,7 @@ def register(u):
         kids = [child(box("Caption", [name], 40), "Center", 1)]
         if today:
             kids.append(child(btn("Today", "Hoy", "Set(varSdDay, Today()); Set(varSdMonth, Date(Year(Today()), "
-                                  "Month(Today()), 1))", 64, "outline", 34), "Center"))
+                                  "Month(Today()), 1))", 72, "outline", 36), "Center"))
         return child(row("MonthBar", [*kids, arrow("Prior", -1), arrow("Later", 1)], 48))
 
     def weekdays(align="Center"):

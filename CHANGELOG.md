@@ -2,6 +2,16 @@
 
 Get the latest version with `npx skills update powerapps-builder -g`. Older versions: see [Upgrading](#upgrading).
 
+## [5.3.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.3.0) - 2026-12-24
+
+- **Denser screens.** The text of the content stays at 14 px and the rest takes less room: buttons, searches and filters are 36 px high instead of 40, menu rows 40 instead of 44, one-line table rows 48, the top bar 60, the page title 26 px and the side margin 32 at most. An app takes the new sizes the next time it is built; fixed heights written in its own code stay as they are.
+- **Button labels are centered and have room.** The icon and the label were placed with one average letter width, so "Filters" sat to the left. They now use the real widths of Segoe UI, with at least 20 px on each side. The validator warns when a label has less than 16 px, and when a text button is not 36 to 44 px high. The sizes live in one file, `build/sizes.py`, that the components and the validator read.
+- **The preview draws labels as wide as Studio** on a computer without Segoe UI, where the replacement font made every button look tighter.
+- **Empty states have a drawing.** `app_kit.illustration` draws a stack of cards for five cases (nothing matches, nothing yet, all done, load error, no permission) in the colors of the app, light and dark. The list, users, detail and form templates and the screen without permission use it.
+- **Toasts are narrower**: 356 px instead of 416, with the same height. The validator warns about wider ones.
+- **The words of the welcome screen share one left edge.** `app_kit.hero_copy` puts one pill per figure, the title and the explanation together at the bottom of the picture, with a smaller title. The `split` welcome uses it and takes figures in `stats`. The validator warns about pills much wider than their text.
+- **24 profile colors instead of 12**, chosen so their pastel tints look different. Colors already stored keep working.
+
 ## [5.2.2](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.2.2) - 2026-12-23
 
 - **Lists that scroll keep their rows whole.** Studio draws the scrollbar over the end of each row and cuts the card. `app_kit.row_gutter` leaves the space, the layout guide explains it and the validator warns about rows that end under the bar. The list and users templates, `RecordPreview`, `TableCompact` and `TableGrouped` had the defect and are fixed.

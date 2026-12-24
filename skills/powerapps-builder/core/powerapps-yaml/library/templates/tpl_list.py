@@ -24,7 +24,6 @@ from tpl_entity import TONES, Entity, check_condition, record_list
 
 ICONS = {
     "ListFilter": (lucide_icon("list-filter"), "Ink"),
-    "ListEmpty": (lucide_icon("inbox"), "Muted"),
     "SortUp": (lucide_icon("arrow-up"), "Ink"),
     "SortDown": (lucide_icon("arrow-down"), "Ink"),
 }
@@ -61,7 +60,7 @@ TEXTS = {
 
 PHONE = base.FOLD                         # the toolbar stacks and the rows fold
 EDGE = 8                                  # half of the space between two cards
-AROUND = 65 + 24 + 16 + 16 + 24 + 8       # px of a page of two blocks: bar, margins, gaps, scroll end and some slack
+AROUND = 61 + 24 + 16 + 16 + 24 + 8       # px of a page of two blocks: bar, margins, gaps, scroll end and some slack
 QUERY = base.query()
 FILTERABLE = ("choice", "bool", "person", "record", "date")
 MENU = 232                                # least width of the sort menu
@@ -175,7 +174,7 @@ def _sort_menu(record, options, current, texts, only_phone):
     labels = [texts["sort_recent"], *(label for _, *pair in options for label in pair)]
     longest = max(labels, key=len)
     menu = dropdown("drpSort", "[" + ", ".join(map(q, labels)) + "]", current, _raw(texts["sort"]),
-                    onchange=f"Set({_var(record, 'Sort')}, Coalesce(Self.Selected.Value, {current}))")
+                    h=kit.CONTROL, onchange=f"Set({_var(record, 'Sort')}, Coalesce(Self.Selected.Value, {current}))")
     if only_phone:
         set_props(menu, Visible=PHONE)
     need = math.ceil(len(longest) * 14 * 0.52) + ARROW          # as app_kit.text_width, rounded up
@@ -287,7 +286,7 @@ def _filter_button(record, filters, texts):
     fresh = "; ".join(f"Reset({f.input})" for f in filters)
     width = base.button_width(max(texts["filters"], texts["filters_on"].replace("{count}", "88"), key=len), 124)
     return icon_button("Filters", "ListFilter", label, f"{fresh}; Set({_var(record, 'Panel')}, \"Filters\")", "outline",
-                       width, 40), width
+                       width), width
 
 
 def _filter_panel(record, filters, texts, path):
@@ -328,7 +327,7 @@ def _toolbar(record, items, menu, menu_on_phone, button, texts, pad):
     tools = [set_props(child(menu, _at(1, 0, stacked), "Center"), Width=menu_w)]
     if button:
         tools.append(child(button[0], 0, "Center"))
-    actions = H("conActions", tools, 8, h=44, pad=(2, 2, 2, 2), justify="End")
+    actions = H("conActions", tools, 8, h=40, pad=(2, 2, 2, 2), justify="End")
     child(actions, 0, w=_at(f"Parent.Width - {2 * side}", wide + 4, stacked))
     if not wide:
         set_props(actions, Visible=PHONE)
@@ -337,12 +336,12 @@ def _toolbar(record, items, menu, menu_on_phone, button, texts, pad):
     piled = "" if pair <= NARROWEST else f"App.Width < {min(pair, limit)}"
 
     def high(narrow, wide):
-        second = f"{piled}, {narrow + 48}, " if piled else ""
+        second = f"{piled}, {narrow + 44}, " if piled else ""
         return f"If({second}{wide})" if piled == stacked else f"If({second}{stacked}, {narrow}, {wide})"
 
     if piled:
         set_props(actions, LayoutDirection=f"If({piled}, LayoutDirection.Vertical, LayoutDirection.Horizontal)",
-                  Height=f"If({piled}, 92, 44)")
+                  Height=f"If({piled}, 84, 40)")
         set_props(menu, FillPortions="0" if piled == stacked else f"If({piled}, 0, {stacked}, 1, 0)",
                   AlignInContainer=f"If({piled}, AlignInContainer.Stretch, AlignInContainer.Center)")
         set_props(button[0], AlignInContainer=f"If({piled}, AlignInContainer.Start, AlignInContainer.Center)")
@@ -351,9 +350,9 @@ def _toolbar(record, items, menu, menu_on_phone, button, texts, pad):
     # The search keeps one alignment: its width is already the whole row when stacked.
     for node in (count, actions):
         set_props(node, AlignInContainer=f"If({stacked}, AlignInContainer.Stretch, AlignInContainer.Center)")
-    phone_h = top + 21 + 8 + 44 + 8 + 44 + bottom
+    phone_h = top + 21 + 8 + 40 + 8 + 40 + bottom
     row = pb.auto("conTools", kids, f"=If({stacked}, LayoutDirection.Vertical, LayoutDirection.Horizontal)", 8,
-                  h=high(phone_h, top + 44 + bottom), align="Center", pad=(top, side, bottom, side))
+                  h=high(phone_h, top + 40 + bottom), align="Center", pad=(top, side, bottom, side))
     return stretch(row), phone_h, high
 
 
@@ -366,16 +365,16 @@ def _empty(record, filtered, form, texts):
     found = fx_text(missing.replace("{none}", words["no_matches"]), query=QUERY)
     clear = kit.button("btnClear", texts["clear"],
                        "Reset(txtSearch)" + (f"; Set({_var(record, 'Filter')}, Blank())" if filtered else ""),
-                       "outline", base.button_width(texts["clear"], 152, False), 40)
+                       "outline", base.button_width(texts["clear"], 152, False))
     actions = [set_props(child(clear, 0, "Center"), Visible=f"!{none}")]
     if form:
         add = kit.button("btnFirst", words["new"], record.open_new(form), "outline",
-                         base.button_width(words["new"], 152, False), 40)
+                         base.button_width(words["new"], 152, False))
         actions.insert(0, set_props(child(add, 0, "Center"), Visible=both(none, record.can_edit)))
     shown = "galRecords.Height = 0"         # as tall as its rows: this does not run the filter again
     card = base.empty_state(
         shown, f"If({none}, {q(words['empty'])}, IsBlank({QUERY}), {q(words['no_matches'])}, {found})",
-        f"If({none}, {hint}, {q(advice)})", glyph="ListEmpty", action=actions[0])
+        f"If({none}, {hint}, {q(advice)})", art=(none, "first", "search"), action=actions[0])
     card["children"] += actions[1:]
     return set_props(fit(card), Visible=shown)
 
@@ -432,21 +431,21 @@ def _head(record, columns, places, options, current, texts):
         slug, right = base.slug(item), item.kind == "number"
         w = kit.text_width(item.label, 12, 0.6)
         if item.name not in pairs:
-            plain.append(TX("lblHead" + slug, item.label, "Caption", left, 11, width))
+            plain.append(TX("lblHead" + slug, item.label, "Caption", left, 10, width))
             continue
         up, down = map(q, pairs[item.name])
         button = kit.button("btnHead" + slug, item.label, f"Set({_var(record, 'Sort')}, If({current} = {up}, {down}, {up}))",
                             "ghost", f"Min({int(w) + 20}, {width} - 10)", 32, 12, align="Right" if right else "Left")
         sorted_here = f"{current} = {up} || {current} = {down}"
         tip = q(texts["sort_tip"].replace("{field}", item.label))
-        set_props(button, X=f"{left} + {width} - Self.Width + 8" if right else f"{left} - 8", Y=4,
+        set_props(button, X=f"{left} + {width} - Self.Width + 8" if right else f"{left} - 8", Y=3,
                   Color="varTheme.Color.Muted", PaddingLeft=8, PaddingRight=8, FontWeight="FontWeight.Semibold",
                   Tooltip=f"If({sorted_here}, {fx_text(texts['sort_now'], order=current)}, {tip})")
         name = button["name"]
         mark = pb.image("imgHead" + slug, f"=If({current} = {down}, varIcons.SortDown, varIcons.SortUp)",
-                        f"{name}.X - 14" if right else f"{name}.X + {name}.Width", 13, 14, 14, "")
+                        f"{name}.X - 14" if right else f"{name}.X + {name}.Width", 12, 14, 14, "")
         kids += [button, set_props(mark, Visible=sorted_here)]
-    head = pb.manual("conHead", kids + plain, h=40)
+    head = pb.manual("conHead", kids + plain, h=38)
     return set_props(stretch(head), Visible=f"!({PHONE})", Fill="varTheme.Color.Soft")
 
 
@@ -460,7 +459,7 @@ def _table(ctx):
              *_hit(record, action, texts, w=f"{w} - 2 - {kit.row_gutter('galRecords', row, 2)}", h=f"{row} - 4", x=2, y=2, r="varTheme.Radius.M")]
 
     tools, tools_h = ctx.toolbar((12, 14, 12), True)
-    gal = _gallery(ctx, row, kids, total(ctx.items), (tools_h + 5, 68 + 40 + 5))
+    gal = _gallery(ctx, row, kids, total(ctx.items), (tools_h + 5, 64 + 38 + 5))
     head = _head(record, columns, list(places("Parent.Width")), ctx.options, ctx.current, texts)
     panel = V("conPanel", [tools, rule("rctTools"), head, gal, ctx.empty()], 0, pad=(2, 2, 2, 2))
     return [stretch(fit(card_props(panel)))]
@@ -522,7 +521,7 @@ def _cards(ctx):
                                r="varTheme.Radius.L")]
 
     tools, tools_h = ctx.toolbar((2, EDGE, 2), False)
-    gal = _gallery(ctx, tile, kids, f"RoundUp({total(ctx.items)} / {cols}, 0)", (tools_h + 16, 48 + 16))
+    gal = _gallery(ctx, tile, kids, f"RoundUp({total(ctx.items)} / {cols}, 0)", (tools_h + 16, 44 + 16))
     return [tools, set_props(gal, WrapCount=cols), ctx.empty()]
 
 
@@ -530,37 +529,37 @@ def _cards(ctx):
 
 def _compact(ctx):
     """One line: a colored mark and the name at the left, what changes (status, date) at the right."""
-    record, action, w, row = ctx.record, ctx.action, "galRecords.Width", 44
+    record, action, w, row = ctx.record, ctx.action, "galRecords.Width", 40
     status, kids = record.status, []
     end, left = 44 if action else 12, 12
     if status:
-        dot = pb.manual("conDot", [], x=12, y=18, w=8, h=8, r=4)
+        dot = pb.manual("conDot", [], x=12, y=16, w=8, h=8, r=4)
         kids.append(set_props(dot, Fill=_tone(status)))
         left = 32
     taken = end
     for item in reversed(ctx.columns):
         width = {"person": 150, "text": 150, "record": 150, "long": 180, "choice": 120}.get(item.kind, 96)
         taken += width + 12
-        cell = base.cell("lblFact" + base.slug(item), item, "Muted", f"{w} - {taken - 12}", 11, width, 7.6,
+        cell = base.cell("lblFact" + base.slug(item), item, "Muted", f"{w} - {taken - 12}", 9, width, 7.6,
                      "Right" if item.kind in ("number", "date") else "Left")
         kids.append(set_props(cell, Visible=f"!({PHONE})"))
     phone = end
     if status:
         taken, phone = taken + 124, phone + 104
         # On a phone the status takes the place of the other values.
-        kids.append(base.cell("lblState", status, "Secondary", _at(f"{w} - {phone}", f"{w} - {taken}"), 11, _at(104, 112), 7.6))
+        kids.append(base.cell("lblState", status, "Secondary", _at(f"{w} - {phone}", f"{w} - {taken}"), 9, _at(104, 112), 7.6))
     room = f"({w} - {left + taken + 12})"
     name_w = f"Min(320, {room} * 0.4)"        # the subtitle stays near the title on a wide screen
     title_w = _at(f"{w} - {left + phone + 12}", name_w if record.subtitle else room)
-    kids.append(base.cell("lblTitleValue", record.title, "Label", left, 11, title_w, 8.2))
+    kids.append(base.cell("lblTitleValue", record.title, "Label", left, 9, title_w, 8.2))
     if record.subtitle:
-        subtitle = base.cell("lblSubtitleValue", record.subtitle, "Muted", f"{left} + {name_w} + 12", 11,
+        subtitle = base.cell("lblSubtitleValue", record.subtitle, "Muted", f"{left} + {name_w} + 12", 9,
                          f"{room} - {name_w} - 12", 7.6)
         kids.append(set_props(subtitle, Visible=f"!({PHONE})"))
-    kids += [*_arrow(action, 14), _line(row),
+    kids += [*_arrow(action, 12), _line(row),
              *_hit(record, action, ctx.texts, w=f"{w} - 2 - {kit.row_gutter('galRecords', row, 2)}", h=row - 4, x=2, y=2, r="varTheme.Radius.S")]
     tools, tools_h = ctx.toolbar((2, 2, 2), False)
-    gal = _gallery(ctx, row, kids, total(ctx.items), (tools_h + 17, 49 + 16))
+    gal = _gallery(ctx, row, kids, total(ctx.items), (tools_h + 17, 45 + 16))
     # No panel: the lines sit on the page, under one rule.
     body = V("conLines", [rule("rctTools"), gal, ctx.empty()], 0)
     return [tools, stretch(fit(body))]
@@ -679,7 +678,7 @@ def list_screen(entity, *, layout="table", title=None, subtitle=None, columns=No
     new = None
     if form:
         label = record.texts["new"]
-        new = icon_button("New", "Plus", label, record.open_new(form), "primary", base.button_width(label, 164), 40)
+        new = icon_button("New", "Plus", label, record.open_new(form), "primary", base.button_width(label, 164))
     heading = title or _capital(record.texts["count_many"])
     source = record.search_scope(QUERY, _sorted(record, items, options, current))
     ctx = _Context(record, shown, items, source, options, current, action, chosen,

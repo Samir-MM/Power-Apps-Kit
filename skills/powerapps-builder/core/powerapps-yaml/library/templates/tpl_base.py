@@ -24,7 +24,7 @@ SMALL = "App.Width < 540"                 # the title row stacks
 SEARCH_W = 280                            # px of a search field beside its tools
 SAFE_BUTTON = 240                         # px that fit in the title row of any screen from 320 px on
 ENTRY = "Navigate(scrWelcome)"             # where the menu's exit goes: the entry screen of the app
-GUTTER = "Max(16, Min(48, RoundDown(Parent.Width * 0.025, 0)))"   # side margin of the bar and the page
+GUTTER = "Max(16, Min(32, RoundDown(Parent.Width * 0.025, 0)))"   # side margin of the bar and the page
 BACK = re.compile(r'"(?:[^"]|"")*"|\bBack\([^()]*\)')      # quoted texts too, so they are never changed
 WRITE = re.compile(r"\b(?:Collect|ClearCollect|Patch|Remove|RemoveIf|Update|UpdateIf)\(\s*col")
 
@@ -491,14 +491,14 @@ def _nav_bar(nav, active, current, texts):
     widths = [int(kit.text_width(item["title"], 14, 0.6)) + 52 for item in nav]
     # The links, the account with its text, the logo, the gaps and the widest side margins.
     logo = LOGO + 16 if _registered["logo"] else 0
-    narrow = f"App.Width < {max(720, sum(widths) + 4 * len(nav) + 206 + 24 + 96 + logo)}"
+    narrow = f"App.Width < {max(720, sum(widths) + 4 * len(nav) + 206 + 24 + 64 + logo)}"
     links = [set_props(kit.nav_item(item["key"] + "NavLink", "Grid", item["title"], go(item, "false"),
                                     item["key"] == active, width, svg=item["svg"]), Visible=item["visible"])
              for item, width in zip(nav, widths)]
     row = child(H("conNavLinks", links, 4, h=44, pad=(2, 2, 2, 2)), 1, "Center")
     set_props(row, Visible=f"!({narrow})")
     opener = child(icon_button("NavOpen", "Menu", texts["menu"], "Set(varNavMenu, true)", "ghost",
-                               button_width(texts["menu"], 104), 40))
+                               button_width(texts["menu"], 104)))
     set_props(opener, Visible=f"{narrow} && hasAccess")
     gap = set_props(spacer("conBarGap"), Visible=narrow)
     close = "Set(varNavMenu, false)"
@@ -509,11 +509,11 @@ def _nav_bar(nav, active, current, texts):
                              item["key"] == active, max(200, *widths), svg=item["svg"])
         target = next(n for n in walk(entry) if n["control"].startswith("Classic/Button"))
         set_props(target, Align="Align.Left", PaddingLeft=40)
-        entries.append(set_props(stretch(entry), Height=44, Visible=item["visible"]))
+        entries.append(set_props(stretch(entry), Height=kit.NAV, Visible=item["visible"]))
     card = fit(card_props(V("conNavCard", entries, 4, pad=(8, 8, 8, 8))))
     for key in ("AlignInContainer", "FillPortions", "LayoutMinHeight", "LayoutMinWidth"):
         card["props"].pop(key, None)
-    set_props(card, X=GUTTER, Y=66, Width=f"Min({max(240, max(widths) + 16)}, Parent.Width - 32)",
+    set_props(card, X=GUTTER, Y=62, Width=f"Min({max(240, max(widths) + 16)}, Parent.Width - 32)",
               DropShadow="DropShadow.Regular")
     return [opener, row, gap], kit.layer("NavMenu", "varNavMenu", [card], False, close)
 
@@ -521,7 +521,7 @@ def _nav_bar(nav, active, current, texts):
 # ---------------------------------------------------------------- pieces of a page
 
 def back_button(back, texts):
-    return child(icon_button("Back", "Back", texts["back"], back, "ghost", button_width(texts["back"], 104), 40))
+    return child(icon_button("Back", "Back", texts["back"], back, "ghost", button_width(texts["back"], 104)))
 
 
 LOGO = 32       # px of the app's logo in the bar
@@ -544,7 +544,7 @@ def top_bar(back, roles, texts, exit=ENTRY, nav=None, active=None, current=False
         first, places = _nav_bar(nav, active, current, texts)
         kit_texts([places], texts)
         layers.append(places)
-    bar = H("conTopBar", [*bar_logo(), *first, account], 8, h=64, pad=(8, 16, 8, 16))
+    bar = H("conTopBar", [*bar_logo(), *first, account], 8, h=60, pad=(4, 16, 4, 16))
     set_props(bar, PaddingLeft=GUTTER, PaddingRight=GUTTER, Fill="varTheme.Color.Surface")
     return stretch(bar), layers
 
@@ -571,9 +571,9 @@ def cap_button(node, room, safe=SAFE_BUTTON):
 
 def title_row(title, subtitle, action=None, *, inset=2, shown=None):
     """Title and subtitle with one action at the right, stacked on a phone. title and subtitle are texts or formulas
-    that start with '='; subtitle may be empty. action is a button node 40 px high. inset is the side padding.
+    that start with '='; subtitle may be empty. action is a button node kit.CONTROL px high. inset is the side padding.
     shown is the condition to see the action; while it is false the row keeps no space for it."""
-    heading = set_props(P("lblTitle", title, "Title"), Size=f"If({SMALL}, 22, 26)")
+    heading = set_props(P("lblTitle", title, "Title"), Size=f"If({SMALL}, 21, 26)")
     texts = fit(V("conTitles", [heading, P("lblSubtitle", subtitle, "Muted")] if subtitle else [heading], 4))
     child(texts, f"If({SMALL}, 0, 1)")
     # The direction is a formula, so each child says how it sits in the column and in the row.
@@ -583,10 +583,10 @@ def title_row(title, subtitle, action=None, *, inset=2, shown=None):
     if action:
         cap_button(action, f"If({SMALL}, Parent.Width - {2 * inset}, Parent.Width / 2)")
         set_props(child(action), AlignInContainer=f"If({SMALL}, AlignInContainer.Start, AlignInContainer.Center)")
-        kids, height = [texts, action], f"If({SMALL}, {h} + 56, Max({h}, 40) + 4)"
+        kids, height = [texts, action], f"If({SMALL}, {h} + {kit.CONTROL + 16}, Max({h}, {kit.CONTROL}) + 4)"
         if shown:
             set_props(action, Visible=shown)
-            height = f"If({SMALL}, {h} + If({shown}, 56, 4), Max({h}, 40) + 4)"
+            height = f"If({SMALL}, {h} + If({shown}, {kit.CONTROL + 16}, 4), Max({h}, {kit.CONTROL}) + 4)"
     return stretch(pb.auto("conTitleRow", kids, f"=If({SMALL}, LayoutDirection.Vertical, LayoutDirection.Horizontal)", 12,
                            h=height, align="Center", pad=(2, inset, 2, inset)))
 
@@ -612,10 +612,12 @@ def count_label(name, items, texts, style="Caption", align="Left"):
     return T(name, f"=With({{rowCount: {total(items)}}}, If(rowCount = 1, {one}, {many}))", style, align=align)
 
 
-def empty_state(visible, title, hint, *, glyph, action=None):
-    """The card for a list without rows: icon, title, hint and an optional button. visible, title and hint are formulas
-    without '='; glyph is a varIcons key. Names: conEmpty, imgEmpty, lblEmpty, lblEmptyHint."""
-    kids = [child(icon("imgEmpty", glyph, 28), 0, "Center"), P("lblEmpty", "=" + title, "Subheading", align="Center"),
+def empty_state(visible, title, hint, *, art="search", glyph=None, action=None):
+    """The card for a list without rows: drawing, title, hint and an optional button. visible, title and hint are formulas
+    without '='. art is the case of app_kit.illustration; glyph, a varIcons key, puts a plain icon in its place where the
+    drawing does not fit. Names: conEmpty, imgEmpty, lblEmpty, lblEmptyHint."""
+    drawing = child(icon("imgEmpty", glyph, 28), 0, "Center") if glyph else kit.illustration("imgEmpty", art)
+    kids = [drawing, P("lblEmpty", "=" + title, "Subheading", align="Center"),
             P("lblEmptyHint", "=" + hint, "Muted", align="Center")]
     if action:
         kids.append(child(action, 0, "Center"))
@@ -699,26 +701,26 @@ def table_row(columns, lead_field, status, w, end):
     extra, later = others[:3], [f for f in others[3:] if f.kind == "date"]
     if later and not any(f.kind == "date" for f in extra):       # a phone always gets the date
         extra = [*extra[:2], later[0]]
-    row = f"52 + 20 * {below(800)}" if extra else "52"
+    row = f"48 + 20 * {below(800)}" if extra else "48"
     chip = "conChip" if status is None else status.badge("ThisItem")["name"]
     kids = []
     for item, (left, width) in zip(columns, places(w)):
         lead = item is lead_field
         if item.kind == "choice" and not lead:
             if item is status:
-                kids.append(choice_badge(item, _fold(f"{w} - {end} - Self.Width", left), _fold(12, 13), _fold(150, width)))
+                kids.append(choice_badge(item, _fold(f"{w} - {end} - Self.Width", left), _fold(11, 11), _fold(150, width)))
             else:
-                kids.append(set_props(choice_badge(item, left, 13, width), Visible=f"!({FOLD})"))
+                kids.append(set_props(choice_badge(item, left, 11, width), Visible=f"!({FOLD})"))
             continue
         room = f"{w} - {16 + end}" + (f" - {chip}.Width - 12" if status else "")
         node = cell("lblCell" + slug(item), item, "Label" if lead else "Secondary",
-                    f"If({FOLD}, 16, {left})" if lead else left, _fold(14, 15) if lead else 15,
+                    f"If({FOLD}, 16, {left})" if lead else left, 13,
                     _fold(room, width) if lead else width, 8.2 if lead else 7.6,
                     "Right" if item.kind == "number" and not lead else "Left")
         kids.append(node if lead else set_props(node, Visible=f"!({FOLD})"))
     if extra:
         value, shown = _second_line(extra)
-        more = kit.TX("lblMore", "", "Caption", 16, 42, f"{w} - {16 + end}")
+        more = kit.TX("lblMore", "", "Caption", 16, 39, f"{w} - {16 + end}")
         kids.append(set_props(more, Visible=FOLD, AccessibleLabel=value, Text=shown))
     return row, kids, places
 
@@ -735,9 +737,9 @@ def start_state(texts, part):
 def blocked_state(leave_to, allowed, texts):
     """What the page shows while allowed is false: loading, failed start, not started or no permission, each with its
     own words, and a button that runs leave_to: the entry screen, because its text says so."""
-    leave = kit.button("btnReturn", texts["return"], leave_to, "primary", button_width(texts["return"], 156, False), 40)
+    leave = kit.button("btnReturn", texts["return"], leave_to, "primary", button_width(texts["return"], 156, False))
     card = fit(card_props(V("conDenied", [
-        child(icon("imgDenied", "Lock", 28), 0, "Center"),
+        set_props(kit.illustration("imgDenied", ("varLoaded", "locked", "error")), Visible="!varLoading"),
         P("lblDenied", "=" + start_state(texts, 0), "Heading", align="Center"),
         P("lblDeniedInfo", "=" + start_state(texts, 1), "Muted", align="Center"),
         set_props(child(leave, 0, "Center"), Visible="!varLoading")], 12, pad=(32, 28, 32, 28))))
@@ -776,7 +778,7 @@ def shell(name, subject, *, template, back, roles, texts, sections, allowed="has
     """
     bar, menus = top_bar(back, roles, texts, exit, nav, active, current)
     if nav and not current:
-        row = H("conBackRow", [back_button(back, texts)], 0, h=44, pad=(2, 2, 2, 2))
+        row = H("conBackRow", [back_button(back, texts)], 0, h=40, pad=(2, 2, 2, 2))
         sections = [child(row, 0, "Center", w=column) if column else stretch(row), *sections]
     for item in layers:
         set_props(item, Visible=both(allowed, item["props"]["Visible"][1:]))

@@ -62,7 +62,7 @@ Each one builds the library component, renames it to the app's names (`lib`) and
 | `field(name, label, control)` | label over a control | No own alignment: it stretches with its siblings and keeps 2 px for the border |
 | `tab_bar` | ghost `Button` per tab | 2 px selection underline, TabIndex 0, no rectangular frame. The open tab says so in its Tooltip and for screen readers; change the words with `open_text`. Check focus in Play |
 | `badge` | `Badge`/`Status` | Width from the text |
-| `avatar(name, name_fx, size, text, color_fx)`, `avatar_palette()`, `random_avatar_color(current)` | initials chip (custom: `ModernAvatar` shows photos) | Initials in the person's stored `Color`, readable in both themes; a stable color from the name when the record has none. Never a profile photo |
+| `avatar(name, name_fx, size, text, color_fx)`, `avatar_palette()`, `random_avatar_color(current)` | initials chip (custom: `ModernAvatar` shows photos) | Initials in the person's stored `Color`, readable in both themes; a stable color from the name when the record has none. The palette has 24 colors whose pastel tints differ by eye; a stored color of an earlier palette keeps working. Never a profile photo |
 | `overlay` | `table_target` | Whole row or card clickable, visible keyboard focus |
 | `layer`, `dialog_card`, `dialog_head`, `close_button` | modal layer and card | Height from content, capped at the screen; scroll only when needed |
 | `modal_mode(variable, *modes)` | explicit text modes | Returns `(visible, close)` without leading equals signs. Supply `layer(name, visible, kids, close=close)`, `dialog_head(..., close)` and the Cancel button with that same action. Both dark and transparent backdrops require an explicit action. |
@@ -97,15 +97,37 @@ Pieces that open over a page. Texts, variables, collections and actions are argu
 - `date_filter(name, value, month, days, visible, open_, close, path, ...)`: button that shows the chosen day plus its month popover, with a dot on the days with records, counted once per month into `days`. `texts` takes the keys of `DATE_TEXTS`; the weeks start on Monday and the months end in the current one; for due dates, `years_ahead=1` or more also offers the years to come.
   `button, popover = date_filter("When", "varDay", "varMonth", "colDays", visible, 'Set(varPanel, "date")', close, ["conMain", "conTop", "conWhen"], rows="colOrders", column="Created", months=MONTHS, weekdays="LMXJVSD", language="es-ES", texts=texts)`
 
+## Words over a picture
+
+`hero_copy(title, body, stats, wide=, show_stats=)` writes the words of an entry screen over its picture: one pill per figure, the title (34 px, 26 on a phone) and the explanation, all on the same left edge and as tall as their content. Put it last in a vertical stack that covers the picture, after a `spacer`, so it stays at the bottom without a fixed height: `V("conHeroLayer", [brand, spacer("conHeroGap"), hero_copy(...)], 16, ...)`. `stats` are formulas; one that gives an empty text hides its pill. `validate.py` warns about a pill much wider than its centered text.
+
+## Room inside a button
+
+A dense screen keeps its buttons comfortable: 36 px high, at least 20 px of air on each side of the label and 6 px between the icon and the text. `button` and `icon_button` measure a literal label with the real letter widths of Segoe UI Semibold (`build/label_width.py`), center it and widen a button that is too narrow; `w` is a minimum. A label that is a formula keeps the `w` you give, so give it the width of its longest text. The validator warns under 16 px, and about a button that is not 36 to 44 px high. All these sizes live in `build/sizes.py`.
+
+## Empty states
+
+`illustration(name, case)` is the drawing of a list, a page or a panel without content, in the colors of the open mode. The title and the hint beside it say the same, so it has no accessible label.
+
+| Case | When |
+|---|---|
+| `search` | The search or the filters leave nothing. Add a button that clears both. |
+| `first` | There are no records yet. Add the button that creates the first one. |
+| `done` | Nothing is pending. |
+| `error` | The data did not load. |
+| `locked` | The person has no permission. |
+
+`(condition, case, other case)` chooses between two, for example `("IsEmpty(colOrders)", "first", "search")`. Its colors come from `varTheme.Hex`, which `theme_mode` writes. In a template, `tpl_base.empty_state(visible, title, hint, art=..., action=...)` builds the whole card.
+
 ## Toasts
 
 `Notify` draws the gray bar of Power Apps at the top, outside the theme. An app tells its results with its own toasts; only App.OnStart, which runs before any screen, keeps `Notify`.
 
 - `toast(kind, title, detail='""')` is the action. `kind` is `success`, `info`, `warning` or `error`; `title` and `detail` are formulas without `=`. It returns `true`, so it fits as an argument of `IfError`: `f"IfError({write}, {toast('error', '\"No se pudo guardar\"')}, {toast('success', '\"Cambios guardados\"')})"`.
-- `*toast_layer()` goes last in the controls of **every** screen: a toast raised before `Navigate` is read on the next one. It takes 10 controls. The newest is at the bottom, three at most, 5 seconds each; an error stays until it is closed.
+- `*toast_layer()` goes last in the controls of **every** screen: a toast raised before `Navigate` is read on the next one. It takes 10 controls. The card is 356 px wide (`TOAST_WIDTH`): keep the title under 34 characters and the detail under 40. The newest is at the bottom, three at most, 5 seconds each; an error stays until it is closed.
 - The icons are in `ICONS` (`TOAST_ICONS`). `TOAST_STATE` is a startup step that creates the empty collection: add it to `loads` when a screen shows the layer and no action of the app raises a toast. The templates already do all this.
 - The copy buttons of library components taken with `lib()` already answer with a toast. Any other `Notify` of the library stands for an action you must write.
-- `validate.py` warns about `Notify` in the screens of an app, a toast raised where the screen or the one it navigates to does not show it, a layer without its timer and a layer with something drawn over it.
+- `validate.py` warns about `Notify` in the screens of an app, a toast raised where the screen or the one it navigates to does not show it, a layer wider than 400 px, a layer without its timer and a layer with something drawn over it.
 
 ### Move an existing app to toasts
 

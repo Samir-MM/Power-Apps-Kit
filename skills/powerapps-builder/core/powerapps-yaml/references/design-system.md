@@ -98,8 +98,8 @@ Set(
     {
         Font: Font.'Segoe UI',
         Text: {
-            Title:   {Size: 28, Weight: FontWeight.Semibold, Color: RGBA(10, 10, 10, 1)},
-            Heading: {Size: 18, Weight: FontWeight.Semibold, Color: ...},
+            Title:   {Size: 26, Weight: FontWeight.Semibold, Color: RGBA(10, 10, 10, 1)},
+            Heading: {Size: 17, Weight: FontWeight.Semibold, Color: ...},
             Label:   {Size: 14, Weight: FontWeight.Semibold, Color: ...},
             Body:    {Size: 14, Weight: FontWeight.Normal,   Color: ...},
             Muted:   {Size: 14, Weight: FontWeight.Normal,   Color: ...},

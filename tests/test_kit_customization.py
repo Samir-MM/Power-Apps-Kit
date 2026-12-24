@@ -47,7 +47,7 @@ class KitCase(unittest.TestCase):
 
 class ProjectScripts(unittest.TestCase):
     def test_page_padding_stays_for_the_build_scripts_of_projects(self):
-        self.assertIn("App.Width >= 1024", kit.PAD)
+        self.assertEqual("If(App.Width >= 640, 24, 16)", kit.PAD)
 
 
 class LibraryRadius(KitCase):
@@ -165,8 +165,9 @@ class FormActions(KitCase):
     def save(self, text):
         return named(kit.form_actions("Cancelar", "Back()", text, "Back()"), "conSave")
 
-    def test_a_literal_keeps_its_width(self):
-        self.assertEqual(self.save("Guardar")["props"]["Width"], f"={int(kit.text_width('Guardar')) + 56}")
+    def test_a_literal_is_as_wide_as_its_text_needs(self):
+        need = kit.label_width.width("Guardar") + 22 + 2 * kit.label_width.SIDE
+        self.assertLess(abs(float(self.save("Guardar")["props"]["Width"][1:]) - need), 2)
 
     def test_a_formula_is_sized_for_its_longest_text(self):
         fx = '=If(IsBlank(varOrderId), "Crear", "Guardar cambios")'
@@ -175,8 +176,7 @@ class FormActions(KitCase):
         self.assertEqual(node["props"]["Width"], self.save("Guardar cambios")["props"]["Width"])
 
     def test_escaped_quotes_count_once_and_the_width_is_capped(self):
-        self.assertEqual(self.save('=If(a, "Ok", "Cerrar ""A""")')["props"]["Width"],
-                         f"={int(kit.text_width('Cerrar .A.')) + 56}")
+        self.assertEqual(self.save('=If(a, "Ok", "Cerrar ""A""")')["props"]["Width"], self.save('Cerrar "A"')["props"]["Width"])
         self.assertEqual(self.save(f'="{"x" * 80}"')["props"]["Width"], "=208")
 
     def test_a_formula_without_texts_takes_the_maximum(self):

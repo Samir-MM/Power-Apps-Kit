@@ -65,6 +65,34 @@ class Toast(unittest.TestCase):
         self.assertIn('"error"', str(timer["props"]))
         self.assertIn("LastN(colToasts, 3)", gallery["props"]["Items"])
 
+    def test_the_card_is_not_a_banner(self):
+        gallery = kit.toast_layer()[1]
+        self.assertEqual(gallery["props"]["Width"], f"=Min({kit.TOAST_WIDTH + 16}, Parent.Width - 16)")
+        self.assertNotIn("reads as a banner", findings(SAVED, extra=kit.toast_layer()))
+        timer, wide = kit.toast_layer()
+        wide["props"]["Width"] = "=Min(432, Parent.Width - 16)"
+        self.assertIn("reads as a banner", findings(SAVED, extra=[timer, wide]))
+
+
+class Hero(unittest.TestCase):
+    def test_words_share_the_left_edge_and_fit_their_content(self):
+        copy = kit.hero_copy("Pedidos", "Los pedidos del equipo.", ['"7 pedidos"', 'If(isAdmin, "2 por revisar", "")'], show_stats="hasAccess")
+        row, words = copy["children"]
+        self.assertEqual([n["name"] for n in words["children"]], ["lblHeroTitle", "lblHeroBody"])
+        self.assertIn("lblHeroTitle.Height", copy["props"]["Height"])
+        self.assertTrue(row["props"]["Visible"].endswith("&& hasAccess"))
+        self.assertNotIn("PaddingLeft", row["props"])
+        for pill in row["children"]:
+            self.assertIn("Len(", pill["props"]["Width"])
+            self.assertIn("> 0", pill["props"]["Visible"])
+
+    def test_a_pill_wider_than_its_text(self):
+        def pill(width):
+            text = pb.label_mid("lblFigures", "7 pedidos", 0, 0, 100, 26, 12, "#FFFFFF", "Semibold", "Center")
+            return kit.child(kit.H("conFigures", [kit.child(text, 1)], w=width, h=28, r=14, fill="#00843A"), 0, "Start")
+        self.assertIn("does not line up", findings("Set(varA, 1)", extra_children=[pill("Min(460, Parent.Width - 6)")]))
+        self.assertNotIn("does not line up", findings("Set(varA, 1)", extra_children=[pill(100)]))
+
 
 class Rules(unittest.TestCase):
     def test_notify_in_a_whole_app(self):

@@ -411,7 +411,7 @@ class Helpers(TemplateCase):
         long = "Órdenes de mantenimiento preventivo"
         label = "Nueva orden de mantenimiento preventivo"
         for width in WIDTHS:
-            action = kit.icon_button("New", "Plus", label, "Back()", "primary", base.button_width(label, 164), 40)
+            action = kit.icon_button("New", "Plus", label, "Back()", "primary", base.button_width(label, 164))
             screen = base.shell("scrThing", "Thing", template="thing", back="Back()", roles=ROLES,
                                 texts=base.merge_texts(base.TEXTS, None), sections=[base.title_row(long, "Todas", action)])
             sim = Layout(screen, width, hasAccess=True)
@@ -422,19 +422,27 @@ class Helpers(TemplateCase):
                 self.assertLessEqual(used, row + 0.01)
                 self.assertGreaterEqual(sim.get("conTitles", "Width"), 180)
                 tall = sim.get("lblTitle", "Height") + 4 + sim.get("lblSubtitle", "Height")
-                self.assertGreaterEqual(sim.get("conTitleRow", "Height"), tall + (52 if stacked else 0))
+                self.assertGreaterEqual(sim.get("conTitleRow", "Height"), tall + (12 + kit.CONTROL if stacked else 0))
                 shown = sim.cut("btnNew", label)
                 self.assertEqual(shown == label, width >= 768)
                 self.assertLessEqual(int(kit.text_width(shown)) + 50, sim.get("conNew", "Width"))
                 self.assertEqual(named(screen, "btnNew")["props"]["Tooltip"], f'="{label}"')
 
     def test_a_short_button_keeps_its_fixed_width(self):
-        action = kit.icon_button("New", "Plus", "Nuevo pedido", "Back()", "primary", 164, 40)
+        action = kit.icon_button("New", "Plus", "Nuevo pedido", "Back()", "primary", 164)
         base.title_row("Pedidos", "", action)
         self.assertEqual(action["props"]["Width"], "=164")
 
 
 class Screens(TemplateCase):
+    def test_the_split_welcome_shows_figures_over_the_tagline(self):
+        node = welcome(stats=['"7 pedidos"', '"2 por revisar"'])
+        names = [n["name"] for root in node["children"] for n in base.walk(root)]
+        self.assertTrue({"conHeroStat1", "conHeroStat2", "lblHeroTitle"} <= set(names))
+        for wrong in (dict(layout="centered", stats=['"7"']), dict(stats=['"7"'] * 4)):
+            with self.assertRaises(ValueError):
+                welcome(**wrong)
+
     def test_every_layout_and_look_is_valid(self):
         for look_name, look in LOOKS.items():
             # The two screens share no control, so each app checks one variant of each.

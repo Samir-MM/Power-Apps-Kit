@@ -140,14 +140,18 @@ A replica copied at the mock's pixel sizes (8–10 px text, 10–12 px icons) lo
 |---|---|---|
 | Caption, chip, tag, helper text | 12 px | 12–13 |
 | Body text, list rows, inputs | 14 px | 14–15 |
-| Card title | 18 px | 18–20 |
-| Page title | 28 px | 30–34 |
+| Card title | 15 px | 16–18 |
+| Page title | 20 px | 26 (21 on a phone) |
 | Standalone icon | 16 px | 16–20 (24–40 when it sits in a round badge) |
-| Button, input, nav item, date picker height | 32 px | 36–44 |
+| Button, search, toolbar menu height | 32 px | 36 |
+| Form field, nav item, date picker height | 32 px | 40 |
 | Person picture | 24 px | 28–40 |
-| Table row, one line of text | 40 px | 40–44 |
-| List row height (two lines of text) | 52 px | 56–64 |
-| Card padding | 16 px | 20–24 |
+| Table row, one line of text | 36 px | 44–48 |
+| List row height (two lines of text) | 52 px | 60–64 |
+| Card padding | 16 px | 16–20 |
+| Page side margin | 16 px | 24–32 |
+
+Density comes from heights, gaps and margins, never from smaller text: a screen that feels big loses padding, and its content stays at 14 px. `build/sizes.py` holds these sizes: the components and the validator read them there, and the validator warns about a text button that is not 36 to 44 px high or leaves less than 16 px beside its label.
 
 Sizes are px for `ModernText`, `ModernTextInput` and `ModernDatePicker`; classic controls take points, so write `px * 0.75` (14 px → 10.5). `validate/validate.py` warns below these minimums.
 

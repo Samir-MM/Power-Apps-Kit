@@ -144,6 +144,14 @@ class ContrastTests(unittest.TestCase):
         ]
         self.assertIn("icon under btnExample hover", self.inspect(controls))
 
+    def test_a_drawing_with_theme_colors_is_not_a_single_ink(self):
+        # its white glyph sits on its own badge, not on the page
+        page = lambda svg: [{"conPage": {"Control": "GroupContainer", "Properties": {"Fill": "=Color.White"}, "Children": [
+            {"imgNone": {"Control": "Image", "Properties": {"Image": svg}}}]}}]
+        self.assertIn("contrast imgNone icon", self.inspect(page("<svg stroke='#FFFFFF'/>")))
+        mixed = """="<svg><circle fill='" & varTheme.Hex.Primary & "'/><path stroke='#FFFFFF'/></svg>\""""
+        self.assertNotIn("contrast imgNone icon", self.inspect(page(mixed)))
+
     def test_unknown_background_requires_review(self):
         self.assertIn("Contrast: REVIEW", self.inspect([self.button(Fill="=ThisItem.Fill")]))
 

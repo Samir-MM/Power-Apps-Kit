@@ -306,7 +306,7 @@ class TemplateLooks(unittest.TestCase):
     def test_allowed_looks(self):
         name_color = app_kit._name_color("ThisItem.Nombre")
         stored = ('=With({avColor: ColorValue(Coalesce(ThisItem.Color, "#475569"))}, '
-                  "If(varDarkMode, ColorFade(avColor, -0.55), ColorFade(avColor, 0.85)))")
+                  "If(varDarkMode, ColorFade(avColor, -0.55), ColorFade(avColor, 0.75)))")
         for props in (
                 {"Fill": "=varTheme.Color.Primary.Base", "BorderColor": "=varTheme.Color.Border"},
                 {"Fill": "=RGBA(0,0,0,0)"}, {"Fill": "=RGBA(255, 255, 255, 0.0)"}, {"Fill": "=RGBA(0, 0, 0, 0%)"},

@@ -181,7 +181,7 @@ def _summary(texts, errors, step=None):
 
 def _page_width(app):
     """COLUMN in px at an App.Width."""
-    return min(880, app - 2 * max(16, min(48, int(app * 0.025))))
+    return min(880, app - 2 * max(16, min(32, int(app * 0.025))))
 
 
 def _save_size(texts, room, taken):
@@ -253,7 +253,7 @@ def _question(e, texts, leave):
 def _delete_button(e, name):
     """The button that asks, for who can delete a record that exists. Returns (button, when it shows)."""
     label = e.texts["delete"]
-    button = icon_button(name, "Del", label, e.open_delete(e.record()), "dangerOutline", base.button_width(label, 112), 40)
+    button = icon_button(name, "Del", label, e.open_delete(e.record()), "dangerOutline", base.button_width(label, 112))
     red = TONES["danger"][0]        # as in the detail
     set_props(next(n for n in base.walk(button) if n["name"] == "btn" + name), Color=red, HoverColor=red, PressedColor=red)
     return button, both(e.can_delete, f"!IsBlank({e.var('Id')})")
@@ -370,8 +370,8 @@ def form_screen(entity, *, layout="page", delete=False, related=(), allowed="has
         here = "!conEmpty.Visible"
         set_props(part, Visible=both(shown, here) if shown else here)
 
-    leave_missing = kit.button("btnMissing", texts["back"], out, "outline", base.button_width(texts["back"], 104, False), 40)
-    gone = card_props(base.empty_state(_missing(e), q(e.texts["missing"]), q(texts["missing_info"]), glyph="File",
+    leave_missing = kit.button("btnMissing", texts["back"], out, "outline", base.button_width(texts["back"], 104, False))
+    gone = card_props(base.empty_state(_missing(e), q(e.texts["missing"]), q(texts["missing_info"]), art="search",
                                        action=leave_missing))
     # The footer is one more card, on the Soft fill that validate.py asks behind a secondary action.
     card_props(next(part for part in parts if part["name"] == "conSaveRow"), fill="varTheme.Color.Soft")
@@ -437,10 +437,10 @@ def form_dialog(entity, *, delete=False, related=(), texts=None):
     set_props(body, LayoutOverflowY="LayoutOverflow.Scroll")
 
     denied = negate(e.can_edit)
-    leave = kit.button("btnDialogReturn", texts["close"], done, "outline", base.button_width(texts["close"], 104, False), 40)
+    leave = kit.button("btnDialogReturn", texts["close"], done, "outline", base.button_width(texts["close"], 104, False))
     state = base.empty_state(
         f"{denied} || ({_missing(e)})", f"If({denied}, {q(e.texts['no_edit'])}, {q(e.texts['missing'])})",
-        f"If({denied}, {q(texts['denied'][1])}, {q(texts['missing_info'])})", glyph="File", action=leave)
+        f"If({denied}, {q(texts['denied'][1])}, {q(texts['missing_info'])})", art="search", action=leave)
 
     note = texts["required_note"] if _required(e.fields) else ""
     head = base.wrap_title(kit.dialog_head("DialogHead", _by_mode(e, e.texts["new"], e.texts["edit"]), note, close))

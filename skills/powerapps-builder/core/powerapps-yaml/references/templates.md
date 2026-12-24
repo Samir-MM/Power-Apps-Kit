@@ -25,7 +25,7 @@ Take the layout from the brief (device, volume, how people compare records). Do 
 
 | Template | Function, screen | Layouts |
 |---|---|---|
-| `welcome` | `welcome_screen`, `scrWelcome` | `split`: brand panel with a drawing (`visual`) beside the account. `centered`: one card. Both have one button that starts the app, never a menu |
+| `welcome` | `welcome_screen`, `scrWelcome` | `split`: brand panel with a drawing (`visual`) beside the account, with up to three figures as pills over the tagline (`stats`). `centered`: one card. Both have one button that starts the app, never a menu |
 | `users` | `users_screen`, `scrUsers` | `table`: the default for every app. `cards`: only when the user asks for cards |
 | `list` | `list_screen`, `scr<Key>List` | `table`: compare columns. `cards`: few facts per record, phones. `compact`: long lists that are scanned |
 | `detail` | `detail_screen`, `scr<Key>Detail`; `detail_dialog`, a layer | `single`: a document in one column. `tabs`: much to read, or several related lists. `panel`: status, people and dates in a side card. `detail_dialog`: a short record without related rows, over the list |

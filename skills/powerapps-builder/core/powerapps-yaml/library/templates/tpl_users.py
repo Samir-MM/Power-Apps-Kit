@@ -161,7 +161,7 @@ def _empty(items, texts):
                        base.button_width(texts["clear"], 152, False))
     return base.empty_state(
         f"IsEmpty({items})", f"If(IsBlank({QUERY}), {q(none)}, {fx_text(missing, query=QUERY)})",
-        f"If(IsBlank({QUERY}), {q(first)}, {q(advice)})", glyph="Users",
+        f"If(IsBlank({QUERY}), {q(first)}, {q(advice)})", art=(f"IsBlank({QUERY})", "first", "search"),
         action=set_props(clear, Visible=f"!IsBlank({QUERY})"))
 
 
@@ -171,7 +171,7 @@ def _table(extra, roles, texts):
     """Dense rows in one bordered panel. A row shows its actions when it is selected."""
     w = "galUsers.Width"
     items = _filtered(extra, roles)
-    row = f"64 + 60 * {below(800)}"
+    row = f"60 + 60 * {below(800)}"
     on = "ThisItem.ID = varUserRow"
     status_w = _status_width(texts)
 
@@ -181,24 +181,24 @@ def _table(extra, roles, texts):
     row_w = f"{w} - 2 - {kit.row_gutter('galUsers', row, 2)}"
     selected = pb.manual("conRow", [], x=2, y=2, w=row_w, h=f"{row} - 4", r="varTheme.Radius.M")
     set_props(selected, Fill=f"If({on}, varTheme.Color.Primary.Soft, varTheme.Color.Transparent)")
-    face = set_props(avatar("Face", "ThisItem.Nombre", 36, 13, "ThisItem.Color"), X=16, Y=14)
+    face = set_props(avatar("Face", "ThisItem.Nombre", 36, 13, "ThisItem.Color"), X=16, Y=12)
     text_w = at(f"{w} - 80", f"{w} * 0.38 - 72")
-    name = clip(TX("lblName", "", "Label", 64, 11, text_w), "ThisItem.Nombre", 8.2)
-    mail = clip(TX("lblMail", "", "Caption", 64, 34, text_w), "ThisItem.Correo", 6.8)
-    more = clip(TX("lblExtra", "", "Secondary", at(64, f"{w} * 0.4"), at(94, 21), at(f"{w} - 168", f"{w} * 0.17 - 12")),
+    name = clip(TX("lblName", "", "Label", 64, 10, text_w), "ThisItem.Nombre", 8.2)
+    mail = clip(TX("lblMail", "", "Caption", 64, 32, text_w), "ThisItem.Correo", 6.8)
+    more = clip(TX("lblExtra", "", "Secondary", at(64, f"{w} * 0.4"), at(89, 19), at(f"{w} - 168", f"{w} * 0.17 - 12")),
                 "ThisItem." + extra, 7.6)
-    role = set_props(_role_badge(roles), X=at(64, f"{w} * 0.57"), Y=at(56, 19))
-    status = set_props(_status_badge(texts), X=at(f"{w} - {status_w + 16}", f"{w} * 0.75"), Y=at(56, 19))
+    role = set_props(_role_badge(roles), X=at(64, f"{w} * 0.57"), Y=at(54, 17))
+    status = set_props(_status_badge(texts), X=at(f"{w} - {status_w + 16}", f"{w} * 0.75"), Y=at(54, 17))
     hit = overlay("btnRow", f"Set(varUserRow, If({on}, Blank(), ThisItem.ID))", w=row_w, h=f"{row} - 4", x=2, y=2,
                   r="varTheme.Radius.M")
     set_props(hit, Tooltip=fx_text(texts["select_tip"], name="ThisItem.Nombre"))
-    kids = [selected, face, name, mail, more, role, status, _own_mark(texts, f"{w} - 88", at(95, 23)), hit]
-    kids += [set_props(n, X=f"{w} - {right}", Y=y) for n, right, y in _row_actions(on, at(84, 14), texts)]
+    kids = [selected, face, name, mail, more, role, status, _own_mark(texts, f"{w} - 88", at(91, 21)), hit]
+    kids += [set_props(n, X=f"{w} - {right}", Y=y) for n, right, y in _row_actions(on, at(80, 12), texts)]
     kids.append(set_props(pb.rect("rctLine", 0, f"{row} - 1", w, 1, "#E5E5E5"), Fill="varTheme.Color.Border"))
 
     full = f"{total(items)} * ({row})"
     # The rest of the screen: bar, margins, search and header, plus the title, whose height depends on its text.
-    cap = f"Max(248, App.Height - conTitleRow.Height - {at(226, 264)})"
+    cap = f"Max(248, App.Height - conTitleRow.Height - {at(218, 255)})"
     gal = _people_gallery(items, row, kids, f"Min({full}, {cap})", f"{full} > {cap}", texts)
 
     head = kit.header_row("conHead", [("lblHeadUser", texts["user"], "Parent.Width * 0.4 - 64"),
@@ -209,7 +209,7 @@ def _table(extra, roles, texts):
 
     count = base.count_label("lblCount", items, texts["count"], align="Right")
     tools = stretch(H("conTools", [base.search_field(texts["search"], texts["search_label"], inset=142),
-                                   spacer("conToolsGap"), child(count, 0, "Center", w=96)], 8, h=68, pad=(12, 16, 12, 12)))
+                                   spacer("conToolsGap"), child(count, 0, "Center", w=96)], 8, h=64, pad=(12, 16, 12, 12)))
     panel = V("conPanel", [tools, rule("rctTools"), head, gal, _empty(items, texts)], 0, pad=(2, 2, 2, 2))
     return [stretch(fit(card_props(panel)))]
 
@@ -237,12 +237,12 @@ def _cards(extra, roles, texts):
     kids += [set_props(n, X=f"{EDGE} + {wide} - {right}", Y=y) for n, right, y in _row_actions("", 181, texts)]
 
     full = f"RoundUp({total(items)} / {cols}, 0) * {tile}"
-    cap = "Max(280, App.Height - conTitleRow.Height - 241)"      # as in the table, without header
+    cap = "Max(280, App.Height - conTitleRow.Height - 233)"      # as in the table, without header
     gal = set_props(_people_gallery(items, tile, kids, f"Min({full}, {cap})", f"{full} > {cap}", texts), WrapCount=cols)
 
     count = base.count_label("lblCount", items, texts["count"], "Label")
     tools = stretch(H("conTools", [child(count, 1), base.search_field(texts["search"], texts["search_label"], inset=120)],
-                      12, h=48, pad=(2, EDGE, 2, EDGE)))
+                      12, h=44, pad=(2, EDGE, 2, EDGE)))
     return [tools, gal, _empty(items, texts)]
 
 
@@ -266,7 +266,7 @@ def screen_access(screen):
 def _access(roles, texts):
     """Screens by role. A role opens a screen from its minimum rank on; locked cells are gray and take no click."""
     w = "galAccess.Width"
-    row = f"64 + 40 * {below(800)}"
+    row = f"60 + 40 * {below(800)}"
 
     def column(i, width):
         """Left edge and width of a role column: beside the name, or thirds of the row on a phone."""
@@ -274,11 +274,11 @@ def _access(roles, texts):
                 f"If({PHONE}, {width} / 3, {width} * 0.18)")
 
     name_w = f"If({PHONE}, {w} - 32, {w} * 0.46 - 24)"
-    kids = [clip(TX("lblScreen", "", "Label", 16, 11, name_w), "ThisItem.Pantalla", 8.2),
-            clip(TX("lblScreenInfo", "", "Caption", 16, 34, name_w), "ThisItem.Descripcion", 6.8)]
+    kids = [clip(TX("lblScreen", "", "Label", 16, 10, name_w), "ThisItem.Pantalla", 8.2),
+            clip(TX("lblScreenInfo", "", "Caption", 16, 32, name_w), "ThisItem.Descripcion", 6.8)]
     for i, (key, label) in enumerate(roles):
         left, width = column(i, w)
-        top = f"If({PHONE}, 58, 12)"
+        top = f"If({PHONE}, 56, 10)"
         on = f"{i + 1} >= {base.rank('ThisItem.RolMinimo')}"
         locked = "true" if key == "Admin" else "ThisItem.Fijo"
         box = pb.manual("conCell" + key, [], x=f"{left} + ({width} - 22) / 2", y=f"{top} + 9", w=22, h=22,
@@ -327,8 +327,8 @@ def _preview(texts):
     name = clip(T("lblPreview", "", "Label"), f"If(IsBlank({typed}), {q(texts['name_hint'])}, {typed})", 8.2)
     words = child(V("conPreviewText", [name, T("lblPreviewInfo", texts["preview"], "Caption")], 2, h=44), 1, "Center")
     draw, tip = f"Set(varUsColor, {kit.random_avatar_color('varUsColor')})", texts["color"]
-    long = child(icon_button("Color", "Shuffle", tip, draw, "outline", base.button_width(tip, 152), 36))
-    short = child(icon_only("ColorMini", "Shuffle", tip.replace('"', '""'), draw, "outline", 36, 16))
+    long = child(icon_button("Color", "Shuffle", tip, draw, "outline", base.button_width(tip, 152)))
+    short = child(icon_only("ColorMini", "Shuffle", tip.replace('"', '""'), draw, "outline", kit.CONTROL, 16))
     set_props(long, Visible=f"!({SMALL})"), set_props(short, Visible=SMALL)
     row = H("conPreview", [child(face), words, long, short], 12, h=72, pad=(12, 12, 12, 12))
     return stretch(card_props(row, fill="varTheme.Color.Subtle", r="varTheme.Radius.M"))
@@ -450,7 +450,7 @@ def users_screen(*, title, subtitle, layout="table", roles, extra_field, access_
 
     cards = layout == "cards"
     inset = EDGE if cards else 0      # cards carry their own half gap, so the page margin shrinks by it
-    new = icon_button("New", "Plus", texts["new"], _open_form(), "primary", base.button_width(texts["new"], 164), 40)
+    new = icon_button("New", "Plus", texts["new"], _open_form(), "primary", base.button_width(texts["new"], 164))
     sections = [base.title_row(title, subtitle, new, inset=inset or 2), *LAYOUTS[layout](extra, roles, texts)]
     if access_matrix:
         sections.append(_access(roles, texts))

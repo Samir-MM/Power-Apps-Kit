@@ -512,7 +512,7 @@ class Actions(ListCase):
         self.assertNotIn("btnNew", {n["name"] for n in nodes(screen_of(self.orders, form=None))})
 
     def test_a_hidden_create_button_leaves_no_space(self):
-        self.assertIn("If(varRank >= 2, 56, 4)", props(screen_of(self.orders), "conTitleRow")["Height"])
+        self.assertIn("If(varRank >= 2, 52, 4)", props(screen_of(self.orders), "conTitleRow")["Height"])
 
     def test_a_short_record_opens_in_a_dialog(self):
         screen = screen_of(self.orders, form="modal", detail="modal", texts={"edit_action": "Change"})

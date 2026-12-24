@@ -14,16 +14,19 @@ import sys as _sys
 from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
 import kit_paths  # noqa: E402,F401  every code folder of the kit on sys.path
+import math
 import re
 
 import pa_build as pb
 import filter_policy
 import icons as _icons
+import label_width
+from sizes import CONTROL, FIELD, NAV, TEXT
 import record_logic
 
 WIDE = "App.Width >= 1024"        # sidebar beside the page
 NARROW = "App.Width < 640"        # phone: one column
-PAD = "If(App.Width >= 1024, 32, If(App.Width >= 640, 24, 16))"   # page padding, for the build scripts of projects
+PAD = "If(App.Width >= 640, 24, 16)"   # page padding, for the build scripts of projects
 
 def rgba(h, a=1):
     h = h.lstrip("#")
@@ -55,17 +58,17 @@ def theme_mode(c, *, radii=(6, 8, 12), font="Segoe UI", canvas=None):
         "Font": _font(font),
         "Text": {
             "Display": _style(40, "Bold", "#FFFFFF"),
-            "Title": _style(28, "Semibold", c["ink"]),
-            "Kpi": _style(30, "Semibold", c["ink"]),
-            "Heading": _style(18, "Semibold", c["ink"]),
-            "Subheading": _style(16, "Semibold", c["ink"]),
-            "Label": _style(14, "Semibold", c["ink"]),
-            "Body": _style(14, "Normal", c["ink"]),
-            "Secondary": _style(14, "Normal", c["text2"]),
-            "Muted": _style(14, "Normal", c["muted"]),
-            "Field": _style(13, "Semibold", c["text2"]),
-            "Caption": _style(12, "Normal", c["muted"]),
-            "Button": _style(14, "Semibold", "#FFFFFF"),
+            "Title": _style(TEXT["Title"], "Semibold", c["ink"]),
+            "Kpi": _style(TEXT["Kpi"], "Semibold", c["ink"]),
+            "Heading": _style(TEXT["Heading"], "Semibold", c["ink"]),
+            "Subheading": _style(TEXT["Subheading"], "Semibold", c["ink"]),
+            "Label": _style(TEXT["Label"], "Semibold", c["ink"]),
+            "Body": _style(TEXT["Body"], "Normal", c["ink"]),
+            "Secondary": _style(TEXT["Secondary"], "Normal", c["text2"]),
+            "Muted": _style(TEXT["Muted"], "Normal", c["muted"]),
+            "Field": _style(TEXT["Field"], "Semibold", c["text2"]),
+            "Caption": _style(TEXT["Caption"], "Normal", c["muted"]),
+            "Button": _style(TEXT["Button"], "Semibold", "#FFFFFF"),
         },
         "Color": {
             "Focus": rgba(c.get("focus") or pb._mix(c["muted"], c["surface"], .20)),
@@ -89,7 +92,7 @@ def theme_mode(c, *, radii=(6, 8, 12), font="Segoe UI", canvas=None):
         # Colors written into SVG drawings (Gantt, architecture)
         "Hex": {"Ink": _q(c["ink"]), "Muted": _q(c["muted"]), "Border": _q(c["edge"]), "Grid": _q(c["grid"]),
                 "Surface": _q(c["surface"]), "Soft": _q(c["soft"]), "Primary": _q(c["primary"]),
-                "PrimaryText": _q(c["primaryText"])},
+                "PrimaryText": _q(c["primaryText"]), "Strong": _q(c["edgeStrong"]), "Danger": _q(c["danger"])},
         "Radius": dict(zip("SML", radii)),
     }
 
@@ -329,6 +332,34 @@ def spacer(name, fp=1):
     return child(pb.manual(name, [], w=1, h=1), fp)
 
 
+def hero_copy(title, body=None, stats=(), *, wide="App.Width >= 900", show_stats="true"):
+    """The words over the picture of an entry screen: figures, title and explanation on one left edge, as tall as their
+    content, so the stack that holds them can leave them at the bottom (put a spacer before). title and body are literal
+    text; stats are formulas of short texts ("7 proveedores"), one pill each, as wide as its text. A single fixed pill
+    with centered text never lined up with the title, and a fixed height left a hole under the text (2026-12-23)."""
+    head = P("lblHeroTitle", title, "Title")
+    head["props"].update(Color="=varTheme.Color.White", Size=f"=If({wide}, 34, 26)")
+    words = [head]
+    if body:
+        text = P("lblHeroBody", body, "Body")
+        text["props"]["Color"] = "=RGBA(255, 255, 255, 0.88)"
+        words.append(text)
+    kids = [child(fit(V("conHeroWords", words, 6)), 0, "Stretch")]
+    if stats:
+        pills = []
+        for i, value in enumerate(stats, 1):
+            label = pb.label_mid(f"lblHeroStat{i}", "=" + value, 0, 0, 10, 26, 12, "#FFFFFF", "Semibold", "Center")
+            label["props"]["Font"] = "=varTheme.Font"
+            pill = H(f"conHeroStat{i}", [child(label, 1)], w=f"Len({value}) * 7 + 24", h=28, r=14)
+            pill["props"]["Fill"] = "=RGBA(255, 255, 255, 0.18)"       # no border: Studio would cut it at the left edge
+            pill["props"]["Visible"] = f"=Len({value}) > 0"        # a figure the person may not see is an empty text
+            pills.append(child(pill, 0, "Center"))
+        row = child(H("conHeroStats", pills, 8, h=32), 0, "Stretch")
+        row["props"]["Visible"] = f"={wide} && {show_stats}"
+        kids.insert(0, row)
+    return child(fit(V("conHeroCopy", kids, 14)), 0, "Stretch")
+
+
 def img(name, value, w, h, alt="", **kw):
     n = pb.image(name, value if value.startswith("=") else "=" + value, None, None, w, h, alt, **kw)
     n["props"].pop("X", None)
@@ -433,9 +464,18 @@ def _danger_fills():
     return {"Fill": f"={red}.Color.Danger.Hover", "HoverFill": pressed, "PressedFill": pressed}
 
 
-def button(name, label, action, kind="primary", w=120, h=36, size=14, align="Center", pad_left=0, tip=None):
+def _roomy(label, w, icon=0):
+    """w, or more when a literal label needs it to keep label_width.SIDE px of air on both sides. A formula stays."""
+    if not isinstance(w, (int, float)) or label.startswith("="):
+        return w
+    return max(w, math.ceil(label_width.width(label)) + icon + 2 * label_width.SIDE)
+
+
+def button(name, label, action, kind="primary", w=120, h=CONTROL, size=14, align="Center", pad_left=0, tip=None):
     """Library Button in the given variant. label is literal text or a formula starting with '='."""
     variant, theme = _VARIANTS[kind]
+    if align == "Center":
+        w = _roomy(label, w)
     b = _unplace(lib("Button", name, variant, theme)[0])
     p = b["props"]
     p.update({"Text": _q_or_fx(label), "OnSelect": "=" + action, "Width": f"={w}", "Height": f"={h}",
@@ -467,7 +507,7 @@ _COLORS = ("FocusedBorderColor", "Fill", "HoverFill", "PressedFill", "Color", "H
            "BorderColor", "HoverBorderColor")
 
 
-def icon_button(name, key, label, action, kind="primary", w=140, h=36, size=14, icon_size=16, right=False):
+def icon_button(name, key, label, action, kind="primary", w=140, h=CONTROL, size=14, icon_size=16, right=False):
     """Library ButtonWithIcon, recolored to the variant. right=True puts the icon after the text."""
     con = _unplace(lib("ButtonWithIcon", "con" + name)[0])
     btn, ico = con["children"]
@@ -478,11 +518,17 @@ def icon_button(name, key, label, action, kind="primary", w=140, h=36, size=14, 
         if k in look:
             bp[k] = look[k]
     bp.update({"Text": _q_or_fx(label), "OnSelect": "=" + action, "Size": f"={round(size * 0.75, 2)}"})
-    con["props"].update({"Width": f"={w}", "Height": f"={h}"})
+    beside = icon_size + label_width.ICON_GAP
+    text = label_width.in_formula(bp["Text"], round(size * 0.75, 2))
+    con["props"].update({"Width": f"={_roomy(label, w, beside)}", "Height": f"={h}"})
     ico["props"].update({"Image": f"=varIcons.{key}", "Width": f"={icon_size}", "Height": f"={icon_size}"})
     if right:
-        bp["PaddingLeft"] = "=Max(12, RoundDown((Self.Width - 22 - Len(Self.Text) * Self.Size * 0.68) / 2, 0))"
-        ico["props"]["X"] = f"=btn{name}.X + btn{name}.PaddingLeft + Len(btn{name}.Text) * btn{name}.Size * 0.68 + 6"
+        bp["PaddingLeft"] = f"=Max(8, RoundDown((Self.Width - {beside} - {text}) / 2, 0))"
+        ico["props"]["X"] = (f"=btn{name}.X + btn{name}.PaddingLeft + {text.replace('Self.', f'btn{name}.')}"
+                             f" + {label_width.ICON_GAP}")
+    else:
+        bp["PaddingLeft"] = f"=Max({beside + 8}, RoundDown((Self.Width + {beside} - {text}) / 2, 0))"
+        ico["props"]["X"] = f"=btn{name}.X + btn{name}.PaddingLeft - Self.Width - {label_width.ICON_GAP}"
     return con
 
 
@@ -583,10 +629,14 @@ def badge(name, text_fx, color, fill, edge, w=None, h=26, dot=False):
     return con
 
 
-# Profile colors: deep, muted hues. The avatar fills a light tint (dark shade in dark mode) and writes the initials in
-# the deep tone, 6.8:1 or more in both themes. Store one per person in a Color column, picked at random on create.
-AVATAR_COLORS = ["#3B5B92", "#0F766E", "#4F46E5", "#7C3AED", "#A21CAF", "#BE123C",
-                 "#B45309", "#4D7C0F", "#15803D", "#0E7490", "#475569", "#9A3412"]
+# Profile colors. The avatar fills a pastel tint (dark shade in dark mode) and writes the initials in the deep tone, 5:1
+# or more in both themes. What must differ is the tint, not this hex: twelve deep hues once looked like five pastels
+# (2026-12-23), so any two tints are 2.6 or more apart in OKLab x 100 (tests/test_avatars.py). The first ones differ most.
+# Store one per person in a Color column, picked at random on create.
+AVATAR_COLORS = ["#3B5B92", "#D818C5", "#109310", "#E73623", "#1818D8", "#650B0B", "#8B854B", "#19571F",
+                 "#0B0B65", "#7C0E7C", "#A960A9", "#109379", "#7E4025", "#7123E7", "#D81865", "#234AE7",
+                 "#273549", "#6085A9", "#352A92", "#AA1322", "#9F36BA", "#C15A15", "#5B7C0E", "#2371E7"]
+AVATAR_TINT = 0.75
 # Color of the signed-in person's avatar in the shared profile row and menu (an app sets it, e.g. "myAccount.Color").
 PROFILE_COLOR = None
 
@@ -622,14 +672,14 @@ def avatar(name, name_fx, size=32, text=12, color_fx=None):
     a["props"].pop("X", None), a["props"].pop("Y", None)
     a["props"].update({
         "Font": "=varTheme.Font", "AccessibleLabel": "=" + name_fx, "PaddingLeft": "=0", "PaddingRight": "=0",
-        "Fill": f"=With({{avColor: ColorValue({hex_fx})}}, If({pb.MODE}, ColorFade(avColor, -0.55), ColorFade(avColor, 0.85)))",
+        "Fill": f"=With({{avColor: ColorValue({hex_fx})}}, If({pb.MODE}, ColorFade(avColor, -0.55), ColorFade(avColor, {AVATAR_TINT})))",
         "Color": f"=With({{avColor: ColorValue({hex_fx})}}, If({pb.MODE}, ColorFade(avColor, 0.75), ColorFade(avColor, -0.3)))"})
     return pb.custom(a, "Library Avatar (ModernAvatar) ignores Fill in Studio and shows photos; initials chip with the person's color")
 
 
 # ---------------------------------------------------------------- inputs
 
-def text_input(name, default, hint, label, h=40, multiline=False, number=False, invalid=None):
+def text_input(name, default, hint, label, h=FIELD, multiline=False, number=False, invalid=None):
     """Library Input (Textarea when multiline)."""
     t = _unplace(lib("Textarea" if multiline else "Input", name)[0])
     p = t["props"]
@@ -642,7 +692,7 @@ def text_input(name, default, hint, label, h=40, multiline=False, number=False, 
     return child(t, 0, "Stretch")
 
 
-def dropdown(name, items, default, label, h=40, onchange=None):
+def dropdown(name, items, default, label, h=FIELD, onchange=None):
     """Library Select (ModernDropdown)."""
     d = _unplace(lib("Select", name)[0])
     p = d["props"]
@@ -654,7 +704,7 @@ def dropdown(name, items, default, label, h=40, onchange=None):
     return child(d, 0, "Stretch")
 
 
-def date_input(name, default, label, h=40, invalid=None):
+def date_input(name, default, label, h=FIELD, invalid=None):
     """Library DatePicker (ModernDatePicker)."""
     d = _unplace(lib("DatePicker", name)[0])
     p = d["props"]
@@ -679,7 +729,7 @@ def toggle(name, default, label, onchange, *, external_label=False):
     return child(t, 0, "Center")
 
 
-def search_box(name, hint, label, w=None, h=40):
+def search_box(name, hint, label, w=None, h=CONTROL):
     """Library SearchInput (text input with a clear button) with the search icon inside on the left. Returns the
     con<name> container; the input is txt<name>."""
     t = _unplace(lib("SearchInput", "txt" + name)[0])
@@ -694,7 +744,7 @@ def search_box(name, hint, label, w=None, h=40):
     return c
 
 
-def field(name, label, control, ctrl_h=40, flex=1, extra=None):
+def field(name, label, control, ctrl_h=FIELD, flex=1, extra=None):
     """A label over its control (13 px label, 8 px gap). flex is the share of the row the field takes."""
     kids = [T("lbl" + name, label, "Field"), control] + ([extra] if extra else [])
     c = V("con" + name, kids, 8, pad=(2, 2, 2, 2))
@@ -730,10 +780,60 @@ def tab_bar(name, tabs, current, select, open_text="pestaña abierta"):
         bar = pb.rect(f"rct{name}{i}", 8, "Parent.Height - 2", "Parent.Width - 16", 2, "#000000")
         bar["props"].update({"Fill": "=varTheme.Color.Primary.Base", "Visible": "=" + on,
                              "AccessibleLabel": f"={b['name']}.Tooltip"})
-        kids.append(child(pb.manual(f"con{name}{i}", [b, bar], w=w, h=44), 0, "Stretch", w=w))
-    c = H(f"con{name}", kids, 4, align="Stretch", h=44)
+        kids.append(child(pb.manual(f"con{name}{i}", [b, bar], w=w, h=40), 0, "Stretch", w=w))
+    c = H(f"con{name}", kids, 4, align="Stretch", h=40)
     c["props"]["LayoutOverflowX"] = "=LayoutOverflow.Scroll"
     return child(c, 0, "Stretch")
+
+
+# ---------------------------------------------------------------- illustrations of a state without content
+
+# case -> (Lucide icon of the badge, color of the badge, dashed front card, icon inside its rows)
+ART = {"search": ("search", "Primary", True, None), "first": ("plus", "Primary", True, None),
+       "done": ("check", "Primary", False, "check"), "error": ("cloud-off", "Danger", False, None),
+       "locked": ("lock", "Primary", False, None)}
+ART_W, ART_H = 160, 112
+
+
+def _art_svg(case):
+    """A stack of record cards with a round badge. Colors are {Name} holes for varTheme.Hex."""
+    badge_icon, tone, dashed, mark = ART[case]
+
+    def glyph(name, x, y, size, color, width):
+        lines = re.sub(r'"', "'", re.sub(r"\s+", " ", _icons.body(name))).strip()
+        return (f"<g transform='translate({x} {y}) scale({size / 24:.4g})' stroke='{{{color}}}' stroke-width='{width}' "
+                f"stroke-linecap='round' stroke-linejoin='round'>{lines}</g>")
+
+    out = ("<rect x='54' y='14' width='92' height='60' rx='10' fill='{Soft}' stroke='{Border}'/>"
+           "<rect x='44' y='26' width='112' height='66' rx='11' fill='{Soft}' stroke='{Border}'/>"
+           "<rect x='32' y='40' width='136' height='76' rx='12' fill='{Surface}' stroke='{Strong}'"
+           + (" stroke-dasharray='5 5'" if dashed else "") + "/>")
+    for y, first, second in ((54, 58, 36), (82, 44, 52)):
+        out += (f"<circle cx='54' cy='{y + 8}' r='9' fill='{{Soft}}' stroke='{{Border}}'/>"
+                f"<rect x='72' y='{y + 1}' width='{first}' height='6' rx='3' fill='{{Strong}}'/>"
+                f"<rect x='72' y='{y + 11}' width='{second}' height='5' rx='2.5' fill='{{Border}}'/>")
+        if mark:
+            out += glyph(mark, 49, y + 3, 10, "PrimaryText", 3)
+    out += (f"<circle cx='160' cy='108' r='21' fill='{{{tone}}}' stroke='{{Surface}}' stroke-width='4'/>"
+            + glyph(badge_icon, 150, 98, 20, "Surface" if tone == "Danger" else "White", 2.4))
+    return f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 140' width='200' height='140' fill='none'>{out}</svg>"
+
+
+def art(case):
+    """Formula, without '=', of the drawing of an empty state, in the colors of the open mode. case is a key of ART:
+    search (nothing matches), first (no records yet), done (nothing pending), error (it did not load), locked (no
+    permission)."""
+    if case not in ART:
+        raise ValueError(f"art must be one of {sorted(ART)}, not {case!r}")
+    svg = re.sub(r"\{(\w+)\}", lambda m: "#FFFFFF" if m[1] == "White" else f'" & varTheme.Hex.{m[1]} & "', _art_svg(case))
+    return f'"data:image/svg+xml;utf8, " & EncodeUrl("{svg}")'
+
+
+def illustration(name, case, w=ART_W):
+    """The drawing of an empty state, decorative: the text beside it says the same. case is a key of ART, or a tuple
+    (condition, case while it holds, case otherwise)."""
+    formula = art(case) if isinstance(case, str) else f"If({case[0]}, {art(case[1])}, {art(case[2])})"
+    return child(img(name, "=" + formula, w, round(w * 0.7)), 0, "Center")
 
 
 # ---------------------------------------------------------------- layers
@@ -812,6 +912,7 @@ def alert_dialog(name, visible, title_fx, body_fx, confirm_label, confirm, cance
 TOAST_KINDS = ("success", "info", "warning", "error")
 TOAST_SECONDS = 5
 TOAST_ROW, TOAST_CARD = 96, 84
+TOAST_WIDTH = 356         # of the card, as in Sonner; 416 px looked like a banner in a real app (2026-12-23)
 # Literal colors that read on the light and the dark surface (3:1 or more), so an app needs no new palette names.
 TOAST_ICONS = {
     "ToastSuccess": (lucide_icon("circle-check"), "#16A34A"), "ToastInfo": (lucide_icon("info"), "#8B5CF6"),
@@ -846,7 +947,7 @@ def toast_layer(tip="Cerrar aviso"):
         "OnTimerEnd": '=Set(varToastNow, Now()); RemoveIf(colToasts, Kind <> "error" && Ends <= varToastNow)'})
     pb.custom(timer, "clock of the notices, from the library Toast")
     g = "galToasts"
-    tw = f"({g}.Width - 16 - 104)"
+    tw = f"({g}.Width - 108)"      # from the icon to the close button
     card = pb.manual("conToast", [], x=8, y=4, w=f"{g}.Width - 16", h=TOAST_CARD, r=12)
     card_props(card)
     card["props"].update(DropShadow="=DropShadow.Regular", BorderColor="=" + by_kind(
@@ -854,12 +955,12 @@ def toast_layer(tip="Cerrar aviso"):
         info="varTheme.Color.Info.Edge"))
     glyph = pb.image("imgToast", "=" + by_kind(success="varIcons.ToastSuccess", warning="varIcons.ToastWarning",
                                                error="varIcons.ToastError", info="varIcons.ToastInfo"),
-                     24, 34, 20, 20, "")
+                     22, 34, 20, 20, "")
     alone = 'IsBlank(ThisItem.Detail) || ThisItem.Detail = ""'
     # A notice without detail centers its title, in two lines if it needs them.
-    title = TX("lblToastTitle", "=ThisItem.Title", "Label", 56, f"If({alone}, 22, 21)", tw)
+    title = TX("lblToastTitle", "=ThisItem.Title", "Label", 52, f"If({alone}, 22, 21)", tw)
     title["props"].update(Height=f"=If({alone}, 44, 22)", Wrap=f"={alone}", VerticalAlign="=VerticalAlign.Middle")
-    detail = TX("lblToastDetail", "=ThisItem.Detail", "Caption", 56, 45, tw)
+    detail = TX("lblToastDetail", "=ThisItem.Detail", "Caption", 52, 45, tw)
     detail["props"]["Visible"] = f"=!({alone})"
     detail["props"]["Text"] = pb.ellipsis("ThisItem.Detail", f"{tw} / 6.6")
     left = "DateDiff(ThisItem.Started, Coalesce(varToastNow, ThisItem.Started), TimeUnit.Milliseconds)"
@@ -871,7 +972,7 @@ def toast_layer(tip="Cerrar aviso"):
     cross = pb.image("imgToastClose", "=varIcons.Close", f"{g}.Width - 44", 36, 16, 16, "")
     shown = f"Min(3, CountRows(colToasts)) * {TOAST_ROW}"
     gal = pb.gallery(g, "=LastN(colToasts, 3)", TOAST_ROW, "Parent.Width - Self.Width - 8", "Parent.Height - Self.Height - 8",
-                     "Min(432, Parent.Width - 16)", shown, [card, glyph, title, detail, bar, close, cross], label="Avisos")
+                     f"Min({TOAST_WIDTH + 16}, Parent.Width - 16)", shown, [card, glyph, title, detail, bar, close, cross], label="Avisos")
     gal["props"]["Visible"] = "=!IsEmpty(colToasts)"
     return [timer, expanded_gallery(gal, child_actions=True)]
 
@@ -904,7 +1005,7 @@ def form_actions(cancel_text, cancel, save_text, save):
     """Trailing, content-sized actions. Stack on narrow screens, retaining tab order. save_text is literal text or a
     formula that starts with '='; the button then fits the longest quoted text in it (208 px when it quotes none)."""
     longest = _longest_text(save_text)
-    save_w = 208 if longest is None else min(208, int(text_width(longest.lstrip("="))) + 56)
+    save_w = 208 if longest is None else min(208, _roomy(longest, int(text_width(longest)) + 56, 16 + label_width.ICON_GAP))
     secondary = button("btnCancel", cancel_text, cancel, "outline", min(200,int(text_width(cancel_text))+38))
     secondary["props"].update(BorderColor="=varTheme.Color.BorderStrong", HoverFill="=varTheme.Color.Hover", PressedFill="=varTheme.Color.Pressed")
     primary = icon_button("Save", "CheckWhite", save_text, save, w=save_w)
@@ -963,7 +1064,7 @@ def themed_glyph(node, svg, tone, light_override=None):
 
 
 def return_button(name, label, action, width=194):
-    node = icon_button(name, "Back", label, action, "outline", width, 40)
+    node = icon_button(name, "Back", label, action, "outline", width)
     return themed_glyph(node, lucide(LUCIDE["Back"]), "Ink")
 
 
@@ -971,8 +1072,8 @@ def nav_item(name, symbol, label, action, active, width, compact=False, svg=None
     """Flat top navigation with a persistent selected tint and a separate focus ring. Colors come from the registered
     theme. svg is the drawing (lucide_icon) of an icon that is not in ICONS. In light mode the selected label is the primary text 18% darker: it stays above 4.5:1 on the pressed tint."""
     strong = _darken(_theme_rgb("Primary.Text")[0], .18)
-    node = (icon_only(name, symbol, label, action, "ghost", 36) if compact
-            else icon_button(name, symbol, label, action, "ghost", width))
+    node = (icon_only(name, symbol, label, action, "ghost", NAV) if compact
+            else icon_button(name, symbol, label, action, "ghost", width, NAV))
     themed_glyph(node, svg or ICONS[symbol][0], "PrimaryText" if active else "Ink", _hex(strong) if active else None)
     node["props"].update(Fill="=varTheme.Color.Transparent", BorderThickness="=0")
     target = next(k["props"] for k in node["children"] if k["control"].startswith("Classic/Button"))
@@ -1058,7 +1159,7 @@ def search_toolbar(search, actions):
     actions["props"].update(PaddingRight="=0", LayoutJustifyContent="=LayoutJustifyContent.End")
     return pb.auto("conSearchRow", [search, actions],
                    "=If(App.Width<720,LayoutDirection.Vertical,LayoutDirection.Horizontal)",
-                   gap=5, h="If(App.Width<720,93,44)", align="End", justify="End")
+                   gap=5, h="If(App.Width<720,85,40)", align="End", justify="End")
 
 
 def profile_trigger(compact="App.Width < 720", *, role_fx="varRole", color_fx=None):
@@ -1129,7 +1230,7 @@ def profile_menu(exit_action="Navigate(scrWelcome)", *, sidebar=False, gutter="1
         card["props"].pop(k, None)
     card["props"].update(
         X="=12" if sidebar else f"=Parent.Width-Self.Width-{gutter}",
-        Y="=Max(4,Parent.Height-68-Self.Height)" if sidebar else "=66",
+        Y="=Max(4,Parent.Height-68-Self.Height)" if sidebar else "=62",
         Width="=Min(288,Parent.Width-32)",
         DropShadow="=DropShadow.Regular",
     )
@@ -1153,7 +1254,7 @@ def release_history(count):
             "Visible": "=varLoaded",
             "X": "=Parent.Width - Self.Width - 20",
             "Y": "=20",
-            "Width": "=" + text_width(label, 14) + " + 56",
+            "Width": "=" + text_width(label, 14) + " + 64",
         }
     )
     # Keep the library trigger, panel and dismissal. Auto-layout owns all vertical spacing:
@@ -1225,7 +1326,7 @@ def _press(con):
     return next(k for k in con["children"] if k["control"].startswith("Classic/Button"))
 
 
-def split_button(name, label, action, tip, more, w, *, h=40, size=15, key="MoreW"):
+def split_button(name, label, action, tip, more, w, *, h=CONTROL, size=14, key="MoreW"):
     """Main action joined to a chevron that opens its variants (action_menu). Only the outer corners are rounded; a phone
     keeps the main action alone. tip is the tooltip of the chevron, more its action, w the width of the main button.
     Returns con<name>Split, already an auto-layout child."""

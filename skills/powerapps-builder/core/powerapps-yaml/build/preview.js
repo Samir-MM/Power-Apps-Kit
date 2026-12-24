@@ -732,7 +732,7 @@ class Page {
     else if (/^Modern(Dropdown|TextInput|DatePicker|Combobox)/.test(type)) style.border = "none";   // the browser draws its own
     const written = () => {
       const f = app.font(node, rows), color = get("Color");
-      Object.assign(style, { fontSize: f.size + "px", fontWeight: f.weight, fontFamily: `"${f.family}", "Segoe UI", system-ui, sans-serif`, color: color ? css(color) : "inherit" });
+      Object.assign(style, { fontSize: f.size + "px", fontWeight: f.weight, fontFamily: `"${f.family}", "Segoe UI", system-ui, sans-serif`, letterSpacing: spacing(f.family, f.size), color: color ? css(color) : "inherit" });
     };
     const label = () => str(get("AccessibleLabel")) || str(get("Tooltip"));
     let el;
@@ -897,6 +897,20 @@ class Page {
   }
 }
 
+// Without Segoe UI (macOS, Linux) the browser draws a wider font and every label looks tighter than in Studio. This
+// spacing gives the replacement the width of the real one; 29.81 em is the sample in Segoe UI Semibold (label_width.py).
+const spaced = {};
+function spacing(family, size) {
+  if (family !== "Segoe UI") return "normal";
+  if (spaced[size] === undefined) {
+    const sample = "Nuevo proveedor Agregar contacto Guardar cambios 0123456789", pen = document.createElement("canvas").getContext("2d");
+    pen.font = `600 ${size}px "Segoe UI", system-ui, sans-serif`;
+    const each = (29.81 - pen.measureText(sample).width / size) / sample.length;
+    spaced[size] = Math.abs(each) < .002 ? "normal" : Math.max(-.05, Math.min(.05, each)).toFixed(4) + "em";
+  }
+  return spaced[size];
+}
+
 // Height of a wrapped text, measured by the browser with the same font it draws.
 function measurer() {
   const box = document.createElement("div"), known = new Map();
@@ -905,7 +919,7 @@ function measurer() {
   return (text, font, width) => {
     const key = [width, font.size, font.weight, font.family, text].join("|");
     if (!known.has(key)) {
-      Object.assign(box.style, { width: Math.max(1, width) + "px", fontSize: font.size + "px", fontWeight: font.weight, fontFamily: `"${font.family}", "Segoe UI", system-ui, sans-serif` });
+      Object.assign(box.style, { width: Math.max(1, width) + "px", fontSize: font.size + "px", fontWeight: font.weight, fontFamily: `"${font.family}", "Segoe UI", system-ui, sans-serif`, letterSpacing: spacing(font.family, font.size) });
       box.textContent = text || " ";
       known.set(key, Math.ceil(box.getBoundingClientRect().height));
     }

@@ -28,6 +28,8 @@ import yaml
 
 import filter_policy
 import icons as icon_library
+import label_width
+import sizes
 import preview
 import project_tree
 
@@ -472,6 +474,8 @@ def validate(path, catalog, context, require_components=False, source=None, list
     check_forms_and_grids(text, rep)
     check_theme_modes(text, rep)
     rep.run("Architecture", check_toasts, path, root, rep)
+    rep.run("YAML/layout", check_wide_pills, root, rep)
+    rep.run("YAML/layout", check_button_room, root, rep)
     check_shared_positions(root, rep)
     rep.run("Power Fx", check_running_app, path, root, rep)
     check_row_index(root, rep)
@@ -1291,6 +1295,83 @@ def _screens(root):
         yield key, own, list(_controls(body_get(body, "Children"), key.value))
 
 
+TOAST_MAX = 400
+
+
+def check_wide_pills(root, rep):
+    """A colored pill much wider than its centered text: the text starts far from the pill's edge, so it never lines up
+    with the title under it (the entry screen of two apps in use, 2026-12-23)."""
+    pending = [body_get(body, "Children") for _, body in getattr(body_get(root, "Screens"), "value", ())]
+    while pending:
+        node = pending.pop()
+        for item in node.value if isinstance(node, yaml.SequenceNode) else ():
+            if not (isinstance(item, yaml.MappingNode) and len(item.value) == 1):
+                continue
+            key, body = item.value[0]
+            kids = body_get(body, "Children")
+            pending.append(kids)
+            props = body_get(body, "Properties")
+            get = lambda name: body_value(props, name) or "" if isinstance(props, yaml.MappingNode) else ""
+            only = kids.value if isinstance(kids, yaml.SequenceNode) else []
+            if len(only) != 1 or not isinstance(only[0], yaml.MappingNode):
+                continue
+            text = only[0].value[0][1]
+            shown = body_get(text, "Properties")
+            height, radius = rep.number(get("Height")), rep.number(get("RadiusTopLeft"))
+            if not (height and radius and height <= 44 and radius >= height / 2 and get("Fill")
+                    and (body_value(text, "Control") or "").startswith("ModernText")
+                    and isinstance(shown, yaml.MappingNode) and "Align.Center" in (body_value(shown, "Align") or "")):
+                continue
+            wide = re.fullmatch(r"=\s*(?:Min\(\s*)?(\d+)\b[^&]*", get("Width"))
+            if wide and "Len(" not in get("Width") and int(wide[1]) >= 300:
+                rep.warn(line_of(key), f"'{key.value}': a pill {wide[1]} px wide with centered text does not line up with what is "
+                                       "under it; size it from its text, one pill per figure (app_kit.hero_copy, badge)")
+
+
+def check_button_room(root, rep):
+    """The size of the buttons (build/sizes.py). A centered label almost touching the edges looks cramped, and a button of
+    another height breaks the row (review of the compact sizes, 2026-12-23). The width is measured only for a literal
+    label in a button of known width, with its icon when it has one; the height only for a filled or outlined button."""
+    def walk(node, parent_width, stretch=False, parent_height=None):
+        items = [item.value[0] for item in getattr(node, "value", ()) if isinstance(item, yaml.MappingNode) and item.value]
+        props = {key.value: body_get(body, "Properties") for key, body in items}
+        get = lambda name, prop: body_value(props[name], prop) or "" if isinstance(props[name], yaml.MappingNode) else ""
+        for key, body in items:
+            name, width = key.value, rep.number(get(key.value, "Width"))
+            inside = re.fullmatch(r"=\s*Parent\.Width(?:\s*-\s*(\d+))?\s*", get(name, "Width"))
+            if inside and parent_width:
+                width = parent_width - int(inside[1] or 0)
+            align = get(name, "AlignInContainer")
+            if "Stretch" in align or (stretch and (not align or "SetByContainer" in align)) \
+                    or (rep.number(get(name, "FillPortions")) or 0) > 0:
+                width = None   # the container decides
+            high = rep.number(get(name, "Height"))
+            within = re.fullmatch(r"=\s*Parent\.Height(?:\s*-\s*(\d+))?\s*", get(name, "Height"))
+            tall = parent_height if within else high   # the icon button is 2 px inside its frame
+            shown = not re.search(r"Transparent|,\s*0\s*\)\s*$", get(name, "Color"))
+            drawn = (rep.number(get(name, "BorderThickness")) or 0) > 0 or "Primary" in get(name, "Fill")
+            if ((body_value(body, "Control") or "").startswith("Classic/Button@") and tall and shown and drawn
+                    and label_width.literal(get(name, "Text")) and rep.number(get(name, "Size")) == 10.5
+                    and not sizes.CONTROL <= tall <= sizes.CONTROL_TALLEST and tall < 48):
+                rep.warn(line_of(key), f"'{name}' is {tall:g} px high; the buttons of the kit are {sizes.CONTROL} px, and "
+                                       f"{sizes.CONTROL_TALLEST} at most (references/layout.md, UI sizes)")
+            text = label_width.literal(get(name, "Text"))
+            size = rep.number(get(name, "Size"))
+            placed = "Align.Center" in get(name, "Align") or get(name, "PaddingLeft").startswith("=Max(")
+            if ((body_value(body, "Control") or "").startswith("Classic/Button@") and text and width and size and placed
+                    and shown and not (high and high >= 48)):
+                icons = [rep.number(get(other, "Width")) or 16 for other in props
+                         if other != name and f"{name}.PaddingLeft" in get(other, "X")]
+                need = label_width.width(text, size / 0.75) + sum(icons) + label_width.ICON_GAP * len(icons)
+                if (width - need) / 2 < sizes.SIDE_LEAST:
+                    rep.warn(line_of(key), f"'{name}': \"{text}\" leaves {max(0, int((width - need) / 2))} px on each side of a button "
+                                           f"{width:g} px wide; make it at least {need + 2 * label_width.SIDE:.0f} px wide")
+            walk(body_get(body, "Children"), width, "Stretch" in get(name, "LayoutAlignItems")
+                 and "Direction.Vertical" in get(name, "LayoutDirection"), high)
+    for _, body in getattr(body_get(root, "Screens"), "value", ()):
+        walk(body_get(body, "Children"), None)
+
+
 def check_toasts(path, root, rep):
     """An app tells its results with its own toasts (app_kit.toast), not with the bar of Notify. Only a whole app is
     judged, the one with its App.OnStart beside it, without its installation guide: the demos of the library use Notify as a stand-in action."""
@@ -1315,6 +1396,10 @@ def check_toasts(path, root, rep):
                     raises = raises or (line, name)
                 if prop == "Items" and re.search(r"\bcolToasts\b", code):
                     shows, layer = True, name
+                    width_line, width = props.get("Width", (line, ""))
+                    if max(map(int, re.findall(r"\b\d+\b", width)), default=0) > TOAST_MAX:
+                        rep.warn(width_line, f"'{name}': a toast wider than {TOAST_MAX} px reads as a banner and covers the page; "
+                                             "use toast_layer() as it is (references/app-kit.md, Toasts)")
                 if prop == "OnTimerEnd" and re.search(r"\bRemoveIf\s*\(\s*colToasts\b", code):
                     clock = True
                 told = re.search(r"\bCollect\s*\(\s*colToasts\b", code)

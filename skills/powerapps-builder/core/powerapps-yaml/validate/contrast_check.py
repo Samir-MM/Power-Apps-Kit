@@ -231,7 +231,9 @@ def audit(index, types, roots, rep, split):
             if kind == "Image":
                 svg = value("Image")
                 pixels = set(re.findall(r"""(?:stroke|fill)=['"](#\w{6})['"]""", svg))
-                if len(pixels) != 1:
+                # A drawing that also takes colors from the theme has parts on parts: no single ink over the page.
+                themed = re.search(r"""(?:stroke|fill)=['"]"\s*&""", svg)
+                if len(pixels) != 1 or themed:
                     unknown.add(name)
                     continue
                 ink = literal(pixels.pop())

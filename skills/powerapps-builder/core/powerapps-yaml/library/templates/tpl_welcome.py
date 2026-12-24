@@ -8,7 +8,7 @@ It never holds the navigation: the destinations live inside, in the bar of every
 import pa_build as pb
 import tpl_base as base
 from app_kit import (H, P, T, V, avatar, badge, button, card_props, child, fit, fit_expr, icon,
-                     icon_button, lucide_icon, release_history, rule, spacer, theme_choice)
+                     icon_button, hero_copy, lucide_icon, release_history, rule, spacer, theme_choice)
 from tpl_base import clip, role_label, set_props, stretch
 
 ICONS = {
@@ -78,10 +78,10 @@ def _status(texts, request_access, align="Left"):
     actions = []
     if request_access:
         ask = button("btnStatusAsk", texts["request"], request_access, "primary",
-                     base.button_width(texts["request"], 128, False), 36)
+                     base.button_width(texts["request"], 128, False))
         actions.append(child(set_props(ask, Visible=NO_ACCESS)))
     actions.append(child(button("btnStatusExit", texts["exit"], "Exit()", "outline",
-                                base.button_width(texts["exit"], 128, False), 36)))
+                                base.button_width(texts["exit"], 128, False))))
     row = H("conStatusActions", actions, 8, h=40, pad=(2, 2, 2, 2), justify="Center" if align == "Center" else "Start")
     row["props"]["Visible"] = f"=varLoadFailed || ({NO_ACCESS})"
     mark = child(mark, 0, align if align == "Center" else "Start", w=20, h=20)
@@ -112,15 +112,14 @@ def _news(versions, texts):
 
 # ---------------------------------------------------------------- split
 
-def _panel(app_name, tagline, logo_icon, visual, height, news):
+def _panel(app_name, tagline, logo_icon, visual, height, news, stats):
     """Brand, drawing and promise on one flat color, so the copy never sits on top of the picture."""
     logo = child(icon("imgPanelLogo", logo_icon, 36), 0)
     name = T("lblPanelApp", app_name, "Subheading")
     name["props"]["Color"] = "=varTheme.Color.White"
     brand = child(H("conPanelBrand", [logo, child(name, 1)], 12, h=40), 0, "Stretch")
     drawing = pb.svg_img("imgPanelVisual", visual["svg"], None, None, None, None, visual.get("alt", ""), position="Fit")
-    promise = P("lblPanelTagline", tagline, "Title")
-    promise["props"].update(Color="=varTheme.Color.White", Size=f"=If({WIDE}, 34, 24)")
+    promise = hero_copy(tagline, stats=stats, wide=WIDE, show_stats="hasAccess")
     pad = f"If({WIDE}, 40, 24)"
     panel = V("conPanel", [brand, child(drawing, 1, "Stretch"), promise], 16, pad=(pad,) * 4, fp=0, fill=visual["fill"])
     if news:        # on a phone the brand starts under the release notes button
@@ -150,8 +149,8 @@ def _id_card(roles, facts, texts):
     return stretch(fit(card_props(card)))
 
 
-def _split(app_name, tagline, roles, start, visual, logo_icon, facts, request_access, texts, news):
-    parts = [_greeting("lblGreeting", texts["greeting"], 26), _id_card(roles, facts, texts),
+def _split(app_name, tagline, roles, start, visual, logo_icon, facts, request_access, texts, news, stats=()):
+    parts = [_greeting("lblGreeting", texts["greeting"], 24), _id_card(roles, facts, texts),
              _status(texts, request_access), _start(start, texts, "Left"), _mode_choice(texts, "Start")]
     box = child(fit(V("conSign", parts, 16, pad=(2, 2, 2, 2))), 0, "Center", w="Min(404, Parent.Width - 44)")
     content = fit_expr(box)
@@ -161,7 +160,7 @@ def _split(app_name, tagline, roles, start, visual, logo_icon, facts, request_ac
                          AlignInContainer=f"=If({WIDE}, AlignInContainer.Start, AlignInContainer.Stretch)")
     end = pb.scroll_end("rctEnd", 0)
     end["props"]["Visible"] = f"=!({WIDE})"
-    return pb.auto("conRoot", [_panel(app_name, tagline, logo_icon, visual, height, news), side, end],
+    return pb.auto("conRoot", [_panel(app_name, tagline, logo_icon, visual, height, news, stats), side, end],
                    f"=If({WIDE}, LayoutDirection.Horizontal, LayoutDirection.Vertical)", 0, align="Start")
 
 
@@ -179,7 +178,7 @@ def _person(roles, facts, texts):
                            0, "Center"))
     row = H("conPills", pills, 8, h=30, pad=(2, 2, 2, 2), justify="Center")
     row["props"]["Visible"] = "=hasAccess"
-    return [face, _greeting("lblGreeting", texts["greeting"], 24, "Center"),
+    return [face, _greeting("lblGreeting", texts["greeting"], 22, "Center"),
             _identity_text("lblPersonMail", "varMe.Email", "Muted", "Center"), child(row, 0, "Stretch")]
 
 
@@ -220,7 +219,7 @@ ABOUT = dict(
 
 
 def welcome_screen(*, app_name, tagline, layout="split", roles, start, visual=None, logo_icon, versions=0,
-                   facts=(), request_access=None, texts=None):
+                   facts=(), request_access=None, texts=None, stats=()):
     """The entry screen (scrWelcome).
 
     layout          "split" (visual panel beside the sign-in block) or "centered" (one card)
@@ -234,6 +233,7 @@ def welcome_screen(*, app_name, tagline, layout="split", roles, start, visual=No
     facts           [(label, formula)] of the signed-in account, shown next to the role
     request_access  action of the "ask for access" button in the no-access state; None leaves it out
     texts           replacements for TEXTS, by key
+    stats           split only: formulas of short texts ("7 pedidos"), up to three pills over the tagline
     """
     if layout not in LAYOUTS:
         raise ValueError(f"layout must be one of {sorted(LAYOUTS)}")
@@ -244,10 +244,12 @@ def welcome_screen(*, app_name, tagline, layout="split", roles, start, visual=No
     missing = [key for key in ("svg", "fill") if key not in visual] if layout == "split" else []
     if missing:
         raise ValueError(f"visual lacks {', '.join(missing)}: {visual}")
+    if stats and (layout != "split" or len(stats) > 3):
+        raise ValueError("stats are up to three formulas, for the split layout only")
     base.check_versions(versions)
     texts = base.merge_texts(TEXTS, texts)
     root = LAYOUTS[layout](app_name, tagline, base.check_roles(roles), start, visual, logo_icon, list(facts),
-                           request_access, texts, bool(versions))
+                           request_access, texts, bool(versions), **({"stats": list(stats)} if stats else {}))
     set_props(root, X=0, Y=0, Width="Parent.Width", Height="Parent.Height", Fill="varTheme.Color.Background",
               LayoutOverflowY="LayoutOverflow.Scroll")
     nodes = [root, *(_news(versions, texts) if versions else [])]

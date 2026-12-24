@@ -88,7 +88,7 @@ Keep the user's mind on the task: what is not needed right now stays out of sigh
 ## 8. Every state is designed
 
 - Each control has default, hover, focus, pressed and disabled states. Keyboard focus is always visible.
-- Lists have an empty state that invites the next action ("No contacts yet. Add the owner first"), not "Nothing here".
+- Lists have an empty state that invites the next action ("No contacts yet. Add the owner first"), not "Nothing here". It has the drawing of its case (`app_kit.illustration`) and takes the place of the whole list and its detail; when a search or a filter hides everything, a button clears both.
 - A required field marks itself, and a failed save says what is wrong and how to fix it, next to the field ("Write the order name"). Errors do not apologize and are never vague.
 - Data a record does not have yet shows a neutral value (0 h, "Not assigned"), never a broken number (NaN, a negative percentage).
 
@@ -125,7 +125,7 @@ Avoid them unless the user asks for them:
 
 An app can work, pass the validator and still look like a toy. Measured against commercial products, this is what separates them:
 
-- **Density.** Table rows of one line are 40 to 44 px, chips 26 px, toolbar controls 36 px, nav items 34 to 36 px. Rows of 52 px or more are for two lines of text.
+- **Density.** Table rows of one line are 44 to 48 px, chips 24 to 26 px, toolbar controls 36 px, form fields and nav items 40 px. Rows of 52 px or more are for two lines of text.
 - **Weight.** Data is regular. Semibold is for the page title, section titles, figures and the main button; one column per table at most.
 - **Neutral color.** Text is near black without a tint, surfaces are white and one cool gray. The selected item of a sidebar is gray with ink text; `app_kit.nav_item`, in the top bar and its menu, keeps its tint. The brand color appears on the main button, the open tab and chosen options, nothing else.
 - **Lines, not boxes.** The main table of a screen runs from edge to edge under a header bar and a toolbar, each closed by a 1 px line, with hairlines between columns. A details column sits on the page without a card. Never page padding + card + table.

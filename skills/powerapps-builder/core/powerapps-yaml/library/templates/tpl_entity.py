@@ -121,7 +121,7 @@ def record_list(name, items, start, placeholder, label):
     box["props"].update({
         "Items": "=" + items, "ItemDisplayText": "=ThisItem.Value", "SelectMultiple": "=false", "IsSearchable": "=true",
         "DefaultSelectedItems": f"=Filter([{start}], ID <> 0)", "InputTextPlaceholder": "=" + placeholder,
-        "AccessibleLabel": f'="{label}"', "Height": "=40"})
+        "AccessibleLabel": f'="{label}"', "Height": f"={kit.FIELD}"})
     return kit.child(box, 0, "Stretch")
 
 
@@ -385,7 +385,7 @@ class Field:
         shown = self._name("lbl", "Error")
         invalid = f"{shown}.Visible" if self.has_rules else None
         if self.kind in ("text", "long", "number"):
-            box = kit.text_input(self.input, start, _inner(self.hint), label, h=96 if self.kind == "long" else 40,
+            box = kit.text_input(self.input, start, _inner(self.hint), label, h=96 if self.kind == "long" else kit.FIELD,
                                  multiline=self.kind == "long", number=self.kind == "number", invalid=invalid)
         elif self.kind == "date":
             box = kit.date_input(self.input, start, label, invalid=invalid)

@@ -134,11 +134,11 @@ def register(u, b):
     days = gallery("Days", "Filter(colSdDays, Week = ThisItem.Value)", wide, "galSdWeeks.Width", 38, [mark, day], "Días de la semana")
     days["variant"] = "Horizontal"
     weeks = gallery("Weeks", "Sequence(6, 0)", 38, 320, 228, [edit(days, X="=0", Y="=0")], "Semanas del mes")
-    clear = edit(btn("Clear", "Quitar", f"Set(varSdDay, Blank()); {close}", 76, "ghost", 34),
+    clear = edit(btn("Clear", "Quitar", f"Set(varSdDay, Blank()); {close}", 88, "ghost", 36),
                  DisplayMode="=If(IsBlank(varSdDay), DisplayMode.Disabled, DisplayMode.Edit)", DisabledFill=CLEAR, DisabledColor=MUTED,
                  DisabledBorderColor=CLEAR)
-    foot = child(row("Foot", [child(label("Hint", "Un punto marca los días con registros", 12, MUTED), "Center", 1), child(clear, "Center")], 38))
-    panel = top(box("Month", [bar, week, child(weeks), child(p.rect("recSdFoot", None, None, 10, 1, EDGE)), foot], 383, 336, gap=6, pad=12, frame=True))
+    foot = child(row("Foot", [child(label("Hint", "Un punto marca los días con registros", 12, MUTED), "Center", 1), child(clear, "Center")], 40))
+    panel = top(box("Month", [bar, week, child(weeks), child(p.rect("recSdFoot", None, None, 10, 1, EDGE)), foot], 385, 336, gap=6, pad=12, frame=True))
     add("DateFilter", "Botón que filtra por día: calendario del mes con un punto en los días con registros. Lee varSdDay en tu lista.",
         date, popover(edit(panel, **p.radius(8)), "conSdDateIcon", 336), records=records)
 
@@ -357,8 +357,8 @@ def register(u, b):
                     52, gap=8, pad=2), f"{picked} = 0")
     chosen_bar = shown(edit(row("Picked", [
         child(label("Picked", f'={picked} & If({picked} = 1, " seleccionado", " seleccionados")', 14, INK, True), "Center", 1),
-        child(btn("Export", "Exportar", 'Notify("Exportar la selección")', 88, "outline", 32), "Center"),
-        child(btn("Unpick", "Quitar", "Clear(colSdPicked)", 72, "ghost", 32), "Center")], 52, gap=8, pad=2), Fill=SOFT), f"{picked} > 0")
+        child(btn("Export", "Exportar", 'Notify("Exportar la selección")', 100, "outline", 36), "Center"),
+        child(btn("Unpick", "Quitar", "Clear(colSdPicked)", 88, "ghost", 36), "Center")], 52, gap=8, pad=2), Fill=SOFT), f"{picked} > 0")
     for n in (bar, chosen_bar):
         child(edit(n, PaddingLeft="=14", PaddingRight="=14"))
     none = shown(label("None", "Todavía no hay registros.", 13, MUTED, align="Center"), f"IsEmpty({clients})")
