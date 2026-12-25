@@ -26,7 +26,7 @@ SAFE_BUTTON = 240                         # px that fit in the title row of any 
 ENTRY = "Navigate(scrWelcome)"             # where the menu's exit goes: the entry screen of the app
 GUTTER = "Max(16, Min(32, RoundDown(Parent.Width * 0.025, 0)))"   # side margin of the bar and the page
 BACK = re.compile(r'"(?:[^"]|"")*"|\bBack\([^()]*\)')      # quoted texts too, so they are never changed
-WRITE = re.compile(r"\b(?:Collect|ClearCollect|Patch|Remove|RemoveIf|Update|UpdateIf)\(\s*col")
+WRITE = re.compile(r"\b(?:Collect|ClearCollect|Patch|Remove|RemoveIf|Update|UpdateIf)\(\s*col|\b(?:Guardar|Cambiar|Eliminar)[A-Z]\w*\(")
 
 FOLD = "App.Width < 800"                  # a table row folds to two lines
 AFTER_NUMBER = 18                         # px added between a number, at the right of its column, and a text after it
@@ -76,7 +76,7 @@ STATE_TEXTS = {"load_failed": "No se pudieron cargar los datos. Vuelve a abrir l
 HEX = re.compile("#[0-9a-fA-F]{6}")
 SCREEN_LOOKUP = re.compile(r'\bLookUp\(\s*colPantallas\s*,\s*Pantalla\s*=\s*"((?:[^"]|"")*)"')
 OWN_COLUMNS = ("ID", "Nombre", "Correo", "Rol", "Activo", "Color")     # of colUsuarios, besides the app's own one
-_registered = {"versions": None, "sources": {}, "logo": False}          # what the last app_state defined; None before the first one
+_registered = {"versions": None, "tables": {}, "logo": False}          # what the last app_state defined; None before the first one
 
 
 # ---------------------------------------------------------------- app look and shared state
@@ -177,7 +177,7 @@ def _check_parents(loads):
 
 
 def app_state(look, icons=None, *, people, extra_field, tester, versions=(), screens=(), loads=(), formulas=None,
-              texts=None, sources=None):
+              texts=None, sources=None, lang="es"):
     """The shared state every template reads, as the app_startup result that pa_build.write_app takes.
     Call it before building any screen: the controls read the theme and the icons it registers.
 
@@ -197,9 +197,11 @@ def app_state(look, icons=None, *, people, extra_field, tester, versions=(), scr
     texts        replacements for STATE_TEXTS: load_failed, the notice when the data does not load
     sources      {"colUsuarios": Source(...), "colPantallas": Source(...)}: the SharePoint lists behind the shared
                  collections. Then people, tester and the rows of screens are not loaded, and nobody is an Admin
-                 without being one in the list
+                 without being one in the list. A Source with sample=True only names the list that will replace the rows
+    lang         the language of the comments in App.Formulas and OnStart
     """
     sources = dict(sources or {})
+    connected = any(not source.sample for source in sources.values())
     if sources and set(sources) != {"colUsuarios", *(["colPantallas"] if screens else [])}:
         raise ValueError("sources needs colUsuarios, and colPantallas when there are screens")
     texts = merge_texts(STATE_TEXTS, texts)
@@ -225,16 +227,20 @@ def app_state(look, icons=None, *, people, extra_field, tester, versions=(), scr
     for row, key in [(r, "Rol") for r in people] + [(r, "RolMinimo") for r in screens]:
         if row.get(key) not in KEYS:
             raise ValueError(f"{key} must be one of {KEYS}, not {row.get(key)!r}")
-    if sources:
-        shapes = {"colUsuarios": ["Nombre", "Correo", column, "Rol", "Activo", "Color"],
-                  "colPantallas": ["Pantalla", "Descripcion", "RolMinimo", "Fijo"]}
-        steps = [step for name, source in sources.items() for step in tpl_source.load(name, source, shapes[name])]
-    else:
-        steps = [kit.local_demo_users(list(people), extra={column: tester[column],
-                                                           "Color": tester.get("Color", kit.AVATAR_COLORS[0])})]
-    if screens and not sources:
-        steps.append(kit.seed("colPantallas", screens))
-    steps.append(kit.TOAST_STATE)      # a screen may show the notices before anything raised one
+    tables = {"colUsuarios": tpl_source.Table(
+        "colUsuarios", sources.get("colUsuarios") or tpl_source.Source("Usuarios", sample=True),
+        (("Nombre", "text"), ("Correo", "text"), (column, "text"), ("Rol", "text"), ("Activo", "bool"), ("Color", "text")),
+        "Usuario", (("CambiarAccesoUsuario", "Activo"),), removes=False)}
+    samples = {"colUsuarios": kit.local_demo_users(
+        list(people), tables["colUsuarios"].source.name,
+        {column: tester[column], "Color": tester.get("Color", kit.AVATAR_COLORS[0])})}
+    if screens:
+        source = sources.get("colPantallas") or tpl_source.Source("Pantallas", sample=True)
+        tables["colPantallas"] = tpl_source.Table(
+            "colPantallas", source, (("Pantalla", "text"), ("Descripcion", "text"), ("RolMinimo", "text"), ("Fijo", "bool")),
+            "Pantalla", (("CambiarRolPantalla", "RolMinimo"),), saves=False, removes=False)
+        samples["colPantallas"] = kit.seed(source.name, screens)
+    steps = [tpl_source.Load(table, "" if connected else samples[name]) for name, table in tables.items()]
     # Without releases the table keeps its columns, so the formulas that sort and read it stay valid.
     history = kit.sample_table(versions or [dict(Version="", Fecha="2000-01-01", Tipo="", Cambios=[""])])
     shared = {
@@ -255,15 +261,21 @@ def app_state(look, icons=None, *, people, extra_field, tester, versions=(), scr
     _check_screen_lookups(formulas or {}, screens)
     loads = list(loads)
     _check_parents(loads)
-    _registered.update(versions=len(versions), sources=sources, logo="LogoMark" in (icons or {}))
+    _registered.update(versions=len(versions), tables=tables, logo="LogoMark" in (icons or {}))
     return pb.app_startup(look["light"], look["dark"], {**kit.ICONS, **template_icons(), **(icons or {})},
                           look["light_hex"], look["dark_hex"], loads=[*steps, *loads],
-                          formulas={**shared, **(formulas or {})}, load_failed=texts["load_failed"])
+                          formulas={**shared, **(formulas or {})}, load_failed=texts["load_failed"], lang=lang,
+                          # A screen may show the notices before anything raised one.
+                          state=[kit.TOAST_STATE, f'Set({tpl_source.ERROR}, "")'])
 
 
-def source_of(collection):
-    """The list behind a shared collection, as the last app_state defined it; None in a sample app."""
-    return _registered["sources"].get(collection)
+def table_of(collection):
+    """The data functions of a shared collection, as the last app_state defined them."""
+    tables = _registered["tables"]
+    if collection not in tables:
+        raise ValueError(f"app_state goes before the screens, and it needs {'screens' if collection == 'colPantallas' else 'people'} "
+                         f"for {collection}")
+    return tables[collection]
 
 
 def check_versions(count):

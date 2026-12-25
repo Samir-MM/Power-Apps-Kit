@@ -40,7 +40,8 @@ Every icon is a Lucide icon from `library/icons/icons.py`, or the native icon of
 
 ## The app works the moment it is pasted
 
-- Formulas name collections, never a list, table or connector, unless the user asked for the connected version. Seed them once: `app_startup(..., loads=[app_kit.seed("colOrders", rows)])`. Every record has an `ID`.
+- Screens read collections and write through the data functions of App.Formulas (`GuardarPedido(...)`); only those functions name a list, so the maker connects SharePoint without touching a screen (`references/app-kit.md`, Data functions). Every record has an `ID`.
+- Formulas are written to be read: clear names, one step per line, nothing copied twice (`references/powerfx.md`, Readable formulas).
 - With roles, `app_kit.local_demo_users(rows)` makes the person who pastes it the Admin. Only in the sample app: never give a role automatically over real data.
 - Shared collections have one owner, App.OnStart, and dependent actions wait for `varLoaded`. Read-only tables go in App.Formulas (`app_kit.sample_table`). Screen state stays in `OnVisible`.
 - Deliver `.Formulas.txt` and `.OnStart.txt` beside the YAML, and `docs/connect-sharepoint.md` for the later switch: lists, expected rows and the writes by control name. A spec writes it and the connected app; for a hand-built app follow `references/powerfx.md`, "Delegation" and "Concurrency", and check with `--source sharepoint`. `ClearCollect` never delegates: over 500 rows, page the list or read it in the gallery.

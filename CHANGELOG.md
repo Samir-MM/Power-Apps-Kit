@@ -2,6 +2,15 @@
 
 Get the latest version with `npx skills update powerapps-builder -g`. Older versions: see [Upgrading](#upgrading).
 
+## [5.4.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.4.0) - 2026-12-25
+
+- **Formulas you can read.** The generated Power Fx has one step per line, one argument per line when it is long, and full names. App.Formulas and App.OnStart are split into titled sections, with the data first and the theme and icons last.
+- **Your SharePoint lists take the place of the sample data in one spot.** Loading, saving and deleting are functions of App.Formulas (`CargarUsuarios`, `GuardarUsuario`, `EliminarPedido`), and no screen names a list. The steps to connect are at the top of App.Formulas. Before, replacing the collection changed what you read but not where the app saved.
+- **The setup screen teaches how to connect SharePoint.** It draws where App, Formulas and OnStart are in Studio. Beside it, it shows where the name of your list goes in the functions that read, save and delete, with the lines to delete in red and the ones to write in green. The example is the list of users, which every app has, and App.Formulas puts the functions of each list under its name. Each copy button is now in its step.
+- **An error says why.** When a list refuses a change, the notice shows its message.
+- The validator reads those functions, checks each call to them and warns about a screen that writes only the collection. The preview runs them.
+- Your own Python: `tpl_source.create`, `update` and `remove` are replaced by `tpl_source.Table`, and `tpl_base.source_of` by `table_of`. `app_kit.toast` now needs an app built with `app_startup`.
+
 ## [5.3.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.3.0) - 2026-12-24
 
 - **Denser screens.** The text of the content stays at 14 px and the rest takes less room: buttons, searches and filters are 36 px high instead of 40, menu rows 40 instead of 44, one-line table rows 48, the top bar 60, the page title 26 px and the side margin 32 at most. An app takes the new sizes the next time it is built; fixed heights written in its own code stay as they are.

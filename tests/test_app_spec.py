@@ -87,6 +87,40 @@ class Spec(unittest.TestCase):
                          ["scrWelcomeSetup", "scrWelcome", "scrUsers", "scrMachineList", "scrMachineDetail", "scrMachineForm",
                           "scrCheckList", "scrCheckDetail", "scrCheckForm"])
 
+    def test_the_setup_screen_connects_sharepoint_with_the_list_of_users(self):
+        for language, heads in (("es", ("borra los datos de ejemplo", "agrega tu lista de SharePoint", "cambia Usuarios por",
+                                        "borra la línea del ID", "Haz lo mismo con")),
+                                ("en", ("delete the sample data", "add your SharePoint list", "change Usuarios to",
+                                        "delete the ID line", "Do the same with"))):
+            with self.subTest(language):
+                out = self.folder / f"connect-{language}"
+                code, said = run("build", spec_file(self.folder, ("app: Taller\n", f"app: Taller\nlanguage: {language}\n")),
+                                 "--out", out)
+                self.assertEqual(code, 0, said)
+                text = (out / "Taller.pa.yaml").read_text(encoding="utf-8")
+                setup = text[:text.index("scr1Welcome:")]
+                places = [setup.index(head) for head in heads]
+                self.assertEqual(places, sorted(places))
+                for line in ("- Rol: fila.Rol", "+ Rol: fila.Rol.Value", "- Rol: rol"):
+                    self.assertIn(f'"{line}"', setup)
+                self.assertIn("Sí o no: Activo" if language == "es" else "Yes or no: Activo", setup)
+                self.assertIn("vuelve a abrir la app" if language == "es" else "reopen the app", setup)
+                self.assertIn("- ID: Coalesce(…)", setup)
+                # The name of the maker's list, where the app reads, saves and deletes.
+                mark, own = (";", "TuLista") if language == "es" else (",", "YourList")
+                for use in ("ForAll({} As fila", "Patch({}"):
+                    self.assertIn("- " + use.format("Usuarios") + mark, setup)
+                    self.assertIn("+ " + use.format(own) + mark, setup)
+                self.assertIn("+ Rol: {Value: rol}", setup)
+                self.assertIn("Pantallas, Equipos, Revisiones", setup)
+                # The functions of each list go together, under its name.
+                formulas = (out / "Taller.Formulas.txt").read_text(encoding="utf-8")
+                title = "LISTA" if language == "es" else "LIST"
+                parts = formulas.split(f"// ---------- {title}: ")[1:]
+                self.assertEqual([part.split()[0] for part in parts], ["Usuarios", "Pantallas", "Equipos", "Revisiones"])
+                for function in ("CargarEquipos(", "GuardarEquipo(", "EliminarEquipo("):
+                    self.assertIn("\n" + function, parts[2])
+
     def test_the_language_of_the_app_reaches_its_setup_screen(self):
         for language, words in ((None, "Copiar Formulas"), ("es", "Copiar Formulas"), ("en", "Copy Formulas")):
             with self.subTest(language):

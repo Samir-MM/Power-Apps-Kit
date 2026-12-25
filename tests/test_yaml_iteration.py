@@ -63,8 +63,8 @@ class YAMLIterationTests(unittest.TestCase):
             ("conPeriod.X", "16", "anchor"),
             ("conFilters.Y", "Parent.Height / 2", "anchor"),
             ("=varTheme.Color.Transparent", "=varTheme.Color.Scrim", "transparent"),
-            ('"Todos","Enero"', '"Todos","1"', "Spanish month"),
-            ('"Febrero","2"', '"Febrero","3"', "round-trip"),
+            ('"Todos", "Enero"', '"Todos", "1"', "Spanish month"),
+            ('"Febrero", "2"', '"Febrero", "3"', "round-trip"),
             ('Mes: "", Prioridad: varFilter.Prioridad', 'Mes: "", Prioridad: ""', "preserve"),
             ('Set(varMode, "")', 'Set(varMode, "Period")', "dismiss"),
         ):

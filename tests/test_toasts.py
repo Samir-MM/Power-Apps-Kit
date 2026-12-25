@@ -52,9 +52,10 @@ def findings(action, extra=(), whole=True, extra_children=(), other=None):
 
 class Toast(unittest.TestCase):
     def test_the_action_returns_true_and_closes_itself(self):
-        self.assertTrue(SAVED.startswith("With({shown: Collect(colToasts,") and SAVED.endswith("}, true)"))
-        self.assertIn('Kind: "success", Title: "Guardado", Detail: "Detalle"', SAVED)
-        self.assertIn(f"DateAdd(Now(), {kit.TOAST_SECONDS}, TimeUnit.Seconds)", SAVED)
+        self.assertEqual(SAVED, 'MostrarAviso("success", "Guardado", "Detalle")')
+        function = pb.LIBRARY_FUNCTIONS["MostrarAviso"][1]
+        self.assertTrue(function.startswith("MostrarAviso(tipo: Text, titulo: Text, detalle: Text): Boolean") and function.endswith("; true }"))
+        self.assertIn(f"DateAdd(Now(), {kit.TOAST_SECONDS}, TimeUnit.Seconds)", function)
 
     def test_an_unknown_kind_is_refused(self):
         with self.assertRaises((ValueError, KeyError, AssertionError)):
@@ -104,6 +105,13 @@ class Rules(unittest.TestCase):
         self.assertNotIn("Notify shows", findings(f'IfError(Copy("ClearCollect"), {NOTIFY})'))
         self.assertIn("Notify shows", findings(f"IfError(Copy(varText), {NOTIFY})"))
 
+    def test_a_screen_writes_through_the_data_functions(self):
+        write = 'Patch(colUsuarios, LookUp(colUsuarios, ID = 1), {Activo: false})'
+        self.assertIn("call GuardarUsuario or CambiarAccesoUsuario", findings(write))
+        self.assertNotIn("only a copy of the list", findings("CambiarAccesoUsuario(1, false)"))
+        self.assertIn("gives 1 values to CambiarAccesoUsuario(), which takes 2", findings("CambiarAccesoUsuario(1)"))
+        self.assertIn("App.Formulas has no such function", findings("GuardarFactura(1)"))
+
     def test_a_toast_needs_its_layer(self):
         self.assertIn("raises a toast but", findings(SAVED))
         out = findings(SAVED, kit.toast_layer())
@@ -148,7 +156,7 @@ class Library(unittest.TestCase):
         strip = kit.lib("RecordStrip", "conFacts")
         actions = [n["props"].get("OnSelect", "") for root in strip for n in kit._walk(root)]
         self.assertFalse([a for a in actions if "Notify(" in a])
-        self.assertTrue(any(a.startswith("=Copy(ThisItem.Value); With({shown: Collect(colToasts") for a in actions), actions)
+        self.assertTrue(any(a.startswith('=Copy(ThisItem.Value); MostrarAviso("info", "Copiado"') for a in actions), actions)
 
 
 class RunningApp(unittest.TestCase):

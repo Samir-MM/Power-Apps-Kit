@@ -127,8 +127,8 @@ class Spec:
         return value
 
     def source(self, line, where, name, size=None):
-        """The SharePoint list behind a collection, in a connected app."""
-        return self.call(line, where, tpl_source.Source, name, size or tpl_source.PAGE) if self.sharepoint else None
+        """The SharePoint list behind a collection; in the sample app, the collection that has its name."""
+        return self.call(line, where, tpl_source.Source, name, size or tpl_source.PAGE, not self.sharepoint)
 
     def flag(self, node, where):
         value = self.text(node, where)
@@ -279,6 +279,7 @@ class Spec:
             screens=self.matrix,
             loads=loads,
             sources=self.sources,
+            lang=self.language,
             formulas={**self.conditions, **app.get("formulas", {})},
         )
         if self.init is BAD:
@@ -438,12 +439,10 @@ class Spec:
             row.setdefault("Color", kit.AVATAR_COLORS[i % len(kit.AVATAR_COLORS)])
             self.people.append({name: row.get(name) for name in columns})
         self.mails = {row["Nombre"]: row["Correo"] for row in self.people}
-        if self.sharepoint:
-            name, size = got.pop("sharepoint", "Usuarios"), got.pop("size", None)
-            self.sources = {"colUsuarios": self.source(node.line, "users", name, size)}
-            if self.matrix:
-                self.sources["colPantallas"] = self.source(node.line, "access", "Pantallas")
-        got.pop("sharepoint", None), got.pop("size", None)
+        name, size = got.pop("sharepoint", "Usuarios"), got.pop("size", None)
+        self.sources = {"colUsuarios": self.source(node.line, "users", name, size)}
+        if self.matrix:
+            self.sources["colPantallas"] = self.source(node.line, "access", "Pantallas")
         self.users_options = got
 
     # ---------------------------------------------------------------- entities

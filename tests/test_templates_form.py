@@ -292,7 +292,7 @@ class SecondClick(FormCase):
                     self.assertTrue(save.startswith("=If(!varOrderSaved, With("), save[:60])
                     done = f"Set(varOrderSaved, true); {back or self.ONCE}"
                     self.assertEqual(save.count(done), 1)
-                    self.assertGreater(save.index(done), save.index('Kind: "success"'))     # only when it saved
+                    self.assertGreater(save.index(done), save.index('MostrarAviso("success"'))     # only when it saved
                     self.assertIn("Set(varOrderSaved, false)", screen["on_visible"])
 
     def test_the_dialog_keeps_its_own_way(self):
@@ -327,7 +327,7 @@ class Delete(FormCase):
         self.assertIn("Set(varOrderDelete, false)", screen["on_visible"])
         dialog = tpl_form.form_dialog(self.orders, delete=True)
         self.assertEqual(prop(dialog, "conOrderDialogErase", "Visible"), "=isAdmin && !IsBlank(varOrderId)")
-        self.assertIn("RemoveIf(colPedidos", prop(dialog, "btnOrderDialogAskConfirm", "OnSelect"))
+        self.assertIn("EliminarPedido(", prop(dialog, "btnOrderDialogAskConfirm", "OnSelect"))
         self.assertIn("Set(varOrderForm, false)", prop(dialog, "btnOrderDialogAskConfirm", "OnSelect"))
 
     def test_closing_the_dialog_also_forgets_a_question_that_was_open(self):
@@ -339,7 +339,7 @@ class Delete(FormCase):
 
     def test_it_is_off_by_default_and_related_needs_it(self):
         for root in (form(self.orders), form(self.orders, "steps"), tpl_form.form_dialog(self.orders)):
-            self.assertNotIn("RemoveIf(colPedidos", str([n["props"] for n in nodes(root)]))
+            self.assertNotIn("EliminarPedido(", str([n["props"] for n in nodes(root)]))
         for call in (form, tpl_form.form_dialog):
             with self.assertRaisesRegex(ValueError, "related"):
                 call(self.orders, related=self.linked())
@@ -467,9 +467,9 @@ class Page(FormCase):
         for back, expected in ((None, "Back()"), ("Navigate(scrOrderList)", "Navigate(scrOrderList)")):
             screen = form(self.orders, back=back)
             save = prop(screen, "btnSave", "OnSelect")
-            success = save.index('Kind: "success"')
+            success = save.index('MostrarAviso("success"')
             self.assertGreater(save.index(expected), success)
-            self.assertLess(save.index('Kind: "error"'), success)
+            self.assertLess(save.index('MostrarAviso("error"'), success)
             self.assertEqual(save.count("Set(varSaving, true)"), 1)
             self.assertEqual(prop(screen, "btnSave", "DisplayMode"), "=" + WRITE_MODE)
 
@@ -587,7 +587,7 @@ class Texts(FormCase):
             return tuple(map(mark, value)) if isinstance(value, tuple) else "§" + "".join(re.findall(r"\{\w+\}", value))
         english = {k: mark(v) for k, v in {**tpl_form.TEXTS, **self.orders.texts}.items()}
         data = {w for pair in ROLES for w in pair} | set(STATES) | {f.label for f in self.orders.fields}
-        data |= {f.label + " *" for f in self.orders.fields} | {"Observaciones", "ABCDEFGHIJKLMNOPQRSTUVWXYZ"}
+        data |= {f.label + " *" for f in self.orders.fields} | {"Observaciones", "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "error"}
         for root in (form(self.orders, texts=english), form(self.orders, "steps", texts=english),
                      tpl_form.form_dialog(self.orders, texts=english)):
             found = set()
@@ -595,7 +595,7 @@ class Texts(FormCase):
                 for key in ("Text", "Tooltip", "AccessibleLabel", "HintText", "OnSelect", "Items", "TrueText", "FalseText"):
                     value = node["props"].get(key, "")
                     if key == "OnSelect":
-                        value = " ".join(re.findall(r'Title: (.*?), Detail: "', value, re.S))
+                        value = " ".join(re.findall(r'MostrarAviso\("\w+", (.*?), (?:""|varErrorDatos)\)', value, re.S))
                     found |= set(re.findall(r'"((?:[^"]|"")*)"', value))
             shown = {t for t in found if re.search(r"[^\W\d_]{2}", t) and "§" not in t}
             self.assertEqual(shown - data, set())

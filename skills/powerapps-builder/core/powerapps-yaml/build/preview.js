@@ -39,10 +39,17 @@ class Parser {
     const all = [this.binary(0)];
     while (this.is(";")) {
       this.i++;
-      if (this.t[this.i][0] === "end" || this.is(")") || this.is(",")) break;
+      if (this.t[this.i][0] === "end" || this.is(")") || this.is(",") || this.is("}")) break;
       all.push(this.binary(0));
     }
     return all.length === 1 ? all[0] : { k: "chain", all };
+  }
+  params() {                                 // (a: Text, b: Number): Boolean
+    const names = [];
+    this.eat("(");
+    while (!this.is(")")) { names.push(this.t[this.i++][1]); this.eat(":"); this.i++; if (!this.is(")")) this.eat(","); }
+    this.eat(")"); this.eat(":"); this.i++;
+    return names;
   }
   named(a = this.chain()) {                  // source As name
     if (!this.is("As")) return a;
@@ -110,13 +117,19 @@ function parseStart(text, local) {
   const p = new Parser(lex(text, local));
   return p.t[0][0] === "end" ? { k: "chain", all: [] } : p.chain();
 }
-function parseFormulas(text, local) {       // Name = formula;
+function parseFormulas(text, local) {       // Name = formula;  or  Name(a: Text): Boolean = { action; action };
   const p = new Parser(lex(text, local)), out = {};
   while (p.t[p.i][0] !== "end") {
-    const name = p.t[p.i++][1];
+    const name = p.t[p.i++][1], params = p.is("(") ? p.params() : null;
     p.eat("=");
     const from = p.i;
-    try { out[name] = p.named(p.binary(0)); } catch (problem) {        // only this formula is lost
+    try {
+      const actions = params && p.is("{") && !(p.t[p.i + 1][0] === "name" && p.t[p.i + 2][1] === ":");
+      if (actions) p.i++;
+      const body = actions ? p.chain() : p.named(p.binary(0));
+      if (actions) p.eat("}");
+      out[name] = params ? { k: "function", params, body } : body;
+    } catch (problem) {        // only this formula is lost
       if (!(problem instanceof FxError)) throw problem;
       out[name] = { k: "broken", message: problem.message };
       let depth = 0;
@@ -273,6 +286,13 @@ class App {
       case "dot": return this.member(this.eval(tree.a, c), tree.name, c);
       case "op": return this.operate(tree, c);
       case "call": {
+        const own = Object.hasOwn(this.formulas, tree.name) ? this.formulas[tree.name] : null;
+        if (own && own.k === "broken") throw new FxError(own.message);
+        if (own && own.k === "function") {          // it sees its parameters and the app, not what surrounds the call
+          if (own.params.length !== tree.args.length) throw new FxError(`${tree.name}() takes ${own.params.length} values, not ${tree.args.length}`);
+          const given = Object.fromEntries(own.params.map((name, i) => [name, this.eval(tree.args[i], c) ?? null]));
+          return this.eval(own.body, { ...this.context(), scope: [given] });
+        }
         const f = Object.hasOwn(FUNCTIONS, tree.name) ? FUNCTIONS[tree.name] : undefined;
         if (!f) throw new FxError(`${tree.name}() is not part of the preview`);
         return f(this, tree.args, c);
@@ -447,7 +467,7 @@ const addDays = (d, n) => { const out = new Date(d); out.setDate(out.getDate() +
 // c.alias: the name after As; the record is then read only through it.
 const inside = (c, record) => ({ ...c, alias: null, scope: [...c.scope, c.alias ? { [c.alias]: row(record) } : row(record)] });
 const naming = (tree, c) => tree && tree.k === "as" ? { ...c, alias: tree.name } : c;
-const table = (app, tree, c) => { const v = app.eval(tree, c); return v === null || v === undefined ? [] : Array.isArray(v) ? v : [row(v)]; };
+const table = (app, tree, c) => { const v = app.eval(tree, c); if (v && v.enum) throw new FxError(`${v.enum} is not connected`); return v === null || v === undefined ? [] : Array.isArray(v) ? v : [row(v)]; };
 const target = tree => { if (tree.k !== "name") throw new FxError("expected the name of a collection"); return tree.name; };
 const plain = f => (app, args, c) => f(...args.map(a => app.eval(a, c)));
 const each = f => (app, [source, ...rest], c) => f(app, table(app, source, c), rest, naming(source, c));
@@ -488,11 +508,14 @@ const FUNCTIONS = {
   IfError(app, args, c) {
     let i = 0, value = null;
     for (; i + 1 < args.length; i += 2) {
-      try { value = app.eval(args[i], c); } catch (problem) { if (!(problem instanceof FxError)) throw problem; return app.eval(args[i + 1], c); }
+      try { value = app.eval(args[i], c); } catch (problem) {
+        if (!(problem instanceof FxError)) throw problem;
+        return app.eval(args[i + 1], inside(c, { FirstError: { Message: problem.message } }));
+      }
     }
     return i < args.length ? app.eval(args[i], c) : value;
   },
-  IsError(app, [a], c) { try { app.eval(a, c); return false; } catch (problem) { return true; } },
+  IsError(app, [a], c) { try { app.eval(a, c); return false; } catch (problem) { if (!(problem instanceof FxError)) throw problem; return true; } },
   Error: plain(v => { throw new FxError(str(row(v).Message || row(v).Kind || v)); }),
   Coalesce(app, args, c) { for (const a of args) { const v = app.eval(a, c); if (!blank(v)) return v; } return null; },
   With: (app, [record, body], c) => app.eval(body, inside(naming(record, c), app.eval(record, c))),
@@ -622,7 +645,7 @@ const FUNCTIONS = {
     const collection = args[0].k === "name" && (/^col[A-Z]/.test(args[0].name) || Array.isArray(app.vars[args[0].name])) ? args[0].name : null;
     if (!collection) return Object.assign({}, ...args.map(a => app.eval(a, c)));
     const base = app.eval(args[1], c), changes = Object.assign({}, ...args.slice(2).map(a => app.eval(a, c)));
-    if (base && base[NEW]) return FUNCTIONS.Collect.add(app, collection, { ...changes, ID: Math.max(0, ...app.vars[collection].map(r => r.ID)) + 1 });
+    if (base && base[NEW]) return FUNCTIONS.Collect.add(app, collection, { ...changes, ID: changes.ID ?? Math.max(0, ...app.vars[collection].map(r => r.ID)) + 1 });
     const rows = app.vars[collection] || [], at = rows.findIndex(r => r === base || base && base.ID && r.ID === base.ID);
     if (at < 0) throw new FxError("Patch: the record is not in " + collection);
     const made = { ...rows[at], ...changes };

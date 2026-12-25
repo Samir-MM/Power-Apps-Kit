@@ -28,10 +28,11 @@ _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
 import kit_paths  # noqa: E402,F401  every code folder of the kit on sys.path
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import project_tree
+from format_fx import format_fx
 from svg_to_image import convert
 
 __all__ = ["rgba", "wl", "radius", "node", "free", "manual", "auto", "responsive_row", "text", "line", "label_mid",
@@ -514,6 +515,8 @@ def text_width(s, size, font="", bold=False, pad=0):
 
 
 def _value(v, indent):
+    if v.startswith("=") and (len(v) > 90 or ";" in v or "\n" in v) and "Copy(\n" not in v:   # not the setup clipboard
+        v = format_fx(v)
     if ": " in v or " #" in v or len(v) > 90 or "\n" in v:
         return "|-\n" + "\n".join(" " * (indent + 2) + line for line in v.split("\n"))
     return v
@@ -767,7 +770,8 @@ def write_screen(screen_name, children, path, fill="#FFFFFF", on_visible=None, s
 def onstart_text(formula, decimal_comma=True):
     """Localize generated invariant Set records for the Studio formula bar, preserving literals and comments."""
     import re
-    formula = formula.strip().removeprefix("=").rstrip(";")
+    formula = format_fx(formula.strip().removeprefix("=").rstrip(";"))
+    formula = re.sub(r"\n(?=// =====)", "\n\n", formula)        # air before every section
     if not decimal_comma:
         return formula
     tokens = r'''"(?:[^"]|"")*"|'(?:[^']|'')*'|//[^\n]*|/\*.*?\*/|(?<=\d)\.(?=\d)|[,;]'''
@@ -789,23 +793,76 @@ def app_onstart(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="
     return ";\n".join(parts)
 
 
+# Functions of the component library, name -> (comment, definition). write_app adds the ones the screens call.
+LIBRARY_FUNCTIONS = {}
+SECTIONS = {
+    "es": dict(list="LISTA", data="DATOS: lo único que cambia al conectar tus listas de SharePoint", library="AVISOS",
+               app="REGLAS Y CÁLCULOS DE LA APLICACIÓN", look="TEMA E ICONOS",
+               sample="DATOS DE EJEMPLO: borra este bloque al conectar tus listas", start="CARGA AL ABRIR LA APLICACIÓN",
+               state="ESTADO INICIAL",
+               connect=["Para conectar SharePoint:",
+                        "1. En OnStart, borra el bloque DATOS DE EJEMPLO.",
+                        "2. Agrega tus listas con estos nombres: {lists}. Si se llaman distinto, cambia el nombre aquí.",
+                        "3. Borra aquí las líneas marcadas «Solo para los datos de ejemplo».",
+                        "4. Agrégate en la lista {users} con tu correo, Rol Admin y Activo Sí. Guarda, cierra y vuelve a abrir la app."]),
+    "en": dict(list="LIST", data="DATA: the only thing that changes when you connect your SharePoint lists", library="NOTICES",
+               app="RULES AND CALCULATIONS OF THE APP", look="THEME AND ICONS",
+               sample="SAMPLE DATA: delete this block when you connect your lists", start="LOADING WHEN THE APP OPENS",
+               state="INITIAL STATE",
+               connect=["To connect SharePoint:",
+                        "1. In OnStart, delete the SAMPLE DATA block.",
+                        "2. Add your lists with these names: {lists}. If they have other names, change them here.",
+                        "3. Delete here the lines marked \"Only for the sample data\".",
+                        "4. Add yourself to the list {users} with your mail, Rol Admin and Activo Yes. Save, close and reopen the app."]),
+}
+
+
+def _section(name, lang):
+    return f"// ========== {SECTIONS[lang][name]} =========="
+
+
 @dataclass
 class Startup:
     onstart: str
     formulas: dict
     has_loads: bool = False
+    functions: dict = None      # name -> (comment, definition) of the data functions
+    look: tuple = ()            # the names of the theme and the icons
+    samples: tuple = ()         # the lists that a sample collection stands in for
+    library: tuple = ()         # the names of LIBRARY_FUNCTIONS that the app calls
+    users: str = ""             # the list of the people who may enter
+    example: object = None      # the sampled table that the setup screen explains
 
-    def definitions(self, decimal_comma=True):
+    def definitions(self, decimal_comma=True, lang="es"):
+        """App.Formulas, what a maker edits first: data, notices, rules of the app, theme and icons."""
         end = ";;" if decimal_comma else ";"
-        return "\n".join(f"{key} = {onstart_text(expr, decimal_comma)}{end}"
-                         for key, expr in self.formulas.items())
+
+        def function(entry):
+            note, code = entry
+            return (f"// {note}\n" if note else "") + onstart_text(code, decimal_comma) + end
+
+        def named(name):
+            return f"{name} = {onstart_text(self.formulas[name], decimal_comma)}{end}"
+
+        rules = [named(name) for name in self.formulas if name not in self.look]
+        blocks = [("data", "\n\n".join(map(function, (self.functions or {}).values()))),
+                  ("library", "\n\n".join(function(LIBRARY_FUNCTIONS[name]) for name in self.library)),
+                  ("app", "\n".join("\n" * ("\n" in rule and i > 0) + rule for i, rule in enumerate(rules))),
+                  ("look", "\n".join(named(name) for name in self.look))]
+        if self.samples:
+            steps = [step for step in SECTIONS[lang]["connect"] if self.users or "{users}" not in step]
+            words = dict(lists=", ".join(self.samples), users=self.users)
+            blocks[0] = ("data", "\n".join("// " + step.format(**words) for step in steps) + "\n\n" + blocks[0][1])
+        return "\n\n".join(f"{_section(name, lang)}\n{text}" for name, text in blocks if text)
 
 
 def app_startup(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="var", formulas=None, loads=(),
-                load_failed="No se pudieron cargar los datos. Vuelve a abrir la aplicación."):
+                load_failed="No se pudieron cargar los datos. Vuelve a abrir la aplicación.", state=(), lang="es"):
     """Provide one invariant behavior expression per startup step, in dependency order.
     IfError stops at the first failure. Steps must be safe to repeat after a partial load.
-    load_failed is the notice the user reads when a load fails.
+    A load with a table (tpl_source.Load) brings its data functions, and its sample rows go in a block of their own.
+    state: statements that leave the app ready before anything loads, safe to repeat.
+    load_failed is the notice the user reads when a load fails. lang: the language of the comments.
     """
     global ICON_SETS
     mode = prefix + "DarkMode"
@@ -815,20 +872,37 @@ def app_startup(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="
         icon_sets(icons, light_hex, dark_hex, prefix + "Icons", prefix + "IconSets", definitions=definitions)
     else:
         ICON_SETS = None
-    actions = [f"Set({mode}, Coalesce({mode}, false))"]
+    look = tuple(definitions)
+    first = [f"Set({mode}, Coalesce({mode}, false))", *state]
     if user:
-        actions.append(f"Set({prefix}User, User())")
+        first.append(f"Set({prefix}User, User())")
+    actions = [f"\n{_section('state', lang)}\n" * bool(loads or state) + ";\n".join(first)]
+    functions = {}
     reserved = {key.lower() for key in definitions} | {mode.lower(), (prefix + "User").lower(), "varappbuild"}
     if loads:
-        if not isinstance(loads, (list, tuple)) or any(not isinstance(x, str) or not x.strip() for x in loads):
+        if not isinstance(loads, (list, tuple)) or any(
+                not isinstance(x, str) or not x.strip() and not hasattr(x, "table") for x in loads):
             raise ValueError("loads must be a sequence of nonempty startup expressions")
         reserved.update(("varloaded", "varloading", "varloadfailed"))
-        steps = ", false,\n".join(loads)
+        joined = [load for load in loads if hasattr(load, "table")]
+        for load in joined:
+            for i, (name, entry) in enumerate(load.table.functions(lang).items()):
+                if name.lower() in reserved:
+                    raise ValueError(f"two tables need the function {name}; give one of them another list or singular name")
+                reserved.add(name.lower())
+                if i == 0:      # the functions of a list go together, under its name
+                    entry = (f"---------- {SECTIONS[lang]['list']}: {load.table.source.name} ----------\n// {entry[0]}", entry[1])
+                functions[name] = entry
+        samples = [str(load) for load in joined if load.strip()]
+        if samples:
+            actions.append(f"\n{_section('sample', lang)}\nIf(!Coalesce(varLoaded, false), " + "; ".join(samples) + ")")
+        calls = " && ".join(load.call for load in joined) or "true"
+        steps = "".join(f"{load}, false,\n" for load in loads if not hasattr(load, "table"))
         actions.append(
-            "If(!Coalesce(varLoaded, false) && !Coalesce(varLoading, false),\n"
+            f"\n{_section('start', lang)}\nIf(!Coalesce(varLoaded, false) && !Coalesce(varLoading, false),\n"
             "Set(varLoading, true);\nSet(varLoadFailed, false);\n"
-            f"Set(varLoaded, IfError(\n{steps}, false,\ntrue));\n"
-            "Set(varLoadFailed, !varLoaded);\nSet(varLoading, false);\n"
+            + (f"Set(varLoaded, IfError(\n{steps}{calls}));\n" if steps else f"Set(varLoaded, {calls});\n")
+            + "Set(varLoadFailed, !varLoaded);\nSet(varLoading, false);\n"
             'If(varLoadFailed, Notify("' + load_failed.replace('"', '""') + '", NotificationType.Error))\n)'
         )
     for key, expr in (formulas or {}).items():
@@ -836,15 +910,20 @@ def app_startup(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="
             raise ValueError(f"Invalid or duplicate named formula: {key}")
         reserved.add(key.lower())
         definitions[key] = expr
-    return Startup(";\n".join(actions), definitions, bool(loads))
+    sampled = [load.table for load in loads if hasattr(load, "table") and load.strip()]
+    people = [table for table in sampled if table.collection == "colUsuarios"]      # the list every app has
+    return Startup(";\n".join(actions).strip(), definitions, bool(loads), functions, look,
+                   tuple(table.source.name for table in sampled),
+                   users=next((table.source.name for table in sampled if table.collection == "colUsuarios"), ""),
+                   example=next(iter(people + sampled), None))
 
 
 def write_guide(startup, path, *, palette, decimal_comma=None, lang="es"):
     """Generate the standalone installation template with both copy actions."""
     decimal_comma = _separators(decimal_comma, lang)
     payload = onstart_text(startup.onstart, decimal_comma)
-    definitions = startup.definitions(decimal_comma)
-    guide = installation_guide(payload, palette=palette, formulas=definitions, lang=lang)
+    definitions = startup.definitions(decimal_comma, lang)
+    guide = installation_guide(payload, palette=palette, formulas=definitions, lang=lang, startup=startup)
     count = write_screens([guide], path)
     base = Path(path).with_suffix("")
     base.with_suffix(".Formulas.txt").write_text(definitions, encoding="utf-8")
@@ -871,20 +950,6 @@ def _contrast_text(bg, preferred):
     return "#000000" if light / .05 >= 1.05 / light else "#FFFFFF"
 
 
-_SETUP_ART = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 170">
-<defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="{highlight}"/><stop offset="1" stop-color="{accent}"/></linearGradient></defs>
-<g stroke="{grid}" fill="none" stroke-dasharray="3 5">
-<path d="M0 118L220 10 M80 160L300 52 M0 52L220 160 M80 10L300 118"/></g>
-<g stroke-linejoin="round" stroke-width="2">
-<path d="M65 112L150 71L235 112L235 119L150 161L65 119Z" fill="{base}" stroke="{highlight}"/>
-<path d="M65 86L150 45L235 86L235 93L150 135L65 93Z" fill="{middle}" stroke="{highlight}"/>
-<path d="M65 58L150 17L235 58L235 65L150 107L65 65Z" fill="{accent}" stroke="{highlight}"/>
-<path d="M65 58L150 17L235 58L150 100Z" fill="url(#a)" stroke="{panel_text}"/>
-<path d="M132 50L116 58L132 66M168 50L184 58L168 66M157 44L143 72" stroke="{symbol}" stroke-width="5" stroke-linecap="round" fill="none"/></g>
-<path d="M42 25v14m-7-7h14M260 127v12m-6-6h12" stroke="{highlight}" stroke-width="2"/>
-<circle cx="252" cy="36" r="3" fill="{highlight}"/><circle cx="52" cy="132" r="3" fill="{highlight}"/></svg>'''
-
-
 def _hover(bg, text):
     # Choose a tint or shade that preserves text contrast.
     for end in ("#000000", "#FFFFFF"):
@@ -897,27 +962,21 @@ def _hover(bg, text):
 # The texts of the setup screen. validate.py finds it by "heading" and by the captions of "copy".
 SETUP_WORDS = {
     "es": dict(
-        screen="scrGuiaInstalacion", heading="Configura tu app", file="Configuración", copy="Copiar", launch="Abrir la app  →",
-        summary="Configuración compartida por todas las pantallas.",
+        screen="scrGuiaInstalacion", heading="Configura tu app", copy="Copiar", launch="Abrir la app  →",
         failed="No se pudo copiar. Usa el archivo .{key}.txt.", copied="Código copiado. Pégalo en App.{key}.",
-        steps=(("Pega App.Formulas", "Pulsa Copiar Formulas. Sal con Esc y pega el código en App → Formulas."),
-               ("Pega App.OnStart", "Vuelve a la vista previa. Copia OnStart y pégalo en App → OnStart."),
-               ("Ejecuta OnStart", "En el menú de App, elige Ejecutar OnStart. Comprueba la vista previa.")),
-        theme="el tema", icons="el tema y los iconos",
-        only_onstart=(("Copia el código", "En vista previa, pulsa Copiar OnStart. Usa Esc para volver al editor."),
-                      ("Pégalo en App.OnStart", "Selecciona App y elige OnStart. Añade el bloque una sola vez sin borrar tu código."),
-                      ("Ejecuta OnStart", "En el menú ⋯ de App, elige Ejecutar OnStart para cargar {resources}."))),
+        steps=("Pega App.Formulas", "Pega App.OnStart", "Ejecuta OnStart"),
+        hints=("Elige A y, en B, Formulas", "Elige A y, en B, OnStart", "Está en C"),
+        where="Copia en la vista previa (▷). Con Esc vuelves a Studio.", art="Dónde está cada cosa en Studio",
+        tree="Vista de árbol", either="Formulas u OnStart", run="Ejecutar OnStart",
+        places=("En la vista de árbol", "En la lista de propiedades", "En los tres puntos de App")),
     "en": dict(
-        screen="scrSetupGuide", heading="Set up your app", file="Setup", copy="Copy", launch="Open the app  →",
-        summary="Settings shared by every screen.",
+        screen="scrSetupGuide", heading="Set up your app", copy="Copy", launch="Open the app  →",
         failed="Could not copy. Use the .{key}.txt file.", copied="Code copied. Paste it into App.{key}.",
-        steps=(("Paste App.Formulas", "Press Copy Formulas. Leave with Esc and paste the code into App → Formulas."),
-               ("Paste App.OnStart", "Go back to the preview. Copy OnStart and paste it into App → OnStart."),
-               ("Run OnStart", "In the App menu, choose Run OnStart. Check the preview.")),
-        theme="the theme", icons="the theme and the icons",
-        only_onstart=(("Copy the code", "In the preview, press Copy OnStart. Use Esc to go back to the editor."),
-                      ("Paste it into App.OnStart", "Select App and choose OnStart. Add the block once, without deleting your code."),
-                      ("Run OnStart", "In the ⋯ menu of App, choose Run OnStart to load {resources}."))),
+        steps=("Paste App.Formulas", "Paste App.OnStart", "Run OnStart"),
+        hints=("Choose A and, in B, Formulas", "Choose A and, in B, OnStart", "It is in C"),
+        where="Copy in the preview (▷). Esc takes you back to Studio.", art="Where everything is in Studio",
+        tree="Tree view", either="Formulas or OnStart", run="Run OnStart",
+        places=("In the tree view", "In the property list", "In the three dots of App")),
 }
 
 
@@ -928,8 +987,100 @@ def _separators(decimal_comma, lang):
     return lang != "en" if decimal_comma is None else decimal_comma
 
 
-def installation_guide(payload, target=None, preview=None, *, palette, formulas=None, lang="es"):
-    """Self-contained guide in the language of the app. No dependency on theme tokens at paste time."""
+# The second card of the setup screen, for an app with sample data: how to connect SharePoint. It shows where the name of the maker's list goes in the functions of App.Formulas, told with the list of users.
+CONNECT_WORDS = {
+    "es": dict(
+        heading="Conecta tu lista de SharePoint", yours="TuLista", block="// DATOS DE EJEMPLO",
+        sample="En App.OnStart, borra los datos de ejemplo", gone_block="Se borra todo el bloque",
+        add="En Datos, agrega tu lista de SharePoint", columns="{columns}. Título: no obligatoria.",
+        kinds=dict(text="Texto", long="Texto largo", choice="Texto", person="Texto", number="Número", record="Número",
+                   date="Fecha", bool="Sí o no"),
+        users=" Agrégate con tu correo, Rol Admin y Activo Sí.",
+        swap="En App.Formulas, cambia {list} por el nombre de tu lista",
+        read="Muestra los datos", save="Crea y edita", remove="Elimina", change="Cambia {column}", access="Activa y desactiva",
+        old="Lista de ejemplo", new="Tu lista de SharePoint",
+        everywhere="Cámbialo en todo el bloque LISTA: {list}, menos en {collection} y {load}. Con espacios: 'Tu lista'.",
+        number="En {save}, borra la línea del ID", gone_id="SharePoint pone el ID",
+        choice="Solo si {column} es una columna de opciones", in_function="En {function}", instead="Se pone en su lugar",
+        others="Haz lo mismo con {others}. ", close="Al final, guarda, cierra y vuelve a abrir la app."),
+    "en": dict(
+        heading="Connect your SharePoint list", yours="YourList", block="// SAMPLE DATA",
+        sample="In App.OnStart, delete the sample data", gone_block="Delete the whole block",
+        add="In Data, add your SharePoint list", columns="{columns}. Title: not required.",
+        kinds=dict(text="Text", long="Long text", choice="Text", person="Text", number="Number", record="Number",
+                   date="Date", bool="Yes or no"),
+        users=" Add yourself with your mail, Rol Admin and Activo Yes.",
+        swap="In App.Formulas, change {list} to the name of your list",
+        read="Shows the data", save="Creates and edits", remove="Deletes", change="Changes {column}", access="Turns on and off",
+        old="Sample list", new="Your SharePoint list",
+        everywhere="Change it in the whole block LIST: {list}, except in {collection} and {load}. With spaces: 'Your list'.",
+        number="In {save}, delete the ID line", gone_id="SharePoint sets the ID",
+        choice="Only if {column} is a choice column", in_function="In {function}", instead="Goes in its place",
+        others="Do the same with {others}. ", close="At the end, save, close and reopen the app."),
+}
+
+# A small Studio: the tree with App, the property list and the three dots, each with the letter that names it.
+_STUDIO_ART = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 290" font-family="Segoe UI, sans-serif">
+<rect width="440" height="290" rx="10" fill="{surface}"/>
+<path d="M0 46H440M158 46V290" stroke="{line}"/>
+<rect x="12" y="10" width="112" height="26" rx="4" fill="{soft}" stroke="{accent}" stroke-width="1.5"/>
+<text x="22" y="27" font-size="12" fill="{ink}">Formulas</text><path d="M94 21l4 4 4-4" stroke="{ink}" stroke-width="1.5" fill="none"/>
+<text x="150" y="28" font-size="13" font-style="italic" fill="{muted}">fx</text>
+<rect x="172" y="10" width="256" height="26" rx="4" fill="none" stroke="{line}"/><path d="M182 23h120" stroke="{line}" stroke-width="5" stroke-linecap="round"/>
+<text x="14" y="68" font-size="12" font-weight="600" fill="{ink}">{tree}</text>
+<rect x="8" y="78" width="142" height="30" rx="4" fill="{soft}" stroke="{accent}" stroke-width="1.5"/>
+<text x="18" y="97" font-size="12" font-weight="600" fill="{ink}">App</text>
+<g fill="{ink}"><circle cx="108" cy="93" r="1.6"/><circle cx="114" cy="93" r="1.6"/><circle cx="120" cy="93" r="1.6"/></g>
+<path d="M18 128h84M18 150h64M18 172h92M18 194h72M18 216h88M18 238h60M18 260h80" stroke="{line}" stroke-width="7" stroke-linecap="round"/>
+<g fill="{accent}"><circle cx="58" cy="93" r="9"/><circle cx="124" cy="10" r="9"/><circle cx="138" cy="93" r="9"/>
+<circle cx="188" cy="92" r="11"/><circle cx="188" cy="160" r="11"/><circle cx="188" cy="228" r="11"/></g>
+<g fill="{mark}" font-size="11" font-weight="600" text-anchor="middle"><text x="58" y="97">A</text><text x="124" y="14">B</text><text x="138" y="97">C</text>
+<text x="188" y="96">A</text><text x="188" y="164">B</text><text x="188" y="232">C</text></g>
+<g font-size="14" font-weight="600" fill="{ink}"><text x="210" y="91">App</text><text x="210" y="159">{either}</text><text x="210" y="227">{run}</text></g>
+<g font-size="12" fill="{muted}"><text x="210" y="108">{one}</text><text x="210" y="176">{two}</text><text x="210" y="244">{three}</text></g></svg>'''
+
+
+def _connect_steps(startup, lang, separator):
+    """([(step, code, hint)], closing note) of the right side. code is [(mark, line, reason)]: the mark is "-" for a line to
+    delete, "+" for one to write and "" for the rest."""
+    import tpl_source
+    w, table = CONNECT_WORDS[lang], startup.example
+    name, people = table.source.name, table.collection == "colUsuarios"
+    load, save = f"Cargar{name}", f"Guardar{table.noun}"
+    uses = [(load, w["read"], "ForAll({} As fila" + separator + " …)")]
+    if table.saves:
+        uses.append((save, w["save"], "Patch({}" + separator + " …)"))
+    if table.removes:
+        uses.append((f"Eliminar{table.noun}", w["remove"], "Remove({}" + separator + " …)"))
+    for function, column in table.changes:
+        uses.append((function, w["access"] if people and column == "Activo" else w["change"].format(column=column),
+                     "Patch({}" + separator + " …)"))
+    swap = [line for function, what, use in uses
+            for line in (("", function, what), ("-", use.format(name), w["old"]), ("+", use.format(w["yours"]), w["new"]))]
+    groups = {}
+    for column, kind in table.columns:
+        groups.setdefault(w["kinds"][kind], []).append(column)
+    hint = w["columns"].format(columns=". ".join(f"{kind}: {', '.join(columns)}" for kind, columns in groups.items())) + (w["users"] if people else "")
+    steps = [(w["sample"], [("-", w["block"], w["gone_block"])], ""), (w["add"], [], hint),
+             (w["swap"].format(list=name), swap, w["everywhere"].format(list=name, collection=table.collection, load=load))]
+    if table.saves:
+        steps.append((w["number"].format(save=save), [("-", f"ID: Coalesce(…){separator}", w["gone_id"])], ""))
+    choice = "Rol" if people else next((column for column, kind in table.columns if kind == "choice"), None)
+    if choice:
+        lines = [("-", f"{choice}: fila.{choice}", w["in_function"].format(function=load)),
+                 ("+", f"{choice}: fila.{choice}.Value", w["instead"])]
+        if table.saves:
+            value = tpl_source._parameter(choice)
+            lines += [("-", f"{choice}: {value}", w["in_function"].format(function=save)),
+                      ("+", f"{choice}: {{Value: {value}}}", w["instead"])]
+        steps.append((w["choice"].format(column=choice), lines, ""))
+    others = [other for other in startup.samples if other != name]
+    return steps, (w["others"].format(others=", ".join(others)) if others else "") + w["close"]
+
+
+def installation_guide(payload, target=None, preview=None, *, palette, formulas=None, lang="es", startup=None):
+    """Self-contained guide in the language of the app. No dependency on theme tokens at paste time.
+    One card starts the app. startup: with sample data, a second card beside it explains how to connect SharePoint."""
     import re
     words_of = SETUP_WORDS[lang]
     keys = ("Canvas", "Surface", "Ink", "Accent")
@@ -945,17 +1096,10 @@ def installation_guide(payload, target=None, preview=None, *, palette, formulas=
     badge_text = _contrast_text(badge, accent)
     button_text = _contrast_text(accent, surface)
     copy_text = _contrast_text(highlight, panel_bg)
-    art = _SETUP_ART.format(accent=accent, highlight=highlight, panel_text=panel_text,
-                            symbol=_contrast_text(_mix(accent, highlight, .5), surface),
-                            grid=_mix(panel_bg, panel_text, .32), base=_mix(panel_bg, accent, .22),
-                            middle=_mix(panel_bg, accent, .58))
     font = "=Font.'Segoe UI'"
     name = target + "Setup" if target else words_of["screen"]
-    wide = f"{name}.Width >= 840"
-    small = f"{name}.Width < 460"
     centered = {"AlignInContainer": "=AlignInContainer.Center"}
-    card_height = f"If({wide}, 450, If({small}, 894, 798))"
-    card_width = f"Min(Parent.Width - 32, If({wide}, 928, 570))"
+
     def item(n, flex=0):
         n["props"].update(FillPortions=_f(flex), LayoutMinWidth="=0", LayoutMinHeight="=0")
         return n
@@ -986,44 +1130,111 @@ def installation_guide(payload, target=None, preview=None, *, palette, formulas=
         return action("Copy" if key == "OnStart" else "CopyFormulas", f"{words_of['copy']} {key}",
                       formula, highlight, copy_text, _hover(highlight, copy_text))
 
-    resources = words_of["icons" if "IconSets" in payload else "theme"]
-    steps = [(head, body.format(resources=resources)) for head, body in words_of["steps" if formulas else "only_onstart"]]
-    rows = []
-    for key, (head, body) in zip(("One", "Two", "Three"), steps):
-        number = item(label_mid("lblNumber" + key, str(len(rows)+1), None, None, 34, 34, 16, badge_text,
-                                "Semibold", "Center", badge, 17, font=font))
+    from app_kit import fit
+    connect = bool(formulas and startup and startup.example)
+    pair = f"{name}.Width >= 1100"
+
+    def step(key, n, head, color, mark, mark_text, extra=()):
+        number = item(label_mid("lblNumber" + key, str(n), None, None, 28, 28, 14, mark_text, "Semibold", "Center", mark,
+                                14, font=font))
         number["props"]["AlignInContainer"] = "=AlignInContainer.Start"
-        words = auto("conWords" + key, [title("Step"+key, head, 17, bold=True), title("Hint"+key, body, 15, muted)],
-                     "V", 4, fp=0, w="Parent.Width - 48", align="Stretch", h="Parent.Height")
-        rows.append(auto("conRow"+key, [number, words], "H", 14, fp=0, align="Start",
-                         h=f"If({small}, 124, 92)"))
-    instructions = auto("conInstructions", [title("Heading", words_of["heading"], 30, bold=True), *rows],
-                        "V", 14, fp=0, w=f"If({wide}, Parent.Width - 410, Parent.Width - 32)",
-                        h=f"If({small}, 474, 378)", align="Stretch", extra=centered)
-    panel = auto("conCode", [
-        title("File", words_of["file"] if formulas else "App.OnStart", 18, panel_text, True, "Center"),
-        item(svg_img("imgLayers", art, None, None, None, 92 if formulas else 156, "")),
-        title("Summary", words_of["summary"], 15, panel_text, False, "Center"),
-        *([copy_action("Formulas", formulas)] if formulas else []),
-        copy_action("OnStart", payload)
-    ], "V", 14, w=f"If({wide}, 326, Parent.Width - 32)", h=f"If({wide}, 402, 356)",
-                 fp=0, align="Stretch", justify="Center", fill=panel_bg, r=20,
-                 pad=(12,18,12,18), extra=centered)
-    main = auto("conMain", [instructions, panel], f"=If({wide}, LayoutDirection.Horizontal, LayoutDirection.Vertical)",
-                f"If({wide}, 32, 16)", fp=0, w=card_width, h=card_height,
-                pad=(24,16,24,f"If({wide}, 36, 16)"), align="Center", fill=surface, r=24, extra=centered)
-    children = [main]
-    if target:
-        launch = action("Launch", words_of["launch"], f"Navigate({target}, ScreenTransition.Fade)",
-                        accent, button_text, _hover(accent, button_text), 164)
-        launch["props"].update(centered)
-        children.append(launch)
-    children.append(scroll_end("rctSetupEnd", 16))
-    total = f"({card_height})" + (" + 66" if target else "")
-    root = auto("conSetup", children, "V", 18, x=0, y=0, w="Parent.Width", h="Parent.Height", align="Center",
-                pad=(f"Max(16, (Parent.Height - ({total})) / 2)",2,2,2),
-                extra={"LayoutOverflowY":"=LayoutOverflow.Scroll"})
+        words = fit(auto("conWords" + key, [title("Step" + key, head, 16, color, True), *extra], "V", 8, fp=0,
+                         w="Parent.Width - 40", pad=(2, 2, 2, 2), align="Stretch"))
+        return auto("conRow" + key, [number, words], "H", 12, fp=0, align="Start",
+                    h=f"Max(28, {words['props']['Height'].lstrip('=')})")
+
+    def code(key, lines):
+        """A piece of the app's code. The lines to delete are red, the ones to write green, with the reason beside."""
+        looks = {"-": ("#FDECEC", "#A4161A"), "+": ("#E3F4E8", "#146C2E"), "": (_mix(surface, ink, .05), ink)}
+        phone, rows_ = f"{name}.Width < 640", []
+        for i, (mark, value, reason) in enumerate(lines, 1):
+            bg, color = looks[mark]
+            texts = [title(f"Code{key}{i}", f"{mark or chr(160)} {value}", 13, _contrast_text(bg, color), bool(mark))]
+            texts[0]["props"]["Font"] = "=Font.'Courier New'"
+            if reason:
+                texts.append(title(f"Why{key}{i}", reason, 13, _contrast_text(bg, color)))
+                for one in texts:
+                    one["props"]["Width"] = f"=If({phone}, Parent.Width - 24, (Parent.Width - 32) / 2)"
+            else:
+                texts[0]["props"]["Width"] = "=Parent.Width - 24"
+            tall = [f"{one['name']}.Height" for one in texts]
+            height = f"If({phone}, {' + '.join(tall)}, Max({', '.join(tall)})) + 2" if reason else f"{tall[0]} + 2"
+            rows_.append(auto(f"conLine{key}{i}", texts,
+                              f"=If({phone}, LayoutDirection.Vertical, LayoutDirection.Horizontal)", f"If({phone}, 0, 8)",
+                              fp=0, h=height, pad=(1, 12, 1, 12), align="Start", fill=bg))
+        return fit(auto("conCode" + key, rows_, "V", 0, fp=0, align="Stretch"))
+
+    def tile(key, n, head, hint, extra):
+        """One step of the left side: its number and title over its button."""
+        number = item(label_mid("lblNumber" + key, str(n), None, None, 28, 28, 14, copy_text, "Semibold", "Center",
+                                highlight, 14, font=font))
+        row = auto("conRow" + key, [number, title("Step" + key, head, 16, panel_text, True)], "H", 10, fp=0, h=28,
+                   align="Center")
+        row["children"][1]["props"]["Width"] = "=Parent.Width - 38"
+        for node in extra:
+            node["props"].update(Width="=Parent.Width - 28", Height="=44")
+        return fit(auto("conTile" + key, [row, title("Hint" + key, hint, 13, panel_text), *extra], "V", 10, fp=0,
+                        pad=(14, 14, 14, 14), align="Stretch", fill=_mix(panel_bg, panel_text, .08), r=12))
+
+    launch = [action("Launch", words_of["launch"], f"Navigate({target}, ScreenTransition.Fade)", surface, ink,
+                     _hover(surface, ink))] if target else []
+    narrow = f"{name}.Width < 560"
+    copies = [("One", "Formulas", formulas)] * bool(formulas) + [("Two", "OnStart", payload)]
+    texts = list(zip(words_of["steps"], words_of["hints"]))[-len(copies) - 1:]      # without formulas there are two steps
+    first = [tile(key, i, *texts[i - 1], [copy_action(what, code_text)]) for i, (key, what, code_text) in enumerate(copies, 1)]
+    heights = [each["props"]["Height"].lstrip("=") for each in first]
+    if len(first) == 2:
+        for each in first:
+            each["props"]["Width"] = f"=If({narrow}, Parent.Width, (Parent.Width - 12) / 2)"
+        one, two = heights
+        first = [auto("conPaste", first, f"=If({narrow}, LayoutDirection.Vertical, LayoutDirection.Horizontal)", 12, fp=0,
+                      h=f"If({narrow}, {one} + {two} + 12, Max({one}, {two}))", align="Start")]
+    studio = item(svg_img("imgStudio", _STUDIO_ART.format(
+        surface=surface, ink=ink, muted=muted, accent=accent, mark=button_text, soft=badge, line=_mix(surface, ink, .14),
+        tree=words_of["tree"], run=words_of["run"], either=words_of["either"],
+        **dict(zip(("one", "two", "three"), words_of["places"]))), None, None, None, 230, words_of["art"]))
+    studio["props"]["Height"] = "=(Parent.Width - 48) * 290 / 440"
+    left = [title("Heading", words_of["heading"], 24, panel_text, True), title("Where", words_of["where"], 14, panel_text),
+            studio, *first, tile("Three", len(copies) + 1, *texts[-1], launch)]
+    cards, looks = [("conStart", left, 16, "0.42", dict(fill=panel_bg, justify="SpaceBetween"))], []
+    if connect:
+        guided, note = _connect_steps(startup, lang, ";" if ";;" in formulas else ",")
+        right = [title("ConnectHeading", CONNECT_WORDS[lang]["heading"], 24, bold=True)]
+        for i, (head, lines, hint) in enumerate(guided, 1):
+            extra = [code(f"Change{i}", lines)] * bool(lines) + ([title(f"ConnectHint{i}", hint, 13, muted)] if hint else [])
+            right.append(step(f"Connect{i}", i, head, ink, badge, badge_text, extra))
+        right.append(title("ConnectNote", note, 14, ink))
+        cards.append(("conConnect", right, 8, "0.58", dict(fill=surface, border=_mix(surface, ink, .16))))
+    for key, kids, gap, share, extra in cards:
+        width = f"If({pair}, (Parent.Width - 24) * {share}, Parent.Width - 4)" if connect else "Parent.Width - 4"
+        looks.append(fit(auto(key, kids, "V", gap, fp=0, w=width, pad=(20, 24, 20, 24), align="Stretch", r=20, **extra)))
+    tall = [card["props"]["Height"].lstrip("=") for card in looks]
+    both, direction = f"{tall[0]} + 4", "V"
+    if connect:
+        one, two = tall
+        both = f"If({pair}, Max({one}, {two}) + 4, {one} + {two} + 24)"
+        direction = f"=If({pair}, LayoutDirection.Horizontal, LayoutDirection.Vertical)"
+        for card, own in zip(looks, tall):
+            card["props"]["Height"] = f"=If({pair}, Max({one}, {two}), {own})"
+    main = auto("conMain", looks, direction, 20, fp=0, w=f"Min(Parent.Width - 32, {1184 if connect else 500})", h=both,
+                pad=(2, 2, 2, 2), align="Start", extra=centered)
+    root = auto("conSetup", [main, scroll_end("rctSetupEnd", 16)], "V", 0, x=0, y=0, w="Parent.Width", h="Parent.Height",
+                align="Center", pad=(f"Max(16, (Parent.Height - {both}) / 2)", 2, 2, 2),
+                extra={"LayoutOverflowY": "=LayoutOverflow.Scroll"})
     return screen(name, [root], canvas, preview, name[3:])
+
+
+
+def _library_calls(screens):
+    """The functions of the library that these screens call, in the order of the registry."""
+    code, pending = [], [child for screen in screens for child in screen["children"]]
+    code += [screen.get("on_visible") or "" for screen in screens]
+    while pending:
+        node = pending.pop()
+        code += map(str, node["props"].values())
+        pending += node.get("children") or []
+    text = "\n".join(code)
+    return tuple(name for name in LIBRARY_FUNCTIONS if f"{name}(" in text)
 
 
 def write_app(screens, path, shared_init, setup=True, decimal_comma=None, *, palette=None, order=True, lang="es"):
@@ -1043,10 +1254,14 @@ def write_app(screens, path, shared_init, setup=True, decimal_comma=None, *, pal
     import hashlib
     # The entry guard can refresh mutable defaults. Named formulas must be installed in Studio.
     definitions = None
-    has_loads = isinstance(shared_init, Startup) and shared_init.has_loads
+    startup = shared_init if isinstance(shared_init, Startup) else None
+    has_loads = bool(startup and startup.has_loads)
+    called = _library_calls(pages)
     if isinstance(shared_init, Startup):
-        definitions = shared_init.definitions(decimal_comma)
+        definitions = replace(shared_init, library=called).definitions(decimal_comma, lang)
         shared_init = "// App.Formulas required\n" + shared_init.onstart
+    elif called:
+        raise ValueError(f"the screens call {', '.join(called)}, which lives in App.Formulas: build shared_init with app_startup")
     preview = None
     if not has_loads:
         build = hashlib.sha1((shared_init + (definitions or "")).encode("utf-8")).hexdigest()[:8]
@@ -1055,7 +1270,7 @@ def write_app(screens, path, shared_init, setup=True, decimal_comma=None, *, pal
     payload = onstart_text(shared_init, decimal_comma)
     if setup:
         pages.insert(0, installation_guide(payload, target, None if definitions else preview, palette=palette, formulas=definitions,
-                                            lang=lang))
+                                            lang=lang, startup=startup))
     entry = 1 if setup else 0
     local = pages[entry].get("on_visible")
     # Never replay data initialization from the entry screen while OnStart is running.

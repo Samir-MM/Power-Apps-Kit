@@ -66,7 +66,16 @@ From Microsoft's [variables](https://learn.microsoft.com/en-us/power-apps/maker/
 - `ClearCollect(colX, ...)`, not `Clear(colX); Collect(colX, ...)`; `CountIf(colX, cond)`, not `CountRows(Filter(colX, cond))`; no `ForAll` inside a `ForAll`.
 - `Coalesce(a, b)`, not `If(IsBlank(a), b, a)`: `Coalesce` also treats `""` as blank. So `Coalesce(x, "")` is blank, not `""`, when `x` is empty: to know whether a text changed, compare `a & "" <> b & ""`, or an untouched form asks to discard its changes. [Docs for `Coalesce`; the comparison was seen in the preview]
 - Errors: keep formula-level error management on, keep the result of each `Patch` and check it with `IfError` or `IsError`; `App.OnError` only reports or logs.
-- Comments (`//`, `/* */`) cost nothing in the package; format long formulas with line breaks.
+- Comments (`//`, `/* */`) cost nothing in the package.
+
+### Readable formulas
+
+The person who receives the app has to read and change it. `pa_build` lays out every formula (`build/format_fx.py`): one step per line, one argument per line when it does not fit in 100 characters, the cases of a `Switch` in pairs, one row of data per line. What it cannot do for you:
+
+- Names that say what they hold (`varEditingUser`, `GuardarUsuario`), never abbreviations (`varEdUser`, `locU2`). The structure and the names explain the formula; a comment only adds a reason or a step for the maker.
+- A step used in two places is a function or a named formula of App.Formulas, never a copy: notices are `MostrarAviso`, writes are the data functions (`app-kit.md`, Data functions).
+- An action reads as a sentence: check, write, tell. `If(<not valid>, Set(varTried, true), GuardarX(...), MostrarAviso(...), MostrarAviso("error", ..., varErrorDatos))`.
+- Readable never costs delegation: do not move a delegable `Filter` into a collection or a function only to shorten it.
 
 `validate.py` checks these: errors for a reserved variable name, a variable set to two types, `Concurrent` outside a behavior formula and an argument that reads what another sets; warnings for a missing `var`, `loc` or `col` prefix, a context variable that hides a global one, `Concurrent` with one argument, `Clear` then `Collect`, nested `ForAll`, `If(IsBlank(x), ...)` that is a `Coalesce`, a repeated `LookUp` or `Filter`, several `Set` reading the same call, a write to a source with no `IfError`, a save button that stays clickable while it writes and `LoadData` without `Clear`.
 

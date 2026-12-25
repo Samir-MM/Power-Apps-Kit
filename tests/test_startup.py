@@ -1,4 +1,5 @@
 """Regression tests for the generated setup, including both Studio locales."""
+import re
 import subprocess
 import sys
 import tempfile
@@ -47,7 +48,7 @@ class StartupTests(unittest.TestCase):
             self.check()
             definitions = self.definitions.read_text()
             self.assertIn("Size: 12,5" if localized else "Size: 12.5", definitions)
-            self.assertTrue(definitions.endswith('"A, B; ""ok"" 1.2"' + (";;" if localized else ";")))
+            self.assertIn('"A, B; ""ok"" 1.2"' + (";;" if localized else ";") + "\n", definitions)
             self.assertIn("varAppBuild", self.init.read_text())
             self.assertNotIn("varThemes", self.init.read_text())
             self.assertEqual(pb.apply_mode("true"), "Set(varDarkMode, true)")
@@ -90,7 +91,7 @@ class StartupTests(unittest.TestCase):
             self.assertIn("!Coalesce(varLoading", init)
             self.assertIn("Set(varLoadFailed", init)
             self.assertIn("IfError(", init)
-            self.assertIn("false;\ntrue))" if localized else "false,\ntrue))", init)
+            self.assertIn("false;true))" if localized else "false,true))", re.sub(r"\s", "", init))
             screens = yaml.safe_load(self.path.read_text())["Screens"]
             self.assertEqual(screens["scr1Home"]["Properties"]["OnVisible"], "=Set(varLocal, false)")
 

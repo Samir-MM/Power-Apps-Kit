@@ -505,7 +505,7 @@ class Entity:
     can_edit: str
     can_delete: str
     texts: dict
-    source: object = None         # the tpl_source.Source behind the collection, None in a sample app
+    source: object = None         # the tpl_source.Source behind the collection; a sample one stands in for the list
 
     STATE = ("Id", "Form", "Tried", "Delete", "Step", "View")
     SCREENS = ("List", "Detail", "Form")
@@ -550,6 +550,12 @@ class Entity:
                 raise ValueError(f"entity {self.key}: {merged['choose']!r} is an option of {item.name!r} and also the "
                                  "text for no choice; replace texts['choose']")
         return _bind(replace(self, texts=merged))
+
+    @property
+    def table(self):
+        """The data functions of the entity (tpl_source.Table)."""
+        return tpl_source.Table(self.collection, self.source, tuple((f.name, f.kind) for f in self.fields),
+                                tpl_source.pascal(self.texts["count_one"]) or self.key)
 
     # ------------------------------------------------ reading
 
@@ -618,39 +624,36 @@ class Entity:
         rule = self._invalid(self.fields if fields is None else fields)
         return f"With({{{_OPEN}: {self.record()}}}, {rule})" if _OPEN in rule else rule
 
-    def _notify(self, key, kind):
-        return kit.toast(kind.lower(), _lit(self.texts[key]))
+    def _notify(self, key, kind, detail='""'):
+        return kit.toast(kind.lower(), _lit(self.texts[key]), detail)
 
     def save(self, after=None):
         """Create or update the open record. after runs only when it was saved; it closes the dialog by default.
         var<Key>Id then holds the saved record, so a second click on Save updates it instead of creating another."""
-        record = ", ".join(f"{f.name}: {f.value(_OPEN)}" for f in self.fields)
-        opened, col, texts = self.var("Id"), self.collection, self.texts
+        opened, texts = self.var("Id"), self.texts
         rule = self._invalid(self.fields)
         told = f"If(IsBlank({_OPEN}.ID), {_lit(texts['created'])}, {_lit(texts['updated'])})"
         invalid = "" if rule == "false" else f"    {rule}, Set({self.var('Tried')}, true),\n"
+        write = self.table.save(opened, {f.name: f.value(_OPEN) for f in self.fields})
         return (f"With({{{_OPEN}: {self.record()}}}, If(\n"
                 f"    !({self.can_edit}), {self._notify('no_edit', 'Error')},\n"
                 f"    !IsBlank({opened}) && IsBlank({_OPEN}.ID), {self._notify('missing', 'Error')},\n"
                 f"{invalid}"
                 "    Set(varSaving, true);\n"
-                f"    IfError(With({{locRecord: {{{record}}}}},\n"
-                f"        If(IsBlank({opened}),\n"
-                f"            {tpl_source.create(col, 'locRecord', self.source)},\n"
-                f"            {tpl_source.update(col, _OPEN + '.ID', 'locRecord', self.source)})),\n"
-                f"    {self._notify('save_failed', 'Error')},\n"
+                f"    If({write},\n"
                 f"    {kit.toast('success', told)};\n"
-                f"    If(IsBlank({_OPEN}.ID), Set({opened}, Max({col}, ID)));\n    {after or self.close()});\n"
+                f"    If(IsBlank({_OPEN}.ID), Set({opened}, Max({self.collection}, ID)));\n    {after or self.close()},\n"
+                f"    {self._notify('save_failed', 'Error', tpl_source.ERROR)});\n"
                 "    Set(varSaving, false)))")
 
     def remove(self, after=None):
         """Delete the open record and close the confirmation. after runs only when it was deleted."""
         return (f"If(!({self.can_delete}), {self._notify('no_delete', 'Error')},\n"
                 "    Set(varSaving, true);\n"
-                f"    IfError({tpl_source.remove(self.collection, self.var('Id'), self.source)},\n"
-                f"    {self._notify('delete_failed', 'Error')},\n"
+                f"    If({self.table.remove(self.var('Id'))},\n"
                 f"    {self._notify('deleted', 'Success')}; {self.close_delete()}; Set({self.var('Id')}, Blank())"
-                f"{'; ' + after if after else ''});\n"
+                f"{'; ' + after if after else ''},\n"
+                f"    {self._notify('delete_failed', 'Error', tpl_source.ERROR)});\n"
                 "    Set(varSaving, false))")
 
 
@@ -673,7 +676,8 @@ def entity(*, key, collection, singular, plural, gender, title, fields, subtitle
     key: one ASCII word that prefixes variables, controls and screens. collection: the col... it reads and writes.
     title, subtitle, status: field names (status is a choice). can_edit, can_delete: Power Fx conditions.
     texts replaces any key of default_texts. source: tpl_source.Source, the SharePoint list behind the collection; with
-    it save() and remove() write there first, and load_records(entity) replaces seed_records in app_state.
+    it load_records(entity) replaces seed_records in app_state. Without it a sample collection has the name of the list,
+    colPedidos -> Pedidos, so the maker can put the real one in its place.
     """
     def fail(message):
         raise ValueError(f"entity {key!r}: {message}")
@@ -709,7 +713,8 @@ def entity(*, key, collection, singular, plural, gender, title, fields, subtitle
     if status is not None and by_name[status].kind != "choice":
         fail(f"status {status!r} must be a choice field")
     return Entity(key, collection, fields, by_name[title], by_name.get(subtitle), by_name.get(status), can_edit,
-                  can_delete, default_texts(singular, plural, gender), source).with_texts(texts)
+                  can_delete, default_texts(singular, plural, gender),
+                  source or tpl_source.Source(collection[3:], sample=True)).with_texts(texts)
 
 
 # ---------------------------------------------------------------- sample rows
@@ -755,8 +760,8 @@ def _seed_value(item, value):
     return lines if len(lines) > 1 else value
 
 
-class SampleRows(str):
-    """The load of seed_records, a Power Fx text, with what app_state needs to check that every parent exists:
+class SampleRows(tpl_source.Load):
+    """The load of seed_records: the sample rows of the list, with what app_state needs to check that every parent exists:
     collection, ids (of its rows) and links [(record, field, collection of the parent, ID of the parent)]."""
 
 
@@ -793,22 +798,22 @@ def seed_records(entity, rows):
                 links.append((f"{entity.key} row {number} ({name})", item.name, item.parent.collection, value))
             out[item.name] = value
         clean.append(out)
-    load = SampleRows(_seed(entity, clean))
-    load.collection, load.ids, load.links = entity.collection, ids, links
+    load = SampleRows(entity.table, _seed(entity, clean))
+    load.ids, load.links = ids, links
     return load
 
 
 def load_records(entity):
     """The app_state loads that fill the collection of an entity with a source."""
-    if entity.source is None:
+    if entity.source.sample:
         raise ValueError(f"entity {entity.key}: load_records needs a source; seed_records gives sample rows")
-    return tpl_source.load(entity.collection, entity.source, [f.name for f in entity.fields])
+    return [tpl_source.Load(entity.table)]
 
 
 def _seed(entity, clean):
-    """The ClearCollect of rows already checked."""
+    """The rows already checked, in the collection that stands in for the list."""
     if clean and all(any(row[f.name] is not None for row in clean) for f in entity.fields):
-        return kit.seed(entity.collection, clean)
+        return kit.seed(entity.source.name, clean)
     # A column with only blanks has no type and Studio rejects the first write: a typed row gives it one.
     typed = {"Id": 0, **{f.name: _TYPED[f.kind] for f in entity.fields}}
-    return f"ClearCollect(\n    {entity.collection},\n    Filter({kit.sample_table([typed, *clean])}, ID > 0)\n)"
+    return f"ClearCollect(\n    {entity.source.name},\n    Filter({kit.sample_table([typed, *clean])}, ID > 0)\n)"

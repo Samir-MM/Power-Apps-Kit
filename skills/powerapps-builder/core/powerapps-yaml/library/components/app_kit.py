@@ -205,8 +205,8 @@ def local_demo_users(rows, collection="colUsuarios", extra=None):
     """Seed local test roles, including the current Power Apps player as Admin. Never use for live data.
     extra adds literal fields the fixture schema has (e.g. Area). Activo: true is added only when the fixtures
     have an Activo column, so the tester's record keeps the collection's schema."""
-    if not re.fullmatch(r"col[A-Z][A-Za-z0-9]*", collection):
-        raise ValueError("Expected a local collection name")
+    if not re.fullmatch(r"[A-Za-z]\w*", collection):
+        raise ValueError("Expected a collection name")
     next_id = max((r.get("Id", r.get("ID", i)) for i, r in enumerate(rows, 1)), default=0) + 1
     fixtures = (f"Filter({sample_table(rows)}, Lower(Trim(Correo)) <> Lower(Trim(User().Email))), "
                 if rows else "")
@@ -926,14 +926,20 @@ TOAST_STATE = ('ClearCollect(colToasts, Filter(Table({Id: 0, Kind: "", Title: ""
                "false))")
 
 
+pb.LIBRARY_FUNCTIONS["MostrarAviso"] = (
+    "tipo: success, info, warning o error. Devuelve true.",
+    "MostrarAviso(tipo: Text, titulo: Text, detalle: Text): Boolean = { "
+    "Collect(colToasts, {Id: Coalesce(Max(colToasts, Id), 0) + 1, Kind: tipo, Title: titulo, Detail: detalle, "
+    f"Started: Now(), Ends: DateAdd(Now(), {TOAST_SECONDS}, TimeUnit.Seconds)}}); true }}")
+
+
 def toast(kind, title, detail='""'):
     """Action that shows a notice in toast_layer, in place of Notify. title and detail are formulas without '='.
-    It returns true, so it fits as any argument of IfError. An error stays until the person closes it."""
+    It calls MostrarAviso, which write_app adds to App.Formulas, and returns true, so it fits as any argument of
+    IfError. An error stays until the person closes it."""
     if kind not in TOAST_KINDS:
         raise ValueError(f"kind must be one of {TOAST_KINDS}, not {kind!r}")
-    return ("With({shown: Collect(colToasts, {Id: Coalesce(Max(colToasts, Id), 0) + 1, "
-            f'Kind: "{kind}", Title: {title}, Detail: {detail}, Started: Now(), '
-            f"Ends: DateAdd(Now(), {TOAST_SECONDS}, TimeUnit.Seconds)}})}}, true)")
+    return f'MostrarAviso("{kind}", {title}, {detail})'
 
 
 def toast_layer(tip="Cerrar aviso"):
@@ -958,11 +964,14 @@ def toast_layer(tip="Cerrar aviso"):
                      22, 34, 20, 20, "")
     alone = 'IsBlank(ThisItem.Detail) || ThisItem.Detail = ""'
     # A notice without detail centers its title, in two lines if it needs them.
-    title = TX("lblToastTitle", "=ThisItem.Title", "Label", 52, f"If({alone}, 22, 21)", tw)
+    title = TX("lblToastTitle", "=ThisItem.Title", "Label", 52, f'If({alone}, 22, ThisItem.Kind = "error", 14, 21)', tw)
     title["props"].update(Height=f"=If({alone}, 44, 22)", Wrap=f"={alone}", VerticalAlign="=VerticalAlign.Middle")
     detail = TX("lblToastDetail", "=ThisItem.Detail", "Caption", 52, 45, tw)
     detail["props"]["Visible"] = f"=!({alone})"
-    detail["props"]["Text"] = pb.ellipsis("ThisItem.Detail", f"{tw} / 6.6")
+    # The message of a failed write is long: it takes two lines.
+    failed = 'ThisItem.Kind = "error"'
+    detail["props"].update(Text=pb.ellipsis("ThisItem.Detail", f"{tw} / 6.6 * If({failed}, 1.8, 1)"), Wrap=f"={failed}",
+                           Y=f"=If({failed}, 36, 45)", Height=f"=If({failed}, 38, 20)")
     left = "DateDiff(ThisItem.Started, Coalesce(varToastNow, ThisItem.Started), TimeUnit.Milliseconds)"
     bar = pb.rect("rctToast", 20, 79, f"({g}.Width - 40) * Max(0, Min(1, {left} / {TOAST_SECONDS * 1000}))", 3, "#16A34A")
     bar["props"].update(Visible='=ThisItem.Kind <> "error"', Fill="=" + by_kind(

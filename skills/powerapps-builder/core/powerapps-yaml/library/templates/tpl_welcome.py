@@ -254,7 +254,7 @@ def welcome_screen(*, app_name, tagline, layout="split", roles, start, visual=No
               LayoutOverflowY="LayoutOverflow.Scroll")
     nodes = [root, *(_news(versions, texts) if versions else [])]
     base.guard_writes(nodes)
-    if "colToasts" in start:
+    if "MostrarAviso(" in start or "colToasts" in start:
         nodes += base.toasts(texts)
     # The fill of the visual panel is a color of the app, not of the theme.
     base.mark(nodes, "welcome", skip=("conPanel",))

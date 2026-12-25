@@ -123,7 +123,7 @@ A dense screen keeps its buttons comfortable: 36 px high, at least 20 px of air 
 
 `Notify` draws the gray bar of Power Apps at the top, outside the theme. An app tells its results with its own toasts; only App.OnStart, which runs before any screen, keeps `Notify`.
 
-- `toast(kind, title, detail='""')` is the action. `kind` is `success`, `info`, `warning` or `error`; `title` and `detail` are formulas without `=`. It returns `true`, so it fits as an argument of `IfError`: `f"IfError({write}, {toast('error', '\"No se pudo guardar\"')}, {toast('success', '\"Cambios guardados\"')})"`.
+- `toast(kind, title, detail='""')` is the action. `kind` is `success`, `info`, `warning` or `error`; `title` and `detail` are formulas without `=`. It calls `MostrarAviso("success", title, detail)`, a function that `write_app` adds to App.Formulas when a screen uses it, so the app needs `app_startup`. It returns `true`. After a data function: `f"If({write}, {toast('success', '\"Cambios guardados\"')}, {toast('error', '\"No se pudo guardar\"', 'varErrorDatos')})"`.
 - `*toast_layer()` goes last in the controls of **every** screen: a toast raised before `Navigate` is read on the next one. It takes 10 controls. The card is 356 px wide (`TOAST_WIDTH`): keep the title under 34 characters and the detail under 40. The newest is at the bottom, three at most, 5 seconds each; an error stays until it is closed.
 - The icons are in `ICONS` (`TOAST_ICONS`). `TOAST_STATE` is a startup step that creates the empty collection: add it to `loads` when a screen shows the layer and no action of the app raises a toast. The templates already do all this.
 - The copy buttons of library components taken with `lib()` already answer with a toast. Any other `Notify` of the library stands for an action you must write.
@@ -135,6 +135,24 @@ A dense screen keeps its buttons comfortable: 36 px high, at least 20 px of air 
 2. Replace each `Notify(text, NotificationType.X)` with `toast("x", title, detail)`. The title says what happened ("Pedido creado"); the detail says to whom, or what to do next ("Revisa los datos e inténtalo de nuevo."). An error under a field stays under the field.
 3. Copy both files again in Studio: `App.Formulas` has the new icons.
 4. If a screen passes 300 controls, look here first, without touching the design: one dialog for every question that never coincides (delete and discard: `If` chooses the title, the text and the action), one sidebar per screen instead of a second copy for the phone, and `SpaceBetween` instead of empty spacers. After removing a control, build and validate again: heights that added it up still name it, and the validator says which.
+
+## Data functions
+
+The screens never name a list. They read a collection (`colEquipos`) and write through functions of App.Formulas, so connecting real data changes one section of one file and no screen. `tpl_source.Table` writes them, and the templates and specs already use them:
+
+| Function | What it does |
+|---|---|
+| `CargarEquipos()` | Fills `colEquipos` from the list, one line per column. |
+| `GuardarEquipo(idRegistro, codigo, ...)` | Creates the row when `idRegistro` is blank, or updates it. Writes to the list first and to the collection only when the list accepted it. |
+| `CambiarAccesoUsuario(idRegistro, activo)`, `CambiarRolPantalla(idRegistro, rolMinimo)` | Change one column. |
+| `EliminarEquipo(idRegistro)` | Deletes the row, and takes it off the screens only when the list no longer has it. |
+
+- Each one returns `true` or `false`. After `false`, `varErrorDatos` has the message of the list: show it as the detail of the error toast.
+- In the sample app a collection with the name of the list (`Equipos`) stands in for it. One block of App.OnStart, `DATOS DE EJEMPLO`, fills it.
+- **To connect the sample app**, the maker follows the second card of the setup screen, also at the top of App.Formulas: delete that block, add the lists, write their names in the functions of each `LISTA:` block when they are others, delete the lines marked as only for the sample data, add themselves to `Usuarios` as Admin, and reopen the app. A column of another name or type is changed in `Cargar...` (`Rol: fila.Rol.Value`) and in the `Patch` of `Guardar...` (`Rol: {Value: rol}`).
+- For a table without a template: `table = tpl_source.Table("colPiezas", tpl_source.Source("Piezas", sample=True), (("Nombre", "text"), ("Activo", "bool")), "Pieza")`, `loads=[tpl_source.Load(table, app_kit.seed("Piezas", rows))]`, and in the screens `table.save("varPiezaId", {"Nombre": "txtName.Text", "Activo": "tglActive.Value"})` and `table.remove("varPiezaId")`.
+- `validate.py` reports a call to a function that does not exist or with another number of values, and a screen that writes a collection that has its own functions.
+- [Docs] Functions with actions such as `Set` and `Collect` are generally available. Microsoft does not say whether they accept `Patch` and `Remove` on a list: pending in Studio.
 
 ## Data
 

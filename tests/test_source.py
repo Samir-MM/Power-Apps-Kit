@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from spec_app import CORE, app_spec, run, spec_file  # noqa: E402
 import preview  # noqa: E402
 import tpl_source  # noqa: E402
+from format_fx import format_fx  # noqa: E402
 
 NODE = shutil.which("node")
 # Runs the generated app with lists instead of a connection, then the steps of a test.
@@ -35,10 +36,35 @@ console.log(JSON.stringify({ out, notes, issues: [...app.issues] }));
 
 
 class Formulas(unittest.TestCase):
-    def test_without_a_source_nothing_names_a_list(self):
-        for made in (tpl_source.create("colX", "rec"), tpl_source.update("colX", "row", "rec"), tpl_source.remove("colX", "varId")):
-            self.assertNotIn("Defaults(", made)
-            self.assertIn("colX", made)
+    COLUMNS = (("Nombre", "text"), ("EquipoID", "record"), ("Activo", "bool"), ("Compra", "date"))
+
+    def table(self, **options):
+        return tpl_source.Table("colPiezas", tpl_source.Source("Piezas", **options), self.COLUMNS, "Pieza", (("CambiarEstado", "Activo"),))
+
+    def test_the_functions_of_a_table(self):
+        made = {name: code for name, (_, code) in self.table().functions().items()}
+        self.assertEqual(list(made), ["CargarPiezas", "GuardarPieza", "CambiarEstado", "EliminarPieza"])
+        self.assertTrue(made["GuardarPieza"].startswith(
+            "GuardarPieza(idRegistro: Number, nombre: Text, equipoID: Number, activo: Boolean, compra: Date): Boolean = {"))
+        for name, code in made.items():
+            self.assertIn("Piezas", re.sub("colPiezas|" + name, "", code))
+            self.assertEqual(format_fx(format_fx(code)), format_fx(code))
+
+    def test_only_the_sample_list_numbers_its_rows(self):
+        number = "ID: Coalesce(idRegistro, Max(Piezas, ID) + 1)"
+        self.assertIn(number, self.table(sample=True).functions()["GuardarPieza"][1])
+        self.assertNotIn(number, self.table().functions()["GuardarPieza"][1])
+
+    def test_a_call_gives_the_columns_in_order(self):
+        values = {"Compra": "d", "Activo": "true", "Nombre": '"x"', "EquipoID": "7"}
+        self.assertEqual(self.table().save("varId", values), 'GuardarPieza(varId, "x", 7, true, d)')
+        with self.assertRaises(ValueError):
+            self.table().change("CambiarOtro", "varId", "1")
+
+    def test_columns_that_give_the_same_parameter_are_refused(self):
+        table = tpl_source.Table("colX", tpl_source.Source("X"), (("Año", "text"), ("Ano", "text")), "X")
+        with self.assertRaises(ValueError):
+            table.functions()
 
     def test_a_source_refuses_a_size_beyond_its_pages(self):
         with self.assertRaises(ValueError):
@@ -60,15 +86,16 @@ class Files(unittest.TestCase):
 
     def test_the_connected_app_passes_strict_validation(self):
         self.assertEqual(self.code, 0, self.out)
-        start = (self.folder / "output/sharepoint/Taller.OnStart.txt").read_text(encoding="utf-8")
+        start = (self.folder / "output/sharepoint/Taller.Formulas.txt").read_text(encoding="utf-8")
         for name in ("Usuarios", "Pantallas", "Equipos", "RevisionesTaller"):
-            self.assertRegex(start, rf"ShowColumns\((?:Filter\()?{name};")
+            self.assertRegex(start, rf"ShowColumns\(\s*Filter\(\s*{name};|ForAll\(\s*{name} As fila;")
+        start += (self.folder / "output/sharepoint/Taller.OnStart.txt").read_text(encoding="utf-8")
         self.assertNotIn("Demo only", start)
         self.assertNotIn("ana@example.com", start)
 
     def test_only_the_large_list_is_read_in_pages(self):
-        start = (self.folder / "output/sharepoint/Taller.OnStart.txt").read_text(encoding="utf-8")
-        self.assertEqual(set(re.findall(r"Filter\((\w+); NumeroFila", start)), {"Equipos"})
+        start = (self.folder / "output/sharepoint/Taller.Formulas.txt").read_text(encoding="utf-8")
+        self.assertEqual(set(re.findall(r"Filter\(\s*(\w+);\s*NumeroFila", start)), {"Equipos"})
 
     def test_a_list_comes_after_the_one_it_points_to(self):
         names = re.findall(r"^## (.+)$", self.guide, re.M)[-4:]
@@ -149,6 +176,71 @@ class Writes(unittest.TestCase):
         got = self.play(self.DELETE % 'const keep = app.vars.Equipos; Object.defineProperty(app.vars, "Equipos", { get: () => keep, set() {} });')
         self.assertEqual(got["out"], {"list": [1, 2, 3], "local": [1, 2, 3]})
         self.assertEqual([kind for kind, _ in got["notes"]], ["error"])
+
+
+@unittest.skipUnless(NODE, "needs Node")
+class ConnectedByHand(unittest.TestCase):
+    """What a maker does in Studio with the sample app: the steps written at the top of App.Formulas, and nothing else."""
+
+    @classmethod
+    def setUpClass(cls):
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        app = app_spec.Spec(spec_file(folder.name))
+        assert not app.problems, app.problems
+        path, _ = app_spec.write(app, Path(folder.name))
+        cls.app = preview.read_app(path)
+
+    def play(self, steps, connect=True):
+        app = dict(self.app)
+        if connect:
+            app["start"], removed = re.subn(r"// =+ DATOS DE EJEMPLO.*?(?=// =+ CARGA)", "", app["start"], flags=re.S)
+            self.assertEqual(removed, 1)
+            app["formulas"], removed = re.subn(r"\n *// Solo para los datos de ejemplo[^\n]*\n[^\n]*", "", app["formulas"])
+            self.assertEqual(removed, 3)       # Usuarios, Equipos and Revisiones
+        lists = dict(Equipos=[dict(ID=5, Codigo="EQ-5", Estado="Activo", Encargado=None, Compra=None, Horas=1, Notas=None)], Revisiones=[],
+                     Pantallas=[dict(ID=1, Pantalla="Equipos", Descripcion="", RolMinimo="Lector", Fijo=False)],
+                     Usuarios=[dict(ID=1, Nombre="Persona de prueba", Correo="tester@example.com", Area="Planta", Rol="Admin", Activo=True, Color="#0F766E"),
+                               dict(ID=4, Nombre="Ana Soto", Correo="ana@example.com", Area="Planta", Rol="Lector", Activo=True, Color="#0F766E")])
+        script = HARNESS.replace("process.argv[2]", json.dumps(str(CORE / "build/preview.js")))
+        done = subprocess.run([NODE, "-e", script], input=json.dumps(dict(app=app, lists=lists if connect else {}, steps=steps)),
+                              capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr[-2000:])
+        result = json.loads(done.stdout)
+        self.assertEqual(result["issues"], [])
+        return result
+
+    BOTH = "({ list: app.vars.Usuarios, local: app.vars.colUsuarios })"
+    ADD = """app.open(screen("Users")); press("btnUsersNew"); type("txtUsersName", "Eva Paz"); type("txtUsersMail", "Eva@example.com");
+        press("btnUsersSave"); """
+
+    def test_the_steps_are_at_the_top_of_the_formulas(self):
+        head = self.app["formulas"][:900]
+        self.assertIn("Usuarios, Pantallas, Equipos, Revisiones", head)
+        self.assertIn("Agrégate en la lista Usuarios", head)
+
+    def test_a_person_is_added_to_the_list(self):
+        for connect in (True, False):
+            with self.subTest(connect=connect):
+                got = self.play(self.ADD + self.BOTH, connect)
+                for rows in got["out"].values():
+                    self.assertEqual((rows[-1]["Nombre"], rows[-1]["Correo"], rows[-1]["Activo"]), ("Eva Paz", "eva@example.com", True))
+                    self.assertEqual(rows[-1]["ID"], max(row["ID"] for row in rows))
+                self.assertEqual([kind for kind, _ in got["notes"]], ["success"])
+
+    def test_a_person_is_edited_and_deactivated_in_the_list(self):
+        got = self.play("""app.open(screen("Users")); app.vars.varEditingUser = app.vars.colUsuarios[1]; app.vars.varUserOpen = true;
+            type("txtUsersName", "Ana Soto Ruiz"); press("btnUsersSave");
+            app.vars.varUserToDisable = app.vars.colUsuarios[1]; press("btnUsersOffConfirm"); """ + self.BOTH)
+        for rows in got["out"].values():
+            self.assertEqual([(row["ID"], row["Nombre"], row["Activo"]) for row in rows],
+                             [(1, "Persona de prueba", True), (4, "Ana Soto Ruiz", False)])
+
+    def test_the_notice_says_why_the_list_refused(self):
+        got = self.play("""app.open(screen("Users")); app.vars.varEditingUser = app.vars.colUsuarios[1]; app.vars.varUserOpen = true;
+            app.vars.Usuarios = app.vars.Usuarios.slice(0, 1); press("btnUsersSave");
+            [app.vars.colToasts.at(-1).Kind, app.vars.colToasts.at(-1).Detail, app.vars.varUserOpen]""")
+        self.assertEqual(got["out"], ["error", "El registro ya no existe en la lista.", True])
 
 
 if __name__ == "__main__":

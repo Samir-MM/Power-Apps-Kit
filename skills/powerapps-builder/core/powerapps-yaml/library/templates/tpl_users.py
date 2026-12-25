@@ -9,7 +9,7 @@ panel that says which role opens each screen (colPantallas); the screens obey it
 import app_kit as kit
 import pa_build as pb
 import tpl_base as base
-import tpl_source
+from tpl_source import ERROR
 from app_kit import (H, P, T, TX, V, alert_dialog, avatar, badge, card_props, child, dialog_card, dialog_head, dropdown,
                      error_text, expanded_gallery, field, fit, height_of, icon_button, icon_only, layer, lucide_icon,
                      overlay, rule, spacer, text_input)
@@ -84,7 +84,7 @@ EDGE = 8                                  # half of the space between two cards
 QUERY = base.query()
 OWN = "Lower(Trim(ThisItem.Correo)) = myEmail"
 CLOSE_FORM = "Set(varUserOpen, false); Set(varUserTried, false)"
-CLOSE_CONFIRM = "Set(varDelUser, Blank())"
+CLOSE_CONFIRM = "Set(varUserToDisable, Blank())"
 
 
 # ---------------------------------------------------------------- pieces shared by both layouts
@@ -126,15 +126,15 @@ def _people_gallery(items, template, kids, height, scrolls, texts):
 def _open_form(record=None):
     fresh = kit.random_avatar_color()
     color = f"Coalesce({record}.Color, {fresh})" if record else fresh
-    return (f"Set(varEdUser, {record or 'Blank()'}); Set(varUsColor, {color}); Reset(txtName); Reset(txtMail); "
+    return (f"Set(varEditingUser, {record or 'Blank()'}); Set(varUserColor, {color}); Reset(txtName); Reset(txtMail); "
             "Reset(drpExtra); Reset(drpRole); Set(varUserTried, false); Set(varUserOpen, true)")
 
 
 def _set_active(record, value, done, failed, after=""):
     """Activate or deactivate, never on the signed-in account."""
-    write = tpl_source.update("colUsuarios", record + ".ID", f"{{Activo: {value}}}", base.source_of("colUsuarios"), "saved")
-    return (f"If(isAdmin && Lower(Trim({record}.Correo)) <> myEmail, IfError({write}, "
-            f"{kit.toast('error', q(failed))}, {kit.toast('success', q(done))}{after}))")
+    write = base.table_of("colUsuarios").change("CambiarAccesoUsuario", record + ".ID", value)
+    return (f"If(isAdmin && Lower(Trim({record}.Correo)) <> myEmail, If({write}, "
+            f"{kit.toast('success', q(done))}{after}, {kit.toast('error', q(failed), ERROR)}))")
 
 
 def _row_actions(shown, y, texts):
@@ -150,7 +150,7 @@ def _row_actions(shown, y, texts):
 
     turn_on = _set_active("ThisItem", "true", texts["enabled"], texts["enable_failed"])
     return [(action("Edit", "edit", _open_form("ThisItem"), "ghost", allowed), 88, y),
-            (action("Disable", "disable", "Set(varDelUser, ThisItem)", "dangerGhost",
+            (action("Disable", "disable", "Set(varUserToDisable, ThisItem)", "dangerGhost",
                     allowed + " && ThisItem.Activo"), 48, y),
             (action("Enable", "enable", turn_on, "ghost", allowed + " && !ThisItem.Activo"), 48, y)]
 
@@ -292,10 +292,8 @@ def _access(roles, texts):
         if key != "Admin":
             # Turning a role off hands the screen to the next role; turning it on makes it the minimum.
             minimum = f'If({on}, "{KEYS[i + 1]}", "{key}")'
-            write = tpl_source.update("colPantallas", "ThisItem.ID", f"{{RolMinimo: {minimum}}}",
-                                      base.source_of("colPantallas"), "saved")
-            action = (f"If(isAdmin && !ThisItem.Fijo, IfError({write}, "
-                      f"{kit.toast('error', q(texts['access_failed']))}))")
+            write = base.table_of("colPantallas").change("CambiarRolPantalla", "ThisItem.ID", minimum)
+            action = f"If(isAdmin && !ThisItem.Fijo && !{write}, {kit.toast('error', q(texts['access_failed']), ERROR)})"
             tips = [fx_text(texts[key_].replace("{role}", label), screen="ThisItem.Pantalla")
                     for key_ in ("access_on", "access_off")]
             hit = overlay("btnCell" + key, action, w=40, h=40, x=f"{left} + ({width} - 40) / 2", y=top,
@@ -323,10 +321,10 @@ def _access(roles, texts):
 
 def _preview(texts):
     typed = "Trim(txtName.Text)"
-    face = avatar("Preview", f'If(IsBlank({typed}), "?", {typed})', 48, 16, "varUsColor")
+    face = avatar("Preview", f'If(IsBlank({typed}), "?", {typed})', 48, 16, "varUserColor")
     name = clip(T("lblPreview", "", "Label"), f"If(IsBlank({typed}), {q(texts['name_hint'])}, {typed})", 8.2)
     words = child(V("conPreviewText", [name, T("lblPreviewInfo", texts["preview"], "Caption")], 2, h=44), 1, "Center")
-    draw, tip = f"Set(varUsColor, {kit.random_avatar_color('varUsColor')})", texts["color"]
+    draw, tip = f"Set(varUserColor, {kit.random_avatar_color('varUserColor')})", texts["color"]
     long = child(icon_button("Color", "Shuffle", tip, draw, "outline", base.button_width(tip, 152)))
     short = child(icon_only("ColorMini", "Shuffle", tip.replace('"', '""'), draw, "outline", kit.CONTROL, 16))
     set_props(long, Visible=f"!({SMALL})"), set_props(short, Visible=SMALL)
@@ -347,7 +345,7 @@ def _pair(name, left, right):
 def _user_form(extra, options, roles, texts):
     name, mail = "Trim(txtName.Text)", "Trim(txtMail.Text)"
     # The records store the mail of the person, so it is written once: editing shows it and keeps the stored one.
-    creating = "IsBlank(varEdUser.ID)"
+    creating = "IsBlank(varEditingUser.ID)"
     taken = f"!IsBlank(LookUp(colUsuarios, Lower(Trim(Correo)) = Lower({mail}), ID))"
     bad_mail = f"({creating} && (IsBlank({mail}) || !IsMatch({mail}, Match.Email) || {taken}))"
     name_error, mail_error = f"varUserTried && IsBlank({name})", f"varUserTried && {bad_mail}"
@@ -358,10 +356,10 @@ def _user_form(extra, options, roles, texts):
         f"If(IsBlank({mail}), {q(texts['mail_missing'])}, !IsMatch({mail}, Match.Email), {q(texts['mail_invalid'])}, "
         f"{q(texts['mail_taken'])})"))
     name_field = field("NameField", texts["name"], text_input(
-        "txtName", 'Coalesce(varEdUser.Nombre, "")', raw["name_hint"], raw["name"], invalid=name_error),
+        "txtName", 'Coalesce(varEditingUser.Nombre, "")', raw["name_hint"], raw["name"], invalid=name_error),
         flex=0, extra=error_text("lblNameError", texts["name_missing"], name_error))
     mail_field = field("MailField", texts["mail"], text_input(
-        "txtMail", 'Coalesce(varEdUser.Correo, "")', raw["mail_hint"], raw["mail"], invalid=mail_error),
+        "txtMail", 'Coalesce(varEditingUser.Correo, "")', raw["mail_hint"], raw["mail"], invalid=mail_error),
         flex=0, extra=mail_text)
     box = next(n for n in base.walk(mail_field) if n["name"] == "txtMail")
     set_props(box, DisplayMode=f"If({creating}, DisplayMode.Edit, DisplayMode.View)",
@@ -373,29 +371,26 @@ def _user_form(extra, options, roles, texts):
         return "[" + ", ".join(map(q, values)) + "]"
 
     extra_field = field("ExtraField", texts["extra"], dropdown(
-        "drpExtra", choices(options), f"Coalesce(varEdUser.{extra}, {q(options[0])})", raw["extra"]))
+        "drpExtra", choices(options), f"Coalesce(varEditingUser.{extra}, {q(options[0])})", raw["extra"]))
     role_field = field("RoleField", texts["role"], dropdown(
         "drpRole", choices(label for _, label in roles),
-        f"If(IsBlank(varEdUser.Rol), {q(roles[0][1])}, {role_label('varEdUser.Rol', roles)})", raw["role"]))
+        f"If(IsBlank(varEditingUser.Rol), {q(roles[0][1])}, {role_label('varEditingUser.Rol', roles)})", raw["role"]))
 
-    source = base.source_of("colUsuarios")
-    record = (f"{{Nombre: {name}, Correo: If({creating}, Lower({mail}), varEdUser.Correo), "
-              f"{extra}: Coalesce(drpExtra.Selected.Value, varEdUser.{extra}), "
-              f"Rol: Coalesce({base.role_key('drpRole.Selected.Value', roles)}, varEdUser.Rol, \"Lector\"), "
-              "Activo: Coalesce(varEdUser.Activo, true), Color: varUsColor}")
-    saved = f"If(IsBlank(varEdUser.ID), {q(texts['added'])}, {q(texts['saved'])})"
+    write = base.table_of("colUsuarios").save("varEditingUser.ID", {
+        "Nombre": name, "Correo": f"If({creating}, Lower({mail}), varEditingUser.Correo)",
+        extra: f"Coalesce(drpExtra.Selected.Value, varEditingUser.{extra})",
+        "Rol": f"Coalesce({base.role_key('drpRole.Selected.Value', roles)}, varEditingUser.Rol, \"Lector\")",
+        "Activo": "Coalesce(varEditingUser.Activo, true)", "Color": "varUserColor"})
+    saved = f"If({creating}, {q(texts['added'])}, {q(texts['saved'])})"
     save = (f"If(!isAdmin || IsBlank({name}) || {bad_mail}, Set(varUserTried, true),\n"
-            f"    IfError(With({{locRecord: {record}}},\n"
-            "        If(IsBlank(varEdUser.ID),\n"
-            f"            {tpl_source.create('colUsuarios', 'locRecord', source, 'saved')},\n"
-            f"            {tpl_source.update('colUsuarios', 'varEdUser.ID', 'locRecord', source, 'saved')})),\n"
-            f"    {kit.toast('error', q(texts['save_failed']))},\n"
+            f"    {write},\n"
             f"    {kit.toast('success', saved)};\n"
-            f"    {CLOSE_FORM}))")
+            f"    {CLOSE_FORM},\n"
+            f"    {kit.toast('error', q(texts['save_failed']), ERROR)})")
     actions = kit.form_actions(texts["cancel"], CLOSE_FORM, texts["save"], save)
     actions["props"].update(pb.radius("varTheme.Radius.M"))
     card = dialog_card("FormCard", [
-        dialog_head("Form", f"=If(IsBlank(varEdUser.ID), {q(texts['new'])}, {q(texts['form_edit'])})", texts["form_info"],
+        dialog_head("Form", f"=If(IsBlank(varEditingUser.ID), {q(texts['new'])}, {q(texts['form_edit'])})", texts["form_info"],
                     CLOSE_FORM),
         _preview(texts), stretch(name_field), stretch(mail_field), _pair("conPair", extra_field, role_field), actions,
     ], 560, None, 16)
@@ -404,8 +399,8 @@ def _user_form(extra, options, roles, texts):
 
 def _confirm_disable(texts, after):
     title, advice = texts["confirm"]
-    action = _set_active("varDelUser", "false", texts["disabled"], texts["disable_failed"], f"; {after}{CLOSE_CONFIRM}")
-    return alert_dialog("Off", "!IsBlank(varDelUser.ID)", q(title), fx_text(advice, name="varDelUser.Nombre"),
+    action = _set_active("varUserToDisable", "false", texts["disabled"], texts["disable_failed"], f"; {after}{CLOSE_CONFIRM}")
+    return alert_dialog("Off", "!IsBlank(varUserToDisable.ID)", q(title), fx_text(advice, name="varUserToDisable.Nombre"),
                         texts["disable"].replace('"', '""'), action, CLOSE_CONFIRM)
 
 

@@ -161,9 +161,10 @@ class State(TemplateCase):
     def test_the_shared_state_is_defined(self):
         self.assertLessEqual({"varMe", "myEmail", "myAccount", "varRole", "varRank", "hasAccess", "isAdmin", "appVersions",
                               "latestVersions", "appAvatarColors"}, set(self.init.formulas))
-        self.assertIn("ClearCollect(colUsuarios", self.init.onstart.replace("\n", "").replace("    ", ""))
-        self.assertIn("colPantallas", self.init.onstart)
-        self.assertNotIn("colPantallas", state(screens=()).onstart)
+        self.assertRegex(self.init.onstart, r"ClearCollect\(\s*Usuarios,")
+        self.assertIn("CargarUsuarios() && CargarPantallas()", self.init.onstart)
+        self.assertEqual(list(self.init.functions)[:3], ["CargarUsuarios", "GuardarUsuario", "CambiarAccesoUsuario"])
+        self.assertNotIn("CargarPantallas", state(screens=()).functions)
 
     def test_the_app_adds_loads_and_formulas(self):
         init = state(loads=[kit.seed("colPedidos", [{"Codigo": "P-1"}])], formulas={"openOrders": "CountRows(colPedidos)"})
@@ -532,7 +533,7 @@ class Screens(TemplateCase):
 
     def test_the_start_opens_the_first_screen_the_person_may_see(self):
         action = base.start_action(base.navigation([*NAV_ITEMS, dict(NAV_ITEMS[0], key="Other", visible="varRank >= 2")]))
-        self.assertTrue(action.startswith("If(isAdmin, Navigate(scrUsers), varRank >= 2, Navigate(scrUsers), With({shown: Collect(colToasts, "))
+        self.assertTrue(action.startswith('If(isAdmin, Navigate(scrUsers), varRank >= 2, Navigate(scrUsers), MostrarAviso("warning", '))
         self.assertNotIn("Launch", action)
 
     def test_the_navigation_is_on_the_screen_and_fits_or_folds(self):
@@ -569,13 +570,13 @@ class Screens(TemplateCase):
 
     def test_writes_check_the_permission_and_the_guard(self):
         writes = [n for s in (users(access_matrix=True), users("cards")) for n in nodes(s)
-                  if re.search(r"\b(Patch|Collect)\(col", n["props"].get("OnSelect", ""))]
+                  if re.search(r"\b(Guardar|Cambiar)\w+\(", n["props"].get("OnSelect", ""))]
         self.assertGreaterEqual(len(writes), 8)
         for node in writes:
             action = node["props"]["OnSelect"]
             self.assertIn("isAdmin", action, node["name"])
             self.assertIn("Set(varSaving, true)", action, node["name"])
-            self.assertIn("IfError(", action, node["name"])
+            self.assertIn("varErrorDatos", action, node["name"])       # the notice carries the error of the list
 
     def test_invalid_calls_raise(self):
         for call in (lambda: welcome("grid"), lambda: welcome(visual=None), lambda: welcome(start=""),
@@ -609,7 +610,7 @@ class Texts(TemplateCase):
             for prop in self.SHOWN:
                 value = node["props"].get(prop, "")
                 if prop == "OnSelect":
-                    value = " ".join(re.findall(r'Title: (.*?), Detail: "', value, re.S))
+                    value = " ".join(re.findall(r'MostrarAviso\("\w+", (.*?), (?:""|varErrorDatos)\)', value, re.S))
                 found |= set(re.findall(r'"((?:[^"]|"")*)"', value))
         return {t for t in found if re.search(r"[^\W\d_]{2}", t)}
 
@@ -622,7 +623,7 @@ class Texts(TemplateCase):
 
         app = {"Prueba", "Todo en su lugar.", "Usuarios", "Personas y roles", "Sede", "Mapa", "Norte", "Sur"}
         app |= {word for role in ROLES for word in role}
-        app |= {"Nuevo", "Corregido", "ABCDEFGHIJKLMNOPQRSTUVWXYZ"}      # stored values and a lookup string
+        app |= {"Nuevo", "Corregido", "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "error"}      # stored values and a lookup string
         for build, module in ((welcome, tpl_welcome), (users, tpl_users)):
             for layout in module.LAYOUTS:
                 kw = {"access_matrix": True} if build is users else {}
@@ -678,7 +679,12 @@ class PublicModule(TemplateCase):
                 example = eval(textwrap.dedent(module.ABOUT["example"]), scope)
                 other = users() if module is tpl_welcome else welcome()
                 pages = [example, other] if module is tpl_welcome else [other, example]
-                loads = ["ClearCollect(colPedidos, {ID: 1, Codigo: \"P-1\"})"] if module is tpl_list else []
+                orders = templates.entity(key="Order", collection="colPedidos", singular="pedido", plural="pedidos", gender="m",
+                                          title="Codigo", fields=[templates.field_def("Codigo", "Código", "text", required=True),
+                                                                  templates.field_def("Cliente", "Cliente", "text"),
+                                                                  templates.field_def("Estado", "Estado", "text"),
+                                                                  templates.field_def("Entrega", "Entrega", "date")])
+                loads = [templates.seed_records(orders, [{"Codigo": "P-1"}])] if module is tpl_list else []
                 if module is tpl_list:  # the screens of the other templates that the example opens
                     pages += [pb.screen(name, [kit.V("conRoot", [kit.T("lblTitle", "Destino", "Title")], x=0, y=0,
                                                      w="Parent.Width", h="Parent.Height", pad=(24, 24, 24, 24))],

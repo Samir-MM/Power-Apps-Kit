@@ -10,7 +10,7 @@ from test_templates_base import NAV_ITEMS, ROLES, WIDTHS, TemplateCase, named, n
 from test_templates_list import LONG_TITLE, ROW, make_orders, spare  # noqa: E402
 from tpl_entity import seed_records  # noqa: E402
 
-NEW = "IsBlank(varEdUser.ID)"
+NEW = "IsBlank(varEditingUser.ID)"
 
 
 def props(screen, name):
@@ -44,7 +44,7 @@ class Access(TemplateCase):
     def test_the_matrix_never_locks_the_administrators_out(self):
         screen = users(access_matrix=True)
         self.assertEqual(props(screen, "conPage")["Visible"], "=isAdmin")       # not the matrix
-        writes = [n["props"]["OnSelect"] for n in nodes(screen) if "Patch(colPantallas" in n["props"].get("OnSelect", "")]
+        writes = [n["props"]["OnSelect"] for n in nodes(screen) if "CambiarRolPantalla(" in n["props"].get("OnSelect", "")]
         self.assertEqual(len(writes), 2)                                       # Lector and Editor; Admin is fixed
         self.assertNotIn("btnCellAdmin", {n["name"] for n in nodes(screen)})
 
@@ -82,7 +82,7 @@ class Mail(TemplateCase):
 
     def test_saving_a_person_keeps_the_stored_mail(self):
         save = props(users(), "btnSave")["OnSelect"]
-        self.assertIn(f"Correo: If({NEW}, Lower(Trim(txtMail.Text)), varEdUser.Correo)", save)
+        self.assertIn(f"If({NEW}, Lower(Trim(txtMail.Text)), varEditingUser.Correo)", save)
 
     def test_its_rules_apply_only_to_a_new_person(self):
         """A stored mail that breaks a rule cannot be corrected here, so it must not block the other changes."""

@@ -40,7 +40,7 @@ class Avatars(unittest.TestCase):
         self.assertEqual(props["AccessibleLabel"], "=ThisItem.Nombre")
 
     def test_random_color_skips_the_current_one(self):
-        fx = app_kit.random_avatar_color("varUsColor")
+        fx = app_kit.random_avatar_color("varUserColor")
         self.assertIn("Hex <> curColor", fx)
         self.assertIn("RandBetween(1, CountRows(colorPool))", fx)
 

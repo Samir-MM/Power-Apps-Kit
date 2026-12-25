@@ -380,14 +380,13 @@ class Actions(Case):
         save = self.balanced(self.orders.save("Navigate(scrOrderList)"))
         self.assertEqual(save.count(OPEN), 1)
         order = ["!(varRank >= 2)", "IsBlank(openRecord.ID)", "Set(varOrderTried, true)", "Set(varSaving, true)",
-                 "IfError(With({locRecord", "Collect(colPedidos, Patch(locRecord, {ID: Coalesce(Max(colPedidos, ID), 0) + 1}))",
-                 "Patch(colPedidos, LookUp(colPedidos, ID = openRecord.ID), locRecord)", '"No se pudo guardar. Inténtalo de nuevo."',
-                 "Navigate(scrOrderList)", "Set(varSaving, false)"]
+                 "If(GuardarPedido(varOrderId, ", "Navigate(scrOrderList)",
+                 'MostrarAviso("error", "No se pudo guardar. Inténtalo de nuevo.", varErrorDatos)', "Set(varSaving, false)"]
         places = [save.index(part) for part in order]
         self.assertEqual(places, sorted(places))
-        record = re.search(r"locRecord: \{(.*)\}\},\n", save).group(1)
-        for field in self.orders.fields:
-            self.assertIn(f"{field.name}: {field.value('openRecord')}", record)
+        given = re.search(r"GuardarPedido\((.*)\),\n", save).group(1)
+        self.assertEqual(given, ", ".join(["varOrderId", *(field.value("openRecord") for field in self.orders.fields)]))
+        self.assertNotRegex(save, r"\bPatch\(|\bCollect\(")       # the screens write only through the data functions
         self.assertIn("Set(varOrderForm, false)", self.orders.save())
 
     def test_a_second_click_on_save_cannot_create_another_record(self):
@@ -395,18 +394,18 @@ class Actions(Case):
             save = self.balanced(self.orders.save(after))
             keep = "If(IsBlank(openRecord.ID), Set(varOrderId, Max(colPedidos, ID)))"
             self.assertEqual(save.count(keep), 1)
-            places = [save.index(part) for part in ("Collect(colPedidos", '"No se pudo guardar', '"Pedido agregado."', keep,
-                                                    after or "Set(varOrderForm, false)", "Set(varSaving, false)")]
+            places = [save.index(part) for part in ("If(GuardarPedido(", '"Pedido agregado."', keep,
+                                                    after or "Set(varOrderForm, false)", '"No se pudo guardar', "Set(varSaving, false)")]
             self.assertEqual(places, sorted(places))      # only after a write that worked, and before leaving
             # The message is chosen by the record that was open: the variable already holds the new one.
-            self.assertIn('Title: If(IsBlank(openRecord.ID), "Pedido agregado.", "Cambios guardados.")', save)
+            self.assertIn('MostrarAviso("success", If(IsBlank(openRecord.ID), "Pedido agregado.", "Cambios guardados."), "")', save)
             self.assertEqual(save.count("Set(varOrderTried, true)"), 1)      # tpl_form._save replaces this statement
         self.assertIn("Set(varOrderId, Blank())", self.orders.open_new("modal"))
 
     def test_remove(self):
         remove = self.balanced(self.orders.remove("Navigate(scrOrderList)"))
-        order = ["!(isAdmin)", "Set(varSaving, true)", "IfError(", "RemoveIf(colPedidos, ID = varOrderId)",
-                 '"Pedido eliminado."', "Set(varOrderDelete, false)", "Navigate(scrOrderList)", "Set(varSaving, false)"]
+        order = ["!(isAdmin)", "Set(varSaving, true)", "If(EliminarPedido(varOrderId)", '"Pedido eliminado."',
+                 "Set(varOrderDelete, false)", "Navigate(scrOrderList)", "varErrorDatos", "Set(varSaving, false)"]
         places = [remove.index(part) for part in order]
         self.assertEqual(places, sorted(places))
 
@@ -467,7 +466,7 @@ class Seeds(Case):
 
     def test_a_complete_row_is_the_kit_seed(self):
         load = seed_records(self.orders, [self.ROW])
-        expected = kit.seed("colPedidos", [{**self.ROW, "Notas": ["Frágil", "Tocar timbre"], "Id": 1}])
+        expected = kit.seed("Pedidos", [{**self.ROW, "Notas": ["Frágil", "Tocar timbre"], "Id": 1}])
         self.assertEqual(load, expected)
         self.assertEqual(seed_records(self.orders, [{**self.ROW, "Entrega": date(2026, 12, 24)}]), load)
 

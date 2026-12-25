@@ -437,7 +437,7 @@ class DeleteWithoutDetail(ListCase):
             screen = screen_of(self.orders, form=form, detail=detail)
             text = str([n["props"] for n in nodes(screen)])
             with self.subTest(form=form, detail=detail):
-                self.assertEqual("RemoveIf(colPedidos" in text, there)
+                self.assertEqual("EliminarPedido(" in text, there)
                 self.assertEqual("Set(varOrderDelete, false)" in screen["on_visible"], there)
 
     def test_linked_rows_block_it(self):
@@ -617,7 +617,7 @@ class Words(ListCase):
         words = {k: f"§{k}" for k in self.orders.texts}
         own = self.orders.with_texts(words)
         app = {"Pedidos"} | {f.label for f in own.fields} | {"Responsable: "} | set(STATES) | {"Alta", "Baja"}
-        app |= {word for role in ROLES for word in role} | {"ABCDEFGHIJKLMNOPQRSTUVWXYZ"}
+        app |= {word for role in ROLES for word in role} | {"error", "ABCDEFGHIJKLMNOPQRSTUVWXYZ"}
         for layout in LAYOUTS:
             with self.subTest(layout):
                 screen = screen_of(own, layout=layout, texts=texts, filters=SIX)

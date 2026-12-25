@@ -356,10 +356,33 @@ def check_screens(node, catalog, context, rep, names):
 UNPARSED = object()
 
 
+def _on_one_line(root):
+    """Every rule reads a formula the same way, however it is laid out: build/format_fx.py breaks the long ones in lines."""
+    pending = [root]
+    while pending:
+        node = pending.pop()
+        if isinstance(node, yaml.MappingNode):
+            pending += [value for _, value in node.value]
+        elif isinstance(node, yaml.SequenceNode):
+            pending += node.value
+        elif isinstance(node, yaml.ScalarNode) and node.value.startswith("=") and "\n" in node.value:
+            if "Copy(\n" not in node.value:      # the setup screen: its text is compared with the files, line by line
+                node.value = _joined(node.value)
+    return root
+
+
+def _joined(formula):
+    parts = re.split(r'("(?:[^"]|"")*")', _strip_comments(formula))
+    code = [part if i % 2 else re.sub(r"\s*\n\s*", "\n", part) for i, part in enumerate(parts)]
+    for i in range(0, len(code), 2):
+        code[i] = re.sub(r"(?<=[({\[])\n|\n(?=[)}\]])", "", code[i]).replace("\n", " ")
+    return "".join(code).rstrip()
+
+
 def parse(text, rep):
     """Compose the document once; every check reads this tree. Returns UNPARSED after reporting a parse error."""
     try:
-        return yaml.compose(text, Loader=LOADER)
+        return _on_one_line(yaml.compose(text, Loader=LOADER))
     except yaml.YAMLError:
         pass
     try:  # the pure-Python parser words its errors the same way on every machine
@@ -820,7 +843,7 @@ def check_collection_loads(formulas, startup, rep):
     if re.search(r"\b\w+\.Run\s*\(", code):
         rep.warn(1, "OnStart calls a flow; defer it to the feature that needs it")
     if re.search(r"\b(?:ClearCollect|Collect)\s*\(", code, re.I):
-        if not re.search(r"\bIfError\s*\(", code, re.I):
+        if not re.search(r"\bIfError\s*\(|\bCargar[A-Z]\w*\(", code):      # the load functions answer false
             rep.warn(1, "OnStart loads collections without IfError; handle failure before enabling access")
         if not re.search(r"\bIf\s*\(\s*(?:!|Not\s*\(|IsBlank\s*\(|IsEmpty\s*\()", code, re.I):
             rep.warn(1, "OnStart can overwrite session data on rerun; guard shared initialization")
@@ -1392,7 +1415,7 @@ def check_toasts(path, root, rep):
                 if re.search(r"\bNotify\s*\(", code) and not guide:
                     rep.warn(line, f"'{name}'.{prop}: Notify shows the system bar; use app_kit.toast(kind, title, detail) "
                                    "and toast_layer() on the screen (references/app-kit.md, Toasts)")
-                if re.search(r"\bCollect\s*\(\s*colToasts\b", code):
+                if re.search(r"\bCollect\s*\(\s*colToasts\b|\bMostrarAviso\s*\(", code):
                     raises = raises or (line, name)
                 if prop == "Items" and re.search(r"\bcolToasts\b", code):
                     shows, layer = True, name
@@ -1402,7 +1425,7 @@ def check_toasts(path, root, rep):
                                              "use toast_layer() as it is (references/app-kit.md, Toasts)")
                 if prop == "OnTimerEnd" and re.search(r"\bRemoveIf\s*\(\s*colToasts\b", code):
                     clock = True
-                told = re.search(r"\bCollect\s*\(\s*colToasts\b", code)
+                told = re.search(r"\bCollect\s*\(\s*colToasts\b|\bMostrarAviso\s*\(", code)
                 if told:             # what comes before the toast is another branch: leaving without saving
                     leaves += [(line, name, target) for target in re.findall(r"\bNavigate\s*\(\s*(\w+)", code[told.end():])]
         showing[_screen_key(key.value)] = key.value if not shows else None
@@ -1580,6 +1603,13 @@ def _invariant(code):
                   lambda m: {";;": ";", ";": ",", ",": "."}.get(m[0], m[0]), code)
 
 
+FX_FUNCTION = re.compile(r"\s*([A-Za-z_]\w*)\s*\(([^()]*)\)\s*:\s*\w+\s*=(?!=)\s*")
+BEHAVIOR = re.compile(r"\b(Set|UpdateContext|Clear|ClearCollect|Collect|Patch|Remove|RemoveIf|Navigate|Notify|Concurrent)\s*\(", re.I)
+# The functions that the kit writes in App.Formulas (library/templates/tpl_source.py, app_kit.toast).
+DATA_WRITE = re.compile(r"\b(?:Patch|Collect|ClearCollect|Remove|RemoveIf|Update|UpdateIf|Clear)\s*\(\s*(col[A-Z]\w*)")
+KIT_FUNCTION = re.compile(r"(?:Cargar|Guardar|Cambiar|Eliminar)[A-Z]\w*|MostrarAviso")
+
+
 def check_startup(path, text, rep, source, lists):
     """Validate the generated App.Formulas / App.OnStart pair and the setup clipboard."""
     base = Path(path).with_suffix("")
@@ -1623,15 +1653,19 @@ def check_startup(path, text, rep, source, lists):
     masked = _code_only(code)
     if code.count('"') % 2 or any(masked.count(a) != masked.count(b) for a, b in ("()", "[]", "{}")):
         rep.error(1, f"{definitions.name}: unbalanced named formula")
-    if re.search(r"\b(Set|UpdateContext|Clear|ClearCollect|Collect|Patch|Remove|RemoveIf|Navigate|Notify|Concurrent)\s*\(", masked, re.I):
-        rep.error(1, "App.Formulas contains a behavior action")
     names = set()
-    start = 0
-    for match in re.finditer(r'"(?:[^"]|"")*"|;', code):
-        if match.group() != ";":
+    for statement in _split_args(code, ";"):
+        head = FX_FUNCTION.match(statement)
+        if head:      # Name(a: Text): Boolean = { actions }
+            if head[1].lower() in names:
+                rep.error(1, f"duplicate function {head[1]}")
+            names.add(head[1].lower())
+            body = statement[head.end():].strip()
+            if BEHAVIOR.search(_code_only(body)) and not (body.startswith("{") and body.endswith("}")):
+                rep.error(1, f"App.Formulas {head[1]}: a function with actions needs its body between {{ }}")
             continue
-        statement = code[start:match.start()]
-        start = match.end()
+        if BEHAVIOR.search(_code_only(statement)):
+            rep.error(1, "App.Formulas contains a behavior action outside a function")
         assignment = re.fullmatch(r"\s*([a-zA-Z_]\w*)\s*=\s*(.+)", statement.strip(), re.S)
         if not assignment:
             rep.error(1, "App.Formulas expects Name = expression")
@@ -1641,7 +1675,7 @@ def check_startup(path, text, rep, source, lists):
             rep.error(1, f"duplicate named formula {name}")
         names.add(name.lower())
         if source:
-            check_source([("App", "App.Formulas", "", name, code.count("\n", 0, match.start()) + 1, expr, None)],
+            check_source([("App", "App.Formulas", "", name, 1, expr, None)],
                          source, lists or [], rep)
         if expr.startswith("{"):
             rep.tokens[name] = parse_record(expr)[0]
@@ -1750,6 +1784,10 @@ class _AppNames:
         self.reads = []  # (name, is a Navigate target, (line, place), gallery, read with a row in scope)
         self.others = []  # the same for a name without a prefix; the second value tells that only a scalar fits there
         self.spelling = {}  # lower case -> as written where it is defined
+        self.functions = {}  # name -> how many values it takes
+        self.bodies = {}  # name -> its code
+        self.actions = []  # (line, place, code) of what a person does
+        self.calls = []  # (name of a kit function, how many values it is given, (line, place))
         self.outside = False  # LoadData brings columns that no formula shows
         self.galleries = {}  # gallery -> (names its Items declares with As, enclosing gallery)
 
@@ -1805,9 +1843,12 @@ class _AppNames:
             elif kind == "sym":
                 if tok in ("(", "{", "["):
                     call = prev.lower() if tok == "(" and before == "name" else "" if tok == "(" else None
-                    frames.append(argparse.Namespace(kind=tok, func=call, arg=0, role=role(), names=set(), later=set()))
+                    frames.append(argparse.Namespace(kind=tok, func=call, arg=0, role=role(), names=set(), later=set(),
+                                                     name=prev if call else "", empty=follow == ")"))
                 elif tok in (")", "}", "]") and frames:
-                    frames.pop()
+                    done = frames.pop()
+                    if KIT_FUNCTION.fullmatch(done.name):
+                        self.calls.append((done.name, 0 if done.empty else done.arg + 1, place))
                 elif tok == "," and top:
                     top.arg += 1
                     top.names |= top.later
@@ -1863,6 +1904,8 @@ class _AppNames:
                 for prop, (line, formula) in props.items():
                     if formula.startswith("="):
                         inner = name if ctype == "Gallery" else gallery
+                        if prop.startswith("On"):
+                            self.actions.append((line, f"'{name}'.{prop}", _code_only(formula)))
                         declared = self.add(_strip_comments(formula[1:]), (line, f"'{name}'.{prop}"), inner,
                                             bool(SCALAR_PROPERTY.fullmatch(prop)), params)
                         if ctype == "Gallery" and prop == "Items":
@@ -1872,6 +1915,15 @@ class _AppNames:
         """The named formulas of a .Formulas.txt file, in either separator style."""
         code = _strip_comments(raw).strip()
         for statement in _split_args(_invariant(code) if code.endswith(";;") else code, ";"):
+            head = FX_FUNCTION.match(statement)
+            if head:
+                params = [name.strip().lower() for name in re.findall(r"([^,:]+):", head[2])]
+                self.functions[head[1]] = len(params)
+                self.bodies[head[1]] = _code_only(statement[head.end():])
+                # A list or a column of it can be named only here, so nothing is asked about the other names.
+                self.add(statement[head.end():].strip()[1:-1] if statement.rstrip().endswith("}") else statement[head.end():],
+                         (1, f"App.Formulas {head[1]}"), params=None)
+                continue
             named = re.match(r"([A-Za-z_]\w*)\s*=(?!=)", statement)
             if named:
                 self.define(named[1])
@@ -1967,6 +2019,22 @@ def check_missing_names(path, root, rep, source, lists):
         target = app if active else _AppNames()
         target.add_formulas(definitions.read_text(encoding="utf-8", errors="replace"))
         unused = None if active else target
+    if active:
+        for name, given, (line, place) in app.calls:
+            wanted = app.functions.get(name)
+            if wanted is None:
+                rep.error(line, f"{place} calls {name}(), and App.Formulas has no such function (references/app-kit.md, Data functions)")
+            elif wanted != given:
+                rep.error(line, f"{place} gives {given} values to {name}(), which takes {wanted}")
+        by_table = {}      # collection -> the functions that write it
+        for name, body in app.bodies.items():
+            for collection in DATA_WRITE.findall(body):
+                if not name.startswith(("Cargar", "Mostrar")):
+                    by_table.setdefault(collection, []).append(name)
+        for line, place, code in app.actions:
+            for collection in sorted(set(DATA_WRITE.findall(code)) & set(by_table)):
+                rep.warn(line, f"{place} writes {collection}, which is only a copy of the list: call {' or '.join(by_table[collection])} "
+                               "(references/app-kit.md, Data functions)")
     missing = app.missing()
     if source:  # these collections are lists or tables of the source, which no file of the app creates
         connected = {c.lower() for c in lists or ()}
@@ -1981,7 +2049,7 @@ def check_missing_names(path, root, rep, source, lists):
     for other in sorted(here.parent.glob("*.pa.yaml")):  # the rest of the app, as in check_app_names
         if other != here and not _own_startup(other):
             try:
-                tree = yaml.compose(other.read_text(encoding="utf-8"), Loader=LOADER)
+                tree = _on_one_line(yaml.compose(other.read_text(encoding="utf-8"), Loader=LOADER))
             except (OSError, UnicodeDecodeError, yaml.YAMLError):
                 continue
             names = _AppNames()
@@ -2022,7 +2090,7 @@ def load_tokens(root, rep):
     Takes the composed tree, or the YAML text itself."""
     if isinstance(root, str):
         try:
-            root = yaml.compose(root, Loader=LOADER)
+            root = _on_one_line(yaml.compose(root, Loader=LOADER))
         except yaml.YAMLError:
             root = None
     rep.tokens = tokens = {}
@@ -2369,9 +2437,9 @@ def _check_filter_panel(name, index, rep, panel, pattern):
         for i, label in enumerate(labels[-12:], 1):
             pair = f'"{i}","{label}"'
             reverse = f'"{label}","{i}"'
-            if (pair not in dropdown.get("Default", "").replace(" ", "")
-                    or reverse not in actions["Apply"].replace(" ", "")
-                    or (summary and pair not in summary.replace(" ", ""))):
+            if (pair not in re.sub(r"\s", "", dropdown.get("Default", ""))
+                    or reverse not in re.sub(r"\s", "", actions["Apply"])
+                    or (summary and pair not in re.sub(r"\s", "", summary))):
                 rep.warn(line, f"'{month}': month code {i} must round-trip through default, apply and summary")
                 break
 
