@@ -133,9 +133,9 @@ def match(markup):
 
 def is_icon_svg(markup):
     """An icon-sized SVG: a square viewBox of 32 units or less (Lucide is 24). Charts, logos and illustrations
-    use their own, larger canvas."""
+    use their own, larger canvas; a canvas measured by a formula reads as 0 here."""
     m = re.search(r"viewBox\s*=\s*['\"]\s*0[\s,]+0[\s,]+([\d.]+)[\s,]+([\d.]+)", markup)
-    return bool(m) and m.group(1) == m.group(2) and float(m.group(1)) <= 32
+    return bool(m) and m.group(1) == m.group(2) and 0 < float(m.group(1)) <= 32
 
 
 def main():

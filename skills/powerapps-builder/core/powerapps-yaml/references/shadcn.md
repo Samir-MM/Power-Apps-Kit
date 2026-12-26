@@ -1,6 +1,6 @@
 # Component library (`library/components/shadcn.py`)
 
-218 ready-made components in a shadcn/ui style. Every template is validated and was reviewed in Studio. Every control of an app comes from here (`GUIDE.md`, "Library components only"). Customize color, size and style through `theme`, `variant`, `size`, `width`, `height` and `overrides`. A control is built by hand only when no component can be used, composed, adapted or customized for its role, marked `pa_build.custom(node, reason)` with the components tried.
+224 ready-made components in a shadcn/ui style. Every template is validated and was reviewed in Studio. Every control of an app comes from here (`GUIDE.md`, "Library components only"). Customize color, size and style through `theme`, `variant`, `size`, `width`, `height` and `overrides`. A control is built by hand only when no component can be used, composed, adapted or customized for its role, marked `pa_build.custom(node, reason)` with the components tried.
 
 The library is built on `build/pa_build.py` (`shadcn` imports it), so its output follows the same house rules and passes `validate.py --strict`.
 
@@ -81,7 +81,8 @@ Start from what the person does with the data. Only the names listed under `Your
 | The key facts at the top of a record's detail | `RecordStrip` | `DataCardDetails` in a side column or a card of a list |
 | A short card of facts with an actions menu | `DataCardDetails` | `DataCard` for a project card without a menu |
 | A home page that leads to modules | `LauncherGrid`; `LauncherGridCompact` when the title says enough or space is short | A navigation bar for moving between sections all the time |
-| How a total splits into a few categories | `SegmentedBar` | `BarChart` to compare many categories, `Progress` for one percentage |
+| How a total splits into a few categories | `SegmentedBar` | `RankedBars` to compare many categories, `Progress` for one percentage |
+| Any other chart | See "Charts" | The native `BarChart`, `LineChart` and `PieChart` |
 | Two filters whose active values stay in view | `FilterBarChips` | `FilterBar` for status only; `app_kit.filter_panel` for more fields |
 | Files of several types to recognize at a glance | `AttachmentTypes` | `Attachment` or `AttachmentMultiple` to pick and upload files |
 | Parents and children: areas, folders, accounts | `Tree` | `Accordion` or `Collapsible` for one level of text |
@@ -95,6 +96,21 @@ Start from what the person does with the data. Only the names listed under `Your
 | Events of a month and the agenda of a day | `EventCalendar` | `Calendar` without events, `DatePicker` to fill in a date |
 | Tasks with start, end and progress | `Gantt` (read-only) | `Timeline` for a history of changes |
 | Book a day and a free time | `SlotPicker` | `DatePicker` with `TimePicker` when any time is valid |
+
+### Which chart
+
+| The question | Use | Tapping |
+|---|---|---|
+| How did it change over time? | `TrendChart` | A point shows its figure; the pills change the period |
+| How do a few periods compare? | `ColumnChartSingle` | A column shows its figure |
+| How does each period compare with the previous one? | `ColumnChart` | A pair shows its figure and its change |
+| What is each period made of? | `StackedBars` | A bar shows its parts |
+| On which days is there activity? | `ActivityHeatmap` | A week shows its total |
+| Which state was it in, reading after reading? | `TimelineBars` | A state stays and the others fade |
+| How does a total split? (up to five parts) | `DonutChart` | A part shows its figure in the center |
+| Who is first? Long names | `RankedBars` | A row stays and the others fade |
+| Which way does a figure go? | `Sparkline` | |
+| How far is the goal? | `GaugeChart` | |
 
 ## Theme
 
@@ -130,7 +146,7 @@ nodes = ui("Button", "ScrOrdersSave", text="Save", action="Set(varOrderSaved, tr
 
 ## Your own data
 
-The components of `shadcn_boards.py` and `shadcn_panels.py` take their rows through `data`, so a template needs no edits to show real records:
+The components of `shadcn_boards.py`, `shadcn_panels.py` and `shadcn_charts.py` take their rows through `data`, so a template needs no edits to show real records:
 
 ```python
 shadcn.component("KanbanBoard", "ScrTasksBoard", layout=True, theme={"primary": "varTheme.Color.Primary.Base"},
@@ -148,6 +164,30 @@ Give the expression the same columns. Rename the ones of your source with `Renam
 | `LauncherGridCompact` | `links` | `Id`, `Title`, `Detail`, `Glyph`, `Accent` |
 | `DataCardDetails` | `details` | `Glyph`, `Value`, `Hint`, `Tag`, `Tone` |
 | `SegmentedBar` | `parts` | `Idx`, `Label`, `Amount`, `Hex` |
+| `TrendChart` | `points` | `Idx`, `Label`, `Amount`, `Previous` |
+| `TrendChart` | `spans` | `Label`, `Take` (how many of the last points) |
+| `TrendChart` | `accent` | A hex text, not a table: the color of the marks |
+| `TrendChart` | `better` | `"subir"` or `"bajar"`: the direction that is good news |
+| `ColumnChart` | `columns` | `Idx`, `Label`, `Amount`, `Previous` |
+| `ColumnChart` | `accent` | A hex text, not a table: the color of the marks |
+| `ColumnChart` | `better` | `"subir"` or `"bajar"`: the direction that is good news |
+| `ColumnChartSingle` | `columns` | `Idx`, `Label`, `Amount` |
+| `ColumnChartSingle` | `accent` | A hex text, not a table: the color of the marks |
+| `StackedBars` | `periods` | `Idx`, `Label` |
+| `StackedBars` | `parts` | `Idx`, `Label`, `Hex` |
+| `StackedBars` | `amounts` | `Period`, `Part` (the `Idx` of each), `Amount` |
+| `ActivityHeatmap` | `records` | `Day`, `Amount` |
+| `ActivityHeatmap` | `accent` | A hex text, not a table: the color of the marks |
+| `TimelineBars` | `bars` | `Idx`, `State`, `Amount`, `Label` (blank without an axis text) |
+| `TimelineBars` | `states` | `Idx`, `Label`, `Hex` |
+| `DonutChart` | `slices` | `Idx`, `Label`, `Amount`, `Hex` |
+| `RankedBars` | `rows` | `Idx`, `Label`, `Amount` |
+| `RankedBars` | `accent` | A hex text, not a table: the color of the marks |
+| `Sparkline` | `trail` | `Idx`, `Amount` |
+| `Sparkline` | `accent` | A hex text, not a table: the color of the marks |
+| `Sparkline` | `better` | `"subir"` or `"bajar"`: the direction that is good news |
+| `GaugeChart` | `goal` | `Label`, `Amount`, `Target` (one row) |
+| `GaugeChart` | `accent` | A hex text, not a table: the color of the marks |
 | `FilterBarChips` | `projects` | `Title`, `Stage`, `Area` |
 | `AttachmentTypes` | `files` | `Name`, `SizeText` |
 | `Tree` | `nodes` | `Title`, `Path` |
@@ -178,6 +218,26 @@ Give the expression the same columns. Rename the ones of your source with `Renam
 - `RecordStepper` keeps the order of `rows` and stores the `Id` in `var<Instance>Id`. Give it the table as the list shows it, already sorted and filtered.
 - `RecordPreview` brings its own list. To open it from another table, add only its layers, `shadcn.component(...)[1:]`, and open it from the row: `Set(var<Instance>Id, ThisItem.Id); Set(var<Instance>Open, true)`. Replace its five tables together: `kpis`, `facts`, `related` and `activity` hold the rows of the open record, so filter them by `var<Instance>Id`. An empty `related` or `activity` shows its text. Give `btnSdFull` and `btnSdRelated` their real destination.
 - `TableCompact` stores the pressed row in `var<Instance>Row`, the selection in `col<Instance>Picked` (`Id`) and the order in `var<Instance>Sort` and `var<Instance>Down`. It starts in the order of `rows`. It shows up to ten rows and scrolls the rest; `height` changes that. Give `btnSdRow` and `btnSdExport` their real action.
+
+## Charts
+
+An app has these ten charts and no other: the native ones cannot take this style. Each one is a card with its title, its figure and its legend.
+
+Which one answers which question is in "Which chart".
+
+```python
+shadcn.component("TrendChart", "ScrHomeSales", layout=True, theme={"ink": "varTheme.Color.Ink"},
+                 data={"points": "colSales", "accent": "varTheme.Hex.Primary"},
+                 overrides={"lblSdTrendTitle": {"Text": '="Sales"'}})
+```
+
+- **Data:** the columns are in "Your own data". `Idx` goes from 1 without gaps, in the order of the chart. Amounts are zero or more; only `TrendChart` draws negatives. A blank `Previous` in every row removes the comparison.
+- **Colors of the marks** are hex texts, never `varTheme.Color`: `accent` in `TrendChart`, both column charts, `ActivityHeatmap`, `RankedBars`, `Sparkline` and `GaugeChart`, and the `Hex` column in the others. Take them from `varTheme.Hex` to follow the mode. `theme` colors the card and its texts.
+- **`better`** in `TrendChart`, `ColumnChart` and `Sparkline`: `'"subir"'` paints a rise in green; `'"bajar"'` paints a fall in green, for costs, errors or open tickets.
+- **Texts, currency and formats** change with `overrides` (`--describe` lists the controls).
+- `TrendChart` starts its axis above zero when every amount is far from it; the other charts start at zero.
+- **Chosen mark:** `var<Instance>Point`, `Column`, `Period`, `Week`, `State`, `Slice` and `Rank` hold its `Idx` (the week number in the heatmap), or blank. Use them to filter the rest of the screen.
+- Tooltips are the native ones of a button. There are no animations.
 
 ## Components manifest
 
@@ -242,7 +302,7 @@ Replace recipient and subject with validated values. For scheduled sends or work
 
 ## Component index
 
-Generated from `shadcn.library`: 218 entries in 26 sections. Component notes inside `shadcn.py` stay in Spanish; the descriptions here are English summaries. Names that are variants (for example `ButtonOutline`) can also be built as `component("Button", ..., variant="outline")`.
+Generated from `shadcn.library`: 224 entries in 27 sections. Component notes inside `shadcn.py` stay in Spanish; the descriptions here are English summaries. Names that are variants (for example `ButtonOutline`) can also be built as `component("Button", ..., variant="outline")`.
 
 ### Basics
 
@@ -341,9 +401,6 @@ Generated from `shadcn.library`: 218 entries in 26 sections. Component notes ins
 | `DataCard` | Project card with detail. |
 | `KpiCard` | KPI card with amount and variation. |
 | `Timeline` | Change history. |
-| `BarChart` | Monthly bar series. |
-| `LineChart` | Monthly line series. |
-| `PieChart` | Share by channel. |
 
 ### Additional patterns
 
@@ -356,7 +413,6 @@ Generated from `shadcn.library`: 218 entries in 26 sections. Component notes ins
 | `ImageUpload` | Local image picker with preview. |
 | `FormWizard` | Multi-step form with summary. |
 | `Calendar` | Month calendar with navigation; use DatePicker to pick dates. |
-| `AreaChart` | Six-month SVG area series. |
 | `FilterPanel` | Search plus status filter with reset. |
 
 ### Attachments, menus and questionnaires
@@ -563,6 +619,21 @@ Generated from `shadcn.library`: 218 entries in 26 sections. Component notes ins
 | `LauncherGridCompact` | Shortcuts with icon and title only. |
 | `DataCardDetails` | Card with header, actions menu and rows of icon and value. |
 | `SegmentedBar` | A total split by category, with percentages and legend. |
+
+### Charts
+
+| Name | What it is |
+|---|---|
+| `TrendChart` | Smooth line and area with the previous period dashed and a period picker. |
+| `ColumnChart` | Two columns per period: this one beside the previous one. |
+| `ColumnChartSingle` | One column per period. |
+| `StackedBars` | Stacked columns with totals, a split bar and a legend with figures. |
+| `ActivityHeatmap` | Activity by day and week, with streak, total and busiest day. |
+| `TimelineBars` | Many thin bars colored by state, with the share of each state. |
+| `DonutChart` | Parts of a total with the figure in the center. |
+| `RankedBars` | Horizontal bars from the largest to the smallest. |
+| `Sparkline` | A figure with its change and a small trend line. |
+| `GaugeChart` | Progress towards a goal on a half circle of marks. |
 
 ### Filtered and hierarchical lists
 

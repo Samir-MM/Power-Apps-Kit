@@ -3392,6 +3392,37 @@ def check_paste_geometry(key, ctl, values, edge, rep):
                                f"{prop} does not stretch to its parent (Studio 2026-12-18)")
 
 
+def check_gallery_over_drawing(seq, rep):
+    """Buttons of a gallery over an SVG drawn by a formula (Studio 2026-12-25, charts):
+    - With a fraction of a pixel per row, Studio moved the buttons away from the marks, more with each one.
+    - A gallery at X 34, Y 20 whose size came from other controls did not fit while it was pasted: it stayed at 0, 0."""
+    drawing = None
+    for item in seq.value:
+        if not isinstance(item, yaml.MappingNode) or not item.value or not isinstance(item.value[0][1], yaml.MappingNode):
+            continue
+        key, body = item.value[0]
+        parts = {k.value: v for k, v in body.value}
+        props = parts.get("Properties")
+        values = {k.value: str(v.value) for k, v in props.value} if isinstance(props, yaml.MappingNode) else {}
+        control = str(getattr(parts.get("Control"), "value", ""))
+        if control.startswith("Image@") and "data:image/svg" in values.get("Image", "") and "Concat(" in values["Image"]:
+            drawing = key.value
+        if drawing is None or not control.startswith("Gallery@"):
+            continue
+        line = key.start_mark.line + 1
+        if "/" in values.get("TemplateSize", ""):
+            rep.warn(line, f"'{key.value}': its rows lie over the drawing '{drawing}' and TemplateSize divides, so a fraction of a "
+                           "pixel moves them away from the marks. Work out a whole width in a hidden rectangle (RoundDown) and read "
+                           "it in both (references/layout.md, Clickable rows and grouping)")
+        for place, size in (("X", "Width"), ("Y", "Height")):
+            formula = re.sub(r"\s+", "", values.get(size, ""))
+            if ((rep.number(values.get(place)) or 0) > 0 and re.search(r"\b(?!Parent\.|Self\.)\w+\.(?:Width|Height)\b", formula)
+                    and not formula.startswith(f"=Min(Parent.{size}-")):
+                rep.warn(line, f"'{key.value}': {place} {values[place].lstrip('= ')} over the drawing '{drawing}' with a {size} read from other controls; "
+                               f"when it does not fit while it is pasted, Studio moves it to {place} 0. Start with Min(Parent.{size} - "
+                               f"{values[place].lstrip('= ')}, ...), or place the texts and the gallery in an AutoLayout")
+
+
 def check_containment(root, rep):
     """Studio moves a child that passes its container's bottom back inside, so rows pile up (2026-12-15)."""
 
@@ -3414,6 +3445,8 @@ def check_containment(root, rep):
             rep.run("Architecture", check_repeated_rows, seq, rep)
         check_text_spacing(seq, rep)
         check_hover_order(seq, rep)
+        if parent_edge is not None and parent_edge[0] == "ManualLayout":
+            check_gallery_over_drawing(seq, rep)
         for item in seq.value:
             if not isinstance(item, yaml.MappingNode) or not item.value:
                 continue

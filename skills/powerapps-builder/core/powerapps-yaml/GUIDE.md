@@ -22,7 +22,8 @@ For screens built from components or templates, reviews and Studio fixes. An app
 | An icon | `python3 library/icons/icons.py search <word>`, then `image <name> --name imgX --color '#RRGGBB'` |
 | A logo or illustration from an SVG file | `python3 build/svg_to_image.py file.svg --name imgX` |
 | A browser preview of any built app | `python3 build/preview.py <App>.pa.yaml` |
-| Charts, gradient cards, SVG icons | `patterns/` |
+| A chart | `references/shadcn.md`, "Charts": ten library components; never `BarChart`, `LineChart` or `PieChart` |
+| Gradient cards, SVG icons | `patterns/` |
 
 ## Steps
 

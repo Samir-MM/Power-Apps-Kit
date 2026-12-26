@@ -34,7 +34,7 @@ En verde, lo que haces tú. En gris, lo que hace la IA.
 
 ## Componentes
 
-El kit trae 218 componentes con estilo. Estas son piezas armadas y personalizadas con el kit, funcionando en Power Apps:
+El kit trae 224 componentes con estilo. Estas son piezas armadas y personalizadas con el kit, funcionando en Power Apps:
 
 ![Lámina con botones, calendario, gráficos, menús, avisos y otros componentes en Power Apps](.github/assets/components.jpg)
 
@@ -92,7 +92,7 @@ Los empleados crean pedidos, los jefes los aprueban y todos ven el estado.
 
 ## Para quien quiera más detalle
 
-[Guía técnica](skills/powerapps-builder/core/powerapps-yaml/GUIDE.md) · [Los 218 componentes](skills/powerapps-builder/core/powerapps-yaml/references/shadcn.md) · [Cambios y actualización](CHANGELOG.md) · [Contar un problema o una idea](https://github.com/Samir-MM/Power-Apps-Kit/issues)
+[Guía técnica](skills/powerapps-builder/core/powerapps-yaml/GUIDE.md) · [Los 224 componentes](skills/powerapps-builder/core/powerapps-yaml/references/shadcn.md) · [Cambios y actualización](CHANGELOG.md) · [Contar un problema o una idea](https://github.com/Samir-MM/Power-Apps-Kit/issues)
 
 ---
 

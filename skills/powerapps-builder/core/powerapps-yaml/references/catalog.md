@@ -62,7 +62,7 @@ Controls with no modern counterpart or a fixed need:
 | Need | Use |
 |---|---|
 | A button with an exact fill color | `Classic/Button` (ModernButton only has `BasePaletteColor`, which renders a shade) |
-| Charts | `BarChart`, `LineChart`, `PieChart` + `Legend` (no modern chart exists) |
+| Charts | The chart components of the library (`shadcn.md`, "Charts"). The native `BarChart`, `LineChart` and `PieChart` are only for reading an app that already has them |
 | Shapes | `Rectangle`, `Circle`, `Triangle`, ... (classic only) |
 | Media | `Image`, `Video`, `Audio`, `AddMedia`, `PDFViewer` (classic only) |
 | Rich HTML | `HtmlViewer` (see its notes for sizing) |
@@ -108,8 +108,9 @@ Classify every element of the design before writing YAML. Use the library compon
 | Pop-up with options for a row (⋮ menu), confirmation, create or edit dialog | Modal: a full-screen `ManualLayout` layer after the root container with a scrim `Classic/Button` and a centered card | See `references/layout.md`, "Modals and forms". Confirmed in Studio Play mode (2026-12-15) | `DropdownMenuRow`, `Dialog`, `AlertDialog`, `DialogForm` |
 | Dropdown menu under a control (account menu from the avatar, "more" menu) | Popover: the modal layer with a fully transparent catcher button instead of a dark scrim, and the card under its anchor | See `references/layout.md`, "Popover menus" | `DropdownMenu`, `Popover`, `UserMenu`, `HoverCard`; with a main action `SplitButtonJoined` |
 | A form to create or edit a record | Plain inputs (`ModernTextInput`, `ModernDropdown`, `ModernNumberInput`, `ModernRadio`, `ModernToggle`, `ModernDatePicker`) and a button running `Patch(col, Defaults(col), {...})` | Not `Form`/`FormViewer` unless the user asks for one by name: they need a connected source and their own layout. `validate.py` warns on them | `Input`, `Select`, `Combobox`, `NumberInput`, `RadioGroup`, `Switch`, `DatePicker`, `FormSection`, `FormWizard` |
-| Dense grid of cells (contribution heatmap, month without events, seat map) | One `Image` with an SVG built by `Concat` over a collection, `ImagePosition: =ImagePosition.Stretch` | A gallery with `WrapCount: =29` drew 11 columns in Studio (2026-12-15) | `Calendar` |
-| Gauge, ring or progress arc | `Image` with an SVG arc whose `stroke-dasharray` reads a variable (`pathLength='100'`) | | `ProgressCircle`, `Progress` |
+| Dense grid of cells (contribution heatmap, month without events, seat map) | One `Image` with an SVG built by `Concat` over a collection, `ImagePosition: =ImagePosition.Stretch` | A gallery with `WrapCount: =29` drew 11 columns in Studio (2026-12-15) | `ActivityHeatmap`, `Calendar` |
+| A chart | One `Image` with an SVG in the pixels of the control, transparent buttons over it to choose, native controls for figures and legend | Never the native charts | `TrendChart`, `ColumnChart`, `ColumnChartSingle`, `StackedBars`, `TimelineBars`, `DonutChart`, `RankedBars`, `Sparkline` |
+| Gauge, ring or progress arc | `Image` with an SVG arc whose `stroke-dasharray` reads a variable (`pathLength='100'`) | | `GaugeChart`, `ProgressCircle`, `Progress` |
 | Static text, numbers, status chips that do nothing | `ModernText` | | `Badge`, `Status`, `Typography`, `Label` |
 | Gradient or sky background that fills a card | `Image` placed first in the card at `X: =0`, `Y: =0`, `Width: =Parent.Width`, `Height: =Parent.Height`, `ImagePosition: =ImagePosition.Stretch`, card radii, with an SVG `viewBox='0 0 100 100' preserveAspectRatio='none'` of stacked `<rect>`s filled by `linearGradient` / `radialGradient` | Confirmed in Studio 2026-12-15 (`patterns/gradient-card.pa.yaml`). An `HtmlViewer` that fills a container always shows a scrollbar or a 20 px gap, because Studio cuts every child back to its container's size | none |
 | Glows and decorative shapes that do not fill their container | `HtmlViewer` behind the content | | none |

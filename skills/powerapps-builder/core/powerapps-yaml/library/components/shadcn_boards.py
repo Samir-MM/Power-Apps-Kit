@@ -679,5 +679,5 @@ def register(u):
         slots=slots, booked=booked)
 
     # shadcn_panels.py draws with the same pieces.
-    return SimpleNamespace(add=add, edit=edit, shown=shown, table=table, q=q, glyph=glyph, tone=tone, text=text, chip=chip, pic=pic,
+    return SimpleNamespace(add=add, edit=edit, shown=shown, table=table, q=q, glyph=glyph, tinted=tinted, tone=tone, tone_hex=tone_hex, dot=dot, text=text, chip=chip, pic=pic,
                            gallery=gallery, hit=hit, cell=cell, initials=initials, top=top, tiled=tiled)

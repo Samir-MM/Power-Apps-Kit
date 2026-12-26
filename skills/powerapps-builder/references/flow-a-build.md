@@ -56,7 +56,7 @@ reference → tokens → template or library components → `pa_build` layout. T
 - For each agreed screen check first whether a template fits (`../core/powerapps-yaml/references/templates.md`); choose its layout from the brief or the mock, never always the same.
 - Theme colors, sizes, radii and icons measured from the reference go into Light and Dark sets (`../core/powerapps-yaml/references/design-system.md`). If it shows one mode, choose the other yourself.
 - The project's `src/` holds only palette, icons, data, roles and screens; adapters live in `app_kit.py`. Write the app with `write_app(..., palette=..., lang="es" or "en", decimal_comma=True or False)`, the language people will see and the decimals of the user's Power Apps: welcome, users, then business screens.
-- Property names and enums come from the catalog. CSS boxes map with the table in `../core/powerapps-yaml/references/layout.md`. Start charts and gradient cards from `../core/powerapps-yaml/patterns/`.
+- Property names and enums come from the catalog. CSS boxes map with the table in `../core/powerapps-yaml/references/layout.md`. Charts are library components (`../core/powerapps-yaml/references/shadcn.md`, "Charts"). Start gradient cards from `../core/powerapps-yaml/patterns/`.
 - An icon button that deletes tints its background with `Color.DangerHover` and `DangerPressed`, never `ColorFade`, and opens the confirmation; the dialog's button deletes.
 - Excel: tables in OneDrive through Excel Online (Business); formulas show errors until connected, and nothing delegates.
 

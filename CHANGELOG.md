@@ -2,6 +2,12 @@
 
 Get the latest version with `npx skills update powerapps-builder -g`. Older versions: see [Upgrading](#upgrading).
 
+## [5.5.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.5.0) - 2026-12-25
+
+- **Ten charts with style**: `TrendChart`, `ColumnChart`, `ColumnChartSingle`, `StackedBars`, `ActivityHeatmap`, `TimelineBars`, `DonutChart`, `RankedBars`, `Sparkline` and `GaugeChart`. They draw your tables, follow the filter, show the figure of the mark you tap and adapt to phones and to dark mode.
+- **The native charts are out of the library**: `BarChart`, `LineChart`, `PieChart`, `AreaChart` and `pa_build.chart` no longer exist. The validator still reads apps that have native charts.
+- The validator warns when the buttons over a drawing can drift from its marks or be moved by Studio while you paste.
+
 ## [5.4.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.4.0) - 2026-12-25
 
 - **Formulas you can read.** The generated Power Fx has one step per line, one argument per line when it is long, and full names. App.Formulas and App.OnStart are split into titled sections, with the data first and the theme and icons last.

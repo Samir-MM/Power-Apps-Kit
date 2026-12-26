@@ -2247,41 +2247,6 @@ timeline = p.gallery(
     ],
 )
 add("Timeline", "Historial de cambios.", box("Timeline", [child(timeline)], 204, 360, pad=12, frame=True))
-data = [("Ene", 18), ("Feb", 30), ("Mar", 24), ("Abr", 42), ("May", 39), ("Jun", 52)]
-for kind, title in [("bar", "BarChart"), ("line", "LineChart")]:
-    chart = p.chart("chtSdSeries", kind, data, "#171717", None, None, 400, 208)
-    if kind == "bar":
-        chart["props"].update(AccessibleLabel='="Pedidos de enero a junio"', Markers="=true")
-    add(
-        title,
-        "Serie mensual de ejemplo.",
-        box(
-            "Chart",
-            [label("Title", "Pedidos por mes", 16, bold=True), child(chart)],
-            298,
-            488,
-            pad=16,
-            frame=True,
-        ),
-    )
-pie = ctl(
-    "PieChart",
-    "chtSdSplit",
-    222,
-    360,
-    Items='=Table({Category: "Web", Amount: 55}, {Category: "App", Amount: 30}, {Category: "Tienda", Amount: 15})',
-    ItemColorSet="=[" + ", ".join(c[1:] for c in (PRIMARY, MUTED, p.rgba("BCBCBC"))) + "]",
-    ShowLabels="=true",
-    Size="=12",
-    **{"Items.Labels": "=Category", "Items.Series": "=Amount"},
-)
-add(
-    "PieChart",
-    "Distribución de ventas por canal.",
-    box(
-        "Chart", [label("Title", "Ventas por canal", 16, bold=True), child(pie)], 306, 420, pad=16, frame=True
-    ),
-)
 section = "Patrones adicionales"
 otp = field("Code", "000000")
 otp["props"].update(MaxLength="=6", Align="=Align.Center", Size="=16")
@@ -2520,27 +2485,6 @@ add(
         356,
         348,
         pad=12,
-        frame=True,
-    ),
-)
-area = """=With({series: Table({Pos: 0, Units: 18}, {Pos: 1, Units: 30}, {Pos: 2, Units: 24}, {Pos: 3, Units: 42}, {Pos: 4, Units: 39}, {Pos: 5, Units: 52})},
-    With({coords: Concat(series, Text(Pos * 60) & "," & Text(120 - Units * 2), " ")},
-        "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 122'><polygon fill='#E5E5E5' points='0,120 " & coords & " 300,120'/><polyline fill='none' stroke='#171717' stroke-width='2' points='" & coords & "'/></svg>")))"""
-add(
-    "AreaChart",
-    "Serie de seis meses en SVG.",
-    box(
-        "Area",
-        [
-            label("Heading", "Pedidos por mes", 16, bold=True),
-            child(
-                p.image("imgSdArea", area, None, None, 320, 148, "Pedidos de enero a junio", position="Fit")
-            ),
-            label("Period", "Enero – junio", 12, MUTED),
-        ],
-        268,
-        420,
-        pad=18,
         frame=True,
     ),
 )
@@ -3254,9 +3198,12 @@ import sys
 import shadcn_patterns as patterns
 import shadcn_boards as boards
 import shadcn_panels as panels
+import shadcn_charts as charts
 
 patterns.register(sys.modules[__name__])
-panels.register(sys.modules[__name__], boards.register(sys.modules[__name__]))
+pieces = boards.register(sys.modules[__name__])
+panels.register(sys.modules[__name__], pieces)
+charts.register(sys.modules[__name__], pieces)
 
 variants = {}
 for family, options in {
@@ -3298,6 +3245,7 @@ for family, options in {
     "LauncherGrid": "Compact",
     "FilterBar": "Chips",
     "DataCard": "Details",
+    "ColumnChart": "Single",
 }.items():
     variants[family] = {opt.lower(): family + opt for opt in options.split()}
 variants["Button"]["icon"] = "ButtonIcon"

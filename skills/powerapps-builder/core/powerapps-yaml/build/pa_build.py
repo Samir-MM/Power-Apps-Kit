@@ -479,15 +479,6 @@ def rect(name, x, y, w, h, color):
     return node(name, "Rectangle@2.3.0", _place({"Fill": _color(color)}, x, y, w, h))
 
 
-def chart(name, kind, rows, color, x, y, w, h, size=12):
-    """LineChart ("line") or BarChart ("bar") over inline rows [(label, value), ...], no grid, one color."""
-    items = "=Table(" + ", ".join(f'{{Label: "{a}", Value: {b}}}' for a, b in rows) + ")"
-    p = _place({"Items": items, "Items.Labels": "=Label", "Items.Series1": "=Value", "NumberOfSeries": "=1",
-                "ItemColorSet": f"=[{rgba(color)[1:]}]", "GridStyle": "=GridStyle.None", "Markers": "=false",
-                "Size": _f(size), "Font": "=Font.Lato", "BorderThickness": "=0", "XLabelAngle": "=0"}, x, y, w, h)
-    return node(name, "LineChart@2.3.0" if kind == "line" else "BarChart@2.4.0", p)
-
-
 def gallery(name, items, template, x, y, w, h, kids, variant="Vertical", *, label=None):
     """Blank vertical gallery over Table(...). In template children use `<name>.Width`, not Parent.TemplateWidth,
     and keep every child inside `template` (Y + Height <= template)."""

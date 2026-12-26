@@ -34,7 +34,7 @@ Green is what you do. Gray is what the AI does.
 
 ## Components
 
-The kit brings 218 styled components. These are pieces built and customized with the kit, running in Power Apps:
+The kit brings 224 styled components. These are pieces built and customized with the kit, running in Power Apps:
 
 ![Sheet with buttons, a calendar, charts, menus, notices and other components in Power Apps](.github/assets/components.jpg)
 
@@ -92,7 +92,7 @@ Employees create orders, managers approve them and everyone sees the status.
 
 ## More detail
 
-[Technical guide](skills/powerapps-builder/core/powerapps-yaml/GUIDE.md) · [The 218 components](skills/powerapps-builder/core/powerapps-yaml/references/shadcn.md) · [Changes and upgrades](CHANGELOG.md) · [Report a problem or an idea](https://github.com/Samir-MM/Power-Apps-Kit/issues)
+[Technical guide](skills/powerapps-builder/core/powerapps-yaml/GUIDE.md) · [The 224 components](skills/powerapps-builder/core/powerapps-yaml/references/shadcn.md) · [Changes and upgrades](CHANGELOG.md) · [Report a problem or an idea](https://github.com/Samir-MM/Power-Apps-Kit/issues)
 
 ---
 
