@@ -59,6 +59,14 @@ class StartupTests(unittest.TestCase):
         if error:
             self.assertIn(error, result.stdout)
 
+    def check_loads(self, *collections):
+        """Nothing is reported except that these collections are loaded without data functions (check_data_pattern)."""
+        result = subprocess.run([sys.executable, str(CORE / "validate/validate.py"), "--strict", str(self.path)],
+                                text=True, capture_output=True)
+        self.assertIn(f"0 error(s), {len(collections)} warning(s)", result.stdout)
+        for collection in collections:
+            self.assertIn(f"App.OnStart fills {collection}", result.stdout)
+
     def test_locales_and_copy(self):
         for localized in (True, False):
             self.build(localized)
@@ -99,7 +107,7 @@ class StartupTests(unittest.TestCase):
                 'ClearCollect(colRoles, Table({ID: 1}))'])
             page = pb.screen("scrHome", [pb.line("lblHome", "Ready", 14)], on_visible="Set(varLocal, false)")
             pb.write_app([page], self.path, startup, decimal_comma=localized, palette=PALETTE)
-            self.check()
+            self.check_loads("colItems", "colRoles")
             init = self.init.read_text()
             self.assertNotIn("varAppBuild", init)
             self.assertEqual(init.count("ClearCollect("), 2)
@@ -128,9 +136,9 @@ class StartupTests(unittest.TestCase):
         build("Set(varSelected, First(colItems))", loads=[seed])
         self.check("reads colItems from OnStart")
         build("If(varLoaded, Set(varSelected, First(colItems)))", loads=[seed])
-        self.check()
+        self.check_loads("colItems")
         build('Set(varText, "ClearCollect(colItems, Table())") /* ClearCollect(colItems, Table()) */', loads=[seed])
-        self.check()
+        self.check_loads("colItems")
         build('If(varLoaded, Set(varX, true)); Set(varY, First(SortByColumns(colItems, "ID")))', loads=[seed])
         self.check("reads colItems from OnStart")
         build('If(varOpen, Set(varOpen, false)); ' + seed)

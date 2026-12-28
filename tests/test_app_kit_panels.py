@@ -16,6 +16,7 @@ import kit_paths  # noqa: E402,F401
 import app_kit as kit  # noqa: E402
 import pa_build as pb  # noqa: E402
 import preview  # noqa: E402
+import tpl_source  # noqa: E402
 import validate  # noqa: E402
 
 NODE = shutil.which("node")
@@ -25,10 +26,14 @@ TEXTS = dict(label="Date", month="Month", year="Year", previous="Previous month"
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
 
+ORDERS = tpl_source.Table("colOrders", tpl_source.Source("Orders", sample=True), (("Name", "text"), ("At", "date")), "Order",
+                          saves=False, removes=False)
+
+
 def register():
     return pb.app_startup(kit.theme_mode(kit.LIGHT_PALETTE), kit.theme_mode(kit.DARK_PALETTE), {**kit.ICONS, **kit.PANEL_ICONS},
-                          kit.LIGHT_HEX, kit.DARK_HEX, loads=[
-        "ClearCollect(colOrders, {ID: 1, Name: \"One\", At: DateAdd(Now(), -40, TimeUnit.Days)}, {ID: 2, Name: \"Two\", At: Now()}, {ID: 3, Name: \"Three\", At: Now()})"])
+                          kit.LIGHT_HEX, kit.DARK_HEX, loads=[tpl_source.Load(ORDERS,
+        "ClearCollect(Orders, {ID: 1, Name: \"One\", At: DateAdd(Now(), -40, TimeUnit.Days)}, {ID: 2, Name: \"Two\", At: Now()}, {ID: 3, Name: \"Three\", At: Now()})")])
 
 
 def walk(node):

@@ -2108,6 +2108,29 @@ def _screen_key(name):
     return re.sub(r"^scr\d+(?=[a-z_])", "scr", name.lower())
 
 
+def check_data_pattern(start, app, by_table, rep):
+    """The data of every app has one shape: App.OnStart fills the sample lists (Equipos) in one block that the maker deletes, and
+    App.Formulas reads and writes them (CargarEquipos, GuardarEquipo). An app whose OnStart filled colEquipos and whose buttons
+    wrote it had no place to put the name of the SharePoint list, and was connected button by button (2026-12-28)."""
+    filled = {}
+    for body in _calls_inside(re.sub(r"(?i)\bclearcollect\s*\(", "ClearCollect(", start), "ClearCollect"):
+        target = re.match(r"\s*(col[A-Z]\w*)\s*,\s*(.*)", body, re.S)
+        if target and target[1] != "colToasts" and not re.fullmatch(r"\[\s*\]|Table\(\s*\)", target[2].strip()):
+            filled[target[1]] = []
+    for line, place, code in app.actions:
+        for collection in set(DATA_WRITE.findall(code)) & set(filled):
+            if collection not in by_table and place != "App.OnStart":
+                filled[collection].append((line, place))
+    for collection, places in filled.items():
+        name = collection[3:]
+        writers = list(dict.fromkeys(place for _, place in sorted(places)))
+        wrote = f", and {', '.join(writers[:3])}{f' and {len(writers) - 3} more' if len(writers) > 3 else ''} write it" if writers else ""
+        rep.warn(min(places)[0] if places else 1,
+                 f"App.OnStart fills {collection}{wrote}: there is no single place to connect its SharePoint list. Put the sample rows in "
+                 f"{name}, in the block DATOS DE EJEMPLO, and read and write them with functions of App.Formulas, Cargar{name}() and "
+                 "Guardar...(): tpl_source.Table with tpl_source.Load (references/app-kit.md, Data functions)")
+
+
 def check_missing_names(path, root, rep, source, lists):
     """A name that nothing defines breaks the app in Studio, and it passed --strict with 0/0 (templates check, D1,
     2026-12-21): Navigate to a screen that is not in the file, a col* that nothing creates, a var* that nothing sets.
@@ -2151,6 +2174,7 @@ def check_missing_names(path, root, rep, source, lists):
             for collection in sorted(set(DATA_WRITE.findall(code)) & set(by_table)):
                 rep.warn(line, f"{place} writes {collection}, which is only a copy of the list: call {' or '.join(by_table[collection])} "
                                "(references/app-kit.md, Data functions)")
+        check_data_pattern(start, app, by_table, rep)
     missing = app.missing()
     if source:  # these collections are lists or tables of the source, which no file of the app creates
         connected = {c.lower() for c in lists or ()}

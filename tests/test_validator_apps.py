@@ -577,11 +577,45 @@ class MissingNames(NameCase):
         self.assertRegex(out.getvalue(), r":4: error: .*'scrGhost'.*'scrHome'\.OnVisible")
 
 
+class DataPattern(NameCase):
+    """An app whose OnStart filled colOrders and whose buttons wrote it had no place to name its SharePoint list: it was
+    connected button by button (2026-12-28)."""
+    LOAD = ("CargarOrders(): Boolean = { !IsError(ClearCollect(colOrders, ForAll(Orders As fila, {ID: fila.ID}))) };\n"
+            "GuardarOrder(idRegistro: Number): Boolean = { Patch(colOrders, Defaults(colOrders), {ID: idRegistro}); true };")
+
+    def found(self, start, formula="Set(varA, 1)", formulas="hasAccess = true;"):
+        errors, rest = self.check(formula, start=self.ACTIVE + start, formulas=formulas)
+        self.assertEqual(errors, [])
+        return rest
+
+    def test_rows_loaded_into_what_the_screens_read_are_reported(self):
+        for start in ("ClearCollect(colOrders, Table({ID: 1}))", "ClearCollect(colOrders, {ID: 1})", "clearcollect(colOrders, {ID: 1})",
+                      "Set(varLoaded, IfError(ClearCollect(colOrders, Table({ID: 1})); true, false))", "ClearCollect(colOrders, Orders)",
+                      "ClearCollect(colOrders; Table({ID: 1; Name: \"a\"}));;\nSet(varA; 1)"):
+            with self.subTest(start=start):
+                rest = self.found(start)
+                self.assertEqual(len(rest), 1, rest)
+                self.assertIn("App.OnStart fills colOrders: there is no single place to connect its SharePoint list", rest[0])
+
+    def test_the_buttons_that_write_it_are_named(self):
+        rest = self.found("ClearCollect(colOrders, Table({ID: 1}))", "Patch(colOrders, First(colOrders), {ID: 2})")
+        self.assertEqual(len(rest), 1, rest)
+        self.assertIn("fills colOrders, and 'btnGo'.OnSelect write it", rest[0])
+
+    def test_the_pattern_is_clean(self):
+        self.assertEqual(self.found("ClearCollect(Orders, Table({ID: 1}));\nSet(varLoaded, CargarOrders())", "GuardarOrder(2)", self.LOAD), [])
+
+    def test_the_notices_and_empty_collections_are_not_data(self):
+        for start in ("ClearCollect(colToasts, Table({Id: 1}))", "ClearCollect(colLines, Table())", "ClearCollect(colLines, [])"):
+            with self.subTest(start=start):
+                self.assertEqual(self.found(start), [])
+
+
 class BareNames(NameCase):
     """A mistyped named formula passed --strict with 0/0 (templates check, N1, 2026-12-21)."""
     FORMULAS = ('opensOrders = true;\nhasAccess = true;\nmyAccount = LookUp(colPeople, Mail = User().Email);\n'
                 'latestRows = Table({ID: 1, Name: "a"});')
-    START = NameCase.ACTIVE + 'ClearCollect(colPeople, {ID: 1, Mail: "a", Role: "x"})'
+    START = NameCase.ACTIVE + 'Set(colPeople, Table({ID: 1, Mail: "a", Role: "x"}))'
 
     def check(self, formula=None, **app):
         return super().check(formula, **{"formulas": self.FORMULAS, "start": self.START, "prop": "Visible", **app})

@@ -41,7 +41,7 @@ Every icon is a Lucide icon from `library/icons/icons.py`, or the native icon of
 
 ## The app works the moment it is pasted
 
-- Screens read collections and write through the data functions of App.Formulas (`GuardarPedido(...)`); only those functions name a list, so the maker connects SharePoint without touching a screen (`references/app-kit.md`, Data functions). Every record has an `ID`.
+- Screens read collections and write through the data functions of App.Formulas (`GuardarPedido(...)`); only those functions name a list, so the maker connects SharePoint without touching a screen (`references/app-kit.md`, Data functions). Every record has an `ID`. App.OnStart never fills a `col...` with rows: the sample goes to the list it stands for (`Pedidos`), in the block `DATOS DE EJEMPLO`.
 - Formulas are written to be read: clear names, one step per line, nothing copied twice (`references/powerfx.md`, Readable formulas).
 - With roles, `app_kit.local_demo_users(rows)` makes the person who pastes it the Admin. Only in the sample app: never give a role automatically over real data.
 - Shared collections have one owner, App.OnStart, and dependent actions wait for `varLoaded`. Read-only tables go in App.Formulas (`app_kit.sample_table`). Screen state stays in `OnVisible`.

@@ -14,6 +14,7 @@ sys.path[:0] = [str(CORE), str(CORE / "library/templates")]
 import kit_paths  # noqa: E402,F401
 import app_kit as kit  # noqa: E402
 import pa_build as pb  # noqa: E402
+import tpl_source  # noqa: E402
 import validate  # noqa: E402
 from tpl_entity import entity, field_def, seed_records  # noqa: E402
 
@@ -654,13 +655,15 @@ class StrictValidation(Case):
                                      "a": "neutral", "b": "primary", "c": "info", "d": "success", "e": "warning",
                                      "f": "danger"}),
                                  field_def("Numero", "Número", "number", required=True, unique=True)])
+        people = tpl_source.Table("colUsuarios", tpl_source.Source("Usuarios", sample=True), tuple(
+            (name, "bool" if name == "Activo" else "text") for name in PEOPLE[0]), "Usuario", saves=False, removes=False)
         for look in ({}, dict(radii=(0, 4, 20), font="Georgia", canvas="#F4F4F0")):
             theme = register(**look)
             if look:
                 theme["dark"] = kit.theme_mode(kit.DARK_PALETTE, radii=look["radii"], font=look["font"])
             with self.subTest(look=look), tempfile.TemporaryDirectory() as tmp:
                 init = pb.app_startup(*theme.values(), loads=[
-                    kit.local_demo_users(PEOPLE, extra={"Base": "Callao", "Color": "#3B5B92"}),
+                    tpl_source.Load(people, kit.local_demo_users(PEOPLE, "Usuarios", {"Base": "Callao", "Color": "#3B5B92"})),
                     seed_records(self.orders, [Seeds.ROW]), seed_records(visits, [])],
                     formulas={"myAccount": "LookUp(colUsuarios, Correo = User().Email)", "isAdmin": "varRank = 3",
                               "varRank": 'If(myAccount.Rol = "Admin", 3, 1)', "hasAccess": "varLoaded && varRank > 0"})

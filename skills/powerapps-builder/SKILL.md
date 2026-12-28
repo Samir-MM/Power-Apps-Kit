@@ -3,7 +3,7 @@ name: powerapps-builder
 description: "Builds Power Apps canvas apps, screens, forms and dashboards as paste-ready .pa.yaml, with an HTML preview to approve first. Use when the user asks for a Power Apps app, screen or form from a brief, image or video; to generate, review, validate or fix .pa.yaml or a Studio paste error; or about control properties, Power Fx, delegation or performance in canvas apps."
 metadata:
   author: "montalvansamir5"
-  version: "5.7.0"
+  version: "5.7.1"
 ---
 
 Install the whole `powerapps-builder` folder; use Python 3 with PyYAML. Paths start here; the YAML guide and its references start at `core/powerapps-yaml/`.
@@ -46,6 +46,7 @@ After YAML starts, stay in YAML: `design/variations.html` is a read-only referen
 - Screens follow `core/powerapps-yaml/references/ux-principles.md`: one pattern per job, nothing dead, a confirmation before every destructive action, every state designed.
 - **The validator runs the app** when Node is installed: every formula with the sample data, hidden controls included, at three widths. A note that it was not run means those errors were not looked for: say so in the final report.
 - **The maker must understand the formulas and connect their lists without help:** readable Power Fx, and every write through the data functions of App.Formulas (`core/powerapps-yaml/references/app-kit.md`, Data functions).
+- **Every app has the same data pattern**, also one built by hand: App.OnStart has the sample lists (`Equipos`) in one block, `DATOS DE EJEMPLO`, that the maker deletes; App.Formulas has one `LISTA:` block per list with `CargarEquipos`, `GuardarEquipo` and `EliminarEquipo`; the screens read `colEquipos` and call those functions. No button writes a list or a collection of data. The validator reports an app without it.
 - **Notices are toasts, never `Notify`:** `app_kit.toast()` raises them and `*app_kit.toast_layer()` shows them on every screen, bottom right (`core/powerapps-yaml/references/app-kit.md`, Toasts).
 - Demo roles and the automatic Admin exist only in the sample app. Hidden controls do not protect data.
 - Never add a demo account, role selector, brand or screen nobody asked for.

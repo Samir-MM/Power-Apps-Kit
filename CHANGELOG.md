@@ -2,6 +2,12 @@
 
 Get the latest version with `npx skills update powerapps-builder -g`. Older versions: see [Upgrading](#upgrading).
 
+## [5.7.1](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.7.1) - 2026-12-28
+
+### Changed
+
+- **Every app has the same data pattern.** The sample rows are in one block of App.OnStart that you delete, and App.Formulas has the functions that read and write each list, so connecting SharePoint is writing its name there. It was already so in the apps made from a spec or from the templates; now it is a rule for those built by hand too, and `validate.py` warns when App.OnStart fills what the screens read (`colPedidos`) and names the buttons that write it. An older app gets that warning the next time you validate it: `references/app-kit.md`, Data functions, says how to convert it.
+
 ## [5.7.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.7.0) - 2026-12-28
 
 ### Security
