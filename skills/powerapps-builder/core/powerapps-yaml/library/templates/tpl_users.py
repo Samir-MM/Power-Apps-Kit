@@ -3,8 +3,8 @@
     table   dense rows in one panel; the actions appear on the selected row
     cards   one to three columns; the actions stay on each card
 
-Both open the same dialog to add or edit a person, and confirm before turning an account off. access_matrix adds the
-panel that says which role opens each screen (colPantallas); the screens obey it through screen_access.
+Both open the same dialog to add or edit a person, and confirm before turning an account off. Below, the access matrix
+says which role opens each screen (colPantallas); the screens obey it through screen_access.
 """
 import app_kit as kit
 import pa_build as pb
@@ -409,7 +409,7 @@ def _confirm_disable(texts, after):
 LAYOUTS = {"table": _table, "cards": _cards}
 
 ABOUT = dict(
-    purpose="who can use the app and with which role, with an optional panel of access by screen",
+    purpose="who can use the app and with which role, and which screens each role opens",
     layouts=tuple(LAYOUTS),
     example="""
         users_screen(
@@ -419,7 +419,7 @@ ABOUT = dict(
     """)
 
 
-def users_screen(*, title, subtitle, layout="table", roles, extra_field, access_matrix=False,
+def users_screen(*, title, subtitle, layout="table", roles, extra_field, access_matrix=True,
                  back="Navigate(scrWelcome)", exit="Navigate(scrWelcome)", nav=None, texts=None):
     """The users screen (scrUsers), for administrators.
 
@@ -428,8 +428,9 @@ def users_screen(*, title, subtitle, layout="table", roles, extra_field, access_
                      columns), only when the user asks for cards
     roles            [("Lector", label), ("Editor", label), ("Admin", label)]; only the labels are shown
     extra_field      (column of colUsuarios, its options), the same value app_state takes
-    access_matrix    adds the screens by role panel; app_state needs screens=[...] for it. It decides only on the screens
-                     and navigation items that use screen_access
+    access_matrix    the panel of screens by role, on every users screen; app_state needs screens=[...] for it. It decides
+                     only on the screens and navigation items that use screen_access. False only when the user asks for an
+                     app without it: the validator warns
     nav              the menu of the app, navigation([...]); without it the bar holds only the way back
     back             the formula that leaves the screen, when there is no nav
     exit             the formula of "Salir de la app" in the profile menu; an app without scrWelcome passes its own

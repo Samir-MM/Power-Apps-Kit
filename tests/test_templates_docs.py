@@ -65,17 +65,10 @@ class Example(unittest.TestCase):
         self.assertIn("Summary", "".join(self.build(joined)))
 
     def test_the_access_matrix_as_the_document_connects_it(self):
-        rows = re.search(r"screens=\[dict\(Pantalla=.*?\)\]", doc())[0]
-        rule = re.search(r'formulas=\{"opensOrders": .*?\}', doc())[0]
         app = blocks()["app"]
-        for old, new in (("app_state, ", "app_state, screen_access, "), ("look, extra_field", f"look, {rows}, {rule}, extra_field"),
-                         ('visible="hasAccess"', 'visible="opensOrders"'),
-                         ("extra_field=SITES),\n    list", "extra_field=SITES, access_matrix=True),\n    list")):
-            self.assertEqual(app.count(old), 1, old)
-            app = app.replace(old, new)
+        self.assertIn('visible="opensOrders"', app)
         for name in ("list_screen(orders, ", "detail_screen(orders, ", "form_screen(orders, "):
-            self.assertEqual(app.count(name), 1, name)
-            app = app.replace(name, name + 'allowed="opensOrders", ')
+            self.assertEqual(app.count(name + 'allowed="opensOrders", '), 1, name)
         # The entry that creates a record asks for the matrix too, or it opens a form without permission.
         new = re.search(r'visible="(opensOrders && [^"]+)"', doc())
         self.assertIsNotNone(new, "the document gives the condition of a new record with the matrix")

@@ -1,14 +1,17 @@
 """The users template: who opens each screen (the access matrix), the mail as identity and the app's own column."""
+import contextlib
 import inspect
+import io
 import re
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_templates_base import NAV_ITEMS, ROLES, WIDTHS, TemplateCase, named, nodes, state, templates, users, welcome  # noqa: E402
+from test_templates_base import NAV_ITEMS, ROLES, WIDTHS, TemplateCase, named, nodes, state, templates, users, welcome, write  # noqa: E402
 from test_templates_list import LONG_TITLE, ROW, make_orders, spare  # noqa: E402
 from tpl_entity import seed_records  # noqa: E402
+import validate  # noqa: E402
 
 NEW = "IsBlank(varEditingUser.ID)"
 
@@ -102,7 +105,7 @@ class Space(TemplateCase):
     def test_a_long_title_never_makes_the_page_scroll(self):
         for layout in ("table", "cards"):
             for title in ("Usuarios", LONG_TITLE):
-                screen = users(layout, title=title)
+                screen = users(layout, title=title, access_matrix=False)      # the space of the people alone
                 for width in WIDTHS:
                     with self.subTest(layout=layout, title=title[:8], width=width):
                         self.assertIn(spare(screen, "galUsers", width), range(25))
@@ -122,6 +125,38 @@ class Documentation(unittest.TestCase):
             with self.subTest(function.__name__):
                 self.assertIn('app_state(formulas={"opensOrders": screen_access("Pedidos")})', " ".join(function.__doc__.split()))
 
+
+class AccessTable(TemplateCase):
+    """The validator asks for the access matrix in the screen that manages people."""
+    WARNING = "has no table of access by screen"
+
+    def report(self, change=None, whole=True, **kw):
+        path = write(self.init, [welcome(), users(**kw)], self.folder())
+        if change:
+            path.write_text(change(path.read_text(encoding="utf-8")), encoding="utf-8")
+        if not whole:
+            path.with_suffix("").with_suffix(".OnStart.txt").unlink()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            validate.main(["--strict", str(path)])
+        return out.getvalue()
+
+    def test_a_users_screen_without_it_is_a_warning(self):
+        for layout in ("table", "cards"):
+            with self.subTest(layout):
+                self.assertEqual(self.report(layout=layout, access_matrix=False).count(self.WARNING), 1)
+                self.assertNotIn(self.WARNING, self.report(layout=layout))
+
+    def test_a_screen_built_by_hand_with_other_lists_is_judged_too(self):
+        def renamed(text):
+            return text.replace("Items: =Filter(colUsuarios", "Items: =Filter(appUsuarios")
+        self.assertIn(self.WARNING, self.report(renamed, access_matrix=False))
+
+    def test_people_that_are_only_shown_or_one_loose_screen_are_not_judged(self):
+        def read_only(text):
+            return text.replace("GuardarUsuario(", "VerUsuario(").replace("CambiarAccesoUsuario(", "VerUsuario(")
+        self.assertNotIn(self.WARNING, self.report(read_only, access_matrix=False))
+        self.assertNotIn(self.WARNING, self.report(whole=False, access_matrix=False))
 
 if __name__ == "__main__":
     unittest.main()

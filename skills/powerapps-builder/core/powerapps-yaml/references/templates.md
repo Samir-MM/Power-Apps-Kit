@@ -55,8 +55,8 @@ from pathlib import Path
 sys.path.insert(0, "<skill-root>/core/powerapps-yaml")
 import kit_paths  # noqa: F401  makes the next imports work
 import pa_build as pb
-from templates import (app_look, app_state, detail_screen, entity, field_def, form_screen, list_screen, navigation, seed_records,
-                       start_action, users_screen, welcome_screen)
+from templates import (app_look, app_state, detail_screen, entity, field_def, form_screen, list_screen, navigation, screen_access,
+                       seed_records, start_action, users_screen, welcome_screen)
 
 ROLES = [("Lector", "Consulta"), ("Editor", "Operaciones"), ("Admin", "Administración")]   # fixed keys, own labels
 SITES = ("Sede", ["Lima", "Cusco"])     # the app's own column of colUsuarios
@@ -79,24 +79,27 @@ orders = entity(
     can_edit="varRank >= 2", can_delete="isAdmin")
 
 init = app_state(
-    look, extra_field=SITES, tester=dict(Sede="Lima", Color="#4F46E5"),
+    look, extra_field=SITES,
+    screens=[dict(Pantalla="Pedidos", Descripcion="Registro", RolMinimo="Lector", Fijo=False),      # the access matrix
+             dict(Pantalla="Usuarios", Descripcion="Personas y roles", RolMinimo="Admin", Fijo=True)],
+    formulas={"opensOrders": screen_access("Pedidos")}, tester=dict(Sede="Lima", Color="#4F46E5"),
     people=[dict(Nombre="Ana Ríos", Correo="ana@example.com", Sede="Cusco", Rol="Editor", Activo=True, Color="#0F766E")],
     loads=[seed_records(orders, [
         dict(Codigo="P-001", Cliente="Comercial Andina", Estado="En ruta", Entrega="2027-01-15", Responsable="ana@example.com"),
         dict(Codigo="P-002", Cliente="Textiles Sur", Estado="Pendiente", Notas="Llamar antes de entregar")])])
 
 nav = navigation([       # the menu inside the app; the welcome only starts it
-    dict(key="OrderList", title="Pedidos", icon="package", action="Navigate(scrOrderList)", visible="hasAccess"),
+    dict(key="OrderList", title="Pedidos", icon="package", action="Navigate(scrOrderList)", visible="opensOrders"),
     dict(key="Users", title="Usuarios", icon="users", action="Navigate(scrUsers)", visible="isAdmin")])
 
 screens = [
     welcome_screen(app_name="Pedidos", tagline="Los pedidos del equipo en un solo lugar.", layout="centered", roles=ROLES,
                    logo_icon="LogoMark", start=start_action(nav)),
     users_screen(title="Usuarios", subtitle="Personas y roles", layout="table", nav=nav, roles=ROLES, extra_field=SITES),
-    list_screen(orders, layout="table", filters=["Estado", "Entrega"], sort=("Entrega", "desc"), form="screen",
+    list_screen(orders, allowed="opensOrders", layout="table", filters=["Estado", "Entrega"], sort=("Entrega", "desc"), form="screen",
                 nav=nav, roles=ROLES),
-    detail_screen(orders, layout="panel", form="screen", nav=nav, roles=ROLES),
-    form_screen(orders, layout="page", roles=ROLES),
+    detail_screen(orders, allowed="opensOrders", layout="panel", form="screen", nav=nav, roles=ROLES),
+    form_screen(orders, allowed="opensOrders", layout="page", roles=ROLES),
 ]
 
 output = Path(__file__).resolve().parents[1] / "output/Pedidos.pa.yaml"
@@ -113,7 +116,7 @@ pb.write_app(screens, output, init, palette=look["light_hex"])
 - **Related rows**: `detail_screen(orders, related=[dict(entity=lines, field="PedidoID", title="Entregas")])` lists, read only, the rows whose `record` field `PedidoID` points to the record (a number field with its ID also works). A record with rows there cannot be deleted, so name every collection that points to it. Optional: `columns=["Guia", "Fecha"]` chooses the fields, and `allowed="opensLines"` hides the rows, not the block on deleting. From four related lists on, or with a long form, use `form="screen"`: `"modal"` adds the whole form to the detail, and above 300 controls strict validation warns.
 - **Navigation**: `navigation([dict(key, title, icon, action, visible)])`; `key` is the subject of the screen (`"OrderList"`, `"Users"`), `icon` a Lucide name. The bar turns into a "Menú" button when the items do not fit. A detail keeps its way back above the content; a form has only the way back, which asks before losing changes. `start_action(nav)` opens the first screen the person may see.
 - **Leaving**: `back` is each screen's own way out. `exit` is where "Salir de la app" and the button of the no-permission notice go. Without `scrWelcome`, pass your own `exit` to every template, and `back` to the list and the users.
-- **Access matrix**: `users_screen(access_matrix=True)` needs `screens=[dict(Pantalla="Pedidos", Descripcion="Registro", RolMinimo="Lector", Fijo=False)]` in `app_state`, every row with the four keys; `Fijo=True` locks the row. It decides only where you connect it: name the condition, `app_state(formulas={"opensOrders": screen_access("Pedidos")})`, and put `"opensOrders"` in `visible` of its `nav` item and `allowed` of the list, detail and form, and of the `related` lists that show those records. A screen without a row is closed to everyone. The users item keeps `visible="isAdmin"`.
+- **Access matrix**: every users screen has it below the people, and the validator warns without it. It needs `screens=[dict(Pantalla="Pedidos", Descripcion="Registro", RolMinimo="Lector", Fijo=False)]` in `app_state`, every row with the four keys; `Fijo=True` locks the row. It decides only where you connect it: name the condition, `app_state(formulas={"opensOrders": screen_access("Pedidos")})`, and put `"opensOrders"` in `visible` of its `nav` item and `allowed` of the list, detail and form, and of the `related` lists that show those records. A screen without a row is closed to everyone. The users item keeps `visible="isAdmin"`.
 - **SharePoint**: `entity(..., source=Source("Pedidos", 2000))` makes a record write to that list first; `loads=load_records(entity)` reads it, in pages over 500 rows, and `app_state(sources={"colUsuarios": Source("Usuarios")})` does the same for people and access. An app spec sets all of it and creates the lists (`app-spec.md`).
 - **Release notes**: `versions=[dict(Version="1.0", Fecha="2027-01-15", Tipo="Nuevo", Cambios=["..."])]` in `app_state` and `versions=<how many>` in `welcome_screen`. `Tipo` is any word; `Nuevo` and `Corregido` have their own color, the rest share one.
 - **Icons**: tinted, `GridOn`, `EditOn`, `UsersOn`, `EyeOn`, `ShieldOn`; white, for a primary button, `Plus`, `ArrowWhite`, `ExtWhite`, `CheckWhite`. The rest are in `app_kit.ICONS`. Add yours with `app_state(look, icons={"Truck": (kit.lucide_icon("truck"), "PrimaryText")})`, or `"White"`, and `import app_kit as kit`. `LogoMark` there replaces the placeholder logo.

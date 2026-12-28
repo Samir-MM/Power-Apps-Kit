@@ -497,6 +497,7 @@ def validate(path, catalog, context, require_components=False, source=None, list
     check_forms_and_grids(text, rep)
     check_theme_modes(text, rep)
     rep.run("Architecture", check_toasts, path, root, rep)
+    rep.run("Architecture", check_users_access, path, root, rep)
     rep.run("YAML/layout", check_wide_pills, root, rep)
     rep.run("YAML/layout", check_button_room, root, rep)
     check_shared_positions(root, rep)
@@ -1446,6 +1447,34 @@ def check_toasts(path, root, rep):
         if showing.get(_screen_key(target)):
             rep.warn(line, f"'{name}' raises a toast and leaves for {showing[_screen_key(target)]}, which does not show it; add "
                            "*toast_layer() there (references/app-kit.md, Toasts)")
+
+
+PEOPLE_LIST = re.compile(r"\b(?:col|app)(?:Usuarios|Users)\b")
+ACCESS_LIST = re.compile(r"\bcol(?:Pantallas|Screens|Accesos?|Access|Permisos|Permissions)\b")
+
+
+def check_users_access(path, root, rep):
+    """The screen that manages people also says which role opens each screen. A hand-built one came without that table and
+    nobody could see or change the access of a role (2026-12-27). Only a whole app is judged, by what its screens hold: a
+    gallery of people and an action that writes them, not a picker of people in a form."""
+    if not _own_startup(Path(path).resolve()):
+        return
+    writes = re.compile(r"\b(?:Guardar|Crear|Actualizar|CambiarAcceso)(?:Usuario|User)\s*\(|"
+                        r"\b(?:Patch|Collect)\s*\(\s*(?:col)?(?:Usuarios|Users)\b")
+    for key, _, controls in _screens(root):
+        people = access = None
+        manages = False
+        for _, name, _, props, *_ in controls:
+            for prop, (line, formula) in props.items():
+                code = _code_only(formula)
+                if prop == "Items":
+                    people = people or (PEOPLE_LIST.search(code) and (line, name))
+                    access = access or ACCESS_LIST.search(code)
+                manages = manages or bool(prop.startswith("On") and writes.search(code))
+        if people and manages and not access:
+            rep.warn(people[0], f"{key.value}: '{people[1]}' manages the users but the screen has no table of access by screen; add it "
+                                "below, one row per screen and one column per role: users_screen(access_matrix=True), or a gallery of "
+                                "colPantallas in a screen of your own (references/design-system.md, New app entry flow)")
 
 
 def check_shared_positions(root, rep):

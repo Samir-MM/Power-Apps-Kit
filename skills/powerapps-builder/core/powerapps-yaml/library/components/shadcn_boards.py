@@ -633,9 +633,10 @@ def register(u):
 
     slots = "Table(" + ", ".join(f'{{Slot: "{t}"}}' for t in
                                  ("09:00", "09:30", "10:00", "11:00", "14:00", "15:30", "16:00", "17:00")) + ")"
-    booked = "Table({Day: Today(), Slot: \"09:30\"}, {Day: Today() + 1, Slot: \"11:00\"})"
+    workday = "Today() + Switch(Weekday(Today(), StartOfWeek.Monday), 6, 2, 7, 1, 0)"      # a weekend opens on Monday
+    booked = f'Table({{Day: {workday}, Slot: "09:30"}}, {{Day: {workday} + 1, Slot: "11:00"}})'
     # The first day offered is today, or Monday when today is a weekend.
-    chosen = "Coalesce(varSdDay, Today() + Switch(Weekday(Today(), StartOfWeek.Monday), 6, 2, 7, 1, 0))"
+    chosen = f"Coalesce(varSdDay, {workday})"
     picked = f"{first_cell} = {chosen}"
     taken = (f"!IsEmpty(Filter({booked} As used, used.Day = {chosen} && used.Slot = ThisItem.Slot)) || "
              f"!IsEmpty(Filter(colSdBooked As used, used.Day = {chosen} && used.Slot = ThisItem.Slot))")

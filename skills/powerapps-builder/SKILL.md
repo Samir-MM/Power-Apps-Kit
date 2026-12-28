@@ -3,7 +3,7 @@ name: powerapps-builder
 description: "Builds Power Apps canvas apps, screens, forms and dashboards as paste-ready .pa.yaml, with an HTML preview to approve first. Use when the user asks for a Power Apps app, screen or form from a brief, image or video; to generate, review, validate or fix .pa.yaml or a Studio paste error; or about control properties, Power Fx, delegation or performance in canvas apps."
 metadata:
   author: "montalvansamir5"
-  version: "5.5.0"
+  version: "5.6.0"
 ---
 
 Install the whole `powerapps-builder` folder; use Python 3 with PyYAML. Paths start here; the YAML guide and its references start at `core/powerapps-yaml/`.
@@ -29,7 +29,7 @@ Technical requests, fixes and small changes of an existing app skip discovery, i
 4. **Approval.** The user approves the HTML of the complete app once. That is `design/preview.html`, the real app running in a browser: `app_spec.py preview` from a spec, `build/preview.py` in flow A, where an A/B comparison can come first. Stop after each one, and never write a separate mock of the app.
 5. **Studio.** Hand over the complete app, the same one they approved. The user pastes it all and sends what they see. Fix the spec or the generator, never the output, and validate again.
 
-Every new app has the guide with App.Formulas and App.OnStart → welcome → users and permissions → business screens (`core/powerapps-yaml/references/design-system.md#new-app-entry-flow`), is responsive without asking for devices, and runs on sample data as soon as it is pasted.
+Every new app has the guide with App.Formulas and App.OnStart → welcome → users and permissions (the table of people and the table of access by screen) → business screens (`core/powerapps-yaml/references/design-system.md#new-app-entry-flow`), is responsive without asking for devices, and runs on sample data as soon as it is pasted.
 
 After YAML starts, stay in YAML: `design/variations.html` is a read-only reference, reopened only when the user asks for it by name. The preview is rebuilt from the app at any time.
 

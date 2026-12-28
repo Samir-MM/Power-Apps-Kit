@@ -447,10 +447,9 @@ class Screens(TemplateCase):
     def test_every_layout_and_look_is_valid(self):
         for look_name, look in LOOKS.items():
             # The two screens share no control, so each app checks one variant of each.
-            for entry, layout, matrix in (("split", "table", False), ("centered", "table", True),
-                                          ("split", "cards", True), ("centered", "cards", False)):
-                with self.subTest(look=look_name, welcome=entry, users=layout, matrix=matrix):
-                    self.assert_valid(state(look), welcome(entry), users(layout, access_matrix=matrix))
+            for entry, layout in (("split", "table"), ("centered", "table"), ("split", "cards"), ("centered", "cards")):
+                with self.subTest(look=look_name, welcome=entry, users=layout):
+                    self.assert_valid(state(look), welcome(entry), users(layout))
 
     def test_a_template_works_alone(self):
         own = pb.screen("scrHome", [kit.V("conRoot", [kit.T("lblTitle", "Inicio", "Title")], x=0, y=0, w="Parent.Width",
