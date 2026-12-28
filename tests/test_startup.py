@@ -18,6 +18,23 @@ PALETTE = dict(Canvas="#FFFFFF", Surface="#EEEEEE", Ink="#111111", Accent="#0080
 ICON = icons.svg("dot")  # every icon comes from the Lucide library
 
 
+class ScopeNames(unittest.TestCase):
+    def test_every_name_takes_the_subject_once(self):
+        """One pass over the text: a name inside another, in a text or already with the subject stays as it is."""
+        text = """- lblTitle:
+    Text: =lblTitle.Text & lblTitleNote.Text & "lblTitle" & varlblTitle & galOrdersRows.Selected.lblTitle
+- lblTitleNote:
+- galOrdersRows:
+- conRow:
+    Width: =conRow.Width + Parent.conRowWide"""
+        self.assertEqual(pb.scope_names(text, "Orders"), """- lblOrdersTitle:
+    Text: =lblOrdersTitle.Text & lblOrdersTitleNote.Text & "lblOrdersTitle" & varlblTitle & galOrdersRows.Selected.lblOrdersTitle
+- lblOrdersTitleNote:
+- galOrdersRows:
+- conOrdersRow:
+    Width: =conOrdersRow.Width + Parent.conRowWide""")
+
+
 class StartupTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()

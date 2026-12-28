@@ -2,6 +2,24 @@
 
 Get the latest version with `npx skills update powerapps-builder -g`. Older versions: see [Upgrading](#upgrading).
 
+## Unreleased
+
+### Security
+
+- `create-lists.ps1` keeps every text of the spec inside its quotes, also with the curly quotes that Word and macOS write. A name such as `Men’s` no longer breaks the script.
+- The kit does not write through links inside a project: it stops, names the link and writes nothing. Links above the folder of the app are followed as before.
+- **Only administrators can edit the lists of users and access.** The script leaves `Usuarios` and `Pantallas` read-only for the members and visitors of the site; its owners and `-AdminMail` edit them. The setup screen, App.Formulas and `connect-sharepoint.md` say how to do it by hand. Lists you already created do not change: review their permissions.
+- **Each person receives only the lists their role uses.** App.OnStart asks `RolPermite` before it reads a list, and somebody without access reads none. A spec takes it from `access`; in Python, `seed_records(...).only(...)`.
+
+### Performance
+
+- Building an app is about five times faster (4.5 s to 0.9 s in the app of the tests), with the same files.
+- A list is not read twice when the app opens: entering its screen reads it again only after 2 minutes (`Actualizar...`).
+- Saving and deleting read the row of the list once instead of twice.
+- A list that reaches the data row limit of the app warns on its screen. Before, the rows over 500 were missing without a word. The number is `filasMaximas`, in App.Formulas, and the words are the new key `row_limit` of `texts`.
+
+Apps you already pasted keep working; these changes arrive the next time you build them.
+
 ## [5.6.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.6.0) - 2026-12-28
 
 - **The users screen always says who opens each screen.** Below the people there is now a table of access by screen, one row per screen and one column per role, and its checks change the menu and the screens. `users_screen` brings it by default and asks for `screens` in `app_state`; pass `access_matrix=False` to leave it out.

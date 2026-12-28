@@ -46,7 +46,7 @@ screens/<app>/
 - **Nothing loose in `screens/`.** Work with no app goes to `screens/_archive/`, which is not checked. Temporary scripts, captures and trials go outside the project.
 - **A generator that changes the files after `write_app`** calls `project_tree.seal(path)` at the end.
 
-The builders refuse to write anywhere else in `screens/`, and `validate.py --strict` reports `Project: FAIL` for a file outside the tree, two originals or none, two apps, a missing README or an edited output. Fix the folder; never hand over with that failure, and never move the YAML out of `screens/` to avoid it. A project from an earlier version is reorganized the first time it is changed: tell the user, move files, delete none.
+The builders never write through a link inside a project, refuse to write anywhere else in `screens/`, and `validate.py --strict` reports `Project: FAIL` for a file outside the tree, two originals or none, two apps, a missing README or an edited output. Fix the folder; never hand over with that failure, and never move the YAML out of `screens/` to avoid it. A project from an earlier version is reorganized the first time it is changed: tell the user, move files, delete none.
 
 ## What to write in it
 

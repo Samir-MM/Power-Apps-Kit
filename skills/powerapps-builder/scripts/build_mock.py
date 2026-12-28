@@ -48,5 +48,5 @@ def build_mock(project, stage, screens, *, title, css="", **removed):
         raise ValueError("Write only to the project's design directory")
     project_tree.check_write(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(page, encoding="utf-8")
+    project_tree.write_text(path, page)
     return path

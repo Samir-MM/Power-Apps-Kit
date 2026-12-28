@@ -1708,7 +1708,7 @@ FX_FUNCTION = re.compile(r"\s*([A-Za-z_]\w*)\s*\(([^()]*)\)\s*:\s*\w+\s*=(?!=)\s
 BEHAVIOR = re.compile(r"\b(Set|UpdateContext|Clear|ClearCollect|Collect|Patch|Remove|RemoveIf|Navigate|Notify|Concurrent)\s*\(", re.I)
 # The functions that the kit writes in App.Formulas (library/templates/tpl_source.py, app_kit.toast).
 DATA_WRITE = re.compile(r"\b(?:Patch|Collect|ClearCollect|Remove|RemoveIf|Update|UpdateIf|Clear)\s*\(\s*(col[A-Z]\w*)")
-KIT_FUNCTION = re.compile(r"(?:Cargar|Guardar|Cambiar|Eliminar)[A-Z]\w*|MostrarAviso")
+KIT_FUNCTION = re.compile(r"(?:Cargar|Actualizar|Guardar|Cambiar|Eliminar)[A-Z]\w*|MostrarAviso|RolPermite")
 
 
 def check_startup(path, text, rep, source, lists):

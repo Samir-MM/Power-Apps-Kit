@@ -143,13 +143,16 @@ The screens never name a list. They read a collection (`colEquipos`) and write t
 | Function | What it does |
 |---|---|
 | `CargarEquipos()` | Fills `colEquipos` from the list, one line per column. |
+| `ActualizarEquipos()` | Reads the list again when 2 minutes went by since the last time. The list screen runs it on entry. |
 | `GuardarEquipo(idRegistro, codigo, ...)` | Creates the row when `idRegistro` is blank, or updates it. Writes to the list first and to the collection only when the list accepted it. |
 | `CambiarAccesoUsuario(idRegistro, activo)`, `CambiarRolPantalla(idRegistro, rolMinimo)` | Change one column. |
 | `EliminarEquipo(idRegistro)` | Deletes the row, and takes it off the screens only when the list no longer has it. |
 
 - Each one returns `true` or `false`. After `false`, `varErrorDatos` has the message of the list: show it as the detail of the error toast.
+- OnStart reads a list only for the people who use it: `If(RolPermite("Pedidos", "Lector"), CargarPedidos(), true)`. In a spec it comes out of `access`; in Python, `seed_records(orders, rows).only(("Pedidos", "Lector"))` (`templates.md`, Access matrix). It saves loads and keeps rows out of the browser of who cannot open them; the permissions of the list are still what protects the data.
+- `filasMaximas` in App.Formulas is the data row limit of the app (500). A list that reaches it shows a warning on entry, because the rest is missing without an error. Who raises the limit in Studio writes the same number there.
 - In the sample app a collection with the name of the list (`Equipos`) stands in for it. One block of App.OnStart, `DATOS DE EJEMPLO`, fills it.
-- **To connect the sample app**, the maker follows the second card of the setup screen, also at the top of App.Formulas: delete that block, add the lists, write their names in the functions of each `LISTA:` block when they are others, delete the lines marked as only for the sample data, add themselves to `Usuarios` as Admin, and reopen the app. A column of another name or type is changed in `Cargar...` (`Rol: fila.Rol.Value`) and in the `Patch` of `Guardar...` (`Rol: {Value: rol}`).
+- **To connect the sample app**, the maker follows the second card of the setup screen, also at the top of App.Formulas: delete that block, add the lists, write their names in the functions of each `LISTA:` block when they are others, delete the lines marked as only for the sample data, add themselves to `Usuarios` as Admin, reopen the app, and leave `Usuarios` and `Pantallas` read-only in SharePoint for everyone but the administrators. A column of another name or type is changed in `Cargar...` (`Rol: fila.Rol.Value`) and in the `Patch` of `Guardar...` (`Rol: {Value: rol}`).
 - For a table without a template: `table = tpl_source.Table("colPiezas", tpl_source.Source("Piezas", sample=True), (("Nombre", "text"), ("Activo", "bool")), "Pieza")`, `loads=[tpl_source.Load(table, app_kit.seed("Piezas", rows))]`, and in the screens `table.save("varPiezaId", {"Nombre": "txtName.Text", "Activo": "tglActive.Value"})` and `table.remove("varPiezaId")`.
 - `validate.py` reports a call to a function that does not exist or with another number of values, and a screen that writes a collection that has its own functions.
 - [Docs] Functions with actions such as `Set` and `Collect` are generally available. Microsoft does not say whether they accept `Patch` and `Remove` on a list: pending in Studio.

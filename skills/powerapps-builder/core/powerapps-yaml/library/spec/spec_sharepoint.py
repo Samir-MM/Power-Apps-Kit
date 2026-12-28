@@ -9,8 +9,11 @@ filter of the app is one SharePoint can delegate and every Patch sends the same 
 
 import csv
 import html
+import io
+import re
 from dataclasses import dataclass, field
 
+import project_tree
 import tpl_source
 
 # Names SharePoint gives to its own columns.
@@ -83,6 +86,7 @@ class SharePointList:
     parents: dict = field(default_factory=dict)  # column -> name of the parent list
     sample: bool = True  # False: rows the app needs, not examples
     paged: bool = False
+    guarded: bool = False  # it decides who enters or what a role opens: only administrators may edit it
 
 
 def _options(options):
@@ -154,6 +158,7 @@ def lists(app):
             ],
             [{"ID": i, **row} for i, row in enumerate(app.people, 1)],
             paged=users.paged,
+            guarded=True,
         )
     ]
     if app.matrix:
@@ -177,6 +182,7 @@ def lists(app):
                 ],
                 [{"ID": i, **row} for i, row in enumerate(app.matrix, 1)],
                 sample=False,
+                guarded=True,
             )
         )
     pending = list(app.entities.values())
@@ -227,12 +233,13 @@ def write_csv(item, everything, folder):
             value = place[item.parents[column.name]][value]
         return "" if value is None else ("Sí" if value else "No") if isinstance(value, bool) else value
 
+    out = io.StringIO(newline="")
+    writer = csv.writer(out)
+    writer.writerow([column.name for column in item.columns])
+    for position, row in enumerate(item.rows, 1):
+        writer.writerow([cell(column, row, position) for column in item.columns])
     folder.mkdir(parents=True, exist_ok=True)
-    with (folder / f"{item.name}.csv").open("w", encoding="utf-8-sig", newline="") as file:
-        writer = csv.writer(file)
-        writer.writerow([column.name for column in item.columns])
-        for position, row in enumerate(item.rows, 1):
-            writer.writerow([cell(column, row, position) for column in item.columns])
+    project_tree.write_text(folder / f"{item.name}.csv", out.getvalue(), encoding="utf-8-sig", newline="")
 
 
 # ---------------------------------------------------------------- script
@@ -247,7 +254,10 @@ def _ps(value):
     """A PowerShell literal."""
     if isinstance(value, bool):
         return "$true" if value else "$false"
-    return str(value) if isinstance(value, (int, float)) else "'" + str(value).replace("'", "''") + "'"
+    if isinstance(value, (int, float)):
+        return str(value)
+    # PowerShell takes the curly quotes as the straight one, so every one of them is doubled.
+    return "'" + re.sub("(['\u2018\u2019\u201a\u201b])", r"\1\1", str(value)) + "'"
 
 
 def _xml(column):
@@ -281,13 +291,20 @@ def _row(item, row):
     return f"    Add-Row {_ps(item.name)} {_ps(item.name + ':' + str(row['ID']))} @{{ {'; '.join(cells)} }} {_ps(item.paged)}"
 
 
+def _guarded(everything):
+    """The lists that decide who enters and what each role opens."""
+    return [item for item in everything if item.guarded]
+
+
 def script(app, everything):
     users = everything[0]
     column, options = app.extra
+    guarded = ", ".join(_ps(item.name) for item in _guarded(everything))
     out = [
         f"""# Creates the SharePoint lists of {_line(app.name)}. Generated from the app spec: change the spec, not this file.
 # Needs PowerShell 7 and PnP.PowerShell (Install-Module PnP.PowerShell), with an app registered in your tenant
 # (Register-PnPEntraIDApp). It only creates: when one of the lists already exists it stops and changes nothing.
+# Only the owners of the site and -AdminMail can edit {guarded}: whoever edits them decides the roles.
 #
 #   ./create-lists.ps1 -SiteUrl https://<tenant>.sharepoint.com/sites/<site> -ClientId <app id> `
 #                      -AdminName "Your name" -AdminMail you@company.com [-WithSamples]
@@ -304,6 +321,28 @@ Connect-PnPOnline -Url $SiteUrl -Interactive -ClientId $ClientId
 $names = @({', '.join(_ps(item.name) for item in everything)})
 $existing = @(Get-PnPList | Where-Object {{ $names -contains $_.Title }} | ForEach-Object {{ $_.Title }})
 if ($existing.Count) {{ throw "These lists already exist, nothing was created: $($existing -join ', ')" }}
+
+# Who may edit the lists of the roles, found before creating anything. The names of the levels change with the language.
+$AdminMail = $AdminMail.Trim().ToLower()
+$levels = @(Get-PnPRoleDefinition)
+$full, $edit, $read = 'Administrator', 'Contributor', 'Reader' | ForEach-Object {{
+    $kind = $_
+    $level = $levels | Where-Object {{ "$($_.RoleTypeKind)" -eq $kind }} | Select-Object -First 1
+    if (-not $level) {{ throw "The site has no permission level of the kind $kind, nothing was created" }}
+    $level.Name
+}}
+$owners = Get-PnPGroup -AssociatedOwnerGroup
+$readers = @()
+try {{ $readers += Get-PnPGroup -AssociatedMemberGroup }} catch {{ Write-Warning 'The site has no members group' }}
+try {{ $readers += Get-PnPGroup -AssociatedVisitorGroup }} catch {{ Write-Warning 'The site has no visitors group' }}
+if (-not $owners) {{ throw 'The site has no owners group, nothing was created' }}
+$admin = New-PnPUser -LoginName $AdminMail
+function Protect-List($List) {{
+    Set-PnPList -Identity $List -BreakRoleInheritance | Out-Null      # a list created by this script: it starts closed
+    Set-PnPListPermission -Identity $List -Group $owners -AddRole $full
+    foreach ($group in $readers | Where-Object {{ $_ }}) {{ Set-PnPListPermission -Identity $List -Group $group -AddRole $read }}
+    Set-PnPListPermission -Identity $List -User $admin.LoginName -AddRole $edit
+}}
 
 $ids = @{{}}                  # 'List:sample ID' -> the ID SharePoint gave
 function Add-Row($List, $Key, $Values, $Numbered) {{
@@ -327,10 +366,12 @@ function Add-Row($List, $Key, $Values, $Numbered) {{
             for c in item.columns
             if c is not title
         ]
+        if item.guarded:
+            out.append(f"Protect-List {_ps(item.name)}")
         out.append("")
     first = {
         "Title": "$AdminName",
-        "Correo": "$AdminMail.Trim().ToLower()",
+        "Correo": "$AdminMail",
         column: _ps(options[0]),
         "Rol": "'Admin'",
         "Activo": "$true",
@@ -378,7 +419,9 @@ GUIDE = {
 
 ## Permisos y límites
 
-- El rol de la app decide qué muestra cada pantalla. **No protege los datos**: quien puede editar el sitio puede cambiar las listas, también {users}. Da permiso de edición solo a quien guarda registros.
+- **{guarded}: solo las editan los administradores.** Quien puede editarlas puede darse el rol Admin. El script las deja así: los propietarios del sitio y `-AdminMail` editan, los miembros y visitantes del sitio solo leen. Si las creas a mano, hazlo tú: Configuración de la lista → Permisos para esta lista → Dejar de heredar permisos. Otra persona que gestione usuarios desde la app necesita permiso de edición en ellas, y quien entra a la app sin ser miembro del sitio necesita leerlas.
+- El rol de la app decide qué muestra cada pantalla. **No protege los datos**: quien puede leer o editar una lista en SharePoint lo hace también fuera de la app. Da permiso de edición solo a quien guarda registros.
+- Una persona recibe solo las listas que su rol usa. Eso no reemplaza los permisos de SharePoint.
 - Los datos se cargan al abrir la app{refresh}. Si dos personas editan el mismo registro, queda lo último que se guardó.
 {limits}
 """,
@@ -403,7 +446,9 @@ GUIDE = {
 
 ## Permissions and limits
 
-- The role in the app decides what each screen shows. **It does not protect the data**: whoever can edit the site can change the lists, {users} too. Give edit permission only to those who save records.
+- **{guarded}: only administrators edit them.** Whoever can edit them can take the Admin role. The script leaves them so: the owners of the site and `-AdminMail` edit, members and visitors of the site only read. If you create them by hand, do it yourself: List settings → Permissions for this list → Stop inheriting permissions. Another person who manages users from the app needs edit permission on them, and someone who opens the app without being a member of the site needs to read them.
+- The role in the app decides what each screen shows. **It does not protect the data**: whoever can read or edit a list in SharePoint can also do it outside the app. Give edit permission only to those who save records.
+- A person receives only the lists their role uses. That does not replace the permissions of SharePoint.
 - Data is loaded when the app opens{refresh}. When two people edit the same record, the last save stays.
 {limits}
 """,
@@ -450,6 +495,7 @@ def guide(app, everything, file, lang):
             app=app.name,
             count=len(everything),
             users=everything[0].name,
+            guarded=(" y " if lang == "es" else " and ").join(item.name for item in _guarded(everything)),
             file=file,
             refresh=w["refresh"],
             names=", ".join(f"**{item.name}**" for item in everything),
@@ -478,6 +524,6 @@ def write(app, docs, file, lang):
     folder = docs / "sharepoint"
     for item in everything:
         write_csv(item, everything, folder)
-    (folder / "create-lists.ps1").write_text(script(app, everything), encoding="utf-8-sig")
-    (docs / "connect-sharepoint.md").write_text(guide(app, everything, file, lang), encoding="utf-8")
+    project_tree.write_text(folder / "create-lists.ps1", script(app, everything), encoding="utf-8-sig")
+    project_tree.write_text(docs / "connect-sharepoint.md", guide(app, everything, file, lang))
     return everything

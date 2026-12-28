@@ -66,6 +66,19 @@ class Formulas(unittest.TestCase):
         with self.assertRaises(ValueError):
             table.functions()
 
+    def test_a_write_reads_its_row_once(self):
+        made = {name: code for name, (_, code) in self.table().functions().items()}
+        for name, reads in (("GuardarPieza", 1), ("CambiarEstado", 1), ("EliminarPieza", 2)):      # and once more to confirm the delete
+            self.assertEqual(len(re.findall(r"LookUp\(Piezas\b", made[name])), reads, name)
+
+    def test_who_reads_a_list(self):
+        load = lambda *uses: tpl_source.Load(self.table()).only(*uses).gate
+        self.assertIsNone(tpl_source.Load(self.table()).gate)
+        self.assertEqual(load(), 'RolPermite("", "Lector")')
+        self.assertEqual(load(("Piezas", "Editor"), ("", "Lector")), 'RolPermite("", "Lector")')
+        self.assertEqual(load(("Piezas", "Editor"), ("Piezas", "Lector"), ("El \"taller\"", "Admin")),
+                         'RolPermite("Piezas", "Lector") || RolPermite("El ""taller""", "Admin")')
+
     def test_a_source_refuses_a_size_beyond_its_pages(self):
         with self.assertRaises(ValueError):
             tpl_source.Source("Equipos", tpl_source.LARGEST + 1)
@@ -107,11 +120,24 @@ class Files(unittest.TestCase):
 
     def test_the_script_only_creates(self):
         self.assertLess(self.script.index("throw"), self.script.index("New-PnPList"))
-        self.assertNotRegex(self.script, r"Remove-PnP|-Force|Set-PnPList\b")
+        self.assertNotRegex(self.script, r"Remove-PnP|-Force|Set-PnPList\b(?! -Identity \$List -BreakRoleInheritance)|-RemoveRole|-ResetRoleInheritance")
         self.assertIn("$ids['Equipos:20']", self.script)
         samples = self.script.index("if ($WithSamples)")
         self.assertGreater(self.script.index("'EQ-1'"), samples)
         self.assertLess(self.script.index("'Equipos'; 'Descripcion'"), samples)
+
+    def test_only_administrators_edit_the_lists_of_the_roles(self):
+        self.assertEqual(re.findall(r"^Protect-List '(\w+)'", self.script, re.M), ["Usuarios", "Pantallas"])
+        for name in ("Usuarios", "Pantallas"):      # after the list exists and before its rows
+            self.assertLess(self.script.index(f"New-PnPList -Title '{name}'"), self.script.index(f"Protect-List '{name}'"))
+            self.assertLess(self.script.index(f"Protect-List '{name}'"), self.script.index(f"\nAdd-Row '{name}'"))
+        first = self.script.index("New-PnPList")
+        for found in ("$owners = ", "$readers = ", "$admin = ", "Get-PnPRoleDefinition"):      # it fails before creating
+            self.assertLess(self.script.index(found), first)
+        body = self.script[self.script.index("function Protect-List"):self.script.index("$ids = ")]
+        self.assertEqual(re.findall(r"-(Group|User) (\S+) -AddRole (\S+)", body),
+                         [("Group", "$owners", "$full"), ("Group", "$group", "$read"), ("User", "$admin.LoginName", "$edit")])
+        self.assertIn("Usuarios y Pantallas: solo las editan los administradores", self.guide)
 
     def test_a_field_name_sharepoint_owns_is_refused(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -241,6 +267,96 @@ class ConnectedByHand(unittest.TestCase):
             app.vars.Usuarios = app.vars.Usuarios.slice(0, 1); press("btnUsersSave");
             [app.vars.colToasts.at(-1).Kind, app.vars.colToasts.at(-1).Detail, app.vars.varUserOpen]""")
         self.assertEqual(got["out"], ["error", "El registro ya no existe en la lista.", True])
+
+
+@unittest.skipUnless(NODE, "needs Node")
+class Reads(unittest.TestCase):
+    """Which lists reach the browser of each person, and when."""
+
+    ACCESS = ("  - {screen: Equipos, description: Inventario, role: Lector, opens: Machine}\n",
+              "  - {screen: Equipos, description: Inventario, role: %s, opens: Machine}\n"
+              "  - {screen: Revisiones, description: Control, role: %s, opens: Check}\n")
+    # Every read of a list, in order: the harness gives the lists as variables, so they are counted at the source.
+    WATCH = HARNESS.replace("const notes = []", "const reads = []; const notes = []").replace(
+        "restart() { this.lists = this.lists || structuredClone(lists); super.restart(); }",
+        "restart() { this.lists = this.lists || structuredClone(lists); super.restart(); }\n"
+        "  eval(tree, c) { if (tree.k === 'call' && tree.name === 'ClearCollect' && /^col(?!Toasts)/.test(tree.args[0].name)) reads.push(tree.args[0].name.slice(3)); return super.eval(tree, c); }")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.apps = {}
+
+    def app(self, machine, check, *changes):
+        key = (machine, check, changes)
+        if key not in self.apps:
+            with tempfile.TemporaryDirectory() as folder:
+                spec = app_spec.Spec(spec_file(folder, (self.ACCESS[0], self.ACCESS[1] % (machine, check)), *changes), sharepoint=True)
+                assert not spec.problems, spec.problems
+                path, _ = app_spec.write(spec, Path(folder))
+                self.apps[key] = preview.read_app(path)
+        return self.apps[key]
+
+    def play(self, app, role, steps="reads", machines=1, active=True):
+        lists = dict(Equipos=[dict(ID=i, Codigo=f"EQ-{i}", Estado="Activo", Encargado=None, Compra=None, Horas=1, Notas=None) for i in range(1, machines + 1)],
+                     Revisiones=[dict(ID=1, Folio="R-1", EquipoID=1, Conforme=True)],
+                     Pantallas=[dict(ID=i, Pantalla=name, Descripcion="", RolMinimo=rank, Fijo=False) for i, (name, rank) in enumerate(self.matrix.items(), 1)],
+                     Usuarios=[dict(ID=1, Nombre="Persona de prueba", Correo="Tester@example.com ", Area="Planta", Rol=role, Activo=active, Color="#0F766E")])
+        script = self.WATCH.replace("process.argv[2]", json.dumps(str(CORE / "build/preview.js")))
+        done = subprocess.run([NODE, "-e", script], input=json.dumps(dict(app=app, lists=lists, steps=steps)), capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr[-2000:])
+        result = json.loads(done.stdout)
+        self.assertEqual(result["issues"], [])
+        return result
+
+    def roles(self, machine, check, *changes, **options):
+        """{role: the lists it receives when the app opens}"""
+        self.matrix = {"Equipos": machine, "Revisiones": check}
+        app = self.app(machine, check, *changes)
+        return {role: [name for name in self.play(app, role, **options)["out"] if name not in ("Usuarios", "Pantallas")]
+                for role in ("Lector", "Editor", "Admin")}
+
+    def test_each_role_receives_the_lists_of_its_screens(self):
+        """Who opens the checks needs the machines for their titles, and who deletes a machine counts its checks."""
+        both, parent = ["Equipos", "Revisiones"], ["Equipos"]
+        self.assertEqual(self.roles("Admin", "Admin"), {"Lector": [], "Editor": [], "Admin": both})
+        self.assertEqual(self.roles("Admin", "Editor"), {"Lector": [], "Editor": both, "Admin": both})
+        self.assertEqual(self.roles("Lector", "Admin"), {"Lector": parent, "Editor": both, "Admin": both})      # Editor deletes machines
+        self.assertEqual(self.roles("Lector", "Lector"), dict.fromkeys(("Lector", "Editor", "Admin"), both))
+
+    def test_somebody_without_access_receives_nothing(self):
+        for options in (dict(role="Nadie"), dict(role="Admin", active=False)):
+            with self.subTest(options):
+                self.matrix = {"Equipos": "Lector", "Revisiones": "Lector"}
+                got = self.play(self.app("Lector", "Lector"), steps="[reads, app.vars.varLoaded]", **options)
+                self.assertEqual(got["out"], [["Usuarios", "Pantallas"], True])
+
+    def test_a_block_on_deleting_counts_rows_the_person_cannot_open(self):
+        self.matrix = {"Equipos": "Lector", "Revisiones": "Admin"}
+        got = self.play(self.app("Lector", "Admin"), "Editor", """app.vars.varMachineId = 1; app.open(screen("MachineDetail"));
+            press("btnMachineDetailAskConfirm"); app.vars.Equipos.length""")
+        self.assertEqual((got["out"], [kind for kind, _ in got["notes"]]), (1, ["error"]))
+
+    def test_the_formulas_of_a_project_keep_their_lists(self):
+        with tempfile.TemporaryDirectory() as folder:
+            spec = app_spec.Spec(spec_file(folder, (self.ACCESS[0], self.ACCESS[1] % ("Admin", "Admin")),
+                                           ("tagline:", 'formulas: {totalEquipos: "CountRows(colEquipos)"}\ntagline:')), sharepoint=True)
+            self.assertEqual(spec.problems, [])
+            self.assertIn('If(RolPermite("", "Lector"), CargarEquipos(), true)', spec.init.onstart)
+            self.assertIn('If(RolPermite("Revisiones", "Lector") || RolPermite("Equipos", "Editor"), CargarRevisiones(), true)', spec.init.onstart)
+
+    def test_a_list_is_read_again_only_after_a_while(self):
+        self.matrix = {"Equipos": "Lector", "Revisiones": "Lector"}
+        got = self.play(self.app("Lector", "Lector"), "Admin", """reads.length = 0; const enter = () => { app.open(screen("MachineList")); return reads.length; };
+            const soon = enter(); app.vars.varLeidoEquipos = new Date(Date.now() - 3 * 60000); [soon, enter(), enter()]""")
+        self.assertEqual(got["out"], [0, 1, 1])
+
+    def test_a_list_at_the_row_limit_says_so(self):
+        self.matrix = {"Equipos": "Lector", "Revisiones": "Lector"}
+        app = self.app("Lector", "Lector")
+        for rows, told in ((499, []), (500, [["warning", "Se muestran solo los primeros 500 registros"]])):
+            with self.subTest(rows):
+                got = self.play(app, "Lector", 'app.open(screen("MachineList")); 0', machines=rows)
+                self.assertEqual(got["notes"], told)
 
 
 if __name__ == "__main__":

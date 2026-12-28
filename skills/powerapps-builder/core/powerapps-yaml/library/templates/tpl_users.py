@@ -451,7 +451,9 @@ def users_screen(*, title, subtitle, layout="table", roles, extra_field, access_
     if access_matrix:
         sections.append(_access(roles, texts))
     clear_row = "" if cards else "Set(varUserRow, Blank()); "
+    people = base.table_of("colUsuarios")
+    notice = "" if people.source.paged else "; " + base.entry_notices(people, texts, "isAdmin")
     return base.shell(
         "scrUsers", "Users", template="users", back=back, roles=roles, texts=texts, sections=sections, allowed="isAdmin",
         layers=[_user_form(extra, options, roles, texts), _confirm_disable(texts, clear_row)], gap=24 if cards else 16,
-        inset=inset, exit=exit, nav=nav, active="Users", current=True, on_visible=f"{clear_row}{CLOSE_CONFIRM}; {CLOSE_FORM}")
+        inset=inset, exit=exit, nav=nav, active="Users", current=True, on_visible=f"{clear_row}{CLOSE_CONFIRM}; {CLOSE_FORM}{notice}")
