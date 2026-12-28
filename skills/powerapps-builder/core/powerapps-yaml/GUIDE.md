@@ -72,6 +72,7 @@ Every icon is a Lucide icon from `library/icons/icons.py`, or the native icon of
 - Never ask for devices or breakpoints. What the chosen reference leaves open takes the library's look (neutral palette, one accent, radius 8, 1 px borders) with the user's colors.
 - Send the [interview](../../references/user-messages.md#interview) for a new design. A defect screenshot continues the project without it.
 - The latest request and what Studio shows win over an approved mock. Fix the generator, not the output.
+- An error in the App checker that `validate.py` did not report is a gap of the kit: look for the same formula in the whole app, fix every case and tell the user it is new, so that it becomes a check.
 
 ## Hand-over
 

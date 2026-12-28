@@ -20,7 +20,9 @@ Get the latest version with `npx skills update powerapps-builder -g`. Older vers
 
 ### Fixed
 
-- Studio marked two errors in App.Formulas for each list that deletes records (`EliminarEquipo`): `Remove` gives a table and `Set` a boolean inside the same `IfError`. It was already so in 5.6.0. `validate.py` now reports it. To fix an app you already pasted, end that `Set(varErrorDatos, FirstError.Message)` with `; Blank()` (`;; Blank()` with decimal comma).
+- Studio marked two errors in App.Formulas for each list that deletes records (`EliminarEquipo`): `Remove` gives a table and `Set` a boolean inside the same `IfError`. It was already so in 5.6.0. `validate.py` now reports it. To fix an app you already pasted, end that `Set(varErrorDatos, FirstError.Message)` with `; Blank()` (`;; Blank()` with decimal comma). `RemoveIf` and `UpdateIf` in functions written by hand fail the same way and are reported too.
+- Studio marked an error in a dropdown that starts empty with `{Value: Blank()}`. `app_kit.dropdown` now writes `{Value: ""}`, and `validate.py` reports the old form in screens built by hand.
+- The final report asks to open the App checker of Studio after pasting: these errors do not stop the app from opening and could go unseen.
 
 Apps you already pasted keep working; these changes arrive the next time you build them.
 

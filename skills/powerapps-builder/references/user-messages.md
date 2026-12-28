@@ -116,6 +116,7 @@ Validation: 0 errors and 0 warnings. Not tested in Studio yet.
 1. In a blank app (Settings → Display → App layout: Adaptable), select a screen in the Tree view and paste.
 2. Open `scr0WelcomeSetup` in Preview and follow its three steps: its buttons copy the code and it says where each one goes.
 3. Press **Open the app**.
+4. Open the App checker (stethoscope icon) → **Formulas**. It must show no errors; if it lists any, send me a screenshot.
 
 Prefer not to open the file? Say "copy" and I leave it in the clipboard.
 If a copy button fails, the same code is in [Formulas](</absolute/path/output/<App>.Formulas.txt>) and [OnStart](</absolute/path/output/<App>.OnStart.txt>).

@@ -693,7 +693,9 @@ def text_input(name, default, hint, label, h=FIELD, multiline=False, number=Fals
 
 
 def dropdown(name, items, default, label, h=FIELD, onchange=None):
-    """Library Select (ModernDropdown)."""
+    """Library Select (ModernDropdown). To start empty, default is '""': Studio rejects {Value: Blank()}."""
+    if default.replace(" ", "") == "Blank()":
+        default = '""'
     d = _unplace(lib("Select", name)[0])
     p = d["props"]
     p.pop("Width", None)

@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from spec_app import CORE, app_spec, run, spec_file  # noqa: E402
 import preview  # noqa: E402
 import tpl_source  # noqa: E402
+import validate  # noqa: E402
 from format_fx import format_fx  # noqa: E402
 
 NODE = shutil.which("node")
@@ -88,6 +89,30 @@ class Formulas(unittest.TestCase):
                 done = subprocess.run([sys.executable, str(CORE / "validate/validate.py"), str(next(Path(folder).rglob("*.pa.yaml")))],
                                       capture_output=True, text=True, encoding="utf-8")
                 self.assertEqual("EliminarEquipo: Studio rejects IfError(Remove" in done.stdout, wrong, done.stdout[-1500:])
+
+    def test_the_last_action_of_each_side_gives_its_type(self):
+        """Seen in Studio 2026-12-28: Remove, RemoveIf and UpdateIf are refused beside Set; Collect is accepted."""
+        error = "Set(varErrorDatos, FirstError.Message)"
+        cases = {"RemoveIf(Piezas, Area = zona)": True, "UpdateIf(Piezas, Area = zona, {Area: otra})": True,
+                 "Set(varPaso, 1); RemoveIf(Piezas, Area = zona)": True, "Collect(Piezas, {Area: zona})": False,
+                 "RemoveIf(Piezas, Area = zona); Collect(Piezas, {Area: zona})": False}
+        with tempfile.TemporaryDirectory() as folder:
+            code, out = run("build", spec_file(folder))
+            self.assertEqual(code, 0, out)
+            page = next(Path(folder).rglob("*.pa.yaml"))
+            path = next(Path(folder).rglob("*.Formulas.txt"))
+            original, text = path.read_text(encoding="utf-8"), page.read_text(encoding="utf-8")
+            comma = original.rstrip().endswith(";;")
+            for action, wrong in cases.items():
+                for end, reported in (("", wrong), ("; Blank()", False)):
+                    made = f"ProbarZona(zona: Text, otra: Text): Boolean = {{ IfError({action}, {error}{end}); true }};"
+                    if comma:
+                        made = made.replace(";", ";;").replace(",", ";")
+                    path.write_text(original.rstrip() + "\n" + made + "\n", encoding="utf-8")
+                    report = validate.Report(str(page))
+                    report.found = []
+                    validate.check_startup(page, text, report, None, [])
+                    self.assertEqual("ProbarZona: Studio rejects IfError" in str(report.found), reported, action + end)
 
     def test_who_reads_a_list(self):
         load = lambda *uses: tpl_source.Load(self.table()).only(*uses).gate

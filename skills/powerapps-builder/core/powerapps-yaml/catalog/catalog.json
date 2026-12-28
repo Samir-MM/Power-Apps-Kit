@@ -12754,6 +12754,7 @@
    "notes": [
     "With Items as a plain list ([\"A\",\"B\"]), set ItemDisplayText to =ThisItem.Value. The inserted default points to a column that does not exist and shows a formula error.",
     "Default takes a record. Write it as ={Value:\"Beta\"} or as a |- block; ={Value: \"Beta\"} on one line is invalid YAML.",
+    "To start empty write ={Value:\"\"}. {Value: Blank()} has no type and shows the error \"Se esperaba un valor compatible con Items\" when Items holds texts (2026-12-28).",
     "Open, it shows a search field and a list with its own border and shadow; Radius*, Fill, Color and BorderColor style the closed box (2026-12-15). Preferred over Classic/DropDown, whose list has no border or shadow.",
     "The open list keeps a white background whatever Fill is, and its items use Color: with a light Color in a dark theme the options are invisible (2026-12-15).",
     "Fix confirmed in dark mode (2026-12-15): a Field token set per mode, dark text always and a light box fill in dark mode (Fill #E9E9F2, Color #0B0B23); the closed box and the white list both read."

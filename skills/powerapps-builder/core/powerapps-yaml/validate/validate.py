@@ -294,6 +294,10 @@ def check_house_rules(name, ctype, variant, props, parent_kind, fields, rep, key
             rep.warn(line, f"'{name}': containers should set {', '.join(missing)} (Studio's defaults add rounding and a shadow)")
         if parent_kind == "auto" and not {"LayoutMinHeight", "LayoutMinWidth"} <= props.keys():
             rep.warn(line, f"'{name}': a container inside an auto-layout container needs LayoutMinHeight: =0 and LayoutMinWidth: =0")
+    default = props.get("Default")
+    if ctype == "ModernDropdown" and default is not None and re.fullmatch(r"=\s*\{\s*Value\s*:\s*Blank\(\s*\)\s*\}\s*", str(default.value)):
+        rep.error(line_of(default), f"'{name}'.Default: Studio rejects {{Value: Blank()}}, a value without a type that does not match Items; "
+                                    'to start empty write {Value: ""} (Studio 2026-12-28)')
     image = props.get("Image")
     if ctype == "Image" and image is not None and "data:image/svg+xml" in str(image.value) and "EncodeUrl(" not in str(image.value):
         rep.warn(line, f"'{name}': an SVG data URI without EncodeUrl breaks at the first '#' (colors); use build/svg_to_image.py")
@@ -1706,6 +1710,8 @@ def _invariant(code):
 
 FX_FUNCTION = re.compile(r"\s*([A-Za-z_]\w*)\s*\(([^()]*)\)\s*:\s*\w+\s*=(?!=)\s*")
 BEHAVIOR = re.compile(r"\b(Set|UpdateContext|Clear|ClearCollect|Collect|Patch|Remove|RemoveIf|Navigate|Notify|Concurrent)\s*\(", re.I)
+# Seen in Studio 2026-12-28 inside IfError(..., Set(...)): these three are rejected; Collect is accepted.
+GIVES_TABLE = re.compile(r"(Remove|RemoveIf|UpdateIf)\s*\(")
 # The functions that the kit writes in App.Formulas (library/templates/tpl_source.py, app_kit.toast).
 DATA_WRITE = re.compile(r"\b(?:Patch|Collect|ClearCollect|Remove|RemoveIf|Update|UpdateIf|Clear)\s*\(\s*(col[A-Z]\w*)")
 KIT_FUNCTION = re.compile(r"(?:Cargar|Actualizar|Guardar|Cambiar|Eliminar)[A-Z]\w*|MostrarAviso|RolPermite")
@@ -1766,8 +1772,12 @@ def check_startup(path, text, rep, source, lists):
                 rep.error(1, f"App.Formulas {head[1]}: a function with actions needs its body between {{ }}")
             for call in _calls_inside(_code_only(body), "IfError"):
                 args = [arg.strip() for arg in _split_args(call)]
-                if len(args) == 2 and re.match(r"Remove\s*\(", args[0]) and re.match(r"Set\s*\(", _split_args(args[1], ";")[-1].strip()):
-                    rep.error(1, f"App.Formulas {head[1]}: Studio rejects IfError(Remove(...), Set(...)), a table and a boolean; "
+                if len(args) != 2:
+                    continue
+                table, other = (_split_args(arg, ";")[-1].strip() for arg in args)      # the last action gives the type
+                action = GIVES_TABLE.match(table)
+                if action and re.match(r"Set\s*\(", other):
+                    rep.error(1, f"App.Formulas {head[1]}: Studio rejects IfError({action[1]}(...), Set(...)), a table and a boolean; "
                                  "end the second part with ; Blank()")
             continue
         if BEHAVIOR.search(_code_only(statement)):

@@ -72,6 +72,17 @@ class YAMLIterationTests(unittest.TestCase):
                 self.assertIn(old, text)
                 self.assertIn(reason, str(self.check(text.replace(old, new))))
 
+    def test_a_dropdown_that_starts_empty_keeps_the_type_of_its_items(self):
+        """Seen in Studio 2026-12-28: {Value: Blank()} does not match Items with texts."""
+        text = shadcn.emit([kit.dropdown("drpPerson", "activePeople", "Blank()", "Person")])
+        self.assertIn('{Value: ""}', text)
+        controls, context = validate.load_catalog()
+        for value, wrong in (('""', False), ("Blank()", True), ("If(varNew, Blank(), varName)", False)):
+            report = validate.Report("App.pa.yaml")
+            report.found = []
+            validate.walk_list(yaml.compose(text.replace('{Value: ""}', "{Value: " + value + "}")), None, None, controls, context, report, {})
+            self.assertEqual("Studio rejects {Value: Blank()}" in str(report.found), wrong, value)
+
     def menu(self, count, style="modal", key="Filters", hidden=False):
         visible, close = kit.modal_mode("varMode", key)
         trigger = kit.icon_button(key, "Search", key, f'Set(varMode,"{key}")', "outline")
