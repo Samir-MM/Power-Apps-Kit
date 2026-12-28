@@ -71,6 +71,24 @@ class Formulas(unittest.TestCase):
         for name, reads in (("GuardarPieza", 1), ("CambiarEstado", 1), ("EliminarPieza", 2)):      # and once more to confirm the delete
             self.assertEqual(len(re.findall(r"LookUp\(Piezas\b", made[name])), reads, name)
 
+    def test_both_sides_of_the_delete_have_one_type(self):
+        """Seen in Studio: Remove gives a table and Set a boolean, and IfError refuses the pair."""
+        self.assertIn("IfError(Remove(Piezas, filaActual), Set(varErrorDatos, FirstError.Message); Blank())",
+                      self.table().functions()["EliminarPieza"][1])
+
+    def test_the_validator_reports_a_delete_that_studio_rejects(self):
+        with tempfile.TemporaryDirectory() as folder:
+            code, out = run("build", spec_file(folder))
+            self.assertEqual(code, 0, out)
+            path = next(Path(folder).rglob("*.Formulas.txt"))
+            fixed = path.read_text(encoding="utf-8")
+            broken = re.sub(r"(Set\(varErrorDatos[;,] FirstError\.Message\));+\s*Blank\(\)(?=\s*\)\s*\)\s*\);)", r"\1", fixed)
+            for text, wrong in ((fixed, False), (broken, True)):
+                path.write_text(text, encoding="utf-8")
+                done = subprocess.run([sys.executable, str(CORE / "validate/validate.py"), str(next(Path(folder).rglob("*.pa.yaml")))],
+                                      capture_output=True, text=True, encoding="utf-8")
+                self.assertEqual("EliminarEquipo: Studio rejects IfError(Remove" in done.stdout, wrong, done.stdout[-1500:])
+
     def test_who_reads_a_list(self):
         load = lambda *uses: tpl_source.Load(self.table()).only(*uses).gate
         self.assertIsNone(tpl_source.Load(self.table()).gate)

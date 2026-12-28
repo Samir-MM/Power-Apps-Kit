@@ -217,7 +217,8 @@ class Table:
         name, col = self.source.name, self.collection
         there = f"LookUp({name}, ID = {ROW_ID}, ID)"
         return (f"Eliminar{self.noun}({ROW_ID}: Number): Boolean = {{ Set({ERROR}, \"\"); // {words['delete']}\n"
-                + self._current(f"If(!IsBlank(filaActual.ID), IfError(Remove({name}, filaActual), Set({ERROR}, FirstError.Message)))")
+                # Studio wants one type in both sides of IfError: Remove gives a table and Set a boolean, so it ends in Blank().
+                + self._current(f"If(!IsBlank(filaActual.ID), IfError(Remove({name}, filaActual), Set({ERROR}, FirstError.Message); Blank()))")
                 + f"; // {words['check']}\n"
                 f"If(IsBlank({there}), RemoveIf({col}, ID = {ROW_ID}); true, false) }}")
 

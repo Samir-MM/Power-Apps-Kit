@@ -1764,6 +1764,11 @@ def check_startup(path, text, rep, source, lists):
             body = statement[head.end():].strip()
             if BEHAVIOR.search(_code_only(body)) and not (body.startswith("{") and body.endswith("}")):
                 rep.error(1, f"App.Formulas {head[1]}: a function with actions needs its body between {{ }}")
+            for call in _calls_inside(_code_only(body), "IfError"):
+                args = [arg.strip() for arg in _split_args(call)]
+                if len(args) == 2 and re.match(r"Remove\s*\(", args[0]) and re.match(r"Set\s*\(", _split_args(args[1], ";")[-1].strip()):
+                    rep.error(1, f"App.Formulas {head[1]}: Studio rejects IfError(Remove(...), Set(...)), a table and a boolean; "
+                                 "end the second part with ; Blank()")
             continue
         if BEHAVIOR.search(_code_only(statement)):
             rep.error(1, "App.Formulas contains a behavior action outside a function")

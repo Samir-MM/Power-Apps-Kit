@@ -66,6 +66,7 @@ From Microsoft's [variables](https://learn.microsoft.com/en-us/power-apps/maker/
 - `ClearCollect(colX, ...)`, not `Clear(colX); Collect(colX, ...)`; `CountIf(colX, cond)`, not `CountRows(Filter(colX, cond))`; no `ForAll` inside a `ForAll`.
 - `Coalesce(a, b)`, not `If(IsBlank(a), b, a)`: `Coalesce` also treats `""` as blank. So `Coalesce(x, "")` is blank, not `""`, when `x` is empty: to know whether a text changed, compare `a & "" <> b & ""`, or an untouched form asks to discard its changes. [Docs for `Coalesce`; the comparison was seen in the preview]
 - Errors: keep formula-level error management on, keep the result of each `Patch` and check it with `IfError` or `IsError`; `App.OnError` only reports or logs.
+- Both sides of `IfError` have one type in a function of App.Formulas: `IfError(Remove(...), Set(...))` is an error there, a table and a boolean. End the second side with `Blank()`: `IfError(Remove(...), Set(varError, FirstError.Message); Blank())` [Studio].
 - Comments (`//`, `/* */`) cost nothing in the package.
 
 ### Readable formulas

@@ -2,7 +2,7 @@
 
 Get the latest version with `npx skills update powerapps-builder -g`. Older versions: see [Upgrading](#upgrading).
 
-## Unreleased
+## [5.7.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.7.0) - 2026-12-28
 
 ### Security
 
@@ -17,6 +17,10 @@ Get the latest version with `npx skills update powerapps-builder -g`. Older vers
 - A list is not read twice when the app opens: entering its screen reads it again only after 2 minutes (`Actualizar...`).
 - Saving and deleting read the row of the list once instead of twice.
 - A list that reaches the data row limit of the app warns on its screen. Before, the rows over 500 were missing without a word. The number is `filasMaximas`, in App.Formulas, and the words are the new key `row_limit` of `texts`.
+
+### Fixed
+
+- Studio marked two errors in App.Formulas for each list that deletes records (`EliminarEquipo`): `Remove` gives a table and `Set` a boolean inside the same `IfError`. It was already so in 5.6.0. `validate.py` now reports it. To fix an app you already pasted, end that `Set(varErrorDatos, FirstError.Message)` with `; Blank()` (`;; Blank()` with decimal comma).
 
 Apps you already pasted keep working; these changes arrive the next time you build them.
 
