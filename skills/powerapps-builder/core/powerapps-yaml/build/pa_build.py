@@ -654,12 +654,12 @@ def scope_names(text, subject):
     name then read another screen's control."""
     import re
     names = set(re.findall(r"^\s*- ([a-z]+[A-Z]\w*):\s*$", text, re.M))
-    for name in sorted(names, key=len, reverse=True):
-        if subject in name:
-            continue
-        prefix, rest = re.match(r"([a-z]+)(\w*)", name).groups()
-        text = re.sub(rf"\b{name}\b", f"{prefix}{subject}{rest}", text)
-    return text
+    new = {}
+    for name in names:
+        if subject not in name:
+            prefix, rest = re.match(r"([a-z]+)(\w*)", name).groups()
+            new[name] = f"{prefix}{subject}{rest}"
+    return re.sub(r"\b[a-z]\w*", lambda m: new.get(m[0], m[0]), text)     # one pass, however many controls there are
 
 
 def custom(n, reason):
@@ -724,7 +724,7 @@ def write_screens(screens, path):
         total += sum(line.strip().startswith("Control:") for line in lines)
         for c in sc["children"]:
             _manifest(c, sc["subject"], manifest)
-    Path(path).write_text("\n".join(out) + "\n", encoding="utf-8")
+    project_tree.write_text(path, "\n".join(out) + "\n")
     _write_manifest(manifest, path)
     project_tree.seal(path)
     return total
@@ -734,8 +734,8 @@ def _write_manifest(manifest, path):
     """<app>.components.json next to the YAML: which controls come from the component library and which are custom,
     with the reason. validate.py requires it for a Screens: block."""
     import json
-    Path(path).with_suffix("").with_suffix(".components.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    project_tree.write_text(Path(path).with_suffix("").with_suffix(".components.json"),
+                            json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
 
 
 def write_screen(screen_name, children, path, fill="#FFFFFF", on_visible=None, subject=None):
@@ -749,7 +749,7 @@ def write_screen(screen_name, children, path, fill="#FFFFFF", on_visible=None, s
     for c in children:
         lines += _emit(c, 6, children)
     out = "\n".join(lines) + "\n"
-    Path(path).write_text(scope_names(out, subject) if subject else out, encoding="utf-8")
+    project_tree.write_text(path, scope_names(out, subject) if subject else out)
     manifest = {}
     for c in children:
         _manifest(c, subject, manifest)
@@ -795,7 +795,9 @@ SECTIONS = {
                         "1. En OnStart, borra el bloque DATOS DE EJEMPLO.",
                         "2. Agrega tus listas con estos nombres: {lists}. Si se llaman distinto, cambia el nombre aquí.",
                         "3. Borra aquí las líneas marcadas «Solo para los datos de ejemplo».",
-                        "4. Agrégate en la lista {users} con tu correo, Rol Admin y Activo Sí. Guarda, cierra y vuelve a abrir la app."]),
+                        "4. Agrégate en la lista {users} con tu correo, Rol Admin y Activo Sí. Guarda, cierra y vuelve a abrir la app.",
+                        "5. En SharePoint, deja {guarded} solo para lectura, menos para los administradores: quien pueda editar ahí puede darse el rol Admin.",
+                        "6. La app lee hasta 500 filas por lista. Si subes ese límite en Configuración, escribe el mismo número en filasMaximas."]),
     "en": dict(list="LIST", data="DATA: the only thing that changes when you connect your SharePoint lists", library="NOTICES",
                app="RULES AND CALCULATIONS OF THE APP", look="THEME AND ICONS",
                sample="SAMPLE DATA: delete this block when you connect your lists", start="LOADING WHEN THE APP OPENS",
@@ -804,8 +806,14 @@ SECTIONS = {
                         "1. In OnStart, delete the SAMPLE DATA block.",
                         "2. Add your lists with these names: {lists}. If they have other names, change them here.",
                         "3. Delete here the lines marked \"Only for the sample data\".",
-                        "4. Add yourself to the list {users} with your mail, Rol Admin and Activo Yes. Save, close and reopen the app."]),
+                        "4. Add yourself to the list {users} with your mail, Rol Admin and Activo Yes. Save, close and reopen the app.",
+                        "5. In SharePoint, leave {guarded} read-only except for administrators: whoever can edit there can take the Admin role.",
+                        "6. The app reads up to 500 rows per list. If you raise that limit in Settings, write the same number in filasMaximas."]),
 }
+
+
+def _joined(names, lang):
+    return (" y " if lang == "es" else " and ").join(names)
 
 
 def _section(name, lang):
@@ -823,6 +831,8 @@ class Startup:
     library: tuple = ()         # the names of LIBRARY_FUNCTIONS that the app calls
     users: str = ""             # the list of the people who may enter
     example: object = None      # the sampled table that the setup screen explains
+    guarded: tuple = ()         # the lists that decide who enters and what each role opens
+    rules: dict = None          # name -> (comment, definition) of the functions of the app that are not data
 
     def definitions(self, decimal_comma=True, lang="es"):
         """App.Formulas, what a maker edits first: data, notices, rules of the app, theme and icons."""
@@ -836,24 +846,27 @@ class Startup:
             return f"{name} = {onstart_text(self.formulas[name], decimal_comma)}{end}"
 
         rules = [named(name) for name in self.formulas if name not in self.look]
+        own = [function(entry) for entry in (self.rules or {}).values()]
         blocks = [("data", "\n\n".join(map(function, (self.functions or {}).values()))),
                   ("library", "\n\n".join(function(LIBRARY_FUNCTIONS[name]) for name in self.library)),
-                  ("app", "\n".join("\n" * ("\n" in rule and i > 0) + rule for i, rule in enumerate(rules))),
+                  ("app", "\n\n".join([*own, "\n".join("\n" * ("\n" in rule and i > 0) + rule for i, rule in enumerate(rules))])),
                   ("look", "\n".join(named(name) for name in self.look))]
         if self.samples:
-            steps = [step for step in SECTIONS[lang]["connect"] if self.users or "{users}" not in step]
-            words = dict(lists=", ".join(self.samples), users=self.users)
+            steps = [step for step in SECTIONS[lang]["connect"] if (self.users or "{users}" not in step and "{guarded}" not in step)
+                     and ("filasMaximas" not in step or "filasMaximas" in self.formulas)]
+            words = dict(lists=", ".join(self.samples), users=self.users, guarded=_joined(self.guarded, lang))
             blocks[0] = ("data", "\n".join("// " + step.format(**words) for step in steps) + "\n\n" + blocks[0][1])
         return "\n\n".join(f"{_section(name, lang)}\n{text}" for name, text in blocks if text)
 
 
 def app_startup(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="var", formulas=None, loads=(),
-                load_failed="No se pudieron cargar los datos. Vuelve a abrir la aplicación.", state=(), lang="es"):
+                load_failed="No se pudieron cargar los datos. Vuelve a abrir la aplicación.", state=(), lang="es", functions=None):
     """Provide one invariant behavior expression per startup step, in dependency order.
     IfError stops at the first failure. Steps must be safe to repeat after a partial load.
     A load with a table (tpl_source.Load) brings its data functions, and its sample rows go in a block of their own.
     state: statements that leave the app ready before anything loads, safe to repeat.
     load_failed is the notice the user reads when a load fails. lang: the language of the comments.
+    functions: {name: (comment, definition)} of the app, such as the one that a load asks before it reads (Load.only).
     """
     global ICON_SETS
     mode = prefix + "DarkMode"
@@ -868,8 +881,9 @@ def app_startup(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="
     if user:
         first.append(f"Set({prefix}User, User())")
     actions = [f"\n{_section('state', lang)}\n" * bool(loads or state) + ";\n".join(first)]
-    functions = {}
-    reserved = {key.lower() for key in definitions} | {mode.lower(), (prefix + "User").lower(), "varappbuild"}
+    data, own = {}, dict(functions or {})
+    reserved = {key.lower() for key in definitions} | {mode.lower(), (prefix + "User").lower(), "varappbuild"} | {
+        name.lower() for name in own}
     if loads:
         if not isinstance(loads, (list, tuple)) or any(
                 not isinstance(x, str) or not x.strip() and not hasattr(x, "table") for x in loads):
@@ -883,11 +897,11 @@ def app_startup(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="
                 reserved.add(name.lower())
                 if i == 0:      # the functions of a list go together, under its name
                     entry = (f"---------- {SECTIONS[lang]['list']}: {load.table.source.name} ----------\n// {entry[0]}", entry[1])
-                functions[name] = entry
+                data[name] = entry
         samples = [str(load) for load in joined if load.strip()]
         if samples:
             actions.append(f"\n{_section('sample', lang)}\nIf(!Coalesce(varLoaded, false), " + "; ".join(samples) + ")")
-        calls = " && ".join(load.call for load in joined) or "true"
+        calls = " && ".join(f"If({load.gate}, {load.call}, true)" if load.gate else load.call for load in joined) or "true"
         steps = "".join(f"{load}, false,\n" for load in loads if not hasattr(load, "table"))
         actions.append(
             f"\n{_section('start', lang)}\nIf(!Coalesce(varLoaded, false) && !Coalesce(varLoading, false),\n"
@@ -903,10 +917,11 @@ def app_startup(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="
         definitions[key] = expr
     sampled = [load.table for load in loads if hasattr(load, "table") and load.strip()]
     people = [table for table in sampled if table.collection == "colUsuarios"]      # the list every app has
-    return Startup(";\n".join(actions).strip(), definitions, bool(loads), functions, look,
+    return Startup(";\n".join(actions).strip(), definitions, bool(loads), data, look,
                    tuple(table.source.name for table in sampled),
                    users=next((table.source.name for table in sampled if table.collection == "colUsuarios"), ""),
-                   example=next(iter(people + sampled), None))
+                   example=next(iter(people + sampled), None), rules=own,
+                   guarded=tuple(table.source.name for table in sampled if table.collection in ("colUsuarios", "colPantallas")))
 
 
 def write_guide(startup, path, *, palette, decimal_comma=None, lang="es"):
@@ -917,8 +932,8 @@ def write_guide(startup, path, *, palette, decimal_comma=None, lang="es"):
     guide = installation_guide(payload, palette=palette, formulas=definitions, lang=lang, startup=startup)
     count = write_screens([guide], path)
     base = Path(path).with_suffix("")
-    base.with_suffix(".Formulas.txt").write_text(definitions, encoding="utf-8")
-    base.with_suffix(".OnStart.txt").write_text(payload, encoding="utf-8")
+    project_tree.write_text(base.with_suffix(".Formulas.txt"), definitions)
+    project_tree.write_text(base.with_suffix(".OnStart.txt"), payload)
     project_tree.seal(path)
     return count
 
@@ -992,6 +1007,8 @@ CONNECT_WORDS = {
         old="Lista de ejemplo", new="Tu lista de SharePoint",
         everywhere="Cámbialo en todo el bloque LISTA: {list}, menos en {collection} y {load}. Con espacios: 'Tu lista'.",
         number="En {save}, borra la línea del ID", gone_id="SharePoint pone el ID",
+        guard="En SharePoint, deja {guarded} solo para lectura, menos para los administradores",
+        guard_why="Quien pueda editar ahí puede darse el rol Admin: el rol de la app no protege los datos.",
         choice="Solo si {column} es una columna de opciones", in_function="En {function}", instead="Se pone en su lugar",
         others="Haz lo mismo con {others}. ", close="Al final, guarda, cierra y vuelve a abrir la app."),
     "en": dict(
@@ -1006,6 +1023,8 @@ CONNECT_WORDS = {
         old="Sample list", new="Your SharePoint list",
         everywhere="Change it in the whole block LIST: {list}, except in {collection} and {load}. With spaces: 'Your list'.",
         number="In {save}, delete the ID line", gone_id="SharePoint sets the ID",
+        guard="In SharePoint, leave {guarded} read-only except for administrators",
+        guard_why="Whoever can edit there can take the Admin role: the role of the app does not protect the data.",
         choice="Only if {column} is a choice column", in_function="In {function}", instead="Goes in its place",
         others="Do the same with {others}. ", close="At the end, save, close and reopen the app."),
 }
@@ -1065,6 +1084,8 @@ def _connect_steps(startup, lang, separator):
             lines += [("-", f"{choice}: {value}", w["in_function"].format(function=save)),
                       ("+", f"{choice}: {{Value: {value}}}", w["instead"])]
         steps.append((w["choice"].format(column=choice), lines, ""))
+    if startup.guarded:
+        steps.append((w["guard"].format(guarded=_joined(startup.guarded, lang)), [], w["guard_why"]))
     others = [other for other in startup.samples if other != name]
     return steps, (w["others"].format(others=", ".join(others)) if others else "") + w["close"]
 
@@ -1271,11 +1292,11 @@ def write_app(screens, path, shared_init, setup=True, decimal_comma=None, *, pal
         raise ValueError("Duplicate screen name")
     count = write_screens(pages, path)
     onstart = Path(path).with_suffix("").with_suffix(".OnStart.txt")
-    onstart.write_text(payload, encoding="utf-8")
+    project_tree.write_text(onstart, payload)
     files = [Path(path), onstart]
     if definitions:
         sidecar = onstart.with_suffix("").with_suffix(".Formulas.txt")
-        sidecar.write_text(definitions, encoding="utf-8")
+        project_tree.write_text(sidecar, definitions)
         files.append(sidecar)
     if order:
         business = [p["name"] for p in screens]
@@ -1288,6 +1309,6 @@ def write_app(screens, path, shared_init, setup=True, decimal_comma=None, *, pal
             text = f.read_text(encoding="utf-8")
             for old, new in names.items():
                 text = re.sub(rf"\b{old}\b", new, text)
-            f.write_text(text, encoding="utf-8")
+            project_tree.write_text(f, text)
     project_tree.seal(path)
     return count

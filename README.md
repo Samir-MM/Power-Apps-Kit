@@ -88,7 +88,7 @@ Los empleados crean pedidos, los jefes los aprueban y todos ven el estado.
 - **Archivos:** crea y cambia los de la carpeta de tu proyecto.
 - **Programas:** usa Python y Node.js para generar y revisar la app. El kit no envía tus datos a ningún servidor; lo que escribes en la conversación lo procesa la IA que uses.
 - **Proyectos de otras personas:** pueden traer su propio código Python. Las pantallas propias (`custom`) no se ejecutan sin tu permiso (`--allow-custom`). Revisa ese código antes de aceptar.
-- **SharePoint:** el kit no se conecta. Si quieres datos reales, te da un script que ejecutas tú con tu cuenta. Solo crea listas y sus datos: si alguna ya existe, se detiene sin cambiar nada.
+- **SharePoint:** el kit no se conecta. Si quieres datos reales, te da un script que ejecutas tú con tu cuenta. Solo crea listas, sus datos y los permisos de las dos que deciden los roles: si alguna ya existe, se detiene sin cambiar nada.
 
 ## Para quien quiera más detalle
 

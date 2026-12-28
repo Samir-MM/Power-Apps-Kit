@@ -47,6 +47,8 @@ TREE = (
     ("validation/screenshots/**", "the only place for captures"),
 )
 AREAS = tuple(dict.fromkeys(path.split("/")[0] for path, _ in TREE if "/" in path))
+WRITTEN = ("design", "output", "docs/sharepoint", "docs/connect-sharepoint.md")      # what a spec writes
+OWN_FOLDERS = {*AREAS, "sharepoint", "screenshots"}       # the folders it creates, also beside a spec outside screens/
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
@@ -127,6 +129,7 @@ def _allowed(inside):
 
 def check_write(path):
     """Raises TreeError when a builder is about to write outside the tree. Call it before creating any folder."""
+    check_links(path)
     place = locate(path)
     if place is None:
         return
@@ -140,6 +143,42 @@ def check_write(path):
     below = "/".join(inside[1:])
     if not _allowed(below):
         raise TreeError(f"{SCREENS}/{inside[0]}/{below} is outside the tree of an app: it goes in {_home(name)}")
+
+
+def _is_link(path):
+    return path.is_symlink() or getattr(path, "is_junction", bool)()
+
+
+def check_links(path):
+    """Raises TreeError when the kit is about to write through a link: a project that came from someone else could send
+    the file anywhere on the disk. Links above the folder of the app are the user's own and are followed."""
+    path = Path(os.path.abspath(path))
+    project = project_dir(path)
+    below = [path]
+    for folder in path.parents:
+        if folder == project or project not in folder.parents and folder.name not in OWN_FOLDERS:
+            break
+        below.append(folder)
+    link = next((p for p in below if _is_link(p)), None)
+    if link:
+        raise TreeError(f"{link} is a link to {os.path.realpath(link)}: the kit does not write through links. "
+                        "Replace it with a normal file or folder")
+
+
+def write_text(path, text, encoding="utf-8", newline=None):
+    """The only way the kit writes a text file of a project: never through a link."""
+    check_links(path)
+    with open(path, "w", encoding=encoding, newline=newline) as file:
+        file.write(text)
+
+
+def check_project_links(root):
+    """check_links for everything the kit may write in the folder of an app, before writing anything."""
+    for area in WRITTEN:
+        check_links(Path(root) / area)
+        for folder, folders, names in os.walk(Path(root) / area):
+            for name in [*folders, *names]:
+                check_links(Path(folder) / name)
 
 
 def _hash(path):
@@ -165,8 +204,7 @@ def seal(path):
     if place is None or place[1][1:2] != ("output",) or stem is None:
         return
     files = [path.with_name(stem + end) for end in APP_FILES]
-    (path.parent / SEAL).write_text(
-        json.dumps({f.name: _hash(f) for f in files if f.is_file()}, indent=1) + "\n", encoding="utf-8")
+    write_text(path.parent / SEAL, json.dumps({f.name: _hash(f) for f in files if f.is_file()}, indent=1) + "\n")
 
 
 def _files(project):
@@ -267,7 +305,7 @@ def new(name, root=".", source="spec"):
     if project.exists():
         raise TreeError(f"{project} already exists: read its README.md and continue there")
     (project / "src").mkdir(parents=True)
-    (project / "README.md").write_text(README.format(name=name.strip(), source=SOURCES[source]), encoding="utf-8")
+    write_text(project / "README.md", README.format(name=name.strip(), source=SOURCES[source]))
     return project
 
 

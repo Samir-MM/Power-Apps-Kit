@@ -110,7 +110,7 @@ def write(path, out, **options):
     out = Path(out)
     project_tree.check_write(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page(read_app(path), **options), encoding="utf-8")
+    project_tree.write_text(out, page(read_app(path), **options))
     return out
 
 

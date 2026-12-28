@@ -91,4 +91,5 @@ Give each app its own layouts, colors, icons and words. An image or a brand deci
 
 - The preview runs the same formulas and sizes as the app; fonts, native pickers and rendering belong to Studio. Its bar counts what it could not reproduce: report it.
 - More than 5000 rows, approvals across several people, or a screen that is not a list, detail or form: build that screen with the kit (`custom`) or from components.
-- A role in the app hides actions; it does not protect a list. `docs/connect-sharepoint.md` says so to the user.
+- A role in the app hides actions and decides which lists are read; it does not protect a list. The script leaves the lists of users and access editable only by administrators, and `docs/connect-sharepoint.md` tells the user what is left to them.
+- With `custom` screens, or `formulas` that name a collection, everyone with access reads those lists: the kit cannot know who needs them.

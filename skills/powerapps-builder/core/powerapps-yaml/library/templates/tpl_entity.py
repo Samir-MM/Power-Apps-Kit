@@ -555,7 +555,7 @@ class Entity:
     def table(self):
         """The data functions of the entity (tpl_source.Table)."""
         return tpl_source.Table(self.collection, self.source, tuple((f.name, f.kind) for f in self.fields),
-                                tpl_source.pascal(self.texts["count_one"]) or self.key)
+                                tpl_source.pascal(self.texts["count_one"]) or self.key, refreshes=not self.source.paged)
 
     # ------------------------------------------------ reading
 

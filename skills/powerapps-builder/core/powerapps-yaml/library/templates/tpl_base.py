@@ -59,6 +59,7 @@ TEXTS = {
     "toasts": "Avisos",
     "close_toast": "Cerrar aviso",
     "cancel": "Cancelar",
+    "row_limit": ("Se muestran solo los primeros {count} registros", "Avisa a la administración de la aplicación: puede haber más."),
 }
 # The same texts as app_kit writes them, for the adapters that take no text parameter (see kit_texts).
 KIT_LITERALS = {
@@ -254,6 +255,7 @@ def app_state(look, icons=None, *, people, extra_field, tester, versions=(), scr
         "varRank": rank("varRole"),
         "hasAccess": "varLoaded && varRank > 0",
         "isAdmin": "hasAccess && varRank = 3",
+        tpl_source.LIMIT: str(tpl_source.PAGE),
     }
     taken = {name.lower() for name in shared} & {name.lower() for name in formulas or {}}
     if taken:
@@ -261,10 +263,15 @@ def app_state(look, icons=None, *, people, extra_field, tester, versions=(), scr
     _check_screen_lookups(formulas or {}, screens)
     loads = list(loads)
     _check_parents(loads)
+    for load in loads:
+        if hasattr(load, "table") and not load.gate:      # nobody without access receives data
+            load.only(("", KEYS[0]))
     _registered.update(versions=len(versions), tables=tables, logo="LogoMark" in (icons or {}))
     return pb.app_startup(look["light"], look["dark"], {**kit.ICONS, **template_icons(), **(icons or {})},
                           look["light_hex"], look["dark_hex"], loads=[*steps, *loads],
                           formulas={**shared, **(formulas or {})}, load_failed=texts["load_failed"], lang=lang,
+                          functions={tpl_source.ALLOWS: tpl_source.allows(rank, bool(screens), lang)} if any(
+                              getattr(load, "gate", None) for load in loads) else {},
                           # A screen may show the notices before anything raised one.
                           state=[kit.TOAST_STATE, f'Set({tpl_source.ERROR}, "")'])
 
@@ -276,6 +283,15 @@ def table_of(collection):
         raise ValueError(f"app_state goes before the screens, and it needs {'screens' if collection == 'colPantallas' else 'people'} "
                          f"for {collection}")
     return tables[collection]
+
+
+def entry_notices(table, texts, allowed, failed=None):
+    """Action for who enters the screen of a list and may see it: it warns when the list reached the data row limit,
+    because the rest is missing without a word. failed: reads the list again first, and this is the notice when it fails."""
+    title, info = texts["row_limit"]
+    again = f"!{table.refresh}, {kit.toast('warning', q(failed))}, " if failed else ""
+    return (f"If({both('varLoaded', allowed)}, If({again}{table.cut}, "
+            f"{kit.toast('warning', fx_text(title, count=tpl_source.LIMIT), q(info))}))")
 
 
 def check_versions(count):

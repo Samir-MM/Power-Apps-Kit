@@ -1,4 +1,5 @@
 """Text from a spec or a command line never becomes code: PowerShell, Power Fx, Python or a path outside the project."""
+import re
 import sys
 import tempfile
 import unittest
@@ -21,6 +22,66 @@ class Spec(unittest.TestCase):
         self.assertEqual(code, 0, out)
         script = next(self.folder.rglob("create-lists.ps1")).read_text(encoding="utf-8-sig")
         self.assertFalse([line for line in script.splitlines() if line.lstrip().startswith("Write-Host PWNED")])
+
+    @staticmethod
+    def code_of(line):
+        """What PowerShell runs of a line: the curly quotes open and close a text as the straight one does, and two in a
+        row are one quote inside it."""
+        return re.sub("['\u2018\u2019\u201a\u201b](?:[^'\u2018\u2019\u201a\u201b]|['\u2018\u2019\u201a\u201b]{2})*['\u2018\u2019\u201a\u201b]", "TEXT", line)
+
+    def test_no_kind_of_quote_leaves_its_text_in_the_script(self):
+        for quote in "'\u2018\u2019\u201a\u201b":
+            for text in (f"Inventario{quote}; Write-Host PWNED; {quote}", f"Men{quote}s"):
+                with self.subTest(text):
+                    self.setUp()
+                    code, out = run("sharepoint", spec_file(self.folder, ("description: Inventario", f'description: "{text}"')))
+                    self.assertEqual(code, 0, out)
+                    script = next(self.folder.rglob("create-lists.ps1")).read_text(encoding="utf-8-sig")
+                    line = next(line for line in script.splitlines() if "'Equipos'; 'Descripcion'" in line)
+                    self.assertEqual(self.code_of(line), "Add-Row TEXT TEXT @{ TEXT = TEXT; TEXT = TEXT; TEXT = TEXT; TEXT = $false } $false")
+
+    def test_nothing_is_written_through_a_link(self):
+        outside = Path(tempfile.mkdtemp()) / "mine.txt"
+        for command, name in (("sharepoint", "docs/sharepoint/Pantallas.csv"), ("sharepoint", "docs/sharepoint/create-lists.ps1"),
+                              ("sharepoint", "docs/connect-sharepoint.md"), ("sharepoint", "output/sharepoint/Taller.OnStart.txt"),
+                              ("build", "output/Taller.Formulas.txt"), ("build", "output/Taller.components.json"),
+                              ("build", "output/.build.json"), ("preview", "design/preview.html")):
+            for inside in ("", "screens/taller/src"):
+                with self.subTest(name, inside=inside):
+                    self.setUp()
+                    outside.write_text("mine", encoding="utf-8")
+                    (self.folder / inside).mkdir(parents=True, exist_ok=True)
+                    path = spec_file(self.folder / inside)
+                    if inside:
+                        path = path.rename(path.with_name("app.spec.yaml"))
+                    link = (path.parents[1] if inside else self.folder) / name
+                    link.parent.mkdir(parents=True)
+                    link.symlink_to(outside)
+                    before = sorted(self.folder.rglob("*"))
+                    code, out = run(command, path)
+                    self.assertEqual(code, 1, out)
+                    self.assertIn("does not write through links", out)
+                    self.assertEqual(outside.read_text(encoding="utf-8"), "mine")
+                    self.assertEqual(sorted(self.folder.rglob("*")), before)
+
+    def test_a_linked_folder_is_refused_too(self):
+        for command, name in (("build", "output"), ("sharepoint", "docs"), ("sharepoint", "docs/sharepoint"), ("preview", "design")):
+            with self.subTest(name):
+                self.setUp()
+                target = Path(tempfile.mkdtemp())
+                path = spec_file(self.folder)
+                (self.folder / name).parent.mkdir(exist_ok=True)
+                (self.folder / name).symlink_to(target, target_is_directory=True)
+                code, out = run(command, path)
+                self.assertEqual((code, list(target.iterdir())), (1, []), out)
+
+    def test_a_link_of_the_user_above_the_app_is_followed(self):
+        real, link = self.folder / "real", self.folder / "link"
+        real.mkdir()
+        link.symlink_to(real, target_is_directory=True)
+        code, out = run("build", spec_file(link))
+        self.assertEqual(code, 0, out)
+        self.assertTrue((real / "output/Taller.pa.yaml").is_file())
 
     def test_support_must_be_a_mail_address(self):
         app = app_spec.Spec(spec_file(self.folder))

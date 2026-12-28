@@ -105,6 +105,7 @@ def main(argv=None):
         parser.error("--name is lowercase letters, digits and hyphens: orders-list")
     built = capture(args.preview, reference.size, args.click, args.browser)
     out = args.preview.resolve().parents[1] / "validation/screenshots" / f"compare-{args.name}.png"
+    project_tree.check_links(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     side_by_side(reference, built).save(out)
     print(out)

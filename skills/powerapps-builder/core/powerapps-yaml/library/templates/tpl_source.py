@@ -13,6 +13,9 @@ name it.
 
 Every function returns true or false. When a write fails, varErrorDatos holds the message of the source.
 
+A list is read only for the roles that use it (Load.only), and entering its screen reads it again only when what is on
+the screen is older than FRESH minutes (ActualizarEquipos).
+
 A query that is not delegated stops at the data row limit (500 by default) without an error. A larger list is read in
 pages: every page is a delegated Filter over ROW, an indexed number column that holds a copy of the ID, because
 SharePoint delegates ID only with "=". A row typed in SharePoint has no ROW yet and is read apart.
@@ -26,6 +29,9 @@ LARGEST = 5000          # rows a collection can hold in the browser without a lo
 ROW = "NumeroFila"      # the column that pages a large list
 ROW_ID = "idRegistro"   # the first parameter of every write
 ERROR = "varErrorDatos"
+LIMIT = "filasMaximas"  # the named formula with the data row limit of the app
+FRESH = 2               # minutes that what was read stays good when somebody enters its list again
+ALLOWS = "RolPermite"   # the function that says whether a list is read for the person who opens the app
 TYPES = {"text": "Text", "long": "Text", "choice": "Text", "person": "Text", "number": "Number", "record": "Number",
          "date": "Date", "bool": "Boolean"}
 WORDS = {
@@ -38,6 +44,9 @@ WORDS = {
                copy="2. Si la lista lo aceptó, actualiza lo que ven las pantallas.",
                number="Las listas grandes se leen por páginas con esta copia del ID.",
                change="Cambia una sola columna: {column}.",
+               refresh="Vuelve a leer la lista {name} si pasaron {fresh} minutos desde la última vez.",
+               allows=("Dice si la persona que abre la app tiene al menos ese rol y su rol abre esa pantalla. Sin nombre de "
+                       "pantalla, basta con tener acceso."),
                remove="Borra el registro que tiene ese ID.", delete="1. Borra la fila de la lista.", check="2. Solo si la lista ya no la tiene, la quita de las pantallas."),
     "en": dict(gone="The record is no longer in the list.",
                load="Fills {collection}, which the screens read, from the list {name}.",
@@ -48,6 +57,9 @@ WORDS = {
                copy="2. When the list accepted it, update what the screens show.",
                number="Large lists are read in pages with this copy of the ID.",
                change="Changes one column: {column}.",
+               refresh="Reads the list {name} again when {fresh} minutes went by since the last time.",
+               allows=("Tells whether the person who opens the app has at least that role and it opens that screen. Without "
+                       "a screen name, having access is enough."),
                remove="Deletes the record with that ID.", delete="1. Delete the row of the list.", check="2. Only when the list no longer has it, take it off the screens."),
 }
 
@@ -96,12 +108,22 @@ class Table:
     changes: tuple = ()     # columns that a screen writes alone: ((function, column), ...)
     saves: bool = True
     removes: bool = True
+    refreshes: bool = False     # a list screen reads it again: it needs refresh
 
     # ------------------------------------------------ calls, for the screens
 
     @property
     def load(self):
         return f"Cargar{self.source.name}()"
+
+    @property
+    def refresh(self):
+        return f"Actualizar{self.source.name}()"
+
+    @property
+    def cut(self):
+        """Condition: the list has as many rows as the app can read at once, so there may be more that nobody sees."""
+        return f"CountRows({self.collection}) >= {LIMIT}"
 
     def save(self, row_id, values):
         """values: column -> Power Fx value, all the columns."""
@@ -121,6 +143,10 @@ class Table:
         """{name: (comment, definition)}"""
         words, name = WORDS[lang], self.source.name
         made = {f"Cargar{name}": (words["load"].format(collection=self.collection, name=name), self._load(words))}
+        if self.refreshes and not self.source.paged:
+            made[f"Actualizar{name}"] = (words["refresh"].format(name=name, fresh=FRESH), (
+                f"Actualizar{name}(): Boolean = {{ If(!IsBlank({self._read}) && DateDiff({self._read}, Now(), TimeUnit.Minutes) < {FRESH}, "
+                f"true, {self.load}) }}"))
         if self.saves:
             made[f"Guardar{self.noun}"] = (words["save"], self._save(words))
         for function, column in self.changes:
@@ -129,13 +155,20 @@ class Table:
             made[f"Eliminar{self.noun}"] = (words["remove"], self._remove(words))
         return made
 
+    @property
+    def _read(self):
+        """The variable with the moment of the last read."""
+        return f"varLeido{self.source.name}"
+
     def _load(self, words):
         name, columns = self.source.name, ["ID", *(column for column, _ in self.columns)]
         head = f"Cargar{name}(): Boolean = "
         if not self.source.paged:
             row = ", ".join(f"{column}: fila.{column}" for column in columns)
-            return (f"{head}{{\n// {words['adapt']}\n"
-                    f"!IsError(ClearCollect({self.collection}, ForAll({name} As fila, {{{row}}})))}}")
+            read = f"!IsError(ClearCollect({self.collection}, ForAll({name} As fila, {{{row}}})))"
+            if self.refreshes:
+                read = f"If({read}, Set({self._read}, Now()); true, false)"
+            return f"{head}{{\n// {words['adapt']}\n{read}}}"
         names = ", ".join(columns)
         return (f"{head}{{ With({{ultimaFila: Coalesce(First(Sort({name}, {ROW}, SortOrder.Descending)).{ROW}, 0)}}, "
                 f"!IsError(ClearCollect({self.collection}, ShowColumns(Filter({name}, {ROW} = Blank()), {names}))) && "
@@ -144,10 +177,13 @@ class Table:
                 f"Collect({self.collection}, ShowColumns(Filter({name}, {ROW} > desde && {ROW} <= hasta), {names}))))))}}")
 
     def _row(self, words):
-        """The row to update. One that is no longer in the list is an error, never a new row."""
-        name = self.source.name
-        return (f'IsBlank(LookUp({name}, ID = {ROW_ID}, ID)), Error({{Kind: ErrorKind.Custom, Message: "{words["gone"]}"}}), '
-                f"LookUp({name}, ID = {ROW_ID})")
+        """The row to update, read once by _current. One that is no longer in the list is an error, never a new row."""
+        return f'IsBlank(filaActual.ID), Error({{Kind: ErrorKind.Custom, Message: "{words["gone"]}"}}), filaActual'
+
+    def _current(self, body, new=False):
+        """body with filaActual, the row of the list with that ID. new: it can be blank, and then nothing is read."""
+        row = f"LookUp({self.source.name}, ID = {ROW_ID})"
+        return f"With({{filaActual: {f'If(!IsBlank({ROW_ID}), {row})' if new else row}}}, {body})"
 
     def _guarded(self, note, write, copy, before=""):
         """Writes to the list and, when it accepted the row, to the collection. varErrorDatos keeps the error of the list."""
@@ -162,9 +198,9 @@ class Table:
         head = ", ".join([f"{ROW_ID}: Number", *(f"{parameter}: {kind}" for _, parameter, kind in given)])
         record = ", ".join(f"{column}: {parameter}" for column, parameter, _ in given)
         number = f"// {words['sample']}\nID: Coalesce({ROW_ID}, Max({name}, ID) + 1), " if self.source.sample else ""
-        write = (f"Patch({name}, If(IsBlank({ROW_ID}), Defaults({name}), {self._row(words)}), "
-                 f"{{{number}{record}}})")
-        page = (f"\n// {words['number']}\nIf(IsBlank({ROW_ID}), IfError(Patch({name}, LookUp({name}, ID = filaGuardada.ID), "
+        write = self._current(f"Patch({name}, If(IsBlank({ROW_ID}), Defaults({name}), {self._row(words)}), "
+                              f"{{{number}{record}}})", new=True)
+        page = (f"\n// {words['number']}\nIf(IsBlank({ROW_ID}), IfError(Patch({name}, filaGuardada, "
                 f"{{{ROW}: filaGuardada.ID}}).ID, 0)); ") if self.source.paged else ""
         copy = (f"\n// {words['copy']}\nPatch({col}, If(IsBlank({ROW_ID}), Defaults({col}), LookUp({col}, ID = {ROW_ID})), "
                 f"{{ID: filaGuardada.ID, {record}}})")
@@ -173,7 +209,7 @@ class Table:
 
     def _change(self, function, column, words):
         name, parameter, kind = self.source.name, _parameter(column), TYPES[dict(self.columns)[column]]
-        write = f"Patch({name}, If({self._row(words)}), {{{column}: {parameter}}})"
+        write = self._current(f"Patch({name}, If({self._row(words)}), {{{column}: {parameter}}})")
         copy = f"Patch({self.collection}, LookUp({self.collection}, ID = {ROW_ID}), {{{column}: {parameter}}})"
         return f"{function}({ROW_ID}: Number, {parameter}: {kind}): Boolean = {{ {self._guarded('', write, copy)} }}"
 
@@ -181,14 +217,40 @@ class Table:
         name, col = self.source.name, self.collection
         there = f"LookUp({name}, ID = {ROW_ID}, ID)"
         return (f"Eliminar{self.noun}({ROW_ID}: Number): Boolean = {{ Set({ERROR}, \"\"); // {words['delete']}\n"
-                f"If(!IsBlank({there}), IfError(Remove({name}, LookUp({name}, ID = {ROW_ID})), "
-                f"Set({ERROR}, FirstError.Message))); // {words['check']}\n"
+                + self._current(f"If(!IsBlank(filaActual.ID), IfError(Remove({name}, filaActual), Set({ERROR}, FirstError.Message)))")
+                + f"; // {words['check']}\n"
                 f"If(IsBlank({there}), RemoveIf({col}, ID = {ROW_ID}); true, false) }}")
+
+
+def allows(rank, screens, lang="es"):
+    """(comment, definition) of ALLOWS. rank: the function of tpl_base that numbers a role. It reads the collections and
+    not the named formulas of the role: OnStart calls it in the same formula that fills them."""
+    own = f"If(!IsBlank(myEmail), {rank('LookUp(colUsuarios, Activo && Lower(Trim(Correo)) = myEmail, Rol)')}, 0)"
+    screen = rank("LookUp(colPantallas, Pantalla = nombrePantalla, RolMinimo)") if screens else "0"
+    return WORDS[lang]["allows"], (
+        f"{ALLOWS}(nombrePantalla: Text, rolMinimo: Text): Boolean = With({{rangoPropio: {own}, "
+        f"rangoPantalla: If(IsBlank(nombrePantalla), 1, {screen})}}, "
+        f"rangoPantalla > 0 && rangoPropio >= Max(rangoPantalla, {rank('rolMinimo')}))")
 
 
 class Load(str):
     """A startup load for pa_build.app_startup. The text is the sample block, or empty in a connected app; .table has
-    the functions and .call fills the collection."""
+    the functions, .call fills the collection and .gate is the condition to run it, None for always."""
+
+    gate = None
+
+    def only(self, *uses):
+        """Read the list only for the people who use it. uses: (screen, role), a Pantalla of the access table ("" for any
+        person with access) and the lowest role that needs the rows there. The rest never receive the data."""
+        ranks = ("Lector", "Editor", "Admin")
+        lowest = {}
+        for screen, role in uses:
+            lowest[screen] = min(lowest.get(screen, role), role, key=ranks.index)
+        if lowest.get("") == ranks[0] or not lowest:
+            lowest = {"": ranks[0]}
+        quoted = ((screen.replace('"', '""'), role) for screen, role in lowest.items())
+        self.gate = " || ".join(f'{ALLOWS}("{screen}", "{role}")' for screen, role in quoted)
+        return self
 
     def __new__(cls, table, sample=""):
         made = super().__new__(cls, sample)

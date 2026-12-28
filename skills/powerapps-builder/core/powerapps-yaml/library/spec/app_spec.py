@@ -260,6 +260,9 @@ class Spec:
             loads = [step for entity in self.entities.values() for step in t.load_records(entity)]
             for name, message in spec_sharepoint.problems(self):
                 self.fail(1, f"SharePoint, {name}", message)
+        if not self.problems:
+            for key, load in zip(self.entities if self.sharepoint else self.shape, loads):
+                load.only(*self.uses(key, app))
         if self.problems or look is BAD:
             return  # the screens need all of the above; their own problems come in the next lines
         self.screens = []
@@ -351,7 +354,7 @@ class Spec:
     def access(self, node):
         """Rows of the access matrix. A row that opens an entity gives the condition of its screens. Without access,
         every section starts open to everyone and the administrator changes it in the users screen."""
-        self.matrix, self.conditions, self.opens = [], {}, {}
+        self.matrix, self.conditions, self.opens, self.opens_row = [], {}, {}, {}      # opens_row: entity -> its Pantalla
         if node is None:
             rows = [("Bienvenida", "Entrada a la aplicación", ROLES[0], True, None)]
             rows += [(self.title_of(key), shape.get("list", {}).get("subtitle") or "Lista, detalle y registro", ROLES[0],
@@ -359,7 +362,7 @@ class Spec:
             for name, info, role, fixed, key in [*rows, ("Usuarios", "Personas, roles y accesos", ROLES[-1], True, None)]:
                 self.matrix.append(dict(Pantalla=name, Descripcion=info, RolMinimo=role, Fijo=fixed))
                 if key:
-                    self.opens[key] = f"opens{key}"
+                    self.opens[key], self.opens_row[key] = f"opens{key}", name
                     self.conditions[f"opens{key}"] = t.screen_access(name)
             return
         for i, row in enumerate(node.value if node else [], 1):
@@ -384,7 +387,7 @@ class Spec:
                 )
             )
             if "opens" in got and "screen" in got:
-                self.opens[got["opens"]] = f"opens{got['opens']}"
+                self.opens[got["opens"]], self.opens_row[got["opens"]] = f"opens{got['opens']}", got["screen"]
                 self.conditions[f"opens{got['opens']}"] = t.screen_access(got["screen"])
 
     def rows(self, node, where, valid, need=()):
@@ -675,6 +678,27 @@ class Spec:
                 rows.append(made)
         self.typed[key] = rows
         return BAD if entity is BAD else self.call(self.lines[key], where, t.seed_records, entity, rows)
+
+    def uses(self, key, app):
+        """[(screen of the access table, lowest role)] of the people whose screens read the rows of an entity:
+        its own screens, the ones of every record that points to it (they show its title) and, for who may delete a
+        record it points to, the ones of that record (they count these rows before deleting)."""
+        def opened(one, seen=()):
+            found = {self.opens_row.get(one, "")}
+            for child, shape in self.shape.items():
+                if child not in seen and any(f.get("of") == one for f in shape["fields"].values()):
+                    found |= opened(child, (*seen, one))
+            return found
+
+        # The Python and the formulas of the project can read any collection: then access is all that is asked.
+        words = " ".join(map(str, [*app.get("formulas", {}).values(), *(item[k] for item in self.nav for k in ("visible", "action")),
+                                   *(rule for e in self.entities.values() for rule in (e.can_edit, e.can_delete))]))
+        if "custom" in app or re.search(rf"\b{self.entities[key].collection}\b", words):
+            return [("", ROLES[0])]
+        roles = {condition: role for role, condition in CAN.items()}
+        parents = {f["of"] for f in self.shape[key]["fields"].values() if f.get("of")}
+        return [*((screen, ROLES[0]) for screen in sorted(opened(key))),
+                *((self.opens_row.get(parent, ""), roles.get(self.entities[parent].can_delete, ROLES[0])) for parent in sorted(parents))]
 
     # ---------------------------------------------------------------- screens
     def allowed(self, key):
@@ -1050,6 +1074,8 @@ def run(args):
     app = Spec(args.spec, allow_custom=args.allow_custom)
     if app.problems:
         return report(app)
+    if args.command in ("preview", "build", "sharepoint"):
+        project_tree.check_project_links(args.out or root)
     if args.command == "sharepoint":
         return connect(args.spec, args.out or root, args.lang, args.allow_custom)
     if args.command == "summary":
