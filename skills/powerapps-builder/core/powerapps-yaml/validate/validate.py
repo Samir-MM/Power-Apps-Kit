@@ -673,6 +673,77 @@ def check_accessibility(ctls, rep):
                 issue("FocusedBorderThickness", "invisible keyboard focus")
 
 
+def _assignments(text):
+    """(variable, value) of every Set, UpdateContext and Navigate of a formula or of a whole code file."""
+    code = _code_only(text)
+    if ";;" in code or ";" in code and not re.search(r"(?<!\d),|,(?!\d)", code):      # written for a decimal comma
+        code = _invariant(code)
+    for body in _calls_inside(code, "Set"):
+        args = _split_args(body)
+        if len(args) > 1:
+            yield args[0].strip(), args[1]
+    for func, index in (("UpdateContext", 0), ("Navigate", 2)):
+        for body in _calls_inside(code, func):
+            args = _split_args(body)
+            if len(args) > index and args[index].strip().startswith("{"):
+                yield from parse_record(args[index].strip())[0].items()
+
+
+def _has_type(value, typed):
+    """False for a value that is only Blank(), directly, through If, Switch or Coalesce, or through such a variable."""
+    value = value.strip() if isinstance(value, str) else "{"
+    if re.fullmatch(r"Blank\s*\(\s*\)", value):
+        return False
+    call = re.match(r"(If|Switch|Coalesce)\(", value)
+    if call and _calls_inside(value, call[1])[0] == value[call.end():-1]:
+        args = _split_args(value[call.end():-1])
+        if call[1] != "Coalesce":
+            first = 1 if call[1] == "If" else 2
+            args = args[first::2] + (args[-1:] if (len(args) - first) % 2 == 0 and len(args) > first else [])
+        return any(_has_type(arg, typed) for arg in args)
+    return typed.get(value.lower(), True)
+
+
+def check_untyped(formulas, startup, path, rep):
+    """Studio takes the type of a variable from the values it receives, and Blank() has none: it marked every Set of such a
+    variable in a pasted app (2026-12-28). The value can also come from App.Formulas or from another file of the app."""
+    values, first = {}, {}
+
+    def read(text, line=None):
+        for name, value in _assignments(text):
+            values.setdefault(name.lower(), []).append(value)
+            if line:
+                first.setdefault(name.lower(), (name, line))
+
+    def untyped():
+        typed = dict.fromkeys(values, False)
+        while found := [n for n in typed if not typed[n] and any(_has_type(v, typed) for v in values[n])]:
+            typed.update(dict.fromkeys(found, True))
+        return [first[n] for n in first if not typed[n]]
+
+    for *_, line, f, _ in formulas:
+        read(f, line)
+    read(startup, 1)
+    if path and untyped():
+        here = Path(path)
+        sidecar = here.with_suffix("").with_suffix(".Formulas.txt")
+        if sidecar.is_file():
+            read(sidecar.read_text(encoding="utf-8", errors="replace"))
+        for other in sorted(here.parent.glob("*.pa.yaml")):
+            if other == here or _own_startup(other):
+                continue
+            try:
+                events = yaml.parse(other.read_text(encoding="utf-8"), Loader=LOADER)
+                for event in events:
+                    if isinstance(event, yaml.ScalarEvent) and event.value.startswith("="):
+                        read(event.value)
+            except (OSError, UnicodeDecodeError, yaml.YAMLError):
+                continue
+    for name, line in sorted(untyped(), key=lambda item: (item[1], item[0])):
+        rep.warn(line, f"variable '{name}' only receives Blank(), so Studio cannot tell its type and marks an error wherever it "
+                       "is set: give it a value somewhere, or remove it")
+
+
 def check_usage(formulas, startup, path, rep):
     # App properties outside the paste package can consume variables. Report candidates only.
     exprs = [startup, *(f for *_, f, _ in formulas)]
@@ -815,6 +886,7 @@ def check_performance(root, rep, path=None, source=None, lists=None):
     rep.run("Startup", check_collection_loads, formulas, startup, rep)
     if isinstance(screens, yaml.MappingNode):
         check_usage(formulas, startup, path, rep)
+        check_untyped(formulas, startup, path, rep)
 
 
 def check_demo_admin(startup, rep):

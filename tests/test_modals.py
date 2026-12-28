@@ -20,6 +20,8 @@ class ModalTests(unittest.TestCase):
         for name, mode in (("Resumen", "Transferir"), ("Actividad", "Solicitar")):
             launch, layer = shadcn.component("Dialog", name)
             launch["props"]["OnSelect"] = f'=Set(varTxMode, "{mode}")'
+            if "varId" in (close or ""):  # a variable needs a value somewhere, or Studio cannot tell its type
+                launch["props"]["OnSelect"] += "; Set(varId, 1)"
             layer["name"] = "con" + name + "TxLayer"
             layer["props"]["Visible"] = "=" + (visible or gate)
             outside, panel = layer["children"]

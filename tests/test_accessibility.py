@@ -3,7 +3,9 @@ from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
 from types import MappingProxyType
+import re
 import sys
+import tempfile
 import unittest
 
 import yaml
@@ -202,6 +204,40 @@ class QualityTests(unittest.TestCase):
         action = '=If(varRead, Patch(colEdit, ThisItem, {})); Notify("varOld"); // Clear(colStatic)'
         val.check_usage([("scr", "btn", "Classic/Button", "OnSelect", 1, action, None)], init, None, rep)
         self.assertEqual(sorted(n for names in rep.reviews.values() for n in names), ["colStatic", "varOld"])
+
+    def untyped(self, *actions, startup="", path=None):
+        rep, log = val.Report("demo"), StringIO()
+        with redirect_stdout(log):
+            val.check_untyped([("scr", "btn", "Classic/Button", "OnSelect", i, "=" + a, None) for i, a in enumerate(actions, 1)],
+                              startup, path, rep)
+        return re.findall(r"variable '(\w+)' only receives", log.getvalue())
+
+    def test_a_variable_that_only_receives_blank_has_no_type(self):
+        leave = "Set(varLeave, Blank())"
+        for want, actions in [
+                (["varLeave"], [leave, "Set(varLeave; Blank());; Set(varOpen; false)"]),
+                (["locItem"], ["UpdateContext({locItem: Blank(), locOpen: true})"]),
+                (["varLeave"], ["Set(varLeave, If(varOpen, Blank()))"]),
+                (["varLeave"], ["Set(varLeave, Switch(varTab, 1, Blank(), 2, Blank(), Blank()))"]),
+                (["varLeave", "varCopy"], [leave, "Set(varCopy, varLeave)"]),
+                ([], [leave, 'Set(varLeave, "scrHome")']),
+                ([], [leave, "Set(varleave, ThisItem)"]),
+                ([], ["Set(varLeave, If(varOpen, Blank(), 1))"]),
+                ([], ["Set(varLeave, Switch(varTab, 1, Blank(), 7))"]),
+                ([], [leave, "Set(varLeave, LookUp(colA, ID = 1))"]),
+                ([], ["UpdateContext({locItem: Blank()})", "Navigate(scrB, ScreenTransition.None, {locItem: 2})"])]:
+            with self.subTest(actions=actions):
+                self.assertEqual(self.untyped(*actions), want)
+        self.assertEqual(self.untyped("Notify(varLeave)", startup="Set(varLeave; Blank());; Set(varOpen; 1)"), ["varLeave"])
+
+    def test_the_type_can_come_from_another_file_of_the_app(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            here = Path(tmp) / "Home.pa.yaml"
+            self.assertEqual(self.untyped("Set(varItem, Blank())", path=here), ["varItem"])
+            (Path(tmp) / "List.pa.yaml").write_text("Screens:\n  scrList:\n    Properties:\n      OnVisible: =Set(varItem, First(colItems))\n")
+            self.assertEqual(self.untyped("Set(varItem, Blank())", path=here), [])
+            (Path(tmp) / "Home.Formulas.txt").write_text("Abrir(id: Number): Void = {\n    Set(varOther; id)\n};;")
+            self.assertEqual(self.untyped("Set(varOther, Blank())", path=here), [])
 
     def test_structure_and_gallery_scenario(self):
         def rows(prefix):

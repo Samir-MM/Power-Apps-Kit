@@ -7,6 +7,7 @@ Get the latest version with `npx skills update powerapps-builder -g`. Older vers
 - **The users screen always says who opens each screen.** Below the people there is now a table of access by screen, one row per screen and one column per role, and its checks change the menu and the screens. `users_screen` brings it by default and asks for `screens` in `app_state`; pass `access_matrix=False` to leave it out.
 - The validator warns when a screen manages the users and has no table of access by screen, also in screens built by hand.
 - `SlotPicker` shows its sample bookings on weekends too: they were on a day that the agenda does not open.
+- The validator warns when a variable only ever receives `Blank()`: Studio cannot tell its type and marks an error wherever it is set.
 
 ## [5.5.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.5.0) - 2026-12-25
 
