@@ -12,11 +12,11 @@ def templates():
 
 
 class Interview(unittest.TestCase):
-    def test_eight_numbered_questions_in_three_blocks(self):
+    def test_nine_numbered_questions_in_three_blocks(self):
         for name in ("interview: new", "interview: image"):
             text = templates()[name]
             questions = re.findall(r"^(\d)\. (.+)$", text, re.M)
-            self.assertEqual([number for number, _ in questions], list("12345678"), name)
+            self.assertEqual([number for number, _ in questions], list("123456789"), name)
             for _, question in questions:
                 self.assertRegex(question, r"^\*\*[^?*]+\?\*\*$", "one bold question per number")
             self.assertEqual(re.findall(r"^\*\*(THE \w+)\*\*$", text, re.M), ["THE APP", "THE DESIGN", "THE DATA"])
@@ -25,6 +25,7 @@ class Interview(unittest.TestCase):
             decimals = text[text.index("\n8. "):]
             self.assertIn("1,5 or 1.5", decimals)
             self.assertIn("Recommended:", decimals)
+            self.assertRegex(text, r"\n9\. \*\*In which currency")
 
 
     def test_a_description_gets_a_visual_reference_that_ok_accepts(self):

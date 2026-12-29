@@ -853,7 +853,11 @@ def check_performance(root, rep, path=None, source=None, lists=None):
             if re.match(r'\s*="https?://', img) or re.search(r"ThisItem\.\w*(Image|Photo|Picture|Foto|Imagen)\b", img):
                 rep.warn(props["Image"][0], f"'{n}': a remote or source image in every gallery row; use thumbnails (references/layout.md, Performance)")
     for s, n, ct, prop, line, f, gal in formulas:
-        if len(f) > MAX_FORMULA:
+        if ct == "Image" and prop == "Image":
+            for problem in _svg_motion(f):
+                rep.warn(line, f"'{n}'.Image: {problem} (references/motion.md)")
+        # The setup screen copies the formulas of the app as one plain text: long to read, with nothing to work out.
+        if len(f) > (2 * MAX_FORMULA if re.match(r"=\s*(?:IfError\(\s*)?Copy\(\s*\"", f) else MAX_FORMULA):
             rep.warn(line, f"'{n}'.{prop}: a formula of {len(f):,} characters; split it (Microsoft finds formulas near 256,000 characters in almost every app with a slow Studio)")
         for body in _calls_inside(_code_only(f), "ForAll"):       # not the code that a text only shows
             if _writes_per_row(body):
@@ -3127,6 +3131,25 @@ def check_template_looks(index, rep):
             rep.warn(line, f"'{name}' (template '{template}') has a literal radius of "
                            f"{', '.join(map(str, sorted(radii)))}; use "
                            f"{', '.join(RADIUS_TOKENS[r] for r in sorted(radii))} so the app's theme applies")
+
+
+def _svg_motion(formula):
+    """What an SVG written in a formula cannot do inside an Image control, and what its animation lacks."""
+    if "<svg" not in formula.lower():
+        return
+    if re.search(r"<script\b|\son(?:load|click|begin|mouse\w+)\s*=", formula, re.I):
+        yield "an image never runs the script of its SVG; use a formula, or CSS @keyframes to move it"
+    if re.search(r":hover\b", formula):
+        yield "an image does not feel the pointer: :hover inside its SVG never applies; put a button over it"
+    if re.search(r"<image\b[^>]*href=['\"]+https?:|@import\b|url\(\s*['\"]*https?:", formula, re.I):
+        yield "an image does not load outside files: the picture or the font of its SVG stays empty"
+    if re.search(r"<animate(?:Transform|Motion)?\b|<set\b", formula, re.I):
+        yield "SMIL animation; write it with the CSS of library/components/motion.py, which has the still drawing and the reduced motion rule"
+    if "@keyframes" in formula:
+        if "prefers-reduced-motion" not in formula:
+            yield "the animation ignores who asked for less motion; use library/components/motion.py"
+        if re.search(r"animation[^;}]*\binfinite\b", formula):
+            yield "an animation without end; for a wait use the Spinner of the library (app_kit.spinner)"
 
 
 def check_svgs_and_icons(text, rep):

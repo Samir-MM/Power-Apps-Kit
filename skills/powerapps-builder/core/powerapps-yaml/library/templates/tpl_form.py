@@ -33,8 +33,9 @@ TEXTS = {
     "step": "Paso {step} de {total}",
     "next": "Siguiente",
     "previous": "Atrás",
+    "save_again": "Guardar y agregar más",      # only with again=True
     # Only with delete=True: the words of the detail.
-    **{key: tpl_detail.TEXTS[key] for key in ("delete_record", "linked", "linked_item", "linked_closed")},
+    **{key: tpl_detail.TEXTS[key] for key in ("delete_record", "linked", "linked_item", "linked_unread", "linked_closed")},
 }
 
 NARROW = "App.Width < 760"                # one field per row
@@ -87,7 +88,7 @@ def _changed(f):
 
 def _dirty(e):
     """True with changes that can still be saved: a record that no longer exists has nothing to lose."""
-    changes = " || ".join(map(_changed, e.fields))
+    changes = " || ".join(_changed(f) for f in e.fields if f.typable)
     return f"With({{{OPEN}: {e.record()}}}, (IsBlank({e.var('Id')}) || !IsBlank({OPEN}.ID)) && ({changes}))"
 
 
@@ -198,14 +199,16 @@ def _save_size(texts, room, taken):
     return (None if long <= room(320) - 32 else STACKED), long
 
 
-def _footer(e, texts, leave, save, room, following=None):
+def _footer(e, texts, leave, save, room, following=None, again=None):
     """Unsaved mark, cancel and save. room is the width of the row in px at an App.Width. following is the action of the
-    next step: it adds the step buttons."""
+    next step: it adds the step buttons. again is the save that leaves the form open for one more record."""
     row = kit.form_actions(texts["cancel"], leave, _by_mode(e, texts["save"], texts["save_edit"]), save)
     cancel, done = row["children"]
     previous = base.button_width(texts["previous"], 88, False)
     taken = (32 + 16 + int(cancel["props"]["Width"][1:]) + int(kit.text_width(texts["unsaved"], 12)) + 9
              + (previous + 8 if following else 0))
+    more = base.button_width(texts["save_again"], 120, False)
+    taken += more + 8 if again else 0
     short, width = _save_size(texts, room, taken)
     set_props(done, Width=width)
     if short:
@@ -224,6 +227,12 @@ def _footer(e, texts, leave, save, room, following=None):
         set_props(ahead, Visible=f"{step} < {last}")
         set_props(done, Visible=f"{step} = {last}")
         buttons, extra = [cancel, back, ahead, done], f" + If({step} > 1, 44, 0)"
+    if again:
+        creating = f"IsBlank({e.var('Id')})"
+        keep = kit.button("btnSaveAgain", texts["save_again"], again, "outline", more)
+        set_props(next(n for n in base.walk(keep) if n["name"] == "btnSaveAgain"), DisplayMode=WRITE_MODE)
+        set_props(keep, Visible=creating)
+        buttons, extra = [cancel, keep, done], f" + If({creating}, 44, 0)"
     for node in buttons:
         set_props(child(node), AlignInContainer=f"If({STACKED}, AlignInContainer.Stretch, AlignInContainer.Center)")
     child(mark, f"If({STACKED}, 0, 1)")
@@ -376,11 +385,12 @@ def form_screen(entity, *, layout="page", delete=False, related=(), allowed="has
     # The footer is one more card, on the Soft fill that validate.py asks behind a secondary action.
     card_props(next(part for part in parts if part["name"] == "conSaveRow"), fill="varTheme.Color.Soft")
     sections = [child(part, 0, "Center", w=COLUMN) for part in (*parts, gone)]
+    reads = base.entry_reads(e, texts, allowed, [r["entity"] for r in related], notice=False)
     return base.shell(
         e.screen("Form"), e.key + "Form", template="form", back=leave, roles=roles, texts=texts, sections=sections,
         allowed=allowed, exit=ask(exit, "true"),
         layers=[_question(e, texts, f"If({leaving}, {exit}, {out})"), *_delete_layers(e, delete, related, out, texts)],
-        on_visible=f"Set({saved}, false); Set({e.var('Step')}, 1); Set({e.var('Tried')}, false); "
+        on_visible=f"{reads + '; ' if reads else ''}Set({saved}, false); Set({e.var('Step')}, 1); Set({e.var('Tried')}, false); "
                    f"Set({_leave_var(e)}, false); {e.close_delete() + '; ' if delete else ''}{e.reset()}")
 
 
@@ -404,13 +414,14 @@ def _own_names(root, key, word="Dialog"):
     return root
 
 
-def form_dialog(entity, *, delete=False, related=(), texts=None):
+def form_dialog(entity, *, delete=False, related=(), again=False, texts=None):
     """The same form in a modal: one node for the layers of the screens that open it with entity.open_new("modal") or
     entity.open_edit(record, "modal"). It may be on several screens; the state var<Key>... is one.
 
     entity   the result of entity()
     delete   True adds the delete of the detail at the end of the fields; list_screen does it with detail=False
     related  with delete=True, the rows that block it, as in detail_screen
+    again    True adds "save and add another", for the lines of a record: the form stays open, empty, for the next one
     texts    replacements for TEXTS and for the texts of the entity, by key
 
     The screen runs close_dialog(entity) in OnVisible, so a dialog left open elsewhere does not appear; with delete, also
@@ -444,9 +455,11 @@ def form_dialog(entity, *, delete=False, related=(), texts=None):
 
     note = texts["required_note"] if _required(e.fields) else ""
     head = base.wrap_title(kit.dialog_head("DialogHead", _by_mode(e, e.texts["new"], e.texts["edit"]), note, close))
-    limit = kit.DIALOG_W if wide else 520
+    limit = kit.DIALOG_W if wide or again else 520
+    following = f"Set({e.var('Id')}, Blank()); Set({e.var('Tried')}, false); {e.reset()}"
     content = [body, _summary(texts, errors),
-               _footer(e, texts, close, _save(e, done), lambda app: min(limit, app - 32) - 48)]
+               _footer(e, texts, close, _save(e, done), lambda app: min(limit, app - 32) - 48,
+                       again=_save(e, following) if again else None)]
     for part in filter(None, content):
         shown, here = part["props"].get("Visible", "")[1:], "!conEmpty.Visible"
         set_props(part, Visible=both(shown, here) if shown else here)

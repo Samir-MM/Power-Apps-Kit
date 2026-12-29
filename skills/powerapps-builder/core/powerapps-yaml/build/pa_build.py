@@ -515,6 +515,12 @@ def _value(v, indent):
 
 def ellipsis(text_expr, capacity):
     """Invariant Power Fx for a measured text slot, including initial zero-width layout."""
+    if re.search(r"\b(?:LookUp|Filter)\(", text_expr):        # worked out once, not three times
+        return (f'=With({{slotChars: Max(0, RoundDown(Coalesce({capacity}, 0), 0)), slotText: {text_expr}}}, '
+                'If(slotChars = 0, "", Len(slotText) > slotChars, Left(slotText, Max(0, slotChars - 1)) & "…", slotText))')
+    if re.search(r"\b(?:LookUp|Filter)\(", text_expr):        # worked out once, not three times
+        return (f'=With({{slotChars: Max(0, RoundDown(Coalesce({capacity}, 0), 0)), slotText: {text_expr}}}, '
+                'If(slotChars = 0, "", Len(slotText) > slotChars, Left(slotText, Max(0, slotChars - 1)) & "…", slotText))')
     return (f'=With({{slotChars: Max(0, RoundDown(Coalesce({capacity}, 0), 0))}}, '
             f'If(slotChars = 0, "", Len({text_expr}) > slotChars, '
             f'Left({text_expr}, Max(0, slotChars - 1)) & "…", {text_expr}))')
@@ -901,7 +907,8 @@ def app_startup(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="
         samples = [str(load) for load in joined if load.strip()]
         if samples:
             actions.append(f"\n{_section('sample', lang)}\nIf(!Coalesce(varLoaded, false), " + "; ".join(samples) + ")")
-        calls = " && ".join(f"If({load.gate}, {load.call}, true)" if load.gate else load.call for load in joined) or "true"
+        calls = " && ".join(f"If({load.gate}, {load.call}, true)" if load.gate else load.call for load in joined
+                             if not getattr(load, "later", False)) or "true"
         steps = "".join(f"{load}, false,\n" for load in loads if not hasattr(load, "table"))
         actions.append(
             f"\n{_section('start', lang)}\nIf(!Coalesce(varLoaded, false) && !Coalesce(varLoading, false),\n"

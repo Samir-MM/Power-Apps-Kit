@@ -90,7 +90,7 @@ class Hero(unittest.TestCase):
     def test_a_pill_wider_than_its_text(self):
         def pill(width):
             text = pb.label_mid("lblFigures", "7 pedidos", 0, 0, 100, 26, 12, "#FFFFFF", "Semibold", "Center")
-            return kit.child(kit.H("conFigures", [kit.child(text, 1)], w=width, h=28, r=14, fill="#00843A"), 0, "Start")
+            return kit.child(kit.H("conFigures", [kit.child(text, 1)], w=width, h=28, r=14, fill="#0F766E"), 0, "Start")
         self.assertIn("does not line up", findings("Set(varA, 1)", extra_children=[pill("Min(460, Parent.Width - 6)")]))
         self.assertNotIn("does not line up", findings("Set(varA, 1)", extra_children=[pill(100)]))
 

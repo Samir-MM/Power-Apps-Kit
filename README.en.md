@@ -72,6 +72,8 @@ Use powerapps-builder to create an app for purchase orders.
 Employees create orders, managers approve them and everyone sees the status.
 ```
 
+**Is it a large app?** Say that too: what each person looks for when they open it, and which records have lines, such as the products of an order. The kit builds the side menu, a home with figures and charts, and the lines inside each record.
+
 ## Paste it into Power Apps
 
 1. **Open a blank app.** In the **Tree view**, select a screen and paste.

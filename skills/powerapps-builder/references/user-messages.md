@@ -15,7 +15,7 @@ Send it as one plain message, before generating anything, and wait. Leave out wh
 
 <!-- interview: new -->
 ```markdown
-I need <8> details to start. Answer by number, or say "ok" to accept what I recommend.
+I need <9> details to start. Answer by number, or say "ok" to accept what I recommend.
 
 **THE APP**
 1. **What will it be called?**
@@ -28,7 +28,7 @@ I need <8> details to start. Answer by number, or say "ok" to accept what I reco
 
 **THE DESIGN**
 5. **What should it look like?**
-   Recommended: like <real product>, because <reason>; <one or two more products> would also fit. If you prefer another look, send me a link or an image. Send your logo and colors too; without them I propose a palette
+   Recommended: like <real product>, because <reason>; <one or two more products> would also fit. If you prefer another look, send me a link or an image. Send your logo and the color of your brand too: one color is enough. Without them I propose a palette
 6. **In which language will people see it?**
    Recommended: <the language of the conversation>
 
@@ -37,6 +37,8 @@ I need <8> details to start. Answer by number, or say "ok" to accept what I reco
    Recommended: start with sample data and connect the lists later
 8. **How does your Power Apps write decimals: 1,5 or 1.5?**
    Recommended: <the usual one in the user's country>. It follows the language of your browser, and the code you paste must match it
+9. **In which currency are the amounts?**
+   Recommended: <the one of the user's country, with an example: soles, S/ 1,840.00>
 ```
 
 ### From an image or a video
@@ -45,7 +47,7 @@ For a video, say "video" where it says "image".
 
 <!-- interview: image -->
 ```markdown
-I need <8> details to start. Answer by number, or say "ok" to accept what I recommend.
+I need <9> details to start. Answer by number, or say "ok" to accept what I recommend.
 
 **THE APP**
 1. **What will it be called?**
@@ -67,17 +69,21 @@ I need <8> details to start. Answer by number, or say "ok" to accept what I reco
    Recommended: start with sample data and connect the lists later
 8. **How does your Power Apps write decimals: 1,5 or 1.5?**
    Recommended: <the usual one in the user's country>. It follows the language of your browser, and the code you paste must match it
+9. **In which currency are the amounts?**
+   Recommended: <the one of the user's country, with an example: soles, S/ 1,840.00>
 ```
 
 - A copy "as it is" settles colors, logo and language: do not ask 5 and 6. For a complete app, ask in the next round who will use it.
 - Question 8 is asked always, also in a copy. "I don't know": use the recommended one and say in the final report that, if Power Apps marks the pasted code in red, you rebuild it with the other one.
+- Question 9 only when the app has prices, costs or budgets: leave it out of the others and count one less.
+- A color given by a name that is not a color (the name of a brand or a product) is not guessed: ask for its code or a link where it shows, and go on with the rest.
 - In question 5 of a new app, propose products made for a similar job. They lend their structure, density and patterns, never their name, logo or brand colors.
 - With lists that exist, ask for their names, their columns and the type of each one before writing the spec, so the app is born with those names. Choice and Person columns are not read as they are: say it then.
 - Only in flow A, when the look is open, add at the end of the design block: **Do you want to compare two designs of the main screen first?** Recommended: yes for a new look, no when there is an image to copy. An app made from a spec always has its preview: do not ask.
 
 ### Next rounds
 
-Same format, at most 7 questions each, only what the app needs and nobody answered: the steps of the work and its exceptions; the information of each record and what is mandatory; who may create, edit and delete; how many records there will be ("about how many per month?", because more than 500 changes how the list is read). Point out contradictions, such as someone who only looks but must edit.
+Same format, at most 7 questions each, only what the app needs and nobody answered: the steps of the work and its exceptions; the information of each record and what is mandatory; who may create, edit and delete; how many records there will be ("about how many per month?", because more than 500 changes how the list is read). Point out contradictions, such as someone who only looks but must edit. For an app of four lists or more, ask also **what each person looks for first when they open the app** (it decides the home) and which records are made of lines, such as the products of an order.
 
 ### Summary to confirm
 
@@ -119,6 +125,7 @@ Validation: 0 errors and 0 warnings. Not tested in Studio yet.
 4. Open the App checker (stethoscope icon) → **Formulas**. It must show no errors; if it lists any, send me a screenshot.
 
 Prefer not to open the file? Say "copy" and I leave it in the clipboard.
+Before you share it: delete the screen `scr0WelcomeSetup` and, in App → **StartScreen**, write `scr1Welcome`.
 If a copy button fails, the same code is in [Formulas](</absolute/path/output/<App>.Formulas.txt>) and [OnStart](</absolute/path/output/<App>.OnStart.txt>).
 
 **What to check in Studio**

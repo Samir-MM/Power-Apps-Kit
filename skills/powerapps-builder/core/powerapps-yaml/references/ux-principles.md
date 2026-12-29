@@ -57,7 +57,7 @@ Keep the user's mind on the task: what is not needed right now stays out of sigh
 ## 5. Color and contrast
 
 - Every text passes WCAG 2.2 AA against what is actually behind it: 4.5:1 for normal text, 3:1 for large text (24 px, or 18.66 px bold), icons and control borders. Muted text on gray surfaces and copy over gradients or images are where it fails most; put a scrim under text on an image.
-- A brand color that fails with white text (a bright green such as `#05BE50` gives 2.5:1) is an accent only: bars, dots, selected tint. Fills with text use a darker shade of the same hue (`#00843A`, 4.8:1). Keep both in the tokens.
+- A brand color that fails with white text (a bright green such as `#22C55E` gives 2.3:1) is an accent only: bars, dots, selected tint. Fills with text use a darker shade of the same hue (`#00843A`, 4.8:1). Keep both in the tokens.
 - The accent marks primary actions, the current selection and states. It is not decoration.
 - State colors keep one meaning across the app and both themes: success, warning, info, danger.
 - Every app has Light and Dark sets with the same keys (`references/design-system.md`). Both pass the contrast check.
@@ -102,7 +102,7 @@ Keep the user's mind on the task: what is not needed right now stays out of sigh
 
 ## 10. Motion and modals
 
-- Motion shows a change (open, close, confirm) and lasts 150 to 250 ms. No decorative entrance animations.
+- Motion tells something the still screen does not: it loads, it was saved, a chart changed. It runs once, under a second, and the screen is complete without it. No decorative entrance animations. What Power Apps can move, and how sure that is: `motion.md`.
 - **Results are told with a toast, never with `Notify`:** saved, deleted, copied or failed. It opens at the bottom right over any dialog, the newest below, three at most. It closes by itself after 5 seconds; an error stays until the person closes it. A field to fill in is told under the field, not in a toast.
 - A modal is for a confirmation, a short record or a focused task.
 - **Short record, modal by default:** a record of up to 14 fields (two of them long at most) is created and edited in a modal over its list. It is also read in a modal when it has no related rows. On its own screen it leaves most of the space empty and loses the place in the list.

@@ -295,7 +295,11 @@ The library emits a decorative icon beneath the original transparent button. Whe
 
 ## Drawings from data
 
-Draw timelines, flows and charts that come from data with controls: a gallery per series (rows, ticks, steps), texts, and containers for bars and cards. An SVG built in a formula (`"data:image/svg+xml;utf8, " & EncodeUrl(...)`) came out piled up in Studio (2026-12-18: every bar on one row, labels cut at the top), and nothing in Studio shows why. A gallery whose item width comes from data reads it from a hidden control (`TemplateSize: =rctStepW.Width`), because `TemplateSize` cannot hold commas. This covers drawings whose parts hold controls or are placed one by one (steps, cards). Charts come from the library (`shadcn.md`, "Charts"): one SVG with the size of its control in pixels, with transparent buttons over it. A dense grid of cells (heatmap, month calendar), a gauge or a legend stays one SVG, as in "Data-driven SVG", with every number joined through `Text(n, "0.0", "en-US")`.
+**Charts come from the library** (`shadcn.md`, "Charts"): one SVG with the size of its control in pixels, with transparent buttons over it. Do not draw one by hand, with controls or with SVG.
+
+Timelines, flows and boards, whose parts hold controls or are placed one by one, are drawn with controls: a gallery per series (rows, ticks, steps), texts, and containers for bars and cards. A hand-written SVG for them came out piled up in Studio (2026-12-18: every bar on one row, labels cut at the top), and nothing in Studio shows why. A gallery whose item width comes from data reads it from a hidden control (`TemplateSize: =rctStepW.Width`), because `TemplateSize` cannot hold commas.
+
+A dense grid of cells (heatmap, month calendar), a gauge or a legend stays one SVG, as in "Data-driven SVG", with every number joined through `Text(n, "0.0", "en-US")`.
 
 ## Performance
 

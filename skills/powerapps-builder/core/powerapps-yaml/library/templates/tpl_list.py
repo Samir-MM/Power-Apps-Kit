@@ -38,7 +38,6 @@ TEXTS = {
     "empty_hint": ("Cuando se registre información aparecerá aquí.", "Usa el botón {new} para agregar el primer registro."),
     "no_match": ("{none} para “{query}”", "Revisa la búsqueda o quita los filtros."),
     "clear": "Quitar búsqueda y filtros",
-    "refresh_failed": "No se pudieron actualizar los datos. Se muestran los últimos cargados.",
     "filters": "Filtros",
     "filters_on": "Filtros ({count})",
     "filters_clear": "Limpiar",
@@ -372,10 +371,22 @@ def _empty(record, filtered, form, texts):
                          base.button_width(words["new"], 152, False))
         actions.insert(0, set_props(child(add, 0, "Center"), Visible=both(none, record.can_edit)))
     shown = "galRecords.Height = 0"         # as tall as its rows: this does not run the filter again
-    card = base.empty_state(
-        shown, f"If({none}, {q(words['empty'])}, IsBlank({QUERY}), {q(words['no_matches'])}, {found})",
-        f"If({none}, {hint}, {q(advice)})", art=(none, "first", "search"), action=actions[0])
+    title = f"If({none}, {q(words['empty'])}, IsBlank({QUERY}), {q(words['no_matches'])}, {found})"
+    hint, drawing = f"If({none}, {hint}, {q(advice)})", (none, "first", "search")
+    unread = record.table.unread if record.source.later else ""
+    if unread:      # the screen reads the list: an empty one may be on its way, or may not have come
+        title = f"If({unread}, {q(texts['failed'][0])}, {title})"
+        hint = f"If({unread}, {q(texts['failed'][1])}, {hint})"
+    card = base.empty_state(shown, title, hint, art=drawing, action=actions[0])
     card["children"] += actions[1:]
+    if unread:
+        for node in card["children"]:
+            seen = node["props"].get("Visible", "=")[1:]
+            if node in actions:
+                seen = both(seen, f"!{unread}")
+            set_props(node, Visible=both(seen, f"!{base.READING}") if seen else f"!{base.READING}")
+        words_ = q(texts["reading"].replace("{many}", words["count_many"]))
+        card["children"].insert(0, kit.spinner("spnReading", words_, base.READING))
     return set_props(fit(card), Visible=shown)
 
 
@@ -605,7 +616,7 @@ class _Context:
 
 
 def list_screen(entity, *, layout="table", title=None, subtitle=None, columns=None, filters=(), sort=None,
-                form="screen", detail=True, related=(), allowed="hasAccess", back="Navigate(scrWelcome)", exit="Navigate(scrWelcome)",
+                form="screen", detail=True, related=(), linked=False, allowed="hasAccess", back="Navigate(scrWelcome)", exit="Navigate(scrWelcome)",
                 nav=None, roles, texts=None):
     """The list of an entity (scr<Key>List).
 
@@ -624,6 +635,8 @@ def list_screen(entity, *, layout="table", title=None, subtitle=None, columns=No
                      short record without related rows; False opens the form to edit, for who can edit. With form="modal" that
                      dialog also deletes, for who can delete; with form="screen" pass delete=True to form_screen
     related          with detail=False and form="modal": the rows that block that delete, as in detail_screen
+    linked           with detail="modal": another screen, such as the home, opens a record here with
+                     Set(var<Key>Open, <its ID>); Navigate(scr<Key>List)
     allowed          who opens the screen: a condition, everyone with access by default. To follow the access matrix,
                      app_state(formulas={"opensOrders": screen_access("Pedidos")}) and then "opensOrders" here, in the
                      visible of the navigation, in the detail and in the form
@@ -686,8 +699,10 @@ def list_screen(entity, *, layout="table", title=None, subtitle=None, columns=No
     sections = [base.title_row(heading, subtitle or "", new, inset=inset or 2, shown=record.can_edit if new else None),
                 *LAYOUTS[layout](ctx)]
 
-    layers, on_visible = [], []
-    if not record.source.paged:      # what other people saved meanwhile; many pages load only at start
+    layers, on_visible, last = [], [], []
+    if record.source.later:
+        on_visible.append(base.entry_reads(record, texts, allowed, [r["entity"] for r in related]))
+    elif not record.source.paged:      # what other people saved meanwhile; many pages load only at start
         on_visible.append(base.entry_notices(record.table, texts, allowed, texts["refresh_failed"]))
     if chosen:
         inside = ("conPage", *(("conPanel",) if layout == "table" else ()), "conTools", "conActions")
@@ -696,9 +711,12 @@ def list_screen(entity, *, layout="table", title=None, subtitle=None, columns=No
     if view:
         layers.append(view.detail_dialog(record, form=form, texts=seen))
         on_visible.append(view.close_view(record))
+        if linked:
+            sent = f"var{record.key}Open"
+            last.append(f"If(!IsBlank({sent}), Set({record.var('Id')}, {sent}); Set({record.var('View')}, true); Set({sent}, Blank()))")
     if dialog:
         layers.append(dialog.form_dialog(record, delete=delete, related=related, texts=inner))
         on_visible.append(dialog.close_dialog(record) + (f"; {record.close_delete()}" if delete else ""))
     return base.shell(record.screen("List"), record.key + "List", template="list", back=back, roles=roles, texts=texts,
-                      sections=sections, allowed=allowed, layers=layers, inset=inset, exit=exit, on_visible="; ".join(on_visible),
+                      sections=sections, allowed=allowed, layers=layers, inset=inset, exit=exit, on_visible="; ".join([*on_visible, *last]),
                       nav=nav, active=record.key + "List", current=True)

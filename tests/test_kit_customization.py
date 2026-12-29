@@ -194,24 +194,24 @@ class BrandColor(KitCase):
         node = kit.nav_item("HomeTab", "Users", "Home", "false", active, 120, compact)
         return node, named(node, "btnHomeTab")["props"], named(node, "imgHomeTab")["props"]["Image"]
 
-    def test_the_default_palette_keeps_today_look(self):
+    def test_without_a_brand_everything_is_neutral(self):
         node, target, image = self.nav()
-        self.assertEqual(node["props"]["Fill"], "=RGBA(0,132,58,0.18)")
-        self.assertEqual((target["HoverFill"], target["PressedFill"]), ("=RGBA(0,132,58,0.05)", "=RGBA(0,132,58,0.10)"))
-        self.assertEqual(target["Color"], "=If(varDarkMode,varTheme.Color.Primary.Text,RGBA(0,90,40,1))")
-        self.assertIn("4ADE80", image)
-        self.assertIn("005A28", image)
+        self.assertEqual(node["props"]["Fill"], "=If(varDarkMode,RGBA(94,94,100,0.18),RGBA(63,63,70,0.18))")
+        self.assertEqual((target["HoverFill"], target["PressedFill"]), ("=If(varDarkMode,RGBA(94,94,100,0.05),RGBA(63,63,70,0.05))", "=If(varDarkMode,RGBA(94,94,100,0.10),RGBA(63,63,70,0.10))"))
+        self.assertEqual(target["Color"], "=If(varDarkMode,varTheme.Color.Primary.Text,RGBA(52,52,57,1))")
+        self.assertIn("A6A6AA", image)
+        self.assertIn("343439", image)
         rest = self.nav(active=False)[1]
-        self.assertEqual((rest["HoverFill"], rest["PressedFill"]), ("=RGBA(0,132,58,0.10)", "=RGBA(0,132,58,0.16)"))
+        self.assertEqual((rest["HoverFill"], rest["PressedFill"]), ("=If(varDarkMode,RGBA(94,94,100,0.10),RGBA(63,63,70,0.10))", "=If(varDarkMode,RGBA(94,94,100,0.16),RGBA(63,63,70,0.16))"))
 
-    def test_a_brand_replaces_every_green(self):
+    def test_a_brand_replaces_every_neutral(self):
         register(BRAND_LIGHT, BRAND_DARK)
         for active in (True, False):
             for compact in (True, False):
                 node, target, image = self.nav(active, compact)
                 text = str([n["props"] for n in walk(node)])
-                for green in ("0,132,58", "0,90,40", "005A28", "4ADE80", "006E31"):
-                    self.assertNotIn(green, text)
+                for own in ("63,63,70", "94,94,100", kit.NEUTRAL[1:]):
+                    self.assertNotIn(own, text)
         node, target, image = self.nav()
         self.assertEqual(node["props"]["Fill"], "=If(varDarkMode,RGBA(234,88,12,0.18),RGBA(194,65,12,0.18))")
         self.assertEqual(target["HoverFill"], "=If(varDarkMode,RGBA(234,88,12,0.05),RGBA(194,65,12,0.05))")

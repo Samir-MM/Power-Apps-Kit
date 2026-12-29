@@ -131,7 +131,10 @@ class Look(unittest.TestCase):
     def test_a_partial_palette_completes_the_default_one(self):
         look = base.app_look({"primary": "#C2410C"}, {"primary": "#C2410C"})
         self.assertEqual(set(look), {"light", "dark", "light_hex", "dark_hex"})
-        self.assertEqual(look["light"], kit.theme_mode({**kit.LIGHT_PALETTE, "primary": "#C2410C"}))
+        tints = kit.brand_tints("#C2410C", kit.LIGHT_PALETTE["surface"], False)
+        self.assertEqual(look["light"], kit.theme_mode({**kit.LIGHT_PALETTE, **tints, "primary": "#C2410C"}))
+        for name in ("Success", "Danger", "Warning", "Info"):       # the tones say something: they never follow the brand
+            self.assertEqual(look["light"]["Color"][name], kit.theme_mode(kit.LIGHT_PALETTE)["Color"][name])
         self.assertEqual(look["light_hex"]["Accent"], "#C2410C")
 
     def test_canvas_radii_and_font_reach_both_modes(self):

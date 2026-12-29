@@ -41,6 +41,11 @@ def names():
     return sorted(_data()["icons"])
 
 
+def known(name):
+    """True for a Lucide name or one of its old aliases, which resolve() turns into the current one."""
+    return name in _data()["icons"] or name in _data()["aliases"]
+
+
 def resolve(name):
     """The current Lucide name for name or one of its old aliases. Unknown names raise KeyError with suggestions."""
     data = _data()

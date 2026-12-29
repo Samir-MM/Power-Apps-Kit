@@ -1,5 +1,7 @@
 # Reading the catalog
 
+The catalog says what can be written: controls, properties and versions. Which component to use, when and when not, is in `python3 library/components/choose.py <need>` and `complex-ui.md`.
+
 Open `catalog/catalog.json` from the internal YAML directory. It contains three sections.
 
 - `index` lists the control type, exact YAML version, status, insertion path and property counts.

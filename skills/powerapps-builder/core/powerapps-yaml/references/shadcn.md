@@ -73,6 +73,8 @@ Sidebars, navigation menus and `Shell*` roots ignore the centering and take `chi
 
 ## Which one to use
 
+**Every component has its "use it when" and "not when"** in `python3 library/components/choose.py <words of the need>`, for example `choose.py aprobar solicitudes`; `--job compare` lists all the ones of a job. For an app with several sections read `complex-ui.md` first. The table below is only for the ones that are confused most.
+
 Start from what the person does with the data. Only the names listed under `Your own data` take `data`.
 
 | The screen needs | Use | Not this one |
@@ -168,11 +170,15 @@ Give the expression the same columns. Rename the ones of your source with `Renam
 | `TrendChart` | `spans` | `Label`, `Take` (how many of the last points) |
 | `TrendChart` | `accent` | A hex text, not a table: the color of the marks |
 | `TrendChart` | `better` | `"subir"` or `"bajar"`: the direction that is good news |
+| `TrendChart` | `motion` | True or false, not a table: the chart draws itself when it arrives (`motion.md`) |
+| `TrendChart` | `unit` | A text, not a table: what goes before an amount, such as `"S/ "`, or `""` |
 | `ColumnChart` | `columns` | `Idx`, `Label`, `Amount`, `Previous` |
 | `ColumnChart` | `accent` | A hex text, not a table: the color of the marks |
 | `ColumnChart` | `better` | `"subir"` or `"bajar"`: the direction that is good news |
+| `ColumnChart` | `motion` | True or false, not a table: the chart draws itself when it arrives (`motion.md`) |
 | `ColumnChartSingle` | `columns` | `Idx`, `Label`, `Amount` |
 | `ColumnChartSingle` | `accent` | A hex text, not a table: the color of the marks |
+| `ColumnChartSingle` | `motion` | True or false, not a table: the chart draws itself when it arrives (`motion.md`) |
 | `StackedBars` | `periods` | `Idx`, `Label` |
 | `StackedBars` | `parts` | `Idx`, `Label`, `Hex` |
 | `StackedBars` | `amounts` | `Period`, `Part` (the `Idx` of each), `Amount` |
@@ -183,6 +189,7 @@ Give the expression the same columns. Rename the ones of your source with `Renam
 | `DonutChart` | `slices` | `Idx`, `Label`, `Amount`, `Hex` |
 | `RankedBars` | `rows` | `Idx`, `Label`, `Amount` |
 | `RankedBars` | `accent` | A hex text, not a table: the color of the marks |
+| `RankedBars` | `unit` | A text, not a table: what goes before an amount, such as `"S/ "`, or `""` |
 | `Sparkline` | `trail` | `Idx`, `Amount` |
 | `Sparkline` | `accent` | A hex text, not a table: the color of the marks |
 | `Sparkline` | `better` | `"subir"` or `"bajar"`: the direction that is good news |
@@ -237,7 +244,7 @@ shadcn.component("TrendChart", "ScrHomeSales", layout=True, theme={"ink": "varTh
 - **Texts, currency and formats** change with `overrides` (`--describe` lists the controls).
 - `TrendChart` starts its axis above zero when every amount is far from it; the other charts start at zero.
 - **Chosen mark:** `var<Instance>Point`, `Column`, `Period`, `Week`, `State`, `Slice` and `Rank` hold its `Idx` (the week number in the heatmap), or blank. Use them to filter the rest of the screen.
-- Tooltips are the native ones of a button. There are no animations.
+- Tooltips are the native ones of a button. `motion` is off unless a formula turns it on; the drawing is complete without it (`motion.md`).
 
 ## Components manifest
 

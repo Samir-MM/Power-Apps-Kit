@@ -24,6 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import kit_paths  # noqa: E402,F401  every code folder of the kit on sys.path
 import app_kit as kit  # noqa: E402
+import tpl_money  # noqa: E402
 import tpl_source  # noqa: E402
 
 KINDS = ("text", "long", "number", "date", "choice", "person", "bool", "record")
@@ -153,6 +154,9 @@ class Field:
     section: str = None
     hint: str = ""
     initial: str = None           # Power Fx literal a new record starts with
+    style: object = None          # tpl_money.Style of an amount or a percentage, number only
+    calc: str = None              # operation over other number fields, "Cantidad * Precio": nobody types it
+    fixed: str = None             # the value this form always writes, a formula: the parent of a line (Entity.under)
     parent: object = _member(default=None, repr=False, compare=False)     # the entity a record field points to
     owner: object = _member(default=None, repr=False, compare=False)
 
@@ -182,6 +186,8 @@ class Field:
         """The text of the value that source gives."""
         texts = self.owner.texts
         blank = _lit(texts["blank"])
+        if self.style:
+            return f"With({{shownValue: {source}}}, If(IsBlank(shownValue), {blank}, {self.style.text('shownValue')}))"
         if self.kind in ("text", "long", "choice"):
             return f"Coalesce({source}, {blank})"
         shown = {
@@ -296,6 +302,8 @@ class Field:
 
     def typed(self):
         """What the input holds now, comparable with default()."""
+        if self.fixed:
+            return self.fixed
         if self.kind in ("choice", "person"):
             return f"{self.input}.Selected.Value"
         if self.kind == "record":
@@ -304,6 +312,11 @@ class Field:
 
     def value(self, record=None):
         """What save() writes. A dropdown that holds nothing (its value is not an option) keeps the value it started with."""
+        if self.fixed:
+            return self.fixed
+        if self.calc:
+            return tpl_money.calc_formula(self.calc, {name: f"Coalesce({self.owner.field(name).value(record)}, 0)"
+                                                      for name in self.sources}, self._digits)
         typed = self.typed()
         if self.kind in ("date", "bool"):
             return typed
@@ -324,6 +337,20 @@ class Field:
                 f"If({name} = {self._placeholder}, Blank(), {picked}))")
 
     @property
+    def typable(self):
+        """False for a value the person does not type: worked out from others, or fixed by the screen."""
+        return not (self.calc or self.fixed)
+
+    @property
+    def sources(self):
+        """The fields a calc reads."""
+        return tpl_money.calc_names(self.calc, [f.name for f in self.owner.fields if f.kind == "number" and not f.calc])
+
+    @property
+    def _digits(self):
+        return 2 if not self.style or self.style.digits is None else self.style.digits
+
+    @property
     def _picked_name(self):
         return "picked" + _slug(self.name)
 
@@ -333,6 +360,8 @@ class Field:
 
     def _checks(self, record=None):
         """(condition, message formula) of every rule, in the order they are told."""
+        if not self.typable:
+            return
         texts, value, typed = self.owner.texts, self.value(record), self.typed()
         filled = f"!IsBlank({value})"
 
@@ -381,6 +410,9 @@ class Field:
     def control(self, flex=0):
         """Label, input and error text as one app_kit field. The error shows after the first save attempt."""
         spoken = self.owner.texts["required_label"].replace("{label}", self.label) if self.required else self.label
+        shown_label = self.label + (f" ({self.style.symbol})" if self.style else "") + (" *" if self.required else "")
+        if self.calc:
+            return self._worked_out(shown_label, flex)
         label, start = _inner(spoken), self.default()
         shown = self._name("lbl", "Error")
         invalid = f"{shown}.Visible" if self.has_rules else None
@@ -410,7 +442,16 @@ class Field:
         if invalid:
             problem = kit.error_text(shown, "=" + self.error(), f"{self.owner.var('Tried')} && !IsBlank(Self.Text)")
             problem["props"]["Color"] = "=" + TONES["danger"][0]     # Danger.Base is under 4.5:1 on a tinted canvas
-        return kit.field(self._name(""), self.label + (" *" if self.required else ""), box, flex=flex, extra=problem)
+        return kit.field(self._name(""), shown_label, box, flex=flex, extra=problem)
+
+    def _worked_out(self, label, flex):
+        """The live result of a calc, in the place of an input: a gray box, because nobody types it."""
+        text = kit.TX(self._name("lbl", "Field") + "Value", "=" + self._shown(self.value()), "Body", 12, 0, "Parent.Width - 24")
+        text["props"]["Y"] = "=(Parent.Height - Self.Height) / 2"
+        box = kit.pb.manual(self._name("con", "Field") + "Box", [text], h=kit.FIELD)
+        box["props"]["Fill"] = "=varTheme.Color.Soft"
+        box["props"].update(kit.pb.radius("varTheme.Radius.M"))
+        return kit.field(self._name(""), label, kit.child(box, 0, "Stretch"), flex=flex)
 
     def _items(self):
         if self.kind == "choice":
@@ -429,7 +470,7 @@ class Field:
 
 
 def field_def(name, label, kind, *, required=False, unique=False, max_length=None, minimum=None, maximum=None,
-              options=None, section=None, hint="", initial=None, entity=None):
+              options=None, section=None, hint="", initial=None, entity=None, style=None, calc=None):
     """One field of an entity.
 
     name: column of the collection. kind: text, long, number, date, choice, person (stores the mail), bool or record
@@ -440,6 +481,8 @@ def field_def(name, label, kind, *, required=False, unique=False, max_length=Non
     minimum, maximum: number only. max_length: text and long. unique: text and number. section groups fields in forms.
     initial: the value a new record starts with (a date as YYYY-MM-DD, a person as their mail, a record as its ID). It follows the rules of
     the field and does not apply to a unique one. Without it a new record starts blank.
+    style: how a number reads, tpl_money.currency("PEN") or tpl_money.PERCENT. calc: number only, an operation over other number fields of
+    the record ("Cantidad * Precio"); the form shows the result and the save writes it.
     """
     def fail(message):
         raise ValueError(f"field {name!r}: {message}")
@@ -477,7 +520,12 @@ def field_def(name, label, kind, *, required=False, unique=False, max_length=Non
         for value, tone in options.items():
             if tone not in TONES:
                 fail(f"unknown tone {tone!r} for {value!r}; use one of {', '.join(TONES)}")
-    made = Field(name, label, kind, required, unique, max_length, minimum, maximum, options, section, hint, parent=entity)
+    if kind != "number" and (style is not None or calc is not None):
+        fail("style and calc apply to number fields")
+    if calc is not None and (required or unique or initial is not None or minimum is not None or maximum is not None):
+        fail("a calc is worked out by the app: it takes no required, unique, min, max or initial")
+    made = Field(name, label, kind, required, unique, max_length, minimum, maximum, options, section, hint, style=style,
+                 calc=calc, parent=entity)
     if initial is None:
         return made
     if unique:
@@ -528,10 +576,16 @@ class Entity:
                 return item
         raise ValueError(f"entity {self.key}: no field {name!r}; use one of {', '.join(f.name for f in self.fields)}")
 
+    def under(self, link, value):
+        """A copy for the lines of an open record: the field link is not asked, it always writes value, a formula with
+        the ID of that record."""
+        self.field(link)
+        return _bind(replace(self, fields=tuple(replace(f, fixed=value) if f.name == link else f for f in self.fields)))
+
     def sections(self):
-        """[(section, [fields])] in the order the sections first appear."""
+        """[(section, [fields])] in the order the sections first appear, without the ones that nobody has to say."""
         groups = {}
-        for item in self.fields:
+        for item in (f for f in self.fields if f.fixed is None):
             groups.setdefault(item.section or self.texts["section"], []).append(item)
         return list(groups.items())
 
@@ -555,7 +609,7 @@ class Entity:
     def table(self):
         """The data functions of the entity (tpl_source.Table)."""
         return tpl_source.Table(self.collection, self.source, tuple((f.name, f.kind) for f in self.fields),
-                                tpl_source.pascal(self.texts["count_one"]) or self.key, refreshes=not self.source.paged)
+                                tpl_source.pascal(self.texts["count_one"]) or self.key, refreshes=self.source.later or not self.source.paged)
 
     # ------------------------------------------------ reading
 
@@ -581,7 +635,7 @@ class Entity:
 
     def reset(self):
         """Return every input to its default. Only on the screen that holds the inputs, after var<Key>Id is set."""
-        return "; ".join(f"Reset({f.input})" for f in self.fields)
+        return "; ".join(f"Reset({f.input})" for f in self.fields if f.typable)
 
     def _open(self, record_id, form):
         if form not in ("screen", "modal"):
@@ -710,6 +764,12 @@ def entity(*, key, collection, singular, plural, gender, title, fields, subtitle
     for role, name in (("title", title), ("subtitle", subtitle), ("status", status)):
         if (name is not None or role == "title") and name not in by_name:
             fail(f"{role} {name!r} is not one of its fields")
+    for item in fields:
+        if item.calc:
+            try:
+                tpl_money.calc_names(item.calc, [f.name for f in fields if f.kind == "number" and not f.calc])
+            except ValueError as problem:
+                fail(f"field {item.name!r}: {problem}")
     if status is not None and by_name[status].kind != "choice":
         fail(f"status {status!r} must be a choice field")
     return Entity(key, collection, fields, by_name[title], by_name.get(subtitle), by_name.get(status), can_edit,
@@ -797,6 +857,9 @@ def seed_records(entity, rows):
                 name = row.get(entity.title.name)
                 links.append((f"{entity.key} row {number} ({name})", item.name, item.parent.collection, value))
             out[item.name] = value
+        for item in entity.fields:
+            if item.calc:
+                out[item.name] = tpl_money.calc_value(item.calc, out, item._digits)
         clean.append(out)
     load = SampleRows(entity.table, _seed(entity, clean))
     load.ids, load.links = ids, links

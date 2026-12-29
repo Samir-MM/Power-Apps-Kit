@@ -35,7 +35,9 @@ import templates as t  # noqa: E402
 import tpl_base  # noqa: E402
 import tpl_detail  # noqa: E402
 import tpl_entity  # noqa: E402
+import tpl_home  # noqa: E402
 import tpl_list  # noqa: E402
+import tpl_money  # noqa: E402
 import tpl_source  # noqa: E402
 import tpl_users  # noqa: E402
 import tpl_welcome  # noqa: E402
@@ -45,6 +47,7 @@ BAD = object()
 MAIL = re.compile(r"[^\s@\"&<>]+@[^\s@\"&<>]+\.[^\s@\"&<>]+")
 ROLES = tpl_base.KEYS  # Lector, Editor, Admin
 CAN = dict(zip(ROLES, ("hasAccess", "varRank >= 2", "isAdmin")))
+START_LISTS = 3      # an app with more lists reads each one when a screen needs it (reads: start | screen)
 FLAGS = {"yes": True, "sí": True, "si": True, "true": True, "no": False, "false": False}
 
 
@@ -73,14 +76,18 @@ class Spec:
         self.path, self.root = Path(path), project_tree.spec_root(path)     # its files are named from the project folder
         self.tree, problems = read(self.path.read_text(encoding="utf-8"))
         self.problems = [(line, "", message) for line, message in problems]
-        self.build()
+        try:
+            self.build()
+        except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+            if not self.problems:       # a part that is missing and already told leaves holes further on
+                raise
 
     # ---------------------------------------------------------------- problems
     def fail(self, line, where, message):
         self.problems.append((line, where, message))
         return BAD
 
-    def call(self, line, where, function, *args, **options):
+    def call(self, line, where, function, /, *args, **options):
         """A function of the public API; its ValueError becomes a problem of this line."""
         try:
             return function(*args, **options)
@@ -126,9 +133,9 @@ class Spec:
             )
         return value
 
-    def source(self, line, where, name, size=None):
+    def source(self, line, where, name, size=None, later=False):
         """The SharePoint list behind a collection; in the sample app, the collection that has its name."""
-        return self.call(line, where, tpl_source.Source, name, size or tpl_source.PAGE, not self.sharepoint)
+        return self.call(line, where, tpl_source.Source, name, size or tpl_source.PAGE, not self.sharepoint, later)
 
     def flag(self, node, where):
         value = self.text(node, where)
@@ -166,6 +173,12 @@ class Spec:
         if value is BAD or value.startswith("="):
             return value if value is BAD else value[1:].strip()
         return CAN.get(value) or self.fail(node.line, where, f"{value!r} is not a role{near(value, ROLES)}")
+
+    def color(self, node, where):
+        value = self.text(node, where)
+        if value is BAD or tpl_base.HEX.fullmatch(value):
+            return value
+        return self.fail(node.line, where, f'must be a color as "#0F766E", not {value!r}')
 
     def svg(self, node, where):
         value = self.text(node, where)
@@ -209,15 +222,20 @@ class Spec:
                 app=text,
                 language=self.one_of(*pb.SETUP_WORDS),
                 decimals=self.one_of("comma", "point"),
+                currency=self.one_of(*tpl_money.CURRENCIES),
                 tagline=text,
                 support=text,
                 roles=raw,
                 brand=raw,
                 welcome=raw,
                 nav=raw,
+                menu=self.one_of("bar", "side"),
+                reads=self.one_of("start", "screen"),
+                motion=self.flag,
                 users=raw,
                 access=raw,
                 news=raw,
+                home=raw,
                 entities=raw,
                 custom=raw,
                 formulas=self.table(text),
@@ -227,18 +245,23 @@ class Spec:
         self.name, self.support = app.get("app", "App"), app.get("support")
         self.language = app.get("language", "es")
         self.decimal_comma = {"comma": True, "point": False}.get(app.get("decimals"))     # None: the usual of the language
+        self.currency = app.get("currency")
         names = self.take(app["roles"], "roles", dict.fromkeys(ROLES, text), ROLES) if "roles" in app else {}
         self.roles = [(key, names.get(key, key)) for key in ROLES]
+        self.app = app
         nodes = app["entities"] if "entities" in app and app["entities"].kind == "map" else Node("map", {}, 1)
         self.shape = {key: self.entity_shape(key, node) for key, node in nodes.value.items()}
         self.lines = nodes.keys
+        self.later = self.by_screen(app, nodes)
         self.access(app.get("access"))
         self.users(app.get("users"))
-        self.entities = {}
+        self.entities, self.home, self.linked, self.reached, self.inside = {}, None, set(), set(), set()
         for key in self.shape:
             self.make_entity(key, ())
         look = self.look(app.get("brand"))
-        self.nav = self.navigation(app.get("nav"))
+        if "home" in app:
+            self.home = app["home"]
+        self.nav = self.navigation(app.get("nav"), app.get("menu"))
         welcome = self.welcome(app.get("welcome"), texts) if self.nav is not BAD else BAD
         news = (
             [
@@ -266,12 +289,16 @@ class Spec:
         if self.problems or look is BAD:
             return  # the screens need all of the above; their own problems come in the next lines
         self.screens = []
+        home = self.home_pieces(self.home) if self.home else None
+        if home is BAD:
+            return
+        drawn, home_icons = tpl_home.home_data(home["figures"], home["charts"], home.get("texts")) if home else ({}, {})
         self.init = self.call(
             1,
             "",
             t.app_state,
             look,
-            self.icons,
+            {**self.icons, **home_icons},
             people=self.people,
             extra_field=self.extra,
             tester=self.tester,
@@ -283,7 +310,9 @@ class Spec:
             loads=loads,
             sources=self.sources,
             lang=self.language,
-            formulas={**self.conditions, **app.get("formulas", {})},
+            menu=self.nav,
+            motion=app.get("motion", True) if self.home or self.nav.style == "side" or "motion" in app else None,
+            formulas={**self.conditions, **drawn, **app.get("formulas", {})},
         )
         if self.init is BAD:
             return
@@ -314,11 +343,29 @@ class Spec:
                 **self.users_options,
             )
         )
+        if home:
+            self.screens.append(self.call(line["home"], "home", t.home_screen, **home, nav=self.nav, roles=self.roles))
+        self.inside = self.only_inside()
         for key in self.shape:
             self.entity_screens(key)
         for i, node in enumerate(app["custom"].value if "custom" in app else [], 1):
             self.custom(node, f"custom[{i}]")
         self.screens = [s for s in self.screens if s is not BAD]
+
+    def by_screen(self, app, nodes):
+        """The entities whose list is read by the screens that show it and not when the app opens: all of them when there are
+        more than START_LISTS, unless the file says so. A list that Python or a formula of the project names is always read
+        at the start, because nobody can tell which screen needs it."""
+        how = app.get("reads") or ("screen" if len(self.shape) > START_LISTS else "start")
+        if how == "start" or "custom" in app:
+            return set()
+        words = " ".join([*app.get("formulas", {}).values(), str(app["nav"].plain()) if "nav" in app else "",
+                          *(shape.get(rule, "") for shape in self.shape.values() for rule in ("edit", "delete"))])
+        return {key for key, shape in self.shape.items() if not re.search(rf"\b{self.collection(key)}\b", words)}
+
+    def collection(self, key):
+        shape = self.shape[key]
+        return shape.get("collection") or "col" + ascii_name((shape.get("names") or [key, key])[1])
 
     def text_or_pair(self, node, where):
         return self.many(self.text)(node, where) if node.kind == "list" else self.text(node, where)
@@ -333,11 +380,17 @@ class Spec:
                 font=self.text,
                 corners=self.many(self.number),
                 canvas=self.many(self.text),
+                color=self.color,
                 light=colors,
                 dark=colors,
             ),
-            ("light", "dark"),
+            () if node is not None and node.kind == "map" and "color" in node.value else ("light", "dark"),
         )
+        self.brand = got.pop("color", None)
+        if self.brand:      # one color is enough: the kit works out a readable one for each mode, and its tints
+            got.setdefault("light", {}).setdefault("primary", kit.readable_primary(self.brand))
+            dark = got.setdefault("dark", {})
+            dark.setdefault("primary", kit.readable_primary(self.brand, dark.get("surface", kit.DARK_PALETTE["surface"])))
         self.icons = {"LogoMark": (got.pop("logo"), "White")} if "logo" in got else {}
         for mode, known in (("light", kit.LIGHT_PALETTE), ("dark", kit.DARK_PALETTE)):
             for name in [n for n in got.get(mode, {}) if n not in known and n != "focus"]:
@@ -458,7 +511,7 @@ class Spec:
             else []
         )
         name = self.one_of(*fields)
-        related = self.table(lambda n, w: self.take(n, w, dict(title=text, columns=names)))
+        related = self.table(lambda n, w: self.take(n, w, dict(title=text, columns=names, edit=self.flag, total=text)))
         texts = self.table(self.text_or_pair)
 
         def sort(n, w):
@@ -526,7 +579,9 @@ class Spec:
         )
         keys = dict(
             label=self.text,
-            type=self.one_of(*tpl_entity.KINDS),
+            type=self.one_of(*tpl_entity.KINDS, "money", "percent"),
+            currency=self.one_of(*tpl_money.CURRENCIES),
+            calc=self.text,
             required=self.flag,
             unique=self.flag,
             min=self.number,
@@ -538,7 +593,18 @@ class Spec:
             of=self.text,
             column=self.text,
         )
-        return self.take(node, where, keys, ("type",))
+        got = self.take(node, where, keys, ("type",))
+        kind, own = got.get("type"), got.pop("currency", None)
+        if kind == "money":
+            code = own or self.currency
+            if not code:
+                self.fail(node.line, where, "an amount needs its currency: write currency: PEN at the start of the file")
+            got.update(type="number", style=tpl_money.CURRENCIES.get(code, tpl_money.CURRENCIES["PEN"]))
+        elif own:
+            self.fail(node.line, where, "currency goes with type: money")
+        elif kind == "percent":
+            got.update(type="number", style=tpl_money.PERCENT)
+        return got
 
     def make_entity(self, key, path):
         """entity() of a record type, after the ones its fields point to."""
@@ -597,7 +663,8 @@ class Spec:
             gender=gender,
             title=shape["title"],
             fields=fields,
-            source=self.source(self.lines[key], where, shape.get("sharepoint", ascii_name(many)), shape.get("size")),
+            source=self.source(self.lines[key], where, shape.get("sharepoint", ascii_name(many)), shape.get("size"),
+                               key in self.later),
             **extra,
         )
         return self.entities[key]
@@ -674,6 +741,11 @@ class Spec:
                         tpl_entity._seed_value(item, made.get(item.name))
                     except ValueError as problem:
                         right = self.fail(line, f"{where}, {item.name}", str(problem)) is not BAD
+            for item in entity.fields if entity is not BAD else ():
+                if item.calc:       # the row holds the result, also in the SharePoint copy
+                    if item.name in made:
+                        right = self.fail(line, f"{where}, {item.name}", "is worked out by the app; leave it out of the sample") is not BAD
+                    made[item.name] = tpl_money.calc_value(item.calc, made, item._digits)
             if right:
                 rows.append(made)
         self.typed[key] = rows
@@ -712,7 +784,45 @@ class Spec:
         given = shape.get("detail", {})
         linked = any(f.get("of") == key for other in self.shape.values() for f in other["fields"].values())
         detail = given and given.get("layout") or ("modal" if brief and not linked else "single")
-        return False if given is False else detail, shape.get("form") or ("modal" if brief else "page")
+        # A screen that already holds the form of its lines leaves the one of the record to a screen of its own.
+        holds = any(self.home_of(child) == key for child in self.inside)
+        return False if given is False else detail, shape.get("form") or ("modal" if brief and not holds else "page")
+
+    def related(self, key, chosen=(), editable=False):
+        """The rows that point to an entity, as detail_screen takes them. The ones without a section in the menu are written
+        there, unless the file says no: that screen is their only place."""
+        out = []
+        for child, other in self.shape.items():
+            for name, field in other["fields"].items():
+                if field.get("of") == key:
+                    given = {"title": capital(other["names"][1]), **(chosen[child] if child in chosen else {})}
+                    if editable:
+                        first = child not in {r["entity"].key for r in out}
+                        given["edit"] = given.get("edit", child in self.inside and self.home_of(child) == key) and first
+                        if given["edit"]:
+                            given["blocking"] = self.related(child)
+                    else:
+                        given.pop("edit", None)
+                    out.append(dict(entity=self.entities[child], field=name, **given, **self.allowed(child)))
+        return out
+
+    def only_inside(self):
+        """The entities that people write inside the record they belong to: no section opens them, and one that has a
+        screen of its own points to nothing else than what it can show."""
+        opened = {item["key"] for item in self.nav}
+        found = set()
+        for key, shape in self.shape.items():
+            if f"{key}List" in opened or key in self.reached:
+                continue
+            for parent in {f["of"] for f in shape["fields"].values() if f.get("of")}:
+                chosen = (self.shape[parent].get("detail") or {}).get("related", {}).get(key, {})
+                if self.patterns(parent)[0] not in ("modal", None, False) and chosen.get("edit", parent == self.home_of(key)):
+                    found.add(key)
+        return found
+
+    def home_of(self, key):
+        """The record that the rows of an entity belong to: the one of its first record field, as the order of its lines."""
+        return next((f["of"] for f in self.shape[key]["fields"].values() if f.get("of")), None)
 
     def entity_screens(self, key):
         shape, e, line = self.shape[key], self.entities[key], self.lines[key]
@@ -721,13 +831,11 @@ class Spec:
         where, common = f"entities.{key}", dict(roles=self.roles, **self.allowed(key))
         opened = {"screen": None, "modal": "modal", "none": None}.get(form, "screen")
         own = dict(detail) if detail else {}
-        related, chosen = [], own.pop("related", {})
-        for child, other in self.shape.items():
-            for name, field in other["fields"].items():
-                if field.get("of") == key:
-                    given = {"title": capital(other["names"][1]), **chosen.pop(child, {})}
-                    related.append(dict(entity=self.entities[child], field=name, **given, **self.allowed(child)))
-        for child in chosen:
+        chosen = own.pop("related", {})
+        related = self.related(key, chosen, layout and layout != "modal")
+        if key in self.inside:          # its rows live in the screen of their record: a list of their own would open from nowhere
+            return
+        for child in set(chosen) - {r["entity"].key for r in related}:
             self.fail(line, where + ".detail.related", f"{child!r} has no record field that points to {key}")
         rest = {} if detail is not False else dict(related=related) if related else {}
         if layout == "modal":
@@ -747,6 +855,7 @@ class Spec:
                 e,
                 form=opened,
                 detail="modal" if layout == "modal" else detail is not False,
+                linked=key in self.linked,
                 **listed,
                 nav=self.nav,
                 **common,
@@ -770,6 +879,80 @@ class Spec:
                 )
             )
 
+    def home_pieces(self, node):
+        """The arguments of home_screen: the figures, what waits for somebody and the charts of the first screen."""
+        text, where = self.text, lambda n, w: n
+        common = dict(title=text, of=self.one_of(*self.shape), where=where)
+        def pieces(schema, need, kind):
+            def read_it(n, w):
+                if n.kind != "list":
+                    return self.fail(n.line, w, "must be a list, one row for each piece")
+                out = []
+                for i, row in enumerate(n.value, 1):
+                    at = f"{w}[{i}]"
+                    got = self.take(row, at, {**common, **schema}, ("title", "of", *need))
+                    key = got.pop("of", None)
+                    if key is None or any(name not in got for name in need) or "title" not in got:
+                        continue
+                    if "where" in got:
+                        got["where"] = self.where(key, got["where"], f"{at}.where")
+                        if got["where"] is BAD:
+                            continue
+                    if "as" in got:
+                        got["kind"] = got.pop("as")
+                    if kind is tpl_home.Waiting:
+                        got.update(self.opens_from_home(key))
+                    made = self.call(row.line, at, kind, entity=self.entities[key], **got, **self.allowed(key))
+                    if made is not BAD:
+                        out.append(made)
+                return out
+            return read_it
+        def icon(n, w):
+            value = self.text(n, w)
+            return value if value is BAD or lucide.known(value) else self.fail(n.line, w, f"{value!r} is not a Lucide icon{near(value, lucide.names())}")
+        def sort(n, w):
+            field, _, way = (n.value if n.kind == "text" else "").partition(" ")
+            return (field, way or "asc") if way in ("", "asc", "desc") else self.fail(n.line, w, f"{way!r} is not an order; use asc or desc")
+        before = len(self.problems)
+        got = self.take(node, "home", dict(
+            title=text, subtitle=text, texts=self.table(self.text_or_pair),
+            figures=pieces(dict(icon=icon, sum=text, month=text, better=self.one_of("up", "down")), ("icon",), tpl_home.Figure),
+            waiting=pieces(dict(sort=sort), (), tpl_home.Waiting),
+            charts=pieces({"by": text, "sum": text, "as": self.one_of(*tpl_home.CHARTS), "better": self.one_of("up", "down")}, ("by",), tpl_home.Chart)))
+        if len(self.problems) > before:
+            return BAD
+        return {"figures": [], "charts": [], "waiting": [], **got}
+
+    def where(self, key, node, where):
+        """{field: value} of a home piece, with yes and no as values."""
+        if node.kind != "map":
+            return self.fail(node.line, where, "must be {field: value}")
+        fields, out = self.shape[key]["fields"], {}
+        for name, value in node.value.items():
+            if name not in fields:
+                return self.fail(value.line, where, f"{name!r} is not a field of {key}{near(name, fields)}")
+            if value.kind == "list":
+                out[name] = [n.value for n in value.value]
+            elif fields[name].get("type") == "bool":
+                out[name] = self.flag(value, where)
+            else:
+                out[name] = value.value
+        return BAD if BAD in [v for v in out.values() if not isinstance(v, list)] else out
+
+    def opens_from_home(self, key):
+        """How the home opens a record and its whole list."""
+        self.reached.add(key)
+        e, everything = self.entities[key], f"Navigate({self.entities[key].screen('List')})"
+        detail, form = self.patterns(key)
+        if detail == "modal":
+            self.linked.add(key)
+            opened = f"Set(var{e.key}Open, ThisItem.ID); {everything}"
+        elif detail:
+            opened = f"Set({e.var('Id')}, ThisItem.ID); Navigate({e.screen('Detail')})"
+        else:
+            opened = everything
+        return dict(open=opened, all=everything)
+
     def welcome(self, node, texts):
         text = self.text
         if node is not None and node.kind == "map" and "entries" in node.value:
@@ -791,6 +974,8 @@ class Spec:
                 texts=texts,
             ),
         )
+        if got.get("layout", "split") == "split" and "drawing" not in got and "drawing" not in node.value:
+            return self.fail(node.line, "welcome", "the split layout needs drawing: {svg, fill, alt}; without a drawing use layout: centered")
         if "drawing" in got:
             got["visual"] = got.pop("drawing")
         if "facts" in got:
@@ -801,8 +986,9 @@ class Spec:
             got["texts"] = {**got.get("texts", {}), "start": got["start"]}
         return {**got, "start": tpl_base.start_action(self.nav)}
 
-    def navigation(self, node):
-        """The menu of every screen. Without nav it lists each entity and the users; every section must be in it."""
+    def navigation(self, node, style=None):
+        """The menu of every screen. Without nav it lists each entity and the users; every section must be in it. style:
+        in the bar or at the side; when the file says nothing, at the side with groups or more sections than a bar holds."""
         rows, made, line = [], [], node.line if node else 1
         if node is None:
             for key, shape in self.shape.items():
@@ -811,10 +997,11 @@ class Spec:
         keys = dict(
             title=self.text,
             icon=self.text,
-            open=self.one_of(*self.shape, "users"),
+            open=self.one_of(*self.shape, "users", *(["home"] if self.home else [])),
             mail=self.text,
             action=self.formula,
             visible=self.condition,
+            group=self.text,
         )
         for i, row in enumerate(node.value if node and node.kind == "list" else [], 1):
             got = self.take(row, f"nav[{i}]", keys, ("title", "icon"))
@@ -823,18 +1010,24 @@ class Spec:
                 self.fail(row.line, f"nav[{i}]", "needs one of open, mail or action")
             elif kinds[0] in got:
                 rows.append((row.line, got))
+        if self.home and not any(got.get("open") == "home" for _, got in rows):      # the first section, so the app starts there
+            home = self.home.value.get("title") if self.home.kind == "map" else None
+            rows.insert(0, (line, dict(title=home.value if home and home.kind == "text" else "Inicio", icon="house", open="home")))
         for at, got in rows:
             target = got.get("open")
-            if "icon" in got and got["icon"] not in lucide.names():
+            if "icon" in got and not lucide.known(got["icon"]):
                 self.fail(at, "nav", f"{got['icon']!r} is not a Lucide icon{near(got['icon'], lucide.names())}")
                 got["icon"] = "table-2"
             if "title" not in got or "icon" not in got:
                 continue
-            screen = "Users" if target == "users" else f"{target}List" if target else ascii_name(got["title"])
+            screen = {"users": "Users", "home": "Home"}[target] if target in ("users", "home") else f"{target}List" if target else ascii_name(got["title"])
             visible = "isAdmin" if target == "users" else self.opens.get(target, "hasAccess")
             action = got.get("action") or (self.action(got["mail"]) if "mail" in got else f"Navigate(scr{screen})")
+            if action is BAD:
+                continue
             made.append(
-                dict(key=screen, title=got["title"], icon=got["icon"], action=action, visible=got.get("visible", visible))
+                dict(key=screen, title=got["title"], icon=got["icon"], action=action, visible=got.get("visible", visible),
+                     group=got.get("group"))
             )
         opened = {got.get("open") for _, got in rows}
         parents = {f.get("of") for shape in self.shape.values() for f in shape["fields"].values()} - {None}
@@ -844,7 +1037,8 @@ class Spec:
                 self.fail(line, "nav", f"nothing opens {key}: add {{title, icon, open: {key}}}")
         if "users" not in opened:
             self.fail(line, "nav", "nothing opens the users screen: add {title, icon, open: users}")
-        return self.call(line, "nav", t.navigation, made) if made else BAD
+        style = style or ("side" if len(made) > tpl_base.MOST_IN_BAR or any(item["group"] for item in made) else "bar")
+        return self.call(line, "nav", t.navigation, made, style, self.name) if made else BAD
 
     def title_of(self, key):
         shape = self.shape[key]
@@ -1001,6 +1195,22 @@ def summary(app, lang):
         yield f"\n{w['own']}: {', '.join(own)}"
 
 
+AMOUNT = re.compile(r"\b(monto|precio|importe|costo|total|subtotal|presupuesto|amount|price|cost|budget)\b", re.I)
+
+
+def ideas(app):
+    """What the kit can do for this app and the file does not use, one line each. Nothing for an app that needs none."""
+    if len(app.shape) > START_LISTS and not app.home:
+        yield (f"{len(app.shape)} lists and no home: ask what each role looks for first and write it in home "
+               "(references/complex-ui.md)")
+    if app.nav.style == "side" and not any(item.get("group") for item in app.nav):
+        yield "a side menu without groups: give each section its group"
+    for key, e in app.entities.items():
+        plain = [f.name for f in e.fields if f.kind == "number" and not f.style and AMOUNT.search(re.sub(r"(?<=[a-z])(?=[A-Z])", " ", f.name))]
+        if plain:
+            yield f"entities.{key}: {', '.join(plain)} looks like an amount: type: money writes it with its currency"
+
+
 def connect(path, out, lang, allow_custom=False):
     """The app over SharePoint lists, with what is needed to create them. Returns the exit code."""
     app = Spec(path, sharepoint=True, allow_custom=allow_custom)
@@ -1083,6 +1293,8 @@ def run(args):
         return 0
     if args.command == "check":
         print(f"{args.spec.name}: no problems, {len(app.screens)} screens")
+        for idea in ideas(app):
+            print("idea: " + idea)
         return 0
     if args.command == "preview":
         return preview(app, args.out or root / "design", args.lang)
