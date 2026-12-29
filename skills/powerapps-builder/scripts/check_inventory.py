@@ -48,6 +48,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "core/powerapps-yaml")]
 import kit_paths  # noqa: E402,F401
 import app_kit  # noqa: E402
+import choose  # noqa: E402
 import pa_build  # noqa: E402
 import project_tree  # noqa: E402
 import shadcn  # noqa: E402
@@ -308,7 +309,21 @@ def report(data):
     lines = ["  ".join([*(cell.ljust(width) for cell, width in zip(row, widths)), row[3]]) for row in rows]
     lines += ["", f"Differences ({len(differences)}), to tell the user before building:", *("- " + d for d in differences)] if differences \
         else ["", "Differences: none"]
-    return "\n".join([*lines, *notes])
+    return "\n".join([*lines, *notes, *_choices(data)])
+
+
+def _choices(data):
+    """When to use, and when not, each library component of the plan, to read once more before building."""
+    usage, chosen = choose.read(), {}
+    for name, view, _ in _views(data):
+        for e in view["elements"]:
+            found = library_name(e["component"])
+            if found:
+                chosen.setdefault(found, []).append(name)
+    if not chosen:
+        return []
+    return ["", "Check each choice (core/powerapps-yaml/references/complex-ui.md):",
+            *(f"- {name}: {usage[name].use}. Not when {usage[name].avoid}: {' or '.join(usage[name].instead)}" for name in chosen if name in usage)]
 
 
 # ---------------------------------------------------------------- the built app

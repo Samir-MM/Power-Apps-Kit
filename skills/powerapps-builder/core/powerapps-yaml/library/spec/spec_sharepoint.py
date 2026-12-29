@@ -218,6 +218,10 @@ def problems(app):
         for column in item.columns:
             if column.name.lower() in RESERVED:
                 yield item.name, f"SharePoint already has a column {column.name!r}; rename the field"
+        for row in item.rows:
+            for name, value in row.items():
+                if isinstance(value, str) and re.match(r"\s*(?:[=@]|[+\-](?!\d))", value):       # a spreadsheet would run it
+                    yield item.name, f"the sample text {value!r} of {name} starts like a formula; write it another way"
 
 
 # ---------------------------------------------------------------- CSV

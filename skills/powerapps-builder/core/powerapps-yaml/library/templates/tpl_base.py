@@ -17,7 +17,7 @@ import re
 import app_kit as kit
 import pa_build as pb
 import tpl_source
-from app_kit import H, P, T, V, card_props, child, fit, height_of, icon, icon_button, spacer
+from app_kit import H, P, T, V, card_props, child, fit, height_of, icon, icon_button, overlay, spacer
 
 KEYS = ("Lector", "Editor", "Admin")      # stored in Rol and RolMinimo, lowest rank first; never shown
 SMALL = "App.Width < 540"                 # the title row stacks
@@ -37,7 +37,7 @@ WEIGHTS = {"text": 1.4, "long": 2, "number": 0.9, "date": 1.1, "choice": 1.1, "p
 ICONS = {"Back": (kit.lucide_icon("arrow-left"), "Ink"), "Menu": (kit.lucide_icon("menu"), "Ink")}
 
 # Modules whose ICONS app_state registers. One that does not exist yet is skipped.
-MODULES = ("tpl_entity", "tpl_welcome", "tpl_users", "tpl_list", "tpl_detail", "tpl_form")
+MODULES = ("tpl_entity", "tpl_welcome", "tpl_users", "tpl_home", "tpl_list", "tpl_detail", "tpl_form")
 
 # Default texts of the shared pieces. A pair is (title, explanation). A template merges them into its own TEXTS.
 TEXTS = {
@@ -45,6 +45,8 @@ TEXTS = {
     "menu": "Menú",
     "no_role": "Sin acceso",
     "waiting": ("Cargando datos…", "Espera un momento."),
+    "reading": "Cargando {many}…",
+    "refresh_failed": "No se pudieron actualizar los datos. Se muestran los últimos cargados.",
     "failed": ("No se pudieron cargar los datos", "Cierra la aplicación y vuelve a abrirla."),
     "idle": ("La aplicación no se ha iniciado", "Cierra la aplicación y vuelve a abrirla."),
     "denied": ("No tienes permiso para ver esta pantalla", "Pide acceso a la administración de la aplicación."),
@@ -77,7 +79,7 @@ STATE_TEXTS = {"load_failed": "No se pudieron cargar los datos. Vuelve a abrir l
 HEX = re.compile("#[0-9a-fA-F]{6}")
 SCREEN_LOOKUP = re.compile(r'\bLookUp\(\s*colPantallas\s*,\s*Pantalla\s*=\s*"((?:[^"]|"")*)"')
 OWN_COLUMNS = ("ID", "Nombre", "Correo", "Rol", "Activo", "Color")     # of colUsuarios, besides the app's own one
-_registered = {"versions": None, "tables": {}, "logo": False}          # what the last app_state defined; None before the first one
+_registered = {"versions": None, "tables": {}, "logo": False, "gates": {}, "motion": None}          # what the last app_state defined; None before the first one
 
 
 # ---------------------------------------------------------------- app look and shared state
@@ -89,7 +91,8 @@ def _palette(name, given, default):
     for key, value in given.items():
         if str(default.get(key, "#")).startswith("#") and not _is_hex(value):       # the tints are RGBA formulas
             raise ValueError(f"{name} palette: {key} must be a color as #RRGGBB, not {value!r}")
-    return {**default, **given}
+    made = {**default, **given}
+    return {**made, **kit.brand_tints(made["primary"], made["surface"], name == "dark"), **given}      # the tints are the ones of its brand
 
 
 def _is_hex(value):
@@ -107,9 +110,10 @@ def app_look(light, dark, *, canvas=None, radii=(6, 8, 12), font="Segoe UI"):
     """The app's own style, for app_state.
 
     light, dark  colors by name; the ones left out come from app_kit.LIGHT_PALETTE and DARK_PALETTE. A brand sets at
-                 least primary, primaryHover, primarySoft, primaryText and primaryEdge in both. primary sits under
-                 white labels: it needs 4.5:1 against white in both modes. The dark one is also the focus ring of the
-                 inputs: it needs 3:1 against the dark surface
+                 least primary in both: its hover, soft, text, edge and row tints are worked out from it
+                 (app_kit.brand_tints) unless they are given. primary sits under white labels: it needs 4.5:1 against
+                 white in both modes. The dark one is also the focus ring of the inputs: it needs 3:1 against the dark
+                 surface. app_kit.readable_primary(color) gives a brand color that meets the first one
     canvas       (light, dark) page colors behind the surfaces, as #RRGGBB; None uses the surface color
     radii        corners in px: S (small marks), M (controls), L (cards)
     font         a Power Apps font name
@@ -178,7 +182,7 @@ def _check_parents(loads):
 
 
 def app_state(look, icons=None, *, people, extra_field, tester, versions=(), screens=(), loads=(), formulas=None,
-              texts=None, sources=None, lang="es"):
+              texts=None, sources=None, lang="es", menu=None, motion=None):
     """The shared state every template reads, as the app_startup result that pa_build.write_app takes.
     Call it before building any screen: the controls read the theme and the icons it registers.
 
@@ -200,7 +204,12 @@ def app_state(look, icons=None, *, people, extra_field, tester, versions=(), scr
                  collections. Then people, tester and the rows of screens are not loaded, and nobody is an Admin
                  without being one in the list. A Source with sample=True only names the list that will replace the rows
     lang         the language of the comments in App.Formulas and OnStart
+    menu         navigation([...], "side"): the side menu reads its sections from the formula it adds here
+    motion       True or False writes the formula appMovimiento, which the drawings that move ask before moving (motion.py);
+                 None leaves the app without them
     """
+    if menu is not None:
+        formulas, icons = {**(formulas or {}), **menu.formulas}, {**menu.icons, **(icons or {})}
     sources = dict(sources or {})
     connected = any(not source.sample for source in sources.values())
     if sources and set(sources) != {"colUsuarios", *(["colPantallas"] if screens else [])}:
@@ -257,6 +266,8 @@ def app_state(look, icons=None, *, people, extra_field, tester, versions=(), scr
         "isAdmin": "hasAccess && varRank = 3",
         tpl_source.LIMIT: str(tpl_source.PAGE),
     }
+    if motion is not None and kit.motion.MOTION in (formulas or {}):
+        raise ValueError(f"{kit.motion.MOTION} is written by motion=; leave it out of the formulas")
     taken = {name.lower() for name in shared} & {name.lower() for name in formulas or {}}
     if taken:
         raise ValueError(f"these named formulas belong to the shared state: {sorted(taken)}")
@@ -266,14 +277,20 @@ def app_state(look, icons=None, *, people, extra_field, tester, versions=(), scr
     for load in loads:
         if hasattr(load, "table") and not load.gate:      # nobody without access receives data
             load.only(("", KEYS[0]))
-    _registered.update(versions=len(versions), tables=tables, logo="LogoMark" in (icons or {}))
-    return pb.app_startup(look["light"], look["dark"], {**kit.ICONS, **template_icons(), **(icons or {})},
+    _registered.update(versions=len(versions), tables=tables, logo="LogoMark" in (icons or {}), motion=None,
+                       gates={load.collection: load.gate for load in loads if hasattr(load, "table")})
+    later = any(getattr(load, "later", False) for load in loads)
+    if motion is not None:
+        formulas = {**(formulas or {}), kit.motion.MOTION: "true" if motion else "false"}
+        _registered["motion"] = kit.motion.MOTION
+    blank_logo = {"LogoMark": tuple(part.replace(kit.NEUTRAL, look["light_hex"]["Accent"]) for part in kit.ICONS["LogoMark"])}
+    return pb.app_startup(look["light"], look["dark"], {**kit.ICONS, **blank_logo, **template_icons(), **(icons or {})},
                           look["light_hex"], look["dark_hex"], loads=[*steps, *loads],
                           formulas={**shared, **(formulas or {})}, load_failed=texts["load_failed"], lang=lang,
                           functions={tpl_source.ALLOWS: tpl_source.allows(rank, bool(screens), lang)} if any(
                               getattr(load, "gate", None) for load in loads) else {},
                           # A screen may show the notices before anything raised one.
-                          state=[kit.TOAST_STATE, f'Set({tpl_source.ERROR}, "")'])
+                          state=[kit.TOAST_STATE, f'Set({tpl_source.ERROR}, "")', *([f"Set({READING}, false)"] if later else [])])
 
 
 def table_of(collection):
@@ -292,6 +309,58 @@ def entry_notices(table, texts, allowed, failed=None):
     again = f"!{table.refresh}, {kit.toast('warning', q(failed))}, " if failed else ""
     return (f"If({both('varLoaded', allowed)}, If({again}{table.cut}, "
             f"{kit.toast('warning', fx_text(title, count=tpl_source.LIMIT), q(info))}))")
+
+
+# ---------------------------------------------------------------- lists that the screens read (Source.later)
+
+READING = "varReading"      # true while a screen reads its lists
+
+
+def parents_of(entity):
+    """The entities that the record fields of an entity point to, and the ones that their titles need in turn."""
+    found = []
+    for item in entity.fields:
+        if item.parent and item.parent not in found:
+            found.append(item.parent)
+            title = item.parent.title
+            if title.kind == "record":
+                found += [e for e in parents_of(item.parent) if e not in found]
+    return found
+
+
+def entry_reads(own, texts, allowed, children=(), others=(), notice=True):
+    """Action for who enters a screen of an app that reads each list when it is needed: the lists the screen shows, then
+    the notices. own (or None) and children are read again when they are older than FRESH minutes; the parents, which only
+    give titles and options, and others the first time. Empty when none of them waits for the screens."""
+    fresh = [e for e in (*([own] if own else ()), *children)]
+    once = [*others]
+    for e in (*fresh, *others):
+        once += [p for p in parents_of(e) if p not in once]
+    steps, seen = [], set()
+    for e, again in [*((e, True) for e in fresh), *((e, False) for e in once)]:
+        if e.collection in seen or not e.source.later:
+            continue
+        seen.add(e.collection)
+        table = e.table
+        call = table.refresh if again else f"If({table.unread}, {table.load}, true)"
+        gate = _registered["gates"].get(e.collection)
+        steps.append(f"If({gate}, {call}, true)" if gate else call)
+    if not steps:
+        return ""
+    cut = ""
+    if own and notice:
+        title, info = texts["row_limit"]
+        cut = f", {own.table.cut}, {kit.toast('warning', fx_text(title, count=tpl_source.LIMIT), q(info))}" if not own.source.paged else ""
+    return (f"If({both('varLoaded', allowed)}, Set({READING}, true); "
+            f"If(!({' && '.join(steps)}), {kit.toast('warning', q(texts['refresh_failed']))}{cut}); Set({READING}, false))")
+
+
+def waiting_text(entity, texts, otherwise):
+    """What an empty list says while it is being read, when it could not be read, and otherwise (a formula)."""
+    if not entity.source.later:
+        return otherwise
+    return (f"If({READING}, {q(texts['reading'].replace('{many}', entity.texts['count_many']))}, {entity.table.unread}, "
+            f"{q(texts['failed'][0])}, {otherwise})")
 
 
 def check_versions(count):
@@ -436,7 +505,7 @@ def mark(nodes, template, skip=()):
 
 def toasts(texts):
     """The notices of a screen (app_kit.toast_layer) with the app's words."""
-    timer, gallery = kit.toast_layer(texts["close_toast"].replace('"', '""'))
+    timer, gallery = kit.toast_layer(texts["close_toast"].replace('"', '""'), _registered["motion"])
     return [timer, set_props(gallery, AccessibleLabel=q(texts["toasts"]))]
 
 
@@ -482,14 +551,58 @@ def kit_texts(nodes, texts, literals=None):
 
 # ---------------------------------------------------------------- navigation
 
-def navigation(items):
+SIDE = 1200         # px of App.Width from which the side menu stays open beside the page
+SIDE_W = 240
+MOST_IN_BAR = 6     # sections a bar shows without crowding; app_spec draws the side menu for more
+
+
+class Menu(list):
+    """The items of navigation(). style is "bar" or "side"; title, the name of the app over a side menu."""
+    style, title = "bar", ""
+
+    @property
+    def icons(self):
+        """The icons of the side menu, for app_state: it draws them from the theme, one image per section."""
+        return {"Nav" + item["key"]: (item["svg"], "Muted") for item in self} if self.style == "side" else {}
+
+    @property
+    def formulas(self):
+        """appMenu: one row per section, and one per group name, in order. Every screen reads this table, so the menu is
+        written once in the app."""
+        if self.style != "side":
+            return {}
+        rows, group = [], None
+        for item in self:
+            if item.get("group") and item["group"] != group:
+                shown = " || ".join(f"({other['visible']})" for other in self if other.get("group") == item["group"])
+                rows.append(f'{{Key: "", Title: {q(item["group"])}, Icon: "", Group: true, Show: {shown}}}')
+            elif group and not item.get("group"):       # what belongs to no group is not read as part of the last one
+                rows.append(f'{{Key: "", Title: "", Icon: "", Group: true, Show: {item["visible"]}}}')
+            group = item.get("group")
+            rows.append(f'{{Key: {q(item["key"])}, Title: {q(item["title"])}, Icon: varIcons.Nav{item["key"]}, Group: false, '
+                        f'Show: {item["visible"]}}}')
+        return {MENU: "Table(" + ", ".join(rows) + ")"}
+
+
+MENU = "appMenu"
+
+
+def navigation(items, style="bar", title=""):
     """The menu every business screen shows, for the nav parameter of the templates. The welcome never holds it.
 
+    style   "bar": the sections in the top bar, in a menu while they do not fit. "side": a column at the left from
+            SIDE px on, which its button hides, and a menu over the page below that; for more than MOST_IN_BAR sections
+            or for sections in groups. It needs app_state(menu=...), which writes the menu once for every screen
     items   [dict(key, title, icon, action, visible)] in order. key is the subject of the screen it opens ("OrderList",
             "Users"), or any ASCII word for another action; icon is a Lucide name; action and visible are formulas
-            without '='. A person sees only the items whose visible holds
+            without '='. A person sees only the items whose visible holds. group, in the side menu, is the name over the
+            sections that share it; write them together
+    title   the name of the app, for the bar over a side menu
     """
-    made = []
+    if style not in ("bar", "side"):
+        raise ValueError('the style of the navigation is "bar" or "side"')
+    made = Menu()
+    made.style, made.title = style, title
     for i, item in enumerate(items, 1):
         missing = [k for k in ("key", "title", "icon", "action", "visible") if not item.get(k)]
         if missing:
@@ -499,6 +612,13 @@ def navigation(items):
         made.append({**item, "svg": kit.lucide_icon(item["icon"])})
     if not made or len({item["key"] for item in made}) != len(made):
         raise ValueError("the navigation needs at least one item, each with its own key")
+    groups = [item.get("group") for item in made]
+    if any(groups):
+        if style == "bar":
+            raise ValueError("groups need the side menu")
+        for group in {g for g in groups if g}:
+            if len(groups) - groups[::-1].index(group) - groups.index(group) != groups.count(group):
+                raise ValueError(f"the sections of the group {group!r} are not together")
     return made
 
 
@@ -508,6 +628,65 @@ def start_action(nav, texts=None):
     steps = "".join(f"{item['visible']}, {item['action']}, " for item in nav if "Navigate(" in item["action"])
     warn = kit.toast("warning", q(none))
     return f"If({steps}{warn})" if steps else warn
+
+
+def _menu_rows(name, nav, active, current, texts, w, before=""):
+    """The sections as rows of one gallery: icon, name and the button over both. The open one is gray."""
+    gallery, on = "gal" + name, f'ThisItem.Key = {q(active or "")} && !ThisItem.Group'
+    label = kit.TX(f"lbl{name}Item", "=ThisItem.Title", "Body", 40, 9, f"{gallery}.Width - 52")
+    set_props(label, X="If(ThisItem.Group, 12, 40)", Y="If(ThisItem.Group, 16, 9)", Size=f"If(ThisItem.Group, 12, {float(pb.tok('Text.Body.Size')):g})",
+              Color="If(ThisItem.Group, varTheme.Color.Muted, varTheme.Color.Ink)",
+              FontWeight=f"If(ThisItem.Group || {on}, FontWeight.Semibold, FontWeight.Normal)")
+    glyph = pb.image(f"img{name}Item", "=ThisItem.Icon", 12, 11, 18, 18, "")
+    set_props(glyph, Visible="!ThisItem.Group")
+    room = f"{gallery}.Width - 2 - {kit.row_gutter(gallery, kit.NAV, 2)}"
+    back = pb.manual(f"con{name}Item", [], x=2, y=2, w=room, h=kit.NAV - 4)
+    back["props"].update(pb.radius("varTheme.Radius.M"))
+    set_props(back, Fill="varTheme.Color.Pressed", Visible=on)
+    steps = []
+    for item in nav:
+        action = ("false" if current else item["action"]) if item["key"] == active else item["action"]
+        steps.append(f"{q(item['key'])}, {action}")
+    press = overlay(f"btn{name}Item", f"{before}Switch(ThisItem.Key, {', '.join(steps)})", w=room, h=kit.NAV - 4,
+                    x=2, y=2, hover="varTheme.Color.Hover", pressed="varTheme.Color.Pressed", r="varTheme.Radius.M")
+    set_props(press, Visible="!ThisItem.Group", Tooltip="ThisItem.Title")
+    rows = f"Filter({MENU}, Show)"
+    node = pb.gallery(gallery, "=" + rows, kit.NAV, None, None, w, None, [back, glyph, label, press], label=texts["menu"])
+    return set_props(node, Selectable="false"), f"CountIf({MENU}, Show) * {kit.NAV}"
+
+
+def _nav_side(nav, active, current, texts):
+    """(button of the bar, column beside the page, layer of the menu for a narrow window). The button hides the column
+    where it fits and opens the layer where it does not."""
+    wide = f"App.Width >= {SIDE}"
+    opener = child(kit.icon_only("NavOpen", "Menu", texts["menu"], f"If({wide}, Set(varNavHidden, !varNavHidden), Set(varNavMenu, true))",
+                                 "ghost", 40, 18), 0, "Center")
+    set_props(opener, Visible="hasAccess")
+    rows, _ = _menu_rows("NavSide", nav, active, current, texts, None)
+    rows["props"].pop("Width", None)
+    set_props(child(rows, 1, "Stretch"), ShowScrollbar=f"Self.AllItemsCount * {kit.NAV} > Self.Height")
+    column = V("conNavSide", [rows], 0, pad=(12, 8, 12, 8), w=f"If({wide} && !varNavHidden && hasAccess, {SIDE_W}, 0)")
+    set_props(child(column, 0, "Stretch", w=f"If({wide} && !varNavHidden && hasAccess, {SIDE_W}, 0)"),
+              Fill="varTheme.Color.Sidebar", Visible=f"{wide} && !varNavHidden && hasAccess")
+    close = "Set(varNavMenu, false)"
+    entries, tall = _menu_rows("NavMenu", nav, active, current, texts, None, close + "; ")
+    set_props(stretch(entries), Height=f"Min({tall}, App.Height - 110)", ShowScrollbar=f"{tall} > App.Height - 110")
+    card = card_props(V("conNavCard", [entries], 0, pad=(8, 8, 8, 8), h=f"Min({tall}, App.Height - 110) + 16"))
+    set_props(card, X=GUTTER, Y=62, Width="Min(288, Parent.Width - 32)", DropShadow="DropShadow.Regular")
+    return opener, column, kit.layer("NavMenu", "varNavMenu", [card], False, close)
+
+
+def _beside(sections, layers):
+    """What a page beside the side menu changes: its breakpoints measure the width it has and not the one of the window,
+    and what opens over it adds the place of the page."""
+    for node in (n for root in sections for n in walk(root)):
+        for key, value in node["props"].items():
+            if "App.Width" in value:
+                node["props"][key] = re.sub(r"\bApp\.Width\b", "(App.Width - conNavSide.Width)", value)
+    for node in (n for root in layers for n in walk(root)):
+        for key, value in node["props"].items():
+            if "conPage." in value:
+                node["props"][key] = re.sub(r"\bconPage\.([XY])\b", r"(conBody.\1 + conContent.\1 + conPage.\1)", value)
 
 
 def _nav_bar(nav, active, current, texts):
@@ -562,19 +741,28 @@ def bar_logo():
 
 def top_bar(back, roles, texts, exit=ENTRY, nav=None, active=None, current=False):
     """The bar with the app's logo, the navigation, or with the way back when there is none, and the signed-in person. Returns
-    (bar, layers): the open menus are layers of the screen. back is the formula that leaves the screen; exit is the one
+    (bar, layers, side): the open menus are layers of the screen and side holds the column of a side menu. back is the formula that leaves the screen; exit is the one
     of the profile menu, which leaves the app."""
     account = kit.profile_trigger(role_fx=role_label("varRole", roles, texts["no_role"]), color_fx="myAccount.Color")
     menu = kit.profile_menu(exit, gutter=GUTTER, color_fx="myAccount.Color")
     kit_texts([account, menu], texts)
     first, layers = [back_button(back, texts), spacer("conBarGap")], [menu]
+    if getattr(nav, "style", "bar") == "side":
+        opener, column, places = _nav_side(nav, active, current, texts)
+        kit_texts([places], texts)
+        layers.append(places)
+        name = [set_props(child(T("lblBarTitle", nav.title, "Subheading"), 1, "Center"), Visible=f"!({SMALL})")] if nav.title else []
+        first, side = [*name, set_props(spacer("conBarGap"), **({"Visible": SMALL} if name else {}))], [column]
+        bar = H("conTopBar", [opener, *bar_logo(), *first, account], 8, h=60, pad=(4, 16, 4, 16))
+        set_props(bar, PaddingLeft=8, PaddingRight=GUTTER, Fill="varTheme.Color.Surface")
+        return stretch(bar), layers, side
     if nav:
         first, places = _nav_bar(nav, active, current, texts)
         kit_texts([places], texts)
         layers.append(places)
     bar = H("conTopBar", [*bar_logo(), *first, account], 8, h=60, pad=(4, 16, 4, 16))
     set_props(bar, PaddingLeft=GUTTER, PaddingRight=GUTTER, Fill="varTheme.Color.Surface")
-    return stretch(bar), layers
+    return stretch(bar), layers, []
 
 
 def wrap_title(head):
@@ -804,15 +992,20 @@ def shell(name, subject, *, template, back, roles, texts, sections, allowed="has
     current         True when this is the first screen of that section: then the menu is the way out and back is not
                     shown. On its other screens the way back goes above the content, column px wide as the content
     """
-    bar, menus = top_bar(back, roles, texts, exit, nav, active, current)
+    bar, menus, side = top_bar(back, roles, texts, exit, nav, active, current)
     if nav and not current:
         row = H("conBackRow", [back_button(back, texts)], 0, h=40, pad=(2, 2, 2, 2))
         sections = [child(row, 0, "Center", w=column) if column else stretch(row), *sections]
     for item in layers:
         set_props(item, Visible=both(allowed, item["props"]["Visible"][1:]))
     kit_texts(layers, texts)
-    root = V("conRoot", [bar, kit.rule("rctBar"), page(sections, allowed, gap=gap, inset=inset),
-                         blocked_state(exit, allowed, texts)], x=0, y=0, w="Parent.Width", h="Parent.Height")
+    body = [page(sections, allowed, gap=gap, inset=inset), blocked_state(exit, allowed, texts)]
+    if side:
+        _beside(body, layers)
+        content = child(V("conContent", body, 0), 1, "Stretch")
+        body = [child(H("conBody", [*side, set_props(kit.rule("rctNavSide", True), Visible="conNavSide.Visible"), content], 0,
+                        align="Stretch"), 1, "Stretch")]
+    root = V("conRoot", [bar, kit.rule("rctBar"), *body], x=0, y=0, w="Parent.Width", h="Parent.Height")
     # The tint of the open section is worked out from the registered theme by nav_item, so it is a literal on purpose.
     tinted = [f"{kind}{active}{place}" for kind in ("con", "btn") for place in ("NavLink", "NavEntry")]
     nodes, left = mark(guard_writes([root, *layers, *menus]), template, skip=tinted), f"var{subject}Left"

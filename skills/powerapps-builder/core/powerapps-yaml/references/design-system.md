@@ -117,7 +117,7 @@ Set(
             Success: {Text: ..., Fill: ..., Edge: ...}   // also Warning, Info
         },
         Field: {Fill: ..., Text: RGBA(10, 10, 10, 1), Border: ...},
-        Hex: {Ink: "#0A0A0A", Muted: "#666666", Primary: "#00843A", ...},
+        Hex: {Ink: "#0A0A0A", Muted: "#666666", Primary: "#4338CA", ...},
         Radius: {S: 6, M: 8, L: 12}
     }
 )

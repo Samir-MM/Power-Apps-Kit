@@ -14,7 +14,8 @@ name it.
 Every function returns true or false. When a write fails, varErrorDatos holds the message of the source.
 
 A list is read only for the roles that use it (Load.only), and entering its screen reads it again only when what is on
-the screen is older than FRESH minutes (ActualizarEquipos).
+the screen is older than FRESH minutes (ActualizarEquipos). In an app with many lists (Source.later) opening the app reads
+only the people and the access: each list is read by the first screen that shows it.
 
 A query that is not delegated stops at the data row limit (500 by default) without an error. A larger list is read in
 pages: every page is a delegated Filter over ROW, an indexed number column that holds a copy of the ID, because
@@ -45,6 +46,7 @@ WORDS = {
                number="Las listas grandes se leen por páginas con esta copia del ID.",
                change="Cambia una sola columna: {column}.",
                refresh="Vuelve a leer la lista {name} si pasaron {fresh} minutos desde la última vez.",
+               once="Lee la lista {name} la primera vez que una pantalla la necesita.",
                allows=("Dice si la persona que abre la app tiene al menos ese rol y su rol abre esa pantalla. Sin nombre de "
                        "pantalla, basta con tener acceso."),
                remove="Borra el registro que tiene ese ID.", delete="1. Borra la fila de la lista.", check="2. Solo si la lista ya no la tiene, la quita de las pantallas."),
@@ -58,6 +60,7 @@ WORDS = {
                number="Large lists are read in pages with this copy of the ID.",
                change="Changes one column: {column}.",
                refresh="Reads the list {name} again when {fresh} minutes went by since the last time.",
+               once="Reads the list {name} the first time a screen needs it.",
                allows=("Tells whether the person who opens the app has at least that role and it opens that screen. Without "
                        "a screen name, having access is enough."),
                remove="Deletes the record with that ID.", delete="1. Delete the row of the list.", check="2. Only when the list no longer has it, take it off the screens."),
@@ -66,10 +69,12 @@ WORDS = {
 
 @dataclass(frozen=True)
 class Source:
-    """A SharePoint list. size: the rows it is expected to reach. sample: a collection stands in for it."""
+    """A SharePoint list. size: the rows it is expected to reach. sample: a collection stands in for it. later: the
+    screens that show it read it, not the start of the app."""
     name: str
     size: int = PAGE
     sample: bool = False
+    later: bool = False
 
     def __post_init__(self):
         if not isinstance(self.name, str) or not re.fullmatch(r"[^\W\d_]\w*", self.name) or self.name.startswith("col"):
@@ -143,10 +148,12 @@ class Table:
         """{name: (comment, definition)}"""
         words, name = WORDS[lang], self.source.name
         made = {f"Cargar{name}": (words["load"].format(collection=self.collection, name=name), self._load(words))}
-        if self.refreshes and not self.source.paged:
-            made[f"Actualizar{name}"] = (words["refresh"].format(name=name, fresh=FRESH), (
-                f"Actualizar{name}(): Boolean = {{ If(!IsBlank({self._read}) && DateDiff({self._read}, Now(), TimeUnit.Minutes) < {FRESH}, "
-                f"true, {self.load}) }}"))
+        if self.refreshes:
+            # A list of many pages is read once: again on every visit would take longer than what it gives.
+            recent = "" if self.source.paged else f" && DateDiff({self._read}, Now(), TimeUnit.Minutes) < {FRESH}"
+            note = words["once" if self.source.paged else "refresh"].format(name=name, fresh=FRESH)
+            made[f"Actualizar{name}"] = (note, (
+                f"Actualizar{name}(): Boolean = {{ If(!IsBlank({self._read}){recent}, true, {self.load}) }}"))
         if self.saves:
             made[f"Guardar{self.noun}"] = (words["save"], self._save(words))
         for function, column in self.changes:
@@ -154,6 +161,11 @@ class Table:
         if self.removes:
             made[f"Eliminar{self.noun}"] = (words["remove"], self._remove(words))
         return made
+
+    @property
+    def unread(self):
+        """Condition: nobody read the list yet, so an empty collection says nothing."""
+        return f"IsBlank({self._read})"
 
     @property
     def _read(self):
@@ -170,11 +182,12 @@ class Table:
                 read = f"If({read}, Set({self._read}, Now()); true, false)"
             return f"{head}{{\n// {words['adapt']}\n{read}}}"
         names = ", ".join(columns)
-        return (f"{head}{{ With({{ultimaFila: Coalesce(First(Sort({name}, {ROW}, SortOrder.Descending)).{ROW}, 0)}}, "
+        read = (f"With({{ultimaFila: Coalesce(First(Sort({name}, {ROW}, SortOrder.Descending)).{ROW}, 0)}}, "
                 f"!IsError(ClearCollect({self.collection}, ShowColumns(Filter({name}, {ROW} = Blank()), {names}))) && "
                 f"!IsError(ForAll(Sequence(RoundUp(ultimaFila / {PAGE}, 0)), "
                 f"With({{desde: (Value - 1) * {PAGE}, hasta: Value * {PAGE}}}, "
-                f"Collect({self.collection}, ShowColumns(Filter({name}, {ROW} > desde && {ROW} <= hasta), {names}))))))}}")
+                f"Collect({self.collection}, ShowColumns(Filter({name}, {ROW} > desde && {ROW} <= hasta), {names}))))))")
+        return f"{head}{{ If({read}, Set({self._read}, Now()); true, false) }}" if self.refreshes else f"{head}{{ {read}}}"
 
     def _row(self, words):
         """The row to update, read once by _current. One that is no longer in the list is an error, never a new row."""
@@ -239,6 +252,11 @@ class Load(str):
     the functions, .call fills the collection and .gate is the condition to run it, None for always."""
 
     gate = None
+
+    @property
+    def later(self):
+        """True when the screens that show the list read it, and not the start of the app."""
+        return self.table.source.later
 
     def only(self, *uses):
         """Read the list only for the people who use it. uses: (screen, role), a Pantalla of the access table ("" for any

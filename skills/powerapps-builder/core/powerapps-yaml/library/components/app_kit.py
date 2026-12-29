@@ -21,6 +21,7 @@ import pa_build as pb
 import filter_policy
 import icons as _icons
 import label_width
+import motion
 from sizes import CONTROL, FIELD, NAV, TEXT
 import record_logic
 
@@ -97,32 +98,74 @@ def theme_mode(c, *, radii=(6, 8, 12), font="Segoe UI", canvas=None):
     }
 
 
-# Default palettes (neutral shadcn grays, green primary). Override the brand keys: dict(LIGHT_PALETTE, primary=...).
+def contrast(one, other):
+    """WCAG contrast of two #RRGGBB colors."""
+    def light(color):
+        channels = [v / 255 for v in bytes.fromhex(color[1:])]
+        return sum(w * (c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4)
+                   for c, w in zip(channels, (.2126, .7152, .0722))) + .05
+    a, b = light(one), light(other)
+    return max(a, b) / min(a, b)
+
+
+def _until(color, end, *backs, least=4.5):
+    """color, moved toward end in small steps until it reads on every back."""
+    for step in range(0, 101, 4):
+        made = pb._mix(color, end, step / 100)
+        if all(contrast(made, back) >= least for back in backs):
+            return made
+    return end
+
+
+def readable_primary(color, surface=None):
+    """The brand color as a fill under white labels: the same hue, darker only when white would not read on it. surface is
+    the one of the dark mode: there the color is also the focus ring, so a very dark one gets lighter until it shows."""
+    made = _until(color, "#000000", "#FFFFFF")
+    return _until(made, "#FFFFFF", surface, least=3) if surface else made
+
+
+def brand_tints(primary, surface, dark=False):
+    """The tints that go with a brand color: hover, soft fill, text, edge and the rows under the pointer or chosen. An app
+    that gives only its primary gets all of them, so no color of the default palette is left in it."""
+    toward = "#FFFFFF" if dark else "#000000"
+    soft = pb._mix(primary, surface, .78 if dark else .92)
+    text = _until(primary, toward, soft, surface)
+    if dark:
+        text = _until(pb._mix(primary, toward, .45), toward, soft, surface)
+    glow = text if dark else primary
+    return dict(primaryHover=pb._mix(primary, "#000000", .16), primarySoft=soft, primaryText=text,
+                primaryEdge=pb._mix(primary, surface, .55 if dark else .74), rowHover=rgba(glow, .07),
+                rowSel=rgba(glow, .12 if dark else .11), result=soft)
+
+
+# The kit has no brand: without a color the primary is a gray, and nobody takes it for a choice. The color comes from the
+# interview (brand.color in the app spec, app_look in Python) and its tints from brand_tints. Success, warning, danger and info
+# mean something, so they never follow the brand.
+NEUTRAL = "#3F3F46"
 LIGHT_PALETTE = dict(ink="#0A0A0A", text2="#404040", muted="#666666", surface="#FFFFFF", sidebar="#F5F5F5", soft="#F5F5F5",
                subtle="#FAFAFA", edge="#E5E5E5", edgeStrong="#D4D4D4", onInk="#FFFFFF", grid="#F0F0F0",
                hover="RGBA(100, 100, 100, 0.09)", pressed="RGBA(100, 100, 100, 0.16)",
-               rowHover="RGBA(0, 132, 58, 0.07)", rowSel="RGBA(0, 132, 58, 0.11)",
-               primary="#00843A", primaryHover="#006E31", primarySoft="#EAF8EF", primaryText="#006E31",
-               primaryEdge="#BDE5CB", danger="#DC2626", dangerHover="#B91C1C", dangerSoft="#FEF2F2",
+               primary=NEUTRAL, danger="#DC2626", dangerHover="#B91C1C", dangerSoft="#FEF2F2",
                dangerTint="RGBA(220, 38, 38, 0.12)", dangerTint2="RGBA(220, 38, 38, 0.22)",
                success="#166534", successSoft="#F0FDF4", successEdge="#BBF7D0", warning="#92400E",
-               warningSoft="#FFFBEB", warningEdge="#FDE68A", info="#5B21B6", infoSoft="#F5F3FF", infoEdge="#DDD6FE",
-               result="#EAF8EF", fieldFill="#FFFFFF", fieldEdge="#E5E5E5")
+               warningSoft="#FFFBEB", warningEdge="#FDE68A", info="#1E40AF", infoSoft="#EFF6FF", infoEdge="#BFDBFE",
+               fieldFill="#FFFFFF", fieldEdge="#E5E5E5")
 DARK_PALETTE = dict(ink="#FAFAFA", text2="#D4D4D4", muted="#A3A3A3", surface="#0A0A0A", sidebar="#111111", soft="#171717",
               subtle="#111111", edge="#262626", edgeStrong="#404040", onInk="#0A0A0A", grid="#1C1C1C",
               hover="RGBA(255, 255, 255, 0.07)", pressed="RGBA(255, 255, 255, 0.12)",
-              rowHover="RGBA(74, 222, 128, 0.07)", rowSel="RGBA(74, 222, 128, 0.12)",
-              primary="#00843A", primaryHover="#006E31", primarySoft="#0C2A18", primaryText="#4ADE80",
-              primaryEdge="#14532D", danger="#F87171", dangerHover="#EF4444", dangerSoft="#2A0E0E",
+              primary=readable_primary(NEUTRAL, "#0A0A0A"), danger="#F87171", dangerHover="#EF4444", dangerSoft="#2A0E0E",
               dangerTint="RGBA(248, 113, 113, 0.14)", dangerTint2="RGBA(248, 113, 113, 0.24)",
               success="#4ADE80", successSoft="#052E16", successEdge="#14532D", warning="#FBBF24",
-              warningSoft="#2A1A03", warningEdge="#713F12", info="#C4B5FD", infoSoft="#1E1338", infoEdge="#4C1D95",
-              result="#0C2A18", fieldFill="#E9E9F2", fieldEdge="#404040")
+              warningSoft="#2A1A03", warningEdge="#713F12", info="#93C5FD", infoSoft="#0E1B33", infoEdge="#1E3A8A",
+              fieldFill="#E9E9F2", fieldEdge="#404040")
+LIGHT_PALETTE.update(brand_tints(LIGHT_PALETTE["primary"], LIGHT_PALETTE["surface"]))
+DARK_PALETTE.update(brand_tints(DARK_PALETTE["primary"], DARK_PALETTE["surface"], dark=True))
+
 # Icon colors by palette name, per mode. Canvas, Surface, Ink and Accent also feed the installation guide.
-LIGHT_HEX = {"Canvas": "#FFFFFF", "Surface": "#FFFFFF", "Ink": "#0A0A0A", "Accent": "#00843A", "Muted": "#666666",
-             "Primary": "#00843A", "PrimaryText": "#006E31", "Danger": "#DC2626", "White": "#FFFFFF"}
-DARK_HEX = {"Canvas": "#0A0A0A", "Surface": "#0A0A0A", "Ink": "#FAFAFA", "Accent": "#00843A", "Muted": "#A3A3A3",
-            "Primary": "#4ADE80", "PrimaryText": "#4ADE80", "Danger": "#F87171", "White": "#FFFFFF"}
+LIGHT_HEX = {"Canvas": "#FFFFFF", "Surface": "#FFFFFF", "Ink": "#0A0A0A", "Accent": NEUTRAL, "Muted": "#666666",
+             "Primary": NEUTRAL, "PrimaryText": LIGHT_PALETTE["primaryText"], "Danger": "#DC2626", "White": "#FFFFFF"}
+DARK_HEX = {"Canvas": "#0A0A0A", "Surface": "#0A0A0A", "Ink": "#FAFAFA", "Accent": NEUTRAL, "Muted": "#A3A3A3",
+            "Primary": DARK_PALETTE["primaryText"], "PrimaryText": DARK_PALETTE["primaryText"], "Danger": "#F87171", "White": "#FFFFFF"}
 
 # Icons come from the Lucide library (icons.py, every icon of https://lucide.dev): never draw a path by hand,
 # validate.py errors on a 24 x 24 SVG that is not a library icon. LUCIDE keeps the kit's short keys.
@@ -167,7 +210,7 @@ ICONS = {
 ICONS = {k: (lucide(svg), color) for k, (svg, color) in ICONS.items()}
 # Placeholder for the team's logo: replace the LogoMark entry with the real one (svg_to_image.py)
 ICONS["LogoMark"] = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><rect width='36' height='36' rx='8' "
-                     "fill='#00843A'/><text x='18' y='21.5' text-anchor='middle' font-family='Segoe UI, Arial' "
+                     f"fill='{NEUTRAL}'/><text x='18' y='21.5' text-anchor='middle' font-family='Segoe UI, Arial' "
                      "font-size='9' font-weight='700' fill='#FFFFFF'>LOGO</text></svg>", "White")
 
 # ---------------------------------------------------------------- sample data
@@ -746,6 +789,15 @@ def search_box(name, hint, label, w=None, h=CONTROL):
     return c
 
 
+def spinner(name, label, visible):
+    """Library Spinner (ModernSpinner) with its text: the sign of loading. It moves by itself in every player, which an
+    animated SVG does not (references/motion.md)."""
+    s = _unplace(lib("Spinner", name)[0])
+    s["props"].update(Label="=" + label, Visible="=" + visible, Width="=Min(260, Parent.Width - 48)", Height="=72",
+                      SpinnerColor="=varTheme.Color.Primary.Base", TrackColor="=varTheme.Color.Border", Color="=varTheme.Color.Muted")
+    return child(s, 0, "Center")
+
+
 def field(name, label, control, ctrl_h=FIELD, flex=1, extra=None):
     """A label over its control (13 px label, 8 px gap). flex is the share of the row the field takes."""
     kids = [T("lbl" + name, label, "Field"), control] + ([extra] if extra else [])
@@ -917,7 +969,7 @@ TOAST_ROW, TOAST_CARD = 96, 84
 TOAST_WIDTH = 356         # of the card, as in Sonner; 416 px looked like a banner in a real app (2026-12-23)
 # Literal colors that read on the light and the dark surface (3:1 or more), so an app needs no new palette names.
 TOAST_ICONS = {
-    "ToastSuccess": (lucide_icon("circle-check"), "#16A34A"), "ToastInfo": (lucide_icon("info"), "#8B5CF6"),
+    "ToastSuccess": (lucide_icon("circle-check"), "#16A34A"), "ToastInfo": (lucide_icon("info"), "#2563EB"),
     "ToastWarning": (lucide_icon("triangle-alert"), "#D97706"), "ToastError": (lucide_icon("circle-x"), "#EF4444"),
 }
 ICONS.update(TOAST_ICONS)
@@ -944,9 +996,9 @@ def toast(kind, title, detail='""'):
     return f'MostrarAviso("{kind}", {title}, {detail})'
 
 
-def toast_layer(tip="Cerrar aviso"):
+def toast_layer(tip="Cerrar aviso", motion_on=None):
     """[timer, gallery] of the notices, for the end of every screen that runs toast(): bottom right, the newest below,
-    three at most, over the dialogs. The library Toast draws three fixed cards (50 controls); one gallery needs 10."""
+    three at most, over the dialogs. motion_on, a true or false formula, draws the tick of a success (motion.check). The library Toast draws three fixed cards (50 controls); one gallery needs 10."""
     by_kind = lambda **values: ("Switch(ThisItem.Kind, " + ", ".join(f'"{k}", {v}' for k, v in values.items()) + ")")
     timer = pb.node("tmrToast", "Timer@2.1.1", {
         "X": "=0", "Y": "=0", "Width": "=1", "Height": "=1", "Visible": "=false", "Duration": "=100", "Repeat": "=true",
@@ -961,7 +1013,8 @@ def toast_layer(tip="Cerrar aviso"):
     card["props"].update(DropShadow="=DropShadow.Regular", BorderColor="=" + by_kind(
         success="varTheme.Color.Success.Edge", warning="varTheme.Color.Warning.Edge", error="varTheme.Color.Danger.Base",
         info="varTheme.Color.Info.Edge"))
-    glyph = pb.image("imgToast", "=" + by_kind(success="varIcons.ToastSuccess", warning="varIcons.ToastWarning",
+    done = motion.check("#16A34A", 'Text(ThisItem.Started, "[$-en-US]hhmmss")', motion_on) if motion_on else "varIcons.ToastSuccess"
+    glyph = pb.image("imgToast", "=" + by_kind(success=done, warning="varIcons.ToastWarning",
                                                error="varIcons.ToastError", info="varIcons.ToastInfo"),
                      22, 34, 20, 20, "")
     alone = 'IsBlank(ThisItem.Detail) || ThisItem.Detail = ""'

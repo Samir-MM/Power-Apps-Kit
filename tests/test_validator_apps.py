@@ -323,7 +323,7 @@ class TemplateLooks(unittest.TestCase):
     def test_a_look_that_only_resembles_an_allowed_one_is_flagged(self):
         for props in (
                 {"Fill": "=RGBA(10, 10, 10, 0.45)", "Width": "=300", "Height": "=200"},
-                {"Fill": "=RGBA(0, 132, 58, 0.45)", "Width": "=Parent.Width", "Height": "=Parent.Height"},
+                {"Fill": "=RGBA(15, 118, 110, 0.45)", "Width": "=Parent.Width", "Height": "=Parent.Height"},
                 {"Fill": '=ColorValue(If(varDarkMode, "#0A0A0A", "#0F766E"))'},
                 {"Fill": '=ColorValue(Coalesce(varTheme.Hex.Primary, "#0F766E"))'},
                 {"Fill": '=If(ThisItem.Activo, ColorValue(ThisItem.Color), RGBA(1, 2, 3, 1))'},
@@ -335,7 +335,7 @@ class TemplateLooks(unittest.TestCase):
     def test_svg_text_is_allowed(self):
         rep = validate.Report("t.pa.yaml")
         rep.templates = {"imgA": "welcome"}
-        svg = "=\"data:image/svg+xml;utf8,\" & EncodeUrl(\"<svg fill='#00843A'/>\")"
+        svg = "=\"data:image/svg+xml;utf8,\" & EncodeUrl(\"<svg fill='#0F766E'/>\")"
         validate.check_template_looks({"imgA": ({"Image": svg}, None, [], 1)}, rep)
         self.assertEqual(rep.warnings, 0)
 

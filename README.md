@@ -72,6 +72,8 @@ Usa powerapps-builder para crear una app de pedidos de compra.
 Los empleados crean pedidos, los jefes los aprueban y todos ven el estado.
 ```
 
+**¿Es una app grande?** Dilo también: qué busca cada persona al entrar y qué registros llevan detalle, como los productos de un pedido. El kit arma el menú lateral, un inicio con cifras y gráficos, y las líneas dentro de cada registro.
+
 ## Pégala en Power Apps
 
 1. **Abre una app en blanco.** En la **Vista de árbol**, selecciona una pantalla y pega.

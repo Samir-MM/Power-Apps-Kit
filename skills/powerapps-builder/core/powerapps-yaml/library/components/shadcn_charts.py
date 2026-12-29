@@ -11,8 +11,10 @@ groups = [
     ["ActivityHeatmap TimelineBars", "DonutChart RankedBars GaugeChart"],
 ]
 
+import motion
+
 AXIS = "#767676"       # axis text: 4.5:1 on white
-FACE = "Consolas, Menlo, monospace"
+FACE = "Segoe UI, Open Sans, sans-serif"     # the font of the app: figures are not code (ux-principles.md, 6)
 GRID = "stroke='#7F7F7F' stroke-opacity='0.22' stroke-width='1'"
 LEFT, TOP, BOTTOM = 44, 18, 24     # room of the axis texts around a plot, px
 
@@ -118,22 +120,27 @@ def register(u, b):
         view["variant"] = "Horizontal"
         return [ruler, edit(view, X=f"={left}", Y="=0")]
 
+    still = "!true"          # `motion`: a true or false formula; true draws the marks when the chart arrives
+    unit = '"S/ "'           # what goes before an amount
     better = '"subir"'       # the direction that is good news; "bajar" for costs, errors or open tickets
 
     def money(value):
-        return f'"S/ " & Text({value}, "#,##0")'
+        return f'{unit} & Text({value}, "[$-en-US]#,##0", "en-US")'
 
-    def change(key, now, before, y):
-        """Rise or fall against another figure, with an icon: never color alone. It sits after the figure lblSd<key>Value."""
+    def change(key, now, before, y, pick="Blank()"):
+        """Rise or fall against another figure, with an icon: never color alone. It sits after the figure lblSd<key>Value.
+        pick, the chosen row, is worked out once."""
+        now, before = (v.replace(pick, "picked") for v in (now, before))
+        both = f"With({{picked: {pick}}}, With({{now: {now}, before: {before}}}, "
         def by_rate(good, bad):
-            return f'With({{now: {now}, before: {before}}}, If((now < before) = ({better} = "bajar"), {good}, {bad}))'
+            return both + f'If((now < before) = ({better} = "bajar"), {good}, {bad})))'
         danger, success = '"danger"', '"success"'
-        said = f'With({{now: {now}, before: {before}}}, Text(Abs(now - before) / Max(1, before) * 100, "0") & " %")'
+        said = both + 'Text(Abs(now - before) / Max(1, before) * 100, "0") & " %"))'
         label = text(key + "Change", "=" + said, 23, 1, "Parent.Width - 26", 20, 12, "=" + by_rate(b.tone(success, 1), b.tone(danger, 1)), True, clip=False)
         return shown(p.manual(f"conSd{key}Change", [
-            b.pic(key + "Change", let(f"now: {now}, before: {before}", f'ink: If((now < before) = ({better} = "bajar"), {b.tone_hex(success)}, {b.tone_hex(danger)})',
+            b.pic(key + "Change", let(f"picked: {pick}", f"now: {now}, before: {before}", f'ink: If((now < before) = ({better} = "bajar"), {b.tone_hex(success)}, {b.tone_hex(danger)})',
                                        f"If(now < before, {b.tinted('trending-down', 'ink')}, {b.tinted('trending-up', 'ink')})"), 7, 5, 12), label,
-        ], after(key, 6), y, f"Len(lblSd{key}Change.Text) * 7 + 34", 22, fill="=" + by_rate(b.tone(success, 0), b.tone(danger, 0)), r=6), f"{before} > 0")
+        ], after(key, 6), y, f"Len(lblSd{key}Change.Text) * 7 + 34", 22, fill="=" + by_rate(b.tone(success, 0), b.tone(danger, 0)), r=6), f"With({{picked: {pick}}}, {before}) > 0")
 
     def figure(key, value, y=0, size=30):
         return text(key + "Value", "=" + value, 0, y, f'Len(Substitute(Substitute(Substitute(Self.Text, ",", ""), ".", ""), " ", "")) * {round(size * 0.58, 2)} + 20', round(size * 1.5) + 1, size, INK, clip=False)
@@ -224,9 +231,10 @@ def register(u, b):
         f"Y: {level('one.Amount')}, Z: {level('Coalesce(one.Previous, base)')}}})",
         linked("Idx X Y Z"),
         f"now: {curve('Y')}, old: {curve('Z')}",
-        svg(fade, grid(), area("now", "Last(dots).X"),
+        svg(motion.chart_style(f"({still}) && IsBlank(varSdPoint)"), fade, grid(), area("now", "Last(dots).X"),
             f"If(Sum(shown, Previous) > 0, {stroke('old', '#7F7F7F', 1.5, stroke_opacity='0.7', stroke_dasharray='4 5')}, \"\")",
-            stroke("now", "&" + accent),
+            stroke("now", "&" + accent, stroke_opacity="0.3"),
+            stroke("now", "&" + accent, **{"class": motion.LINE, "pathLength": 1}),
             f"Concat(Filter(dots As d, d.Idx = varSdPoint || Mod(d.Idx - start, {every}) = 0) As d, "
             + words("d.Label", "=d.X", "=high - 5",
                     fill=f'" & If(d.Idx = varSdPoint, {accent}, "{AXIS}") & "') + ")",
@@ -249,11 +257,11 @@ def register(u, b):
             title("Trend", "Ventas", f'=If(IsBlank(varSdPoint), "Total del periodo", {chosen}.Label)', picker, f"CountRows({spans}) * 44 - 8"),
             strip("TrendFigure", [
                 figure("Trend", said),
-                change("Trend", now, old, 13)], 46),
+                change("Trend", now, old, 13, chosen)], 46),
             strip("TrendPlot", [picture("TrendArt", trend, f'="Ventas de " & First({seen}).Label & " a " & Last({seen}).Label & ", total " & {money(f"Sum({seen}, Amount)")}'),
                                 *bands("Trend", seen, "varSdPoint", '=ThisItem.Label & ": " & ' + money("ThisItem.Amount"))], 220),
             key_line("Trend", "Este periodo", "Periodo anterior", accent)], 640),
-        points=points, spans=spans, accent=accent, better=better)
+        points=points, spans=spans, accent=accent, better=better, motion=still, unit=unit)
 
     # Columns --------------------------------------------------------------------------------------------------------
     columns = table("Idx Label Amount Previous", *(
@@ -262,29 +270,32 @@ def register(u, b):
     pick = f"LookUp({columns}, Idx = varSdColumn)"
     dim = 'If(IsBlank(varSdColumn) || varSdColumn = one.Idx, {}, {})'
 
-    def column(value, x, fill, opacity):
+    def column(value, x, fill, opacity, moves=False):
         y = level(value)
-        return tag("rect", x=x, y="=" + y, width="=bar", height=f"=Max(0, high - {BOTTOM} - ({y}))", rx=4, fill=fill,
-                   fill_opacity=f'&Text({opacity}, "0.0", "en-US")')
+        def mark(solid, **more):
+            return tag("rect", x=x, y="=" + y, width="=bar", height=f"=Max(0, high - {BOTTOM} - ({y}))", rx=4, fill=fill,
+                       fill_opacity=f'&Text({solid}, "0.0", "en-US")', **more)
+        # A pale column with the right height stays under the one that grows.
+        return mark("0.3") + " & " + mark(opacity, **{"class": motion.COLUMN}) if moves else mark(opacity)
 
     for single in (False, True):
         key = "Bars" if single else "Columns"
         most = f"Max({columns}, Amount)" if single else f"Max({columns}, Max(Amount, Coalesce(Previous, 0)))"
         if single:
-            marks = column("one.Amount", "=middle - bar / 2", "&" + accent, dim.format("1", "0.3"))
+            marks = column("one.Amount", "=middle - bar / 2", "&" + accent, dim.format("1", "0.3"), True)
         else:
             marks = (column("Coalesce(one.Previous, 0)", "=middle - bar - 1", "#7F7F7F", dim.format("0.4", "0.2")) + " & "
-                     + column("one.Amount", "=middle + 1", "&" + accent, dim.format("1", "0.3")))
+                     + column("one.Amount", "=middle + 1", "&" + accent, dim.format("1", "0.3"), True))
         bars = let(
             f"{SIZE}, most: {most}, band: recSd{key}Band.Width",
             *axis(),
             "bar: Min(36, band * 0.58)" if single else "bar: Min(20, band * 0.32)",
-            svg(grid(), f"Concat({columns} As one, With({{middle: {LEFT} + (one.Idx - 0.5) * band}}, " + marks + " & "
+            svg(motion.chart_style(f"({still}) && IsBlank(varSdColumn)"), grid(), f"Concat({columns} As one, With({{middle: {LEFT} + (one.Idx - 0.5) * band}}, " + marks + " & "
                 + "If(Mod(one.Idx - 1, Max(1, RoundUp(34 / band, 0))) = 0 || one.Idx = varSdColumn, "
                 + words("one.Label", "=middle", "=high - 5", fill=f'" & If(one.Idx = varSdColumn, {accent}, "{AXIS}") & "') + ', "")))'))
         now, old = (f"Coalesce(If(IsBlank(varSdColumn), Sum({columns}, {f}), {pick}.{f}), 0)" for f in ("Amount", "Previous"))
         said = f'Text({now}, "#,##0")'
-        amount = [figure(key, said)] + ([] if single else [change(key, now, old, 13)])
+        amount = [figure(key, said)] + ([] if single else [change(key, now, old, 13, pick)])
         body = [
             title(key, "Pedidos por mes" if single else "Pedidos atendidos", f'=If(IsBlank(varSdColumn), "Total del periodo", {pick}.Label)'),
             strip(key + "Figure", amount, 46),
@@ -292,10 +303,10 @@ def register(u, b):
                                  *bands(key, columns, "varSdColumn", '=ThisItem.Label & ": " & Text(ThisItem.Amount, "#,##0")')], 220)]
         if single:
             add("ColumnChartSingle", "Una columna por periodo. Toca una columna para ver su cifra.", card(key, body, 640),
-                columns=columns, accent=accent)
+                columns=columns, accent=accent, motion=still)
         else:
             add("ColumnChart", "Compara cada periodo con el anterior en dos columnas. Toca una para ver su cifra.",
-                card(key, [*body, key_line(key, "Este año", "Año anterior", accent)], 640), columns=columns, accent=accent, better=better)
+                card(key, [*body, key_line(key, "Este año", "Año anterior", accent)], 640), columns=columns, accent=accent, better=better, motion=still)
 
     # Stacked bars ---------------------------------------------------------------------------------------------------
     days = "Lun Mar Mié Jue Vie Sáb Dom".split()
@@ -514,7 +525,7 @@ def register(u, b):
         bar, inset(hit("RankPick", '=ThisItem.Label & ": " & ' + money("ThisItem.Amount"), toggle("varSdRank"), 8), "galSdRank.Width", 48)], "Ranking")
     add("RankedBars", "Ranking de mayor a menor en barras horizontales. Admite nombres largos.",
         card("Ranked", [title("Ranked", "Gasto por categoría", "De mayor a menor"), (ranking, f"CountRows({rows}) * 48")], 520),
-        rows=rows, accent=accent)
+        rows=rows, accent=accent, unit=unit)
 
     # Sparkline ------------------------------------------------------------------------------------------------------
     trail = table("Idx Amount", *([str(i), str(v)] for i, v in enumerate((32, 38, 35, 44, 41, 52, 49, 58, 55, 67), 1)))

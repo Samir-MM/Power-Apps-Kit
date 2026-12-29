@@ -11,7 +11,9 @@ For screens built from components or templates, reviews and Studio fixes. An app
 | A whole app of records | `references/app-spec.md` |
 | A welcome, users, list, detail or create/edit screen | `references/templates.md`, then `python3 library/templates/templates.py <name>` |
 | Theme, layout primitives, adapters, filters, navigation, focus | `references/app-kit.md` |
-| Which component fits, its theme, variants, data and behavior | `references/shadcn.md` ("Which one to use"), `python3 library/components/shadcn.py NAME --describe` |
+| Which component to use, when and when not | `python3 library/components/choose.py <need>`; for several sections or roles, `references/complex-ui.md` |
+| Theme, variants, data and behavior of a component | `references/shadcn.md`, `python3 library/components/shadcn.py NAME --describe` |
+| Something that moves | `references/motion.md` |
 | Which control for an element; its properties, enums and notes | `references/catalog.md`, `catalog/catalog.json` → `controls["<Type>"]` |
 | Containers, responsive, sizes, modals, text, borders, performance | `references/layout.md` |
 | Formulas, delegation, concurrency, reserved names | `references/powerfx.md` |
@@ -29,7 +31,7 @@ For screens built from components or templates, reviews and Studio fixes. An app
 
 1. Pick the paste format: a control list (into an open screen) or a `Screens:` block (whole screens, one file per app). The App node cannot be pasted.
 2. New app: one design system first, with identical Light and Dark keys. Existing app: reuse its definitions.
-3. Classify every element (`references/catalog.md`, "Element role → control"): what a person clicks, types or picks is that real control; rows with the same structure are one gallery. A new design brings its elements and components in `docs/inventory.yaml` (`../../references/flow-a-build.md`, step 2).
+3. Classify every element (`python3 library/components/choose.py <need>`, then `references/catalog.md`, "Element role → control"): what a person clicks, types or picks is that real control; rows with the same structure are one gallery. A new design brings its elements and components in `docs/inventory.yaml` (`../../references/flow-a-build.md`, step 2).
 4. A template if one fits, with the layout the brief asks for; otherwise components from the library inside `pa_build` containers. Past a few dozen controls, write a script.
 5. Validate until 0 errors and 0 warnings. A new design also passes the other checks of `../../references/flow-a-build.md`, step 5, and the user approves its preview (step 6). Then hand over.
 

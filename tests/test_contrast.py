@@ -48,23 +48,23 @@ class ContrastTests(unittest.TestCase):
                          "=RGBA(115, 115, 115, 1)")
 
     def test_active_icon_and_brand_tint(self):
-        tokens = {"varTheme": {"Color": {"Primary": {"Base": "#00843A"}}}}
+        tokens = {"varTheme": {"Color": {"Primary": {"Base": "#0F766E"}}}}
         marker = {"rctTabIndicator": {"Control": "Rectangle", "Properties": {"Fill": "=Color.Black"}}}
         image = {"imgTab": {"Control": "Image", "Properties": {"Image": "<svg stroke='#FFFFFF'/>"}}}
-        target = self.button(HoverFill="=RGBA(0,155,225,0.12)", PressedFill="=RGBA(0,132,58,0.16)",
+        target = self.button(HoverFill="=RGBA(37,99,235,0.12)", PressedFill="=RGBA(15,118,110,0.16)",
                              HoverColor="=Color.Black", PressedColor="=Color.Black", Fill="=Color.Transparent")
         group = [{"conInboxTab": {"Control": "GroupContainer", "Children": [marker, image, target]}}]
         bad = self.inspect(group, tokens)
         self.assertIn("active icon must match", bad)
         self.assertIn("HoverFill must use a translucent primary tint", bad)
         image["imgTab"]["Properties"]["Image"] = "<svg stroke='#000000'/>"
-        target["btnExample"]["Properties"]["HoverFill"] = "=RGBA(0,132,58,0.10)"
+        target["btnExample"]["Properties"]["HoverFill"] = "=RGBA(15,118,110,0.10)"
         good = self.inspect(group, tokens)
         self.assertNotIn("active icon must match", good)
         self.assertNotIn("must use a translucent primary tint", good)
 
     def test_admin_role_picker_is_not_a_navigation_destination(self):
-        tokens = {"varTheme": {"Color": {"Primary": {"Base": "#00843A"}}}}
+        tokens = {"varTheme": {"Color": {"Primary": {"Base": "#0F766E"}}}}
         role = {"conUsersRoleAdmin": {"Control": "GroupContainer", "Children": [
             self.button(HoverFill="=RGBA(0,0,0,0.1)", PressedFill="=RGBA(0,0,0,0.2)")
         ]}}

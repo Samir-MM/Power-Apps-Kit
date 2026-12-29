@@ -1,0 +1,245 @@
+# When to use each component of the library, and when not. Read it with choose.py, not by itself.
+# name | job | use it when | not when | instead | what a person would say (es) | key of the app spec that already draws it
+#
+# navigate
+Sidebar | navigate | an app with seven or more sections, or sections in groups, on a wide window | six sections or fewer | NavigationMenu | menú lateral, barra lateral, secciones, módulos | menu: side
+SidebarCollapsible | navigate | the same side menu where the work area needs the width, such as a board or a wide table | the sections have no recognizable icon | Sidebar | menú que se encoge, menú de iconos | menu: side
+NavigationMenu | navigate | two to six sections of the same weight | sections need groups or do not fit | Sidebar | menú superior, barra de navegación, secciones | menu: bar
+NavigationMenuDropdown | navigate | a top menu whose sections hold a few pages each | every section is one page | NavigationMenu | submenú, menú superior con opciones |
+MegaMenu | navigate | a portal with ten or more destinations in two or three families | an app of daily work: a side menu stays in view | Sidebar | portal, muchos destinos, menú grande |
+Menubar | navigate | a tool with commands by family, such as an editor (file, edit, view) | the entries are sections of an app | NavigationMenu | archivo editar ver, comandos |
+Breadcrumb | navigate | three or more levels, where the person goes back to one in the middle | two levels: a back button is enough | ButtonGhost | ruta, migas, dónde estoy |
+Tabs | navigate | two to six parts of one record or subject, read one at a time | the parts are compared with each other, or they are steps in order | Accordion, Stepper | pestañas, partes de un registro | detail.layout: tabs
+TabsCounts | navigate | tabs where the number in each one decides which to open | the numbers do not change what the person does | Tabs | pestañas con cantidad, bandejas |
+TabsVertical | navigate | settings or help with seven or more parts on a wide window | a phone, or fewer than seven parts | Tabs | configuración, ajustes por sección |
+TabsSegmented | navigate | two to four views of the same data (week, month; list, board) | they hold different content | Tabs | alternar vista, semana mes, conmutador |
+Pagination | navigate | a list read page by page, with its position | a list that scrolls well, up to some 100 rows | TableList | páginas, siguiente |
+PaginationNumbered | navigate | people jump to a page they remember | they only go forward | Pagination | número de página |
+RecordStepper | navigate | the person goes through the records one after another from the open one | they come back to the list every time | RecordPreview | anterior y siguiente registro, revisar uno por uno |
+LauncherGrid | navigate | the first screen of a portal: up to eight destinations that need a sentence each | an app with data of its own to show first | KpiGrid | portal, accesos, inicio con botones, módulos |
+LauncherGridCompact | navigate | destinations whose title says enough, or a phone | the destinations are new to the person | LauncherGrid | accesos rápidos, iconos de inicio |
+Command | navigate | expert people with more than fifteen commands or records to jump to | casual use: nobody discovers it | SearchInput | buscador de comandos, ir a |
+Carousel | navigate | a few pictures or notices that nobody must read | anything the person needs to find or compare | CardList | carrusel, galería de imágenes |
+SpeedDial | navigate | two or three quick creations on a phone | a desktop screen with room for a visible button | ButtonWithIcon | botón flotante, crear rápido |
+ActionBar | act | actions over several selected rows | actions over one record | DropdownMenuRow | acciones masivas, seleccionar varios |
+# act
+Button | act | the main action of the screen, one per view | there is already another main one | ButtonOutline | botón, guardar, crear, confirmar |
+ButtonOutline | act | the secondary action beside the main one | it is the action everybody comes for | Button | botón secundario, cancelar |
+ButtonSecondary | act | actions of the same weight in a tool row | it competes with the main action | ButtonOutline | botón gris |
+ButtonDestructive | act | the last click of a delete, inside its confirmation | the first click: that one only asks | AlertDialog | eliminar, borrar, anular |
+ButtonGhost | act | back, close and row actions that must not weigh | nobody would notice that it can be pressed | ButtonOutline | botón sin fondo, volver |
+ButtonTransparent | act | the press area over a drawing or a card | it holds a text of its own | ButtonGhost | área que se puede tocar |
+ButtonLink | act | an action inside a sentence or under a list ("see all") | it saves, sends or deletes | ButtonOutline | enlace, ver todos |
+ButtonIcon | act | an action with a universal icon, in a tight row, with its Tooltip | the icon needs a guess | ButtonWithIcon | botón de icono |
+ButtonWithIcon | act | the icon helps to find the action sooner | a row where every button would have one | Button | botón con icono, exportar, imprimir |
+ButtonSmall | act | actions inside rows and cards | the main action of a phone screen | Button | botón pequeño |
+ButtonLarge | act | a kiosk, a phone in the field, a welcome | forms and tables of an office app | Button | botón grande, kiosco, campo |
+ButtonDisabled | act | the action exists and the screen says what is missing for it | the person never may do it: hide it | Button | botón apagado, deshabilitado |
+ButtonLoading | act | the look of the button while something is being written | the wait is of a whole screen | Spinner | guardando |
+ButtonGroup | act | two or three actions over the same thing, equally likely | one is clearly the main one | SplitButtonJoined | grupo de botones |
+ButtonBadge | act | a button whose pending number brings people back | the number is always there and nobody clears it | ButtonIcon | notificaciones, pendientes con número |
+SplitButton | act | a main action and its menu, apart | they are one gesture | SplitButtonJoined | botón con menú |
+SplitButtonJoined | act | one action nearly always, with one to four less used variants | no variant is the usual one | DropdownMenu | guardar y, exportar como, botón con flecha |
+DropdownMenu | act | three to eight actions that do not deserve a button each | two actions, which fit in view | ButtonGroup | menú de opciones, más acciones |
+DropdownMenuRow | act | the actions of one row in a table or a list | the row has one action: the row itself opens it | TableList | tres puntos, acciones de fila |
+DropdownMenuNested | act | a command with a second level that changes often, such as "move to" | a phone, or options that fit in one level | DropdownMenu | menú de dos niveles, mover a |
+Toggle | act | one option of a tool row that stays pressed | a setting that is saved | Switch | activar filtro, negrita |
+ToggleGhost | act | the same inside a dense tool row | it stands alone | Toggle | alternar sin borde |
+ToggleFavorite | act | mark what the person comes back to | there is no list of favorites to find it again | Switch | favorito, estrella, destacar |
+# capture
+Input | capture | a short text | the value is one of a known list | Select | campo de texto, nombre, código | type: text
+InputFloating | capture | a short sign-in like form where space is tight | a form of more than four fields: a fixed label reads faster | Field | etiqueta flotante |
+InputMuted | capture | a field over a white card in a gray style | it could be read as disabled | Input | campo gris |
+InputDisabled | capture | a value that will be editable after another step | a value that is only read | RecordStrip | campo bloqueado |
+Textarea | capture | an explanation of more than one line | a name or a code | Input | comentario, descripción, observaciones | type: long
+TextareaMuted | capture | a long text inside a white card in a gray style | it could be read as disabled | Textarea | comentario gris |
+TextareaDisabled | capture | a long text that will be editable after another step | a text that is only read | Typography | texto bloqueado |
+Field | capture | any input with its label, help and error together | a search box | SearchInput | campo con validación, error del campo |
+FieldInvalid | capture | the look of a field with its error | before the person tries to save | Field | error, campo rojo |
+InputGroup | capture | a unit or a symbol that belongs to the value (kg, %, S/) | the unit changes per row | CurrencyInput | unidad, símbolo, kilos |
+CurrencyInput | capture | an amount whose currency the person chooses | the app has one currency | InputGroup | monto, soles, dólares, moneda | type: money
+NumberInput | capture | a small quantity that goes up and down by one | an amount or a large number | InputGroup | cantidad, unidades | type: number
+PhoneInput | capture | a phone with its country prefix | all the numbers are of one country | Input | teléfono, celular |
+Password | capture | a mock of a sign-in | a real app: people already sign in with Microsoft | UserMenu | contraseña |
+PasswordReveal | capture | the same with the eye button | a real app: people already sign in with Microsoft | UserMenu | mostrar contraseña |
+InputOTP | capture | a mock of a code screen | a real app: it verifies nothing | UserMenu | código de verificación |
+DatePicker | capture | one date | a range, or a day with free slots | DateRangePicker, SlotPicker | fecha, vencimiento | type: date
+DateRangePicker | capture | a start and an end that belong together | one date | DatePicker | desde hasta, rango, periodo |
+TimePicker | capture | an exact time | the free times are known | SlotPicker | hora, turno |
+SlotPicker | capture | a day and a free time to book | any time is valid | TimePicker | reservar, cita, horario libre, sala |
+SignaturePad | capture | proof of delivery or reception, on a touch screen | an approval inside the app: who and when is already known | ApprovalCard | firma, conformidad, entrega |
+ImageUpload | capture | one picture, with its preview | several files | AttachmentMultiple | foto, evidencia, imagen |
+FileUpload | capture | files kept only while the app is open | they must be saved with the record | AttachmentMultiple | subir archivo |
+Attachment | capture | one file of a record | several files | AttachmentMultiple | adjunto, documento |
+AttachmentMultiple | capture | up to a few files of a record | one file | Attachment | adjuntos, documentos |
+Rating | capture | an opinion of one to five | a measure that somebody audits | NumberInput | estrellas, calificación |
+RatingFeedback | capture | the opinion and its reason, at the end of a service | in the middle of a task | Rating | encuesta, satisfacción |
+Slider | capture | an approximate value whose exact number does not matter | an exact number | NumberInput | deslizador, intensidad |
+SliderBubble | capture | the same when the current value must be read while moving | an exact number | Slider | deslizador con valor |
+FormSection | capture | five to fifteen fields that make two or three subjects | four fields or fewer | Field | formulario, sección | fields with section
+FormWizard | capture | a long form with parts that depend on the previous ones | fewer than eight fields: one page is faster | FormSection | pasos, asistente, formulario largo | form: steps
+FormDynamic | capture | the fields change with the kind of request | two fields change: show and hide them in the same page | FormSection | según el tipo, formulario condicional |
+Questionnaire | capture | one question at a time with one answer | the data of a record | FormSection | encuesta, pregunta |
+QuestionnaireMultiple | capture | one question with several answers | the data of a record | FormSection | encuesta de varias respuestas |
+# choose
+Select | choose | one of three to fifteen known options | two options, or a list that grows | RadioGroup, Combobox | lista desplegable, estado | type: choice
+SelectMuted | choose | a select over a white card in a gray style | it could be read as disabled | Select | lista gris |
+SelectDisabled | choose | an option that will open after another step | a value that is only read | RecordStrip | lista bloqueada |
+NativeSelect | choose | a short list where the menu of the platform is enough | the app already uses Select | Select | desplegable nativo |
+Combobox | choose | one of many records, with a search | fifteen options or fewer | Select | buscar y elegir, proveedor, producto | type: record
+ComboboxMultiple | choose | several of many, with a search | several of up to seven, which fit in view | CheckboxCard | elegir varios, etiquetas |
+PeoplePicker | choose | a person of the directory | the person is always who signed in | UserChip | responsable, asignar a, persona | type: person
+RadioGroup | choose | one of two to four options that people compare | more than five options | Select | una opción, prioridad |
+RadioGroupVertical | choose | the same with options that need a line each | short options, which fit in a row | RadioGroup | opciones con explicación |
+Checkbox | choose | an acceptance, or several of a short list | a setting that works at once | Switch | casilla, acepto |
+CheckboxCard | choose | options that need a title and a detail | short options | Checkbox | casilla con descripción |
+Switch | choose | a setting that works at once | it needs Save to count | Checkbox | activar, encendido, sí o no | type: bool
+SwitchCard | choose | a setting that needs an explanation | several settings together | SwitchList | activar con descripción |
+SwitchList | choose | three or more independent settings | one setting | SwitchCard | preferencias, notificaciones |
+Calendar | choose | the month as a reference, without events | the person has to pick or see events | DatePicker, EventCalendar | calendario del mes |
+# filter
+SearchInput | filter | any list of more than ten rows | the person always filters by the same field | FilterBar | buscar, buscador | list
+FilterBar | filter | one short choice that splits the list, almost always a status | two or more filters | FilterBarChips | filtrar por estado | list
+FilterBarChips | filter | two filters whose values must stay in view | three or more filters | FilterPanel | filtros activos, etiquetas de filtro |
+FilterPanel | filter | three to six filters, combined | one filter | FilterBar | filtros avanzados, varios filtros | list
+DrawerFilter | filter | the same on a phone, or when the filters are seldom touched | filters of daily use on a desktop | FilterPanel | panel de filtros |
+DateFilter | filter | keep the records of one day and see which days have any | a range of dates | DateRangePicker | por día, agenda, hoy |
+# compare: many records
+Table | compare | three to ten rows only to read | people sort or search | DataTable | tabla simple |
+DataTable | compare | search, sort and open, up to some hundreds of rows | the rows are compared by several columns at once | TableCompact | tabla, listado, registros, comparar | list.layout: table
+TableCompact | compare | a dense table of daily work: sort, compare and select many | a phone is the main device | TableList | tabla densa, comparar, seleccionar varios, operación |
+TableList | compare | a short list with a title, a detail and a status | more than four values per row | DataTable | lista, filas |
+TableGrid | compare | records recognized by a picture or two values | values compared down a column | DataTable | tarjetas en columnas, catálogo | list.layout: cards
+CardList | compare | records that need a sentence to be understood | more than some twenty | DataTable | tarjetas anchas, solicitudes |
+TableGrouped | compare | rows under a group with its subtotal | nobody asks for the subtotal | DataTable | agrupado, subtotales, por área |
+Tree | compare | parents and children of any depth | one level | TableGrouped | jerarquía, carpetas, organigrama, cuentas |
+Item | compare | one row with an action, on its own or in a short set | a list of records | TableList | fila, elemento |
+ItemMuted | compare | the same in a gray style, over a white card | it could be read as disabled | Item | fila gris |
+KanbanBoard | compare | work that people move through three to six stages | nobody changes the stage, or more than some thirty cards per stage | TableGrouped | tablero, etapas, flujo, tareas por estado |
+# read: one record
+RecordPreview | read | look at a record without losing the list | the record has tabs or a long form | Tabs | vista rápida, panel del registro |
+RecordStrip | read | the three to five facts that identify an open record | more than six facts | DataCardDetails | datos clave, cabecera |
+DataCardDetails | read | the facts of a record in a side column, with actions | the top of a page | RecordStrip | ficha, datos del registro | detail
+DataCard | read | the summary of a project with one action | facts in label and value | DataCardDetails | ficha del proyecto |
+Timeline | read | what happened to a record, in order, and who did it | what will happen | Gantt | historial, bitácora, cambios, auditoría |
+Accordion | read | questions and answers, or help, one at a time | content everybody has to read | Typography | preguntas frecuentes, plegable |
+AccordionMultiple | read | the same when two answers are read together | content everybody has to read | Accordion | varias respuestas abiertas |
+AccordionSettings | read | many settings by family | a few settings | SwitchList | configuración plegable |
+AccordionSteps | read | a task by groups that the person closes one by one | the steps have an order that cannot change | Stepper | tareas por grupo |
+Collapsible | read | a detail that few people need | everybody needs it | FormSection | ver más, detalle oculto |
+HoverCard | read | who or what is behind a name, without leaving | the person needs to act on it | RecordPreview | tarjeta de contacto |
+UserChip | read | one assigned person that can be removed | a list of people | AvatarGroup | persona asignada |
+Avatar | read | a person beside their name, by initials | things that are not people | Badge | iniciales, persona |
+AvatarGroup | read | who takes part, three to five people | their names matter | TableList | participantes, equipo |
+CodeBlock | read | a formula or a command to copy | common text | Typography | código, fórmula |
+AspectRatio | read | one real picture that must not deform | decoration | Empty | imagen, foto |
+Typography | read | a title, a text and a help text with the scale of the app | labels of a field | Label | título, párrafo |
+Label | read | the name over a field | titles | Typography | etiqueta |
+Kbd | read | a shortcut that really works | Power Apps does not give that key | TooltipHelp | atajo de teclado |
+# summarize
+KpiGrid | summarize | two to four figures that make somebody act | figures nobody asked for | RankedBars | indicadores, cifras, KPI, resumen, inicio | home.figures
+KpiCard | summarize | one figure alone | several figures | KpiGrid | un indicador |
+KpiSpotlight | summarize | a screen on a wall, seen from afar | a screen where people work | KpiGrid | pantalla de planta, televisor |
+Sparkline | summarize | a figure whose direction matters more than its values | people need to read a value of the line | TrendChart | tendencia pequeña |
+CountUpNumber | summarize | a presentation or a celebration | daily work: the number arrives late | KpiGrid | número animado |
+Progress | summarize | how much of one thing is done | parts of a total | SegmentedBar | avance, porcentaje |
+ProgressLabel | summarize | the same when the exact percentage matters | an estimate | Progress | avance con porcentaje |
+ProgressCircle | summarize | one percentage as the center of a card | several percentages, which compare better as bars | Progress | anillo de avance |
+ChecklistProgress | summarize | a set of tasks with free order | an order that cannot change | StepperVertical | lista de verificación, checklist, tareas |
+SegmentedBar | summarize | a total in two to five parts, in one line | more than five parts | RankedBars | reparto, distribución |
+# chart
+TrendChart | chart | how something changed over six or more periods | fewer than six periods | ColumnChartSingle | evolución, ventas por mes, tendencia, línea | home.charts by a date
+ColumnChart | chart | each period against the one before | there is no previous period to compare | ColumnChartSingle | comparar con el año anterior, columnas |
+ColumnChartSingle | chart | three to twelve periods, one figure each | categories with long names | RankedBars | columnas, barras por mes | home.charts as: columns
+StackedBars | chart | what each period is made of, two to four categories | the reader compares one category across periods | ColumnChart | composición por semana, apilado |
+DonutChart | chart | the parts of a total, two to five | six parts or more, or parts of similar size to compare | RankedBars | dona, torta, partes, por estado | home.charts by a choice
+RankedBars | chart | who is first: names, areas, suppliers | an order in time | TrendChart | ranking, top, comparar proveedores, gasto por área, de mayor a menor | home.charts by a record or a person
+GaugeChart | chart | one figure against its goal | there is no goal | KpiCard | meta, cumplimiento, velocímetro |
+ActivityHeatmap | chart | on which days there is activity, over weeks | fewer than four weeks | ColumnChartSingle | actividad diaria, constancia |
+TimelineBars | chart | the state of a machine or a service, reading after reading | fewer than some twenty readings | StackedBars | disponibilidad, uso de línea |
+# state
+Badge | state | a category without an order | a status with a meaning of good or bad | BadgeSuccess | etiqueta, categoría |
+BadgeSecondary | state | a neutral label beside another | it is the status | Badge | etiqueta gris |
+BadgeOutline | state | a label that must weigh less than the rest | it is the status | Badge | etiqueta con borde |
+BadgeGhost | state | a label as plain as a text | it must be found at a glance | Badge | etiqueta sin fondo |
+BadgeSuccess | state | done, approved, paid | something only active | BadgeInfo | aprobado, pagado, completo | tone: success
+BadgeWarning | state | pending on somebody, near its date | an error | BadgeDestructive | pendiente, por vencer | tone: warning
+BadgeInfo | state | in progress, scheduled | it needs attention | BadgeWarning | en curso, programado | tone: info
+BadgeDestructive | state | rejected, overdue, failed | something only closed | BadgeSecondary | rechazado, vencido | tone: danger
+Status | state | a status in a dense table, by a dot and its word | one record on its own | Badge | punto de color, activo |
+Stepper | state | where one record is among three to six stages in order | many records | KanbanBoard | etapas, en qué paso va |
+StepperVertical | state | the same when each stage has a date or a note | a phone header | Stepper | seguimiento de un pedido |
+Marker | state | a date or an event between messages | a title of a section | Separator | separador con fecha |
+# plan
+EventCalendar | plan | what happens each day of a month | the person fills in one date | DatePicker | calendario, eventos, turnos, vacaciones |
+Gantt | plan | tasks with start, end and progress, to read | people move the dates by hand | EventCalendar | cronograma, plan, proyecto |
+TaskCard | plan | one task with its person and its end | many tasks | KanbanBoard | tarea, pendiente |
+ApprovalCard | plan | one request to approve, with what is needed to decide | many requests, decided from the list | TableCompact | aprobar, rechazar, solicitud |
+# inform
+Alert | inform | a notice that stays while its cause does | the result of a click | Toast | aviso fijo |
+AlertInfo | inform | something to know before starting | it only repeats the screen | Alert | información |
+AlertSuccess | inform | a result the person comes back to | the result of a click | ToastSuccess | confirmación fija |
+AlertWarning | inform | something that will go wrong if nobody acts | it already failed | AlertDestructive | advertencia |
+AlertDestructive | inform | what failed and how to go on, in its place | the error of one field | FieldInvalid | error, no se pudo |
+AnnouncementBar | inform | one message for everybody, for a few days | a message for one person | Alert | anuncio, comunicado, mantenimiento |
+Toast | inform | the result of a click that can be undone | the person must answer | AlertDialog | aviso flotante, deshacer |
+ToastSuccess | inform | it was saved | nothing was written | Toast | guardado | built in
+ToastInfo | inform | something happened by itself | the person must act | AlertInfo | novedad breve | built in
+ToastWarning | inform | it was done, with a limit worth knowing | it failed | ToastError | aviso | built in
+ToastError | inform | an action failed and the person can repeat it | the error of one field | FieldInvalid | falló | built in
+Tooltip | inform | the name of an icon button | anything needed to go on: a phone has no hover | Label | ayuda al pasar |
+TooltipHelp | inform | a term or a rule that some people do not know | everybody needs it: write it in view | Typography | ayuda, qué significa |
+WhatsNew | inform | what changed in a new version | a first version | Accordion | novedades, versiones | news
+Empty | inform | a list without rows, with what to do next | the filter left it empty: say so and clear it | Alert | sin datos, vacío | built in
+EmptyMuted | inform | the same inside a card | a whole page | Empty | vacío en tarjeta |
+# wait
+Spinner | wait | a wait of one to ten seconds, in the place that waits | under a second: showing nothing is calmer | SkeletonList | cargando | built in
+Skeleton | wait | the shape of what is coming, when it is always the same | the shape is not known | Spinner | carga de una tarjeta |
+SkeletonList | wait | the first read of a list | a second read: keep the rows in view | Spinner | carga de una lista |
+DialogProgress | wait | a long job by parts, with its real progress | the progress would be invented | Spinner | procesando, importar |
+# confirm: over the page
+AlertDialog | confirm | a delete or something that cannot be undone | it can be undone: do it and offer to undo | Toast | confirmar, eliminar, borrar, seguro que | built in
+DialogConfirmText | confirm | a loss that affects many people or a whole list | one record | AlertDialog | escribir para confirmar |
+DialogBulk | confirm | one action over several selected records | one record | AlertDialog | confirmar varios |
+DialogUnsaved | confirm | leaving a form with changes | nothing changed | AlertDialog | salir sin guardar | built in
+Dialog | confirm | a short task that needs all the attention | more than some eight fields | DrawerRight | ventana, modal |
+DialogForm | confirm | create or edit up to some eight fields over the list | a long form, or one with lines | FormSection | formulario en ventana, nuevo registro | form: modal
+DialogInfo | confirm | a detail to read and close | something to compare with the page | RecordPreview | ver detalle |
+DialogRating | confirm | an opinion at the end of a service | in the middle of a task | RatingFeedback | calificar servicio |
+Drawer | confirm | a side task beside the page | a confirmation | AlertDialog | panel |
+DrawerRight | confirm | edit or see something while the list stays in view | a phone: it covers everything anyway | DrawerBottom | panel derecho |
+DrawerLeft | confirm | navigation or filters on a narrow window | the edition of a record | DrawerRight | panel izquierdo |
+DrawerBottom | confirm | choices on a phone, near the thumb | a desktop | DrawerRight | panel inferior, celular |
+DrawerActions | confirm | the actions of a row on a phone | a desktop | DropdownMenuRow | acciones en celular |
+DrawerComments | confirm | the comments of a record beside it | there is no list that keeps them | Timeline | comentarios |
+Sheet | confirm | a short setting beside the page | a form of a record | DrawerRight | hoja lateral |
+SheetLeft | confirm | the same at the left, for filters | a form of a record | FilterPanel | hoja izquierda |
+SheetTop | confirm | a search or a notice that comes from the bar | long content | Command | hoja superior |
+SheetBottom | confirm | the same on a phone | a desktop | Sheet | hoja inferior |
+Popover | confirm | two or three quick options beside their button | a form | Dialog | globo, opciones rápidas |
+# converse
+Message | converse | one entry of an activity thread | a history of changes | Timeline | mensaje, comentario |
+MessageMuted | converse | the same in a gray style, for the entries of others | it could be read as disabled | Message | mensaje gris |
+Bubble | converse | a chat between two sides | comments of a record | Message | chat, burbujas |
+MessageScroller | converse | a chat longer than its box | a few messages | Bubble | conversación larga |
+Trace | converse | the steps of an automatic process, to review it | what people did | Timeline | pasos de un proceso, flujo automático |
+# files
+AttachmentTypes | files | recognize several files by their type | pick and upload them | AttachmentMultiple | archivos, documentos adjuntos |
+# structure
+Card | structure | group what belongs together when space alone is not enough | every block of the page: lines and space are calmer | Separator | tarjeta, bloque |
+CardMuted | structure | a secondary block that must not compete | it holds the main action | Card | bloque gris |
+CardAction | structure | a block with one action that belongs to it | several actions | Card | tarjeta con botón |
+Separator | structure | two blocks that space does not separate | after every block | Card | línea divisoria |
+ScrollArea | structure | a short box with its own scroll inside a page that does not move | the page already scrolls: two scrolls fight | Collapsible | área con desplazamiento |
+Resizable | structure | two panels whose size depends on the task | a phone | ShellSplit | ajustar ancho |
+UserMenu | structure | who is signed in, the look of the app and the way out | a kiosk without a person | Avatar | perfil, cuenta, salir | built in
+ShellSidebar | structure | a screen of your own with seven or more sections | an app that starts from a spec | Sidebar | estructura con menú lateral | menu: side
+ShellCollapsible | structure | the same when the work area needs the width | an app that starts from a spec | SidebarCollapsible | estructura con menú que se encoge | menu: side
+ShellTopNav | structure | a screen of your own with six sections or fewer | an app that starts from a spec | NavigationMenu | estructura con menú superior | menu: bar
+ShellMobile | structure | an app that is used on a phone, two to five sections | an office app that somebody opens on a phone once | ShellTopNav | app móvil, celular, campo |
+ShellPortal | structure | an entry to several apps or services | an app with its own data | LauncherGrid | portal, intranet |
+ShellSplit | structure | a list and its record side by side, all day long (inbox, tickets) | records that need the whole page | RecordPreview | bandeja, lista y detalle, tickets |
+# mail
+EmailLineItems | mail | a mail with lines and a total | a mail without lines | EmailTicket | correo con detalle, cotización |
+EmailTicket | mail | a mail that tells the state of a request | several requests | EmailLineItems | correo de solicitud |
+EmailReminder | mail | a mail that asks for something with a date | news that ask for nothing | EmailTicket | recordatorio, vencimiento |

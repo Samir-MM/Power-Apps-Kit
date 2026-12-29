@@ -74,7 +74,7 @@ class QualityTests(unittest.TestCase):
         self.assertIn("duplicate keyboard stop", log)
 
     def test_button_icon_layers(self):
-        button = pb.button("btnSave", "Guardar", 1, 1, 120, 36, 14, "#FFFFFF", "#00843A", "Set(varSaved,true)")
+        button = pb.button("btnSave", "Guardar", 1, 1, 120, 36, 14, "#FFFFFF", "#0F766E", "Set(varSaved,true)")
         icon = pb.image("imgSave", "=varIcon", 8, 10, 16, 16, "", onselect="Select(btnSave)")
         icon["button_icon"] = True
         frame = pb.manual("conSave", [button, icon], w=122, h=38)

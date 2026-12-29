@@ -7,6 +7,8 @@ Power Fx runs (preview.js), and every size comes from the same formulas. What th
 its bar. It shows the design and the flow for approval; it does not prove that Studio accepts the app.
 """
 import argparse
+import base64
+import hashlib
 import html
 import json
 import re
@@ -94,15 +96,20 @@ def page(app, *, title=None, roles=None, lang="es"):
     data = json.dumps({**app, "title": title or app["title"], "lang": lang, "roles": roles, "words": w}, ensure_ascii=False)
     devices = "".join(f'<button type="button" data-device="{key}">{w[key]}</button>' for key in ("phone", "tablet", "desktop"))
     name = html.escape(title or app["title"])
+    script = (HERE / "preview.js").read_text(encoding="utf-8")
+    # The page runs its own script and nothing else: a text of the app cannot bring code or call another site.
+    known = base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode()
+    policy = f"default-src 'none'; img-src data: https:; style-src 'unsafe-inline'; script-src 'sha256-{known}'; base-uri 'none'; form-action 'none'"
     return f"""<!DOCTYPE html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{policy}">
 <title>{name}</title><style>{STYLE}</style></head>
 <body><header id="bar"><h1>{name}</h1><p>{w['note']}</p><div class="group">{devices}</div>
 <label hidden>{w['role']} <select id="role"></select></label><button type="button" id="restart">{w['restart']}</button>
 <details id="issues" hidden><summary><span id="issues-count"></span> {w['missing']}</summary><ul id="issues-list"></ul></details></header>
 <main id="stage"><div id="holder"><div id="frame"></div></div></main><div id="toasts" role="status"></div>
 <script type="application/json" id="app">{data.replace('<', chr(92) + 'u003c')}</script>
-<script>{(HERE / 'preview.js').read_text(encoding='utf-8')}</script></body></html>
+<script>{script}</script></body></html>
 """
 
 

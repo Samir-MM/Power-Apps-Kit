@@ -2,6 +2,35 @@
 
 Get the latest version with `npx skills update powerapps-builder -g`. Older versions: see [Upgrading](#upgrading).
 
+## Unreleased
+
+For apps with several sections, roles and lists. An app of one or two screens comes out with the same screens and controls as before; only the tones of its brand change.
+
+### Added
+
+- **The skill knows when to use each component, and when not.** The 224 have their entry: `python3 library/components/choose.py aprobar solicitudes` finds the ones that fit a need and says what to use instead when they do not. `references/complex-ui.md` has the recipes by kind of work and what goes in each part of a screen, and `check_inventory.py --plan` repeats the rule of every component you chose.
+- **Home** (`home` in the app spec): figures, the records that wait for the person, and charts chosen by the type of the field. Each person sees only what comes from the lists that they open. In Python, `home_screen`.
+- **Side menu** (`menu: side`, and `group` in `nav`): on its own from seven sections or with groups. It turns into a menu over the page in a narrow window.
+- **Lines of a record:** the products of an order are written inside the order, one after another, with their total (`detail.related.<Entity>.edit`). An entity that points to another and has no section in the menu gets it by itself.
+- **Amounts:** field types `money` and `percent`, `currency` for the app (`PEN` writes `S/ 1,840.00`) and `calc` for a value worked out from others (`Cantidad * Precio`). The interview asks for the currency.
+- **Animation, only where it says something:** the tick of a saved notice and the charts of the home draw themselves once. `references/motion.md` separates what Microsoft documents, what makers have shown and what nobody confirmed, and `motion: no` turns it off. Every drawing is complete without moving.
+- The tests run on GitHub with each pull request.
+
+### Changed
+
+- **One brand color is enough** (`brand: {color: "#4338CA"}`): the kit works out a readable one for each mode and its tints. Before, with another brand, rows under the pointer, chosen rows and some labels stayed green. The information tone is blue instead of violet.
+- **The kit has no color of its own.** The green it brought is now a neutral gray, and the color comes from the interview. An app in Python that never gave a `primary` to `app_look` will look gray when you build it again: give it its color.
+- **An app with more than three lists reads each one when somebody opens a screen that shows it**, and not all of them at the start. `reads: start` keeps the old way.
+- `TrendChart` and `RankedBars` take the currency (`unit`), and the charts write their figures with the font of the app.
+
+### Fixed
+
+- A spec without users, without fields, with a parent that does not exist or with a mail and no `support` says what is missing instead of stopping with a Python error.
+- `sharepoint` refuses a sample text that a spreadsheet would run as a formula.
+- The preview page runs only its own script.
+- The final report says to delete the setup screen and set the start screen before sharing an app.
+- `validate.py` warns about what an SVG cannot do inside an image: scripts, `:hover`, outside files and endless animations.
+
 ## [5.7.1](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.7.1) - 2026-12-28
 
 ### Changed

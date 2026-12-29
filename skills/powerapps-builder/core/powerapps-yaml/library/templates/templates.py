@@ -27,6 +27,7 @@ TEMPLATES = {
     "users": ("tpl_users", ("users_screen", "screen_access")),
     "list": ("tpl_list", ("list_screen",)),
     "detail": ("tpl_detail", ("detail_screen", "detail_dialog")),
+    "home": ("tpl_home", ("home_screen", "home_data", "Figure", "Chart", "Waiting")),
     "form": ("tpl_form", ("form_screen", "form_dialog")),
 }
 _WHERE = {"app_look": "tpl_base", "app_state": "tpl_base", "navigation": "tpl_base",

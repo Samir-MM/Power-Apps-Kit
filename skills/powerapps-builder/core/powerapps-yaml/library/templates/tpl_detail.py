@@ -17,7 +17,7 @@ import importlib
 import app_kit as kit
 import pa_build as pb
 import tpl_base as base
-from app_kit import H, P, V, alert_dialog, avatar, card_props, child, fit, height_of, icon_button, rule, tab_bar
+from app_kit import H, P, T, V, alert_dialog, avatar, card_props, child, fit, height_of, icon_button, overlay, rule, tab_bar
 from tpl_base import both, fx_text, q, set_props, slug, stretch, total
 from tpl_entity import _OPEN as OPEN, TONES, WRITE_MODE, Entity, check_condition
 
@@ -35,8 +35,11 @@ TEXTS = {
     "linked": ("No se puede eliminar todavía",
                "{name} tiene información vinculada: {links}. Elimínala o vincúlala a otro registro y vuelve a intentarlo."),
     "linked_item": "{count} en {list}",
+    "linked_unread": "{list}, que no se pudo leer",      # the screen reads its lists and this one failed
     "linked_closed": "registros que no puedes ver",      # the rows of the lists that are closed to the person
     "count": ("{count} {one}", "{count} {many}"),
+    "add_line": "Agregar {one}",
+    "total": "Total",
 }
 
 PHONE = kit.NARROW                        # a label goes over its value and the heading stacks
@@ -213,9 +216,9 @@ class _Related:
 
     def __init__(self, e, number, given):
         needed = {"entity", "field", "title"}
-        if not isinstance(given, dict) or not needed <= set(given) <= needed | {"allowed", "columns"}:
-            raise ValueError('related takes dict(entity=..., field="...", title="..."), and optionally allowed="..." and '
-                             "columns=[...]")
+        if not isinstance(given, dict) or not needed <= set(given) <= needed | {"allowed", "columns", "edit", "total", "blocking"}:
+            raise ValueError('related takes dict(entity=..., field="...", title="..."), and optionally allowed="...", '
+                             'columns=[...], edit=True, total="..." and blocking=[...]')
         self.entity, self.title, self.number = given["entity"], given["title"], number
         if not isinstance(self.entity, Entity):
             raise ValueError("related: entity must be the result of entity()")
@@ -231,9 +234,20 @@ class _Related:
             raise ValueError(f"related: {self.link.name} is the title of its rows; choose another title")
         self.allowed = check_condition("related: allowed", given["allowed"]) if "allowed" in given else ""
         self.columns = self._chosen(given["columns"]) if "columns" in given else self._usual()
+        self.edit, self.inner = bool(given.get("edit")), list(given.get("blocking", ()))
+        worked = [f.name for f in self.entity.fields if f.calc]
+        total_of = given.get("total", worked[-1] if worked and self.edit else None)
+        self.sum = self.entity.field(total_of) if total_of else None
+        if self.sum and self.sum.kind != "number":
+            raise ValueError(f"related: total {total_of!r} is not a number field")
+        # The lines written here always belong to the open record, so their form does not ask which one.
+        self.lines = self.entity.under(self.link.name, e.var("Id")) if self.edit else None
         self.condition = f"{self.link.name} = {e.var('Id')}"
         self.items = f"Filter({self.entity.collection}, {self.condition})"
         self.count = total(self.items)
+        # What blocks a delete: a list that was not read may hold rows, so it blocks too.
+        self.later = self.entity.table.unread if self.entity.source.later else ""
+        self.blocking = f"If({self.later}, 1, {self.count})" if self.later else self.count
 
     def _usual(self):
         """The title, the subtitle, the next fields and the status at the end."""
@@ -259,14 +273,20 @@ class _Related:
             raise ValueError(f"related: columns takes up to {LIMIT} fields, with the title")
         return chosen
 
-    def card(self):
+    def card(self, texts):
         """The rows in a table that folds on a phone, or a line that says there are none."""
         r, tag, columns = self.entity, f"Rel{self.number}", self.columns
         status = r.status if r.status in columns and r.status is not r.title else None
         gallery = "gal" + tag
-        row, cells, places = base.table_row(columns, r.title, status, gallery + ".Width", 16)
+        row, cells, places = base.table_row(columns, r.title, status, gallery + ".Width", 44 if self.edit else 16)
         edge = set_props(pb.rect("rctLine", 0, f"{row} - 1", gallery + ".Width", 1, "#E5E5E5"), Fill="varTheme.Color.Border")
         cells.append(edge)
+        if self.edit:       # the whole row opens the line; who cannot edit it only reads
+            go = pb.image("imgGo", "=varIcons.Chevron", f"{gallery}.Width - 36", f"({row} - 16) / 2", 16, 16, "")
+            press = overlay("btnGo", self.lines.open_edit("ThisItem", "modal"), w=f"{gallery}.Width - 2 - {kit.row_gutter(gallery, row, 2)}", h=f"{row} - 4", x=2, y=2,
+                            r="varTheme.Radius.M")
+            set_props(press, Tooltip=q(r.texts["edit"]))
+            cells += [set_props(node, Visible=r.can_edit) for node in (go, press)]
         kit._rename(cells, {n["name"]: n["name"] + tag for c in cells for n in base.walk(c)})
 
         heads = [base.clip(kit.TX(f"lblHead{slug(f)}{tag}", "", "Caption", left, 10, width,
@@ -277,10 +297,30 @@ class _Related:
         gal = pb.gallery(gallery, f"=Sort({self.items}, ID, SortOrder.Descending)", row, None, None, None,
                          f"Min({self.count}, {ROWS}) * ({row})", cells, label=self.title)
         set_props(stretch(gal), ShowScrollbar=f"{self.count} > {ROWS}", Selectable="false")
-        none = stretch(fit(V("conNone" + tag, [stretch(P("lblNone" + tag, r.texts["empty"], "Muted"))],
+        none = stretch(fit(V("conNone" + tag, [stretch(P("lblNone" + tag, "=" + base.waiting_text(r, texts, q(r.texts["empty"]))
+                                                               if r.source.later else r.texts["empty"], "Muted"))],
                              pad=(20, 16, 20, 16))))
         set_props(none, Visible=f"{self.count} = 0")
-        return stretch(fit(card_props(V("con" + tag, [head, gal, none], 0, pad=(2, 2, 2, 2)))))
+        foot = []
+        if self.sum:
+            value = T(f"lblSum{tag}", "=" + self.sum._shown(f"Sum({self.items}, {self.sum.name})"), "Subheading", align="Right")
+            row = H("conSum" + tag, [child(T(f"lblSumName{tag}", texts["total"], "Label"), 1, "Center"), child(value, 1, "Center")], 12, h=48, pad=(8, 16, 8, 16))
+            foot = [set_props(stretch(row), Fill="varTheme.Color.Soft", Visible=f"{self.count} > 0")]
+        return stretch(fit(card_props(V("con" + tag, [head, gal, *foot, none], 0, pad=(2, 2, 2, 2)))))
+
+    def dialog(self):
+        """The layer of the form of one line: it stays open to write several in a row."""
+        return importlib.import_module("tpl_form").form_dialog(self.lines, delete=True, related=self.inner, again=True)
+
+    def closing(self):
+        """What the screen runs when it opens, so a line left open elsewhere does not appear."""
+        return [importlib.import_module("tpl_form").close_dialog(self.lines), self.lines.close_delete()]
+
+    def add(self, texts):
+        """The button that starts a line."""
+        words = texts["add_line"].replace("{one}", self.entity.texts["count_one"])
+        node = icon_button(f"AddRel{self.number}", "PlusInk", words, self.lines.open_new("modal"), "outline", base.button_width(words, 112))
+        return set_props(child(node, 0, "Center"), Visible=self.entity.can_edit)
 
     def words(self, texts):
         """How many rows, in the words of their entity."""
@@ -292,7 +332,10 @@ class _Related:
         """The card under its title and count."""
         words = self.words(texts)
         top = [stretch(P(f"lblRel{self.number}", self.title, "Subheading"))] if heading else []
-        block = stretch(fit(V(f"conBlockRel{self.number}", [*top, words, self.card()], 8, pad=BORDER)))
+        if self.edit:
+            name = child(P(f"lblRel{self.number}", self.title, "Subheading") if heading else words, 1, "Center")
+            top, words = [stretch(H(f"conTopRel{self.number}", [name, self.add(texts)], 12, h=kit.CONTROL + 4, pad=BORDER))], words if heading else None
+        block = stretch(fit(V(f"conBlockRel{self.number}", [*top, *([words] if words else []), self.card(texts)], 8, pad=BORDER)))
         return set_props(block, Visible=self.allowed) if self.allowed else block
 
 
@@ -305,7 +348,7 @@ def _delete_layers(e, related, leave, texts):
     name = "With({recordName: " + e.title.display(OPEN) + "}, " + pb.ellipsis("recordName", "80")[1:] + ")"
     action, shown, layers = e.remove(leave), opened, []
     if related:
-        linked = " + ".join(r.count for r in related)
+        linked = " + ".join(r.blocking for r in related)
         shown = f"{opened} && {linked} = 0"
         title, body = texts["linked"]
         def part(r):
@@ -313,7 +356,8 @@ def _delete_layers(e, related, leave, texts):
             told = fx_text(texts["linked_item"], count="rowCount", list=q(r.title))
             if r.allowed:
                 told = f"{r.allowed}, {told}, {q(texts['linked_closed'])}"
-            return f'With({{rowCount: {r.count}}}, If(rowCount = 0, "", {told}))'
+            told = f'With({{rowCount: {r.count}}}, If(rowCount = 0, "", {told}))'
+            return f"If({r.later}, {fx_text(texts['linked_unread'], list=q(r.title))}, {told})" if r.later else told
 
         filled = f"Filter([{', '.join(map(part, related))}], !IsBlank(Value))"
         if sum(bool(r.allowed) for r in related) > 1:
@@ -567,7 +611,9 @@ def detail_screen(entity, *, layout="single", related=(), form="screen", allowed
              the record cannot be deleted, so name every collection that points to it. Optional in each dict:
              allowed, a condition like the one below: who does not meet it sees neither the rows nor their number, and
              the delete stays blocked; columns, up to 6 field names in order (the title leads when it is not there), to
-             leave out what repeats the record
+             leave out what repeats the record; edit=True, to add, change and delete the rows here, in a dialog that stays
+             open for the next one (the lines of an order); total, a number field added up under the table, by default the
+             last calculated one of editable rows; blocking, the related lists that block the delete of one of these rows
     form     where the record is edited: "screen" (scr<Key>Form), "modal" (form_dialog on this screen) or None
     allowed  who opens the screen: a condition, everyone with access by default. Use the one of the list, such as
              "opensOrders" with app_state(formulas={"opensOrders": screen_access("Pedidos")})
@@ -604,7 +650,13 @@ def detail_screen(entity, *, layout="single", related=(), form="screen", allowed
     sections = [child(part, 0, "Center", w=_column(width)) for part in (*parts, gone)]
     layers = _delete_layers(e, lists, leave, texts)
     _bind(e, [*sections, *layers])
-    on_visible = [e.close_delete()]
+    written = [r for r in lists if r.edit]
+    if len({r.entity.key for r in written}) < len(written):
+        raise ValueError("related: the same rows can be edited in one list only")
+    reads = base.entry_reads(e, texts, allowed, [r.entity for r in lists],
+                             [p for r in written for p in (*base.parents_of(r.entity), *(one["entity"] for one in r.inner)) if p.key != e.key], notice=False)
+    on_visible = [*([reads] if reads else []), e.close_delete(), *(step for r in written for step in r.closing())]
+    layers += [r.dialog() for r in written]
     if dialog:
         layers.append(dialog.form_dialog(e, texts=inner))
         on_visible.append(dialog.close_dialog(e))

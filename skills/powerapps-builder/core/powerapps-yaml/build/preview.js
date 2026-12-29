@@ -580,7 +580,9 @@ const FUNCTIONS = {
     const given = str(app.eval(args[1], c)), locale = /^\[\$-([^\]]+)\]/.exec(given), format = given.replace(/^\[\$-[^\]]*\]/, "");
     const lang = args[2] ? str(app.eval(args[2], c)) : locale && !locale[1].startsWith("en") ? locale[1] : app.data.lang;
     if (v instanceof Date) return format.startsWith("DateTimeFormat.") ? v.toLocaleDateString(lang, format.includes("Long") ? { dateStyle: "long" } : {}) : formatDate(v, format, lang);
-    return typeof v === "number" ? formatNumber(v, format) : str(v);
+    if (typeof v !== "number") return str(v);
+    const written = formatNumber(v, format);        // only a language given as the third value changes the separators
+    return args[2] && /^(es|de|it|pt|id|nl|tr)\b/i.test(lang) && !/^es-(PE|MX|GT|HN|NI|PA|PR|DO|SV|US)$/i.test(lang) ? written.replace(/[.,]/g, x => x === "." ? "," : ".") : written;
   },
   Trim: plain(v => str(v).trim().replace(/ {2,}/g, " ")), TrimEnds: plain(v => str(v).trim()),
   Lower: plain(v => str(v).toLowerCase()), Upper: plain(v => str(v).toUpperCase()), Len: plain(v => str(v).length),
@@ -900,6 +902,14 @@ class Page {
       el.look = () => el.style.setProperty("--handle", css(get("HandleFill")));
       el.setAttribute("aria-checked", on);
       el.disabled = off !== "Edit";
+    } else if (type === "ModernSpinner") {
+      el = this.element(key, "div", made => {
+        made.setAttribute("role", "status"); made.append(document.createElement("i"), document.createElement("span"));
+        Object.assign(made.firstChild.style, { width: "26px", height: "26px", borderRadius: "50%", border: "3px solid #8884", borderTopColor: "currentColor" });
+        if (made.firstChild.animate) made.firstChild.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], { duration: 900, iterations: Infinity });
+      });
+      Object.assign(style, { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "8px", fontSize: "13px" });
+      el.lastChild.textContent = str(get("Label"));
     } else {
       el = this.element(key, "div");
       app.issues.set(node.name, `${type} is not part of the preview`);

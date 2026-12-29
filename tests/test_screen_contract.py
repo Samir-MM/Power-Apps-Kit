@@ -183,7 +183,7 @@ class ScreenContract(unittest.TestCase):
           Control: Classic/Button
 """
         self.assertEqual(len(self.findings(text)), 6)
-        good = text.replace("varTheme.Color.Surface", "RGBA(0,132,58,0.18)").replace(
+        good = text.replace("varTheme.Color.Surface", "RGBA(15,118,110,0.18)").replace(
             "PressedFill: =varTheme.Color.Hover", "PressedFill: =varTheme.Color.Pressed"
         ).replace("X: =1", "X: =3").replace(
             "      LayoutJustifyContent:", "      Fill: =varTheme.Color.Soft\n      LayoutJustifyContent:"
