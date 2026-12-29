@@ -185,6 +185,44 @@ class RunningApp(unittest.TestCase):
         self.assertNotIn("passes the right edge", self.out(rows("")))
         self.assertNotIn("passes the right edge", self.out(rows(" + 60", "=App.Width > 2000")))      # never shown at that size
 
+    @unittest.skipUnless(shutil.which("node"), "needs Node")
+    def test_a_control_lower_than_its_row(self):
+        """Studio moves it while pasting, also when it is hidden at that width (a second line at Y 39 became 30)."""
+        def rows(y):
+            line = kit.TX("lblSecond", "=ThisItem.Value", "Caption", 8, y, 60)
+            line["props"]["Visible"] = "=App.Width < 800"
+            return kit.child(pb.gallery("galRows", "=[1, 2]", "48 + If(App.Width < 800, 20, 0)", None, None, None, 140, [line], label="Filas"), 0, "Stretch")
+        self.assertIn("'lblHomeSecond' ends", self.out(rows(39)))
+        self.assertNotIn("'lblHomeSecond' ends", self.out(rows("48 + If(App.Width < 800, 20, 0) - 29")))
+
+    def test_a_stretched_gallery_with_a_width(self):
+        """Studio read the 320 while pasting and moved what the row had inside to X 1."""
+        def rows(width):
+            g = kit.child(pb.gallery("galRows", "=[1, 2]", 40, None, None, None, 80, [kit.TX("lblRow", "=ThisItem.Value", "Body", 8, 8, 60)], label="Filas"), 0, "Stretch")
+            if width:
+                g["props"]["Width"] = width
+            return g
+        with unittest.mock.patch.object(pb, "_stretched", return_value=False):
+            self.assertIn("'galHomeRows' is stretched and has a Width", self.out(rows("=320")))
+        self.assertNotIn("is stretched and has a Width", self.out(rows("=320")))        # the builder leaves it out
+        self.assertNotIn("is stretched and has a Width", self.out(rows(None)))
+
+    def test_a_filter_with_a_fixed_condition(self):
+        self.assertIn("Filter(..., false) does not look at the rows", self.out(
+            kit.child(kit.T("lblNone", "=CountRows(Filter([1, 2], false))", "Body"), 0, "Stretch")))
+        self.assertNotIn("does not look at the rows", self.out(
+            kit.child(kit.T("lblNone", "=CountRows(Filter([1, 2], Value > 1)) & If(true, \"a, false)\", \"\")", "Body"), 0, "Stretch")))
+
+    def test_each_text_says_where_it_goes(self):
+        """The text of App.Formulas pasted in App.OnStart gave 348 errors, all of them names that do not exist."""
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "App.pa.yaml"
+            with contextlib.redirect_stdout(io.StringIO()):
+                pb.write_app([pb.screen("scrHome", kit.toast_layer(), fill="=varTheme.Color.Background", subject="Home")], path, state(), setup=False)
+            for name in ("Formulas", "OnStart"):
+                first = (Path(folder) / f"App.{name}.txt").read_text(encoding="utf-8").splitlines()[:2]
+                self.assertTrue(any(f"Pega este texto en App.{name}" in line for line in first), first)
+
     def test_without_node_the_file_still_checks(self):
         with unittest.mock.patch.object(validate.preview.shutil, "which", return_value=None):
             out = findings(SAVED, kit.toast_layer())

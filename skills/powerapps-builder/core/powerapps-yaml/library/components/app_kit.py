@@ -422,6 +422,8 @@ def icon(name, key, size=16, alt="", **kw):
 import shadcn  # noqa: E402
 
 DANGER = "varTheme.Color.Danger.Base"
+# Red text over a red tint: Danger.Base is under 4.5:1 there in the light theme.
+DANGER_TEXT = "If(varDarkMode, varTheme.Color.Danger.Base, varTheme.Color.Danger.Hover)"
 _CORNERS = ("RadiusTopLeft", "RadiusTopRight", "RadiusBottomLeft", "RadiusBottomRight")
 _RADIUS_STEPS = {"=6": "=varTheme.Radius.S", "=8": "=varTheme.Radius.M", "=12": "=varTheme.Radius.L"}
 _library = shadcn.design(primary="varTheme.Color.Primary.Base", hover="varTheme.Color.Primary.Hover",
@@ -449,8 +451,8 @@ _VARIANTS = {
     "ghost": ("ghost", {}),
     "link": ("link", {}),
     "danger": ("destructive", {}),
-    "dangerOutline": ("outline", {"ink": DANGER, "edge": DANGER, "soft": "varTheme.Color.Danger.Soft"}),
-    "dangerGhost": ("ghost", {"ink": DANGER, "soft": "varTheme.Color.DangerHover"}),
+    "dangerOutline": ("outline", {"ink": DANGER_TEXT, "edge": DANGER, "soft": "varTheme.Color.Danger.Soft"}),
+    "dangerGhost": ("ghost", {"ink": DANGER_TEXT, "soft": "varTheme.Color.DangerHover"}),
 }
 _PLACE = ("X", "Y", "FillPortions", "AlignInContainer", "LayoutMinWidth", "LayoutMinHeight")
 
@@ -799,7 +801,8 @@ def spinner(name, label, visible):
 
 
 def field(name, label, control, ctrl_h=FIELD, flex=1, extra=None):
-    """A label over its control (13 px label, 8 px gap). flex is the share of the row the field takes."""
+    """A label over its control (13 px label, 8 px gap). flex is the share of the row the field takes. ctrl_h is not read
+    any more: older projects still pass it by position."""
     kids = [T("lbl" + name, label, "Field"), control] + ([extra] if extra else [])
     c = V("con" + name, kids, 8, pad=(2, 2, 2, 2))
     # No own alignment: in a form column the field stretches to the column width like its siblings; in a row of
@@ -846,7 +849,7 @@ def tab_bar(name, tabs, current, select, open_text="pestaña abierta"):
 ART = {"search": ("search", "Primary", True, None), "first": ("plus", "Primary", True, None),
        "done": ("check", "Primary", False, "check"), "error": ("cloud-off", "Danger", False, None),
        "locked": ("lock", "Primary", False, None)}
-ART_W, ART_H = 160, 112
+ART_W = 160
 
 
 def _art_svg(case):
@@ -976,8 +979,8 @@ ICONS.update(TOAST_ICONS)
 
 
 # The empty collection with its columns, for the startup of an app whose screens show toast_layer.
-TOAST_STATE = ('ClearCollect(colToasts, Filter(Table({Id: 0, Kind: "", Title: "", Detail: "", Started: Now(), Ends: Now()}), '
-               "false))")
+TOAST_STATE = ('ClearCollect(colToasts, FirstN(Table({Id: 0, Kind: "", Title: "", Detail: "", Started: Now(), Ends: Now()}), '
+               "0))")
 
 
 pb.LIBRARY_FUNCTIONS["MostrarAviso"] = (

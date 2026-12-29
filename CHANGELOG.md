@@ -2,7 +2,7 @@
 
 Get the latest version with `npx skills update powerapps-builder -g`. Older versions: see [Upgrading](#upgrading).
 
-## Unreleased
+## [5.8.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.8.0) - 2026-12-28
 
 For apps with several sections, roles and lists. An app of one or two screens comes out with the same screens and controls as before; only the tones of its brand change.
 
@@ -23,12 +23,22 @@ For apps with several sections, roles and lists. An app of one or two screens co
 - **An app with more than three lists reads each one when somebody opens a screen that shows it**, and not all of them at the start. `reads: start` keeps the old way.
 - `TrendChart` and `RankedBars` take the currency (`unit`), and the charts write their figures with the font of the app.
 
+### Removed
+
+- `shadcn.md` no longer repeats what `choose.py` and `shadcn.py NAME --describe` answer: the index of the 224 components and the table of when to use each one. The lists of checks of `validate.py` in `layout.md` and `powerfx.md` are gone too: its messages say them. An agent reads some 20 KB less.
+
 ### Fixed
 
+- The red outline and red ghost buttons had text under 4.5:1 over their own tint in the light theme. The color is fixed once in `app_kit` and not in each template.
+- The lists of the home show one date and the amount: two dates without a header did not say which one was the due date.
+- `calc` accepts a number with an exponent (`Precio * 1e3`), and `from pa_build import *` works again.
 - A spec without users, without fields, with a parent that does not exist or with a mail and no `support` says what is missing instead of stopping with a Python error.
 - `sharepoint` refuses a sample text that a spreadsheet would run as a formula.
 - The preview page runs only its own script.
 - The final report says to delete the setup screen and set the start screen before sharing an app.
+- **Studio moved the content of some rows while pasting:** in `RankedBars` the amounts covered the names. A gallery that fills its column no longer carries a `Width`, and the second line of a folded row takes its place from the row height. `validate.py` reports both, and also `Filter(table, false)`, which Studio marks with a warning.
+- `Formulas.txt` and `OnStart.txt` say in their first lines in which property each one goes: pasting the same text in both gives hundreds of errors.
+- A form without steps no longer sets a variable that nothing reads.
 - `validate.py` warns about what an SVG cannot do inside an image: scripts, `:hover`, outside files and endless animations.
 
 ## [5.7.1](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.7.1) - 2026-12-28

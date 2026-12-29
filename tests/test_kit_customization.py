@@ -301,6 +301,17 @@ class DangerButton(KitCase):
         for kind in ("dangerOutline", "dangerGhost"):
             self.assertNotIn("varThemes", str(kit.button("btnDrop", "Drop", "Back()", kind)["props"]))
 
+    def test_red_text_is_readable_on_its_red_tint(self):
+        for theme, step in ((pb.THEME, "Hover"), (pb.THEME_DARK, "Base")):         # the two sides of DANGER_TEXT
+            ink = contrast.literal(theme["Color"]["Danger"][step])
+            surface = contrast.literal(theme["Color"]["Surface"])
+            for tint in (theme["Color"]["Danger"]["Soft"], theme["Color"]["Surface"]):
+                self.assertGreaterEqual(contrast.ratio(ink, contrast.over(contrast.literal(tint), surface)), 4.5, (step, tint))
+        for kind in ("dangerOutline", "dangerGhost"):
+            props = kit.button("btnDrop", "Drop", "Back()", kind)["props"]
+            for key in ("Color", "HoverColor", "PressedColor"):
+                self.assertEqual(props[key], "=" + kit.DANGER_TEXT, (kind, key))
+
 
 class NavigationBar(KitCase):
     def test_a_primary_that_differs_per_mode_validates_without_navigation_warnings(self):

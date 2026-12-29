@@ -9,7 +9,7 @@ Every method that returns Power Fx returns it without the leading "=". Methods t
 node, so the theme must be registered first (pa_build.app_startup).
 
 State per entity: var<Key>Id (open record, blank when creating), var<Key>Form (dialog open), var<Key>Tried,
-var<Key>Delete (confirmation open) and var<Key>Step. Writes also set varSaving: the button that runs save() or
+var<Key>Delete (confirmation open) and, in a form with steps, var<Key>Step. Writes also set varSaving: the button that runs save() or
 remove() needs DisplayMode = WRITE_MODE.
 """
 import math
@@ -38,7 +38,7 @@ TONES = {
     "primary": (_COLOR + "Primary.Text", _COLOR + "Primary.Soft", _COLOR + "Primary.Edge"),
     **{tone.lower(): tuple(f"{_COLOR}{tone}.{part}" for part in ("Text", "Fill", "Edge"))
        for tone in ("Info", "Success", "Warning")},
-    "danger": (f"If(varDarkMode, {_COLOR}Danger.Base, {_COLOR}Danger.Hover)", _COLOR + "Danger.Soft",
+    "danger": (kit.DANGER_TEXT, _COLOR + "Danger.Soft",
                _COLOR + "DangerPressed"),
 }
 
@@ -642,8 +642,7 @@ class Entity:
             raise ValueError('form must be "screen" or "modal"')
         show = (f"{self.reset()}; Set({self.var('Form')}, true)" if form == "modal"
                 else f"Navigate({self.screen('Form')})")
-        return (f"If({self.can_edit}, Set({self.var('Id')}, {record_id}); Set({self.var('Tried')}, false); "
-                f"Set({self.var('Step')}, 1); {show})")
+        return (f"If({self.can_edit}, Set({self.var('Id')}, {record_id}); Set({self.var('Tried')}, false); {show})")
 
     def open_new(self, form="screen"):
         """Start a new record. "screen" navigates to scr<Key>Form, whose OnVisible runs reset(); "modal" resets the

@@ -51,7 +51,7 @@ def register(u):
         u.field,
         u.ctl,
     )
-    INK, MUTED, WHITE, SOFT, EDGE = u.INK, u.MUTED, u.WHITE, u.SOFT, u.EDGE
+    INK, MUTED, WHITE, SOFT = u.INK, u.MUTED, u.WHITE, u.SOFT
 
     def edit(n, **props):
         n["props"].update(props)
@@ -660,7 +660,7 @@ def register(u):
             # Follow the visible card, including per-instance size and corner overrides.
             for prop in ("X", "Y", "Width", "Height", *p.radius(0)):
                 hit["props"][prop] = f"={item['name']}.{prop}"
-        height = f"If(Self.Width >= 290,260,520)" if grid else str(4 * ts)
+        height = "If(Self.Width >= 290,260,520)" if grid else str(4 * ts)
         view = gallery("View", rows, ts, height, [item, hit], WrapCount="=" + cols)
         add(
             name,

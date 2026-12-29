@@ -16,7 +16,6 @@ import math
 import app_kit as kit
 import pa_build as pb
 import tpl_base as base
-import tpl_entity
 from app_kit import (H, TX, V, avatar, card_props, child, dropdown, field, fit, icon_button, lucide_icon, modal_mode,
                      overlay, rule)
 from tpl_base import below, both, fx_text, q, set_props, stretch, total

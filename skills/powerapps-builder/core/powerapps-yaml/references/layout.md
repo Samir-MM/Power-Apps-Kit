@@ -203,7 +203,7 @@ A menu row had no hover because its icon, texts and chevron were drawn after (on
 - **A whole card is one target:** the card's overlay covers the full card; a separate action on the card (an "Open" link) is drawn after it.
 - **Row actions are icon-only:** 32 × 32 icon buttons with a tooltip in the app's language (Edit, Delete), never a label in a 36 px button: it wraps into "Edi / tar".
 - **A disabled overlay is transparent:** a disabled `Classic/Button` paints Studio's grey `DisabledFill` over what it covers (the Admin column of the access matrix showed grey boxes). Clear `DisabledFill`, `DisabledBorderColor` and `DisabledColor`; `pa_build.overlay_button` writes them.
-- **Studio moves what falls outside while it pastes:** it evaluates X and Y once with the sizes of that moment, and when the control does not fit its parent it replaces the formula with a fixed number (X -6 became 0; Y 34 in a row of 42 px became 20; X 38 inside a hidden menu became 1; Studio 2026-12-22; a gallery at X 34, Y 20 whose size came from other controls became 0, 0 and covered the axis texts, 2026-12-25). Give a stretched gallery no `Width`, keep X at 0 or more in every branch (`Max(0, ...)`), and read a Y that depends on the row from the row height, not from the gallery width. Put axis texts in rows and columns of an `AutoLayout`, or in the first column of the gallery, not under a gallery moved with X and Y.
+- **Studio moves what falls outside while it pastes:** it evaluates X and Y once with the sizes of that moment, and when the control does not fit its parent it replaces the formula with a fixed number (X -6 became 0; Y 34 in a row of 42 px became 20; X 38 inside a hidden menu became 1; Studio 2026-12-22; a gallery at X 34, Y 20 whose size came from other controls became 0, 0 and covered the axis texts, 2026-12-25). The same happens inside a gallery that has a `Width` of its own and is stretched: every X of its rows became 1 (2026-12-28). It also moves a hidden control that ends below its row at the width of that moment. Give a stretched gallery no `Width`, keep X at 0 or more in every branch (`Max(0, ...)`), and read a Y that depends on the row from the row height, not from the gallery width. Put axis texts in rows and columns of an `AutoLayout`, or in the first column of the gallery, not under a gallery moved with X and Y.
 - **A label can be the button:** when the row is an icon plus one text, the button carries the text itself (`Align.Left`, `PaddingLeft` past the icon) and is placed after the icon.
 - **Group each row:** the parts of one row or field (icon, texts, chevron, button; label and input) go in a named horizontal or vertical `AutoLayout` container. Use a small `ManualLayout` wrapper only to overlay a full-row button on that content (`conProfileLanguage`, `conJobTitle`) so the Tree view shows the row as one item and it moves as one. Round icon buttons are a container holding the circle color, the icon and the button.
 
@@ -307,8 +307,7 @@ What makes expand, collapse and tab switching feel slow is the number of control
 
 - Fewer controls: repeated rows in one `Gallery` instead of one set of controls per row ([code optimization](https://learn.microsoft.com/en-us/power-apps/guidance/coding-guidelines/code-optimization), [top performance issues](https://learn.microsoft.com/en-us/power-platform/architecture/key-concepts/performance/top-issues)). One screen went from 250 to 133 controls this way.
 - A menu group that opens is a filter on the menu gallery's `Items`, not a hidden container: one gallery re-filters instead of dozens of controls changing `Visible`. With "Enhanced performance for hidden controls" (on in apps since December 2022) a control hidden at start is only rendered when it is shown ([speed up app load](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/fast-app-page-load)).
-- Keep formulas of many controls off one shared expression where a gallery can hold it once; avoid references to controls on other screens ([large apps](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/working-with-large-apps)).
-- Judge speed in Play mode or the published app; Studio's edit mode is slower.
+- Keep formulas of many controls off one shared expression where a gallery can hold it once ([large apps](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/working-with-large-apps)).
 
 ### Limits and thresholds
 
@@ -319,7 +318,6 @@ Each row says whether Microsoft documents it as a hard limit, as guidance, or wh
 | Controls per screen | about 300 | Studio evaluates estimated complexity. The validator warns above 300 raw controls and reports lower review bands separately | [App checker performance tips](https://www.microsoft.com/en-us/power-platform/blog/?p=5922) (2019) |
 | Controls per app | about 500 | Community only, no current Microsoft source | community articles |
 | Nested galleries | two levels at most | Microsoft limit; avoid nesting at all where a filter does the job. `validate.py` errors on a third level | [Gallery control](https://learn.microsoft.com/power-apps/maker/canvas-apps/controls/control-gallery), [app design guidelines](https://learn.microsoft.com/en-us/power-apps/guidance/coding-guidelines/app-design-guidelines) |
-| Data row limit for queries that do not delegate | 500 by default, 1 to 10,000 | Microsoft limit (`references/powerfx.md`, "Delegation") | [Delegation overview](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/delegation-overview) (2026) |
 | Rows a gallery loads at a time | pages of 100 | Microsoft guidance: ask a source for about 100 to 200 rows per screen | [Small data payloads](https://learn.microsoft.com/en-nz/power-apps/maker/canvas-apps/small-data-payloads) |
 | Local cache collection | under 500 records | Microsoft guidance, for lookups that would otherwise call the source once per row | [Code optimization](https://learn.microsoft.com/en-us/power-apps/guidance/coding-guidelines/code-optimization) |
 | One formula | far below 256,000 characters | Microsoft guidance: almost every app with a slow Studio has one | [Large apps](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/working-with-large-apps) |
@@ -331,7 +329,7 @@ Each row says whether Microsoft documents it as a hard limit, as guidance, or wh
 - Choose `App.StartScreen` independently of OnStart. Keep navigation out of OnStart and OnVisible. Install shared constants and reactive theme and icon records in App.Formulas. Initialize mutable defaults and required shared sample data once in OnStart.
 - A gallery keeps `DelayItemLoading: =true` (the catalog default) and shows `LoadingSpinner: =LoadingSpinner.Data`; its `TemplateSize` is never 0, which makes it draw every row.
 - A text input that many formulas read (Microsoft names 20 references) waits for the user: `DelayOutput: =true` on `Classic/TextInput` and `ModernCombobox`, `TriggerOutput: =TriggerOutput.Delayed` on `ModernTextInput`.
-- Repeated buttons or rows are one gallery; layered images are one `Image` whose formula picks the picture.
+- Layered images are one `Image` whose formula picks the picture.
 - Store `galX.Selected` in a variable when other screens need it, use `galX.AllItemsCount` instead of `CountRows(galX.AllItems)`, and never `Patch` the gallery's own source from an `OnChange` inside it.
 - `Collect(colY, ForAll(colX, ...))` and `Patch(source, ForAll(...))`, not `ForAll(colX, Collect(colY, ...))`; `Concurrent` only for independent calls.
 - No call per row: a `LookUp`, `Filter` or `First` against a data source inside a gallery template runs once per row (50 rows, 51 calls). Load the lookup table once into a collection, or use a server view ([top performance issues](https://learn.microsoft.com/en-us/power-platform/architecture/key-concepts/performance/top-issues)).
@@ -339,7 +337,7 @@ Each row says whether Microsoft documents it as a hard limit, as guidance, or wh
 - Images in a gallery are small: Dataverse thumbnails (about 1 KB), never a full SharePoint image per row; the full image only on the detail screen ([efficient calculations](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/efficient-calculations)).
 - Once real sources are connected: independent loads go inside one `Concurrent` (the wait is the slowest load, not the sum), `ShowColumns` brings only the columns the app uses, and no collection is filled through Power Automate ([Concurrent](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-concurrent)).
 
-`validate.py` checks most of these: errors for a third gallery level, `TemplateSize: =0` and `Navigate` in the app's `.OnStart.txt`; warnings for `DelayItemLoading: =false`, a text input that filters without delayed output, `ForAll` that writes per row, `CountRows(gal.AllItems)`, a source call or remote image inside a gallery, a read of another screen's control, a flow that loads data, an `OnChange` inside a gallery that writes to the gallery's own source, a formula over 100,000 characters and data loads in OnStart; a note above 500 controls in an app. `validate.py --source sharepoint` (or `dataverse`, `sql`; with `--lists colA,colB`, or every `col*` collection by default; `--sharepoint` still works) also warns on formulas that stop delegating once the collections become that source: the connector's own limits in `references/powerfx.md`, "Delegation", a function, `&` or the column on the right inside a predicate, `ClearCollect(colX, Source)`, and on SharePoint `Max(List, ID)`.
+`validate.py` checks most of these, and its message says what to change. With `--source sharepoint` (or `dataverse`, `sql`; `--lists colA,colB` limits it, every `col*` by default) it also warns on formulas that stop delegating once the collections become that source (`powerfx.md`, "Delegation").
 
 The local complexity review starts at 180 raw controls because Studio flagged a screen with 181. It also flags a five-row scenario above 300. That scenario adds four copies of each template descendant once, without multiplying nested galleries. It estimates possible rendering work, not the Studio score. Large repeated layouts are ordered type and variant matches of at least ten nodes. Compare bindings and behavior before extracting components. Preserve visual quality over counts.
 
@@ -347,9 +345,9 @@ The local complexity review starts at 180 raw controls because Studio flagged a 
 
 - App Checker (stethoscope), Performance section: no warnings left, or each one explained.
 - Monitor while clicking through the main task: no call that repeats per row, no flow that fills a collection.
-- Settings > General > Data row limit = 1 while testing: every query that does not delegate then shows one row. Set it back afterwards.
+- Data row limit = 1 while testing (`powerfx.md`, "Delegation"). Set it back afterwards.
 - Settings > "Preload app for enhanced performance" on, unless the app holds sensitive media: preloaded resources sit on an endpoint without authentication.
-- Judge speed in Play mode or the published app.
+- Judge speed in Play mode or the published app; Studio's edit mode is slower.
 
 ## Responsive
 

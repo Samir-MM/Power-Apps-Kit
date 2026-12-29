@@ -73,31 +73,9 @@ Sidebars, navigation menus and `Shell*` roots ignore the centering and take `chi
 
 ## Which one to use
 
-**Every component has its "use it when" and "not when"** in `python3 library/components/choose.py <words of the need>`, for example `choose.py aprobar solicitudes`; `--job compare` lists all the ones of a job. For an app with several sections read `complex-ui.md` first. The table below is only for the ones that are confused most.
+224 entries in 27 sections. Start from what the person does with the data and ask for it: `python3 library/components/choose.py <words of the need>`, for example `choose.py aprobar solicitudes`, answers what to use, when not and what to use instead; `--job compare` lists all the ones of a job. For an app with several sections read `complex-ui.md` first.
 
-Start from what the person does with the data. Only the names listed under `Your own data` take `data`.
-
-| The screen needs | Use | Not this one |
-|---|---|---|
-| Two or more figures with icon, trend and period | `KpiGrid` | `KpiCard` for a single figure. No figures nobody asked for |
-| The key facts at the top of a record's detail | `RecordStrip` | `DataCardDetails` in a side column or a card of a list |
-| A short card of facts with an actions menu | `DataCardDetails` | `DataCard` for a project card without a menu |
-| A home page that leads to modules | `LauncherGrid`; `LauncherGridCompact` when the title says enough or space is short | A navigation bar for moving between sections all the time |
-| How a total splits into a few categories | `SegmentedBar` | `RankedBars` to compare many categories, `Progress` for one percentage |
-| Any other chart | See "Charts" | The native `BarChart`, `LineChart` and `PieChart` |
-| Two filters whose active values stay in view | `FilterBarChips` | `FilterBar` for status only; `app_kit.filter_panel` for more fields |
-| Files of several types to recognize at a glance | `AttachmentTypes` | `Attachment` or `AttachmentMultiple` to pick and upload files |
-| Parents and children: areas, folders, accounts | `Tree` | `Accordion` or `Collapsible` for one level of text |
-| Records by group with subtotals | `TableGrouped` | `DataTable` to search and sort without groups |
-| Many records to compare, sort and select | `TableCompact` | `DataTable` with search and pages; `TableList` for a few rows without sorting |
-| Look at a record without leaving its list | `RecordPreview` | `Drawer` to edit or to show free content; a full page when the record has tabs or long forms |
-| Go through the records from an open one | `RecordStepper` | `Pagination` to change the page of a list |
-| Keep the records of one day | `DateFilter` | `DatePicker` to fill in a date of a form; `EventCalendar` to see the events |
-| One main action with less used variants | `SplitButtonJoined` | `SplitButton` when the main action and the menu are apart; `DropdownMenu` when no action is the main one |
-| Work that moves through stages | `KanbanBoard` | `TableGrouped` when nobody changes the stage; `Stepper` for the stage of one record |
-| Events of a month and the agenda of a day | `EventCalendar` | `Calendar` without events, `DatePicker` to fill in a date |
-| Tasks with start, end and progress | `Gantt` (read-only) | `Timeline` for a history of changes |
-| Book a day and a free time | `SlotPicker` | `DatePicker` with `TimePicker` when any time is valid |
+What a component is and does: `python3 library/components/shadcn.py NAME --describe`; without a name it lists them all by section. Names that are variants (`ButtonOutline`) can also be built as `component("Button", ..., variant="outline")`. Only the names under "Your own data" take `data`.
 
 ### Which chart
 
@@ -168,33 +146,18 @@ Give the expression the same columns. Rename the ones of your source with `Renam
 | `SegmentedBar` | `parts` | `Idx`, `Label`, `Amount`, `Hex` |
 | `TrendChart` | `points` | `Idx`, `Label`, `Amount`, `Previous` |
 | `TrendChart` | `spans` | `Label`, `Take` (how many of the last points) |
-| `TrendChart` | `accent` | A hex text, not a table: the color of the marks |
-| `TrendChart` | `better` | `"subir"` or `"bajar"`: the direction that is good news |
-| `TrendChart` | `motion` | True or false, not a table: the chart draws itself when it arrives (`motion.md`) |
-| `TrendChart` | `unit` | A text, not a table: what goes before an amount, such as `"S/ "`, or `""` |
 | `ColumnChart` | `columns` | `Idx`, `Label`, `Amount`, `Previous` |
-| `ColumnChart` | `accent` | A hex text, not a table: the color of the marks |
-| `ColumnChart` | `better` | `"subir"` or `"bajar"`: the direction that is good news |
-| `ColumnChart` | `motion` | True or false, not a table: the chart draws itself when it arrives (`motion.md`) |
 | `ColumnChartSingle` | `columns` | `Idx`, `Label`, `Amount` |
-| `ColumnChartSingle` | `accent` | A hex text, not a table: the color of the marks |
-| `ColumnChartSingle` | `motion` | True or false, not a table: the chart draws itself when it arrives (`motion.md`) |
 | `StackedBars` | `periods` | `Idx`, `Label` |
 | `StackedBars` | `parts` | `Idx`, `Label`, `Hex` |
 | `StackedBars` | `amounts` | `Period`, `Part` (the `Idx` of each), `Amount` |
 | `ActivityHeatmap` | `records` | `Day`, `Amount` |
-| `ActivityHeatmap` | `accent` | A hex text, not a table: the color of the marks |
 | `TimelineBars` | `bars` | `Idx`, `State`, `Amount`, `Label` (blank without an axis text) |
 | `TimelineBars` | `states` | `Idx`, `Label`, `Hex` |
 | `DonutChart` | `slices` | `Idx`, `Label`, `Amount`, `Hex` |
 | `RankedBars` | `rows` | `Idx`, `Label`, `Amount` |
-| `RankedBars` | `accent` | A hex text, not a table: the color of the marks |
-| `RankedBars` | `unit` | A text, not a table: what goes before an amount, such as `"S/ "`, or `""` |
 | `Sparkline` | `trail` | `Idx`, `Amount` |
-| `Sparkline` | `accent` | A hex text, not a table: the color of the marks |
-| `Sparkline` | `better` | `"subir"` or `"bajar"`: the direction that is good news |
 | `GaugeChart` | `goal` | `Label`, `Amount`, `Target` (one row) |
-| `GaugeChart` | `accent` | A hex text, not a table: the color of the marks |
 | `FilterBarChips` | `projects` | `Title`, `Stage`, `Area` |
 | `AttachmentTypes` | `files` | `Name`, `SizeText` |
 | `Tree` | `nodes` | `Title`, `Path` |
@@ -214,6 +177,15 @@ Give the expression the same columns. Rename the ones of your source with `Renam
 | `RecordPreview` | `related` | `Id`, `Code`, `Title`, `Stage`, `Tone`, `Kind`, `Priority`, `PriorityTone`, `Owner`, `Due` |
 | `RecordPreview` | `activity` | `Idx`, `Title`, `Stamp`, `Glyph` |
 | `TableCompact` | `rows` | `Id`, `Title`, `Contact`, `Owner`, `Stage`, `Tone`, `Amount`, `Day` |
+
+Some charts also take single values in `data`, not tables:
+
+| Value | Charts | What it is |
+|---|---|---|
+| `accent` | `TrendChart`, `ColumnChart`, `ColumnChartSingle`, `ActivityHeatmap`, `RankedBars`, `Sparkline`, `GaugeChart` | A hex text: the color of the marks |
+| `better` | `TrendChart`, `ColumnChart`, `Sparkline` | `"subir"` or `"bajar"`: the direction that is good news |
+| `motion` | `TrendChart`, `ColumnChart`, `ColumnChartSingle` | True or false: the chart draws itself when it arrives (`motion.md`) |
+| `unit` | `TrendChart`, `RankedBars` | What goes before an amount, such as `"S/ "`, or `""` |
 
 - `Tone` is `"success"`, `"info"`, `"warning"`, `"danger"` or `""` (neutral). `Hex` is a color text. `Glyph` is an icon of the Lucide library as an image text.
 - `Path` in `Tree` is the position of the node, with a slash after each level: `"1/"`, `"1/2/"`, `"1/2/1/"`. Sort the source by it.
@@ -306,366 +278,3 @@ Office365Outlook.SendEmailV2(recipient, subject, htmSdEmailTicketPreview.HtmlTex
 ```
 
 Replace recipient and subject with validated values. For scheduled sends or work outside the session use Power Automate with the same HTML. Check the rendering in the target mail clients. See [SendEmailV2](https://learn.microsoft.com/en-us/connectors/office365/#send-an-email-(v2)).
-
-## Component index
-
-Generated from `shadcn.library`: 224 entries in 27 sections. Component notes inside `shadcn.py` stay in Spanish; the descriptions here are English summaries. Names that are variants (for example `ButtonOutline`) can also be built as `component("Button", ..., variant="outline")`.
-
-### Basics
-
-| Name | What it is |
-|---|---|
-| `Card` | Card with title, text and a daily-goal example. |
-| `Button` | Primary button. |
-| `Alert` | Inline notice with icon, title and description. |
-| `Drawer` | Overlay panel with a goal editor and Save and Cancel. |
-| `DrawerBottom` | Panel that slides from the bottom; Save, Cancel and outside click close it. |
-| `DrawerRight` | Panel that slides from the right; Save, Cancel and outside click close it. |
-| `DrawerLeft` | Panel that slides from the left; Save, Cancel and outside click close it. |
-| `ButtonOutline` | Button with a border and no fill. |
-| `ButtonSecondary` | Soft-filled secondary button. |
-| `ButtonDestructive` | Red button for destructive actions. |
-| `ButtonGhost` | Button with no fill or border until hover. |
-| `ButtonIcon` | Square icon-only button (the Add icon by default). |
-| `ButtonGroup` | Two joined buttons. |
-| `Badge` | Text-only status tag. |
-| `BadgeSecondary` | Soft-filled status tag. |
-| `BadgeDestructive` | Red status tag. |
-| `Status` | Status tag with a colored dot before the text. |
-| `Separator` | Horizontal divider. |
-| `Label` | Field label. |
-| `Typography` | Title, body and help text hierarchy. |
-| `Kbd` | Keyboard shortcut hint. |
-| `Avatar` | Initials of the current user. |
-| `Spinner` | Loading indicator. |
-| `Progress` | Progress bar; bind Value to the real progress. |
-| `Skeleton` | Static loading placeholder. |
-| `Empty` | Empty state with an action. |
-| `AlertDestructive` | Inline error message. |
-| `Toast` | Floating notice; stacks up to three for five seconds, with undo and close. |
-
-### Forms
-
-| Name | What it is |
-|---|---|
-| `Input` | Single-line text input. |
-| `Password` | Password input. |
-| `Textarea` | Multi-line text input. |
-| `SearchInput` | Search box with a clear button. |
-| `InputGroup` | Input with a prefix, such as a currency amount. |
-| `Field` | Input with label and validation message. |
-| `NumberInput` | Number input with increment and decrement. |
-| `Select` | Modern dropdown styled like shadcn; the open list is drawn by the platform. |
-| `Combobox` | Searchable single pick. |
-| `ComboboxMultiple` | Searchable multiple pick. |
-| `Checkbox` | Check box drawn as a rounded square with an SVG tick. |
-| `Switch` | On/off switch. |
-| `RadioGroup` | Radio list. |
-| `Slider` | Value slider. |
-| `Rating` | One to five stars. |
-| `DatePicker` | Date picker. |
-| `DateRangePicker` | Start and end date pickers; the end is limited by the start. |
-| `FileUpload` | Local multi-file attachment with removal; no storage. |
-| `FormSection` | Form block with name and status fields. |
-
-### Navigation and interaction
-
-| Name | What it is |
-|---|---|
-| `Toggle` | Two-state toggle button. |
-| `Tooltip` | Help text shown on click. |
-| `Breadcrumb` | Clickable path. |
-| `Tabs` | Tab list that switches the content below. |
-| `TabsSegmented` | Segmented control that switches a scale or view. |
-| `Sidebar` | Left navigation with a decorative brand row, expandable projects and profile. `sidebar(switcher=True)` adds the workspace switcher only when requested. |
-| `ScrollArea` | Scrollable list. |
-| `NavigationMenu` | Top bar with logo, links, submenus, notifications and a primary action. |
-| `Collapsible` | Independent expandable sections. |
-| `Accordion` | Three expandable entries; opening one closes the others. |
-| `Pagination` | Page buttons with previous and next. |
-| `Carousel` | Previous and next through cards. |
-| `Stepper` | Stages with progress. |
-
-### Windows and menus
-
-| Name | What it is |
-|---|---|
-| `Dialog` | Centered dialog with an input and Save. |
-| `AlertDialog` | Confirm or cancel dialog; deletes nothing. Required before every destructive action. |
-| `Sheet` | Side panel with a status choice. |
-| `DropdownMenu` | Anchored action menu with an outside catcher. |
-| `Popover` | Anchored interactive panel with an outside catcher. |
-| `Command` | Filterable command list. |
-
-### Data and tracking
-
-| Name | What it is |
-|---|---|
-| `Table` | Three-row table. |
-| `DataTable` | Searchable, sortable table with selectable rows. |
-| `FilterBar` | List filtered by status. |
-| `Item` | Row with a detail action. |
-| `DataCard` | Project card with detail. |
-| `KpiCard` | KPI card with amount and variation. |
-| `Timeline` | Change history. |
-
-### Additional patterns
-
-| Name | What it is |
-|---|---|
-| `InputOTP` | Six-digit code input; no authentication. |
-| `Message` | Message in an activity thread. |
-| `CodeBlock` | Static Power Fx snippet. |
-| `AvatarGroup` | Initials in a gallery. |
-| `ImageUpload` | Local image picker with preview. |
-| `FormWizard` | Multi-step form with summary. |
-| `Calendar` | Month calendar with navigation; use DatePicker to pick dates. |
-| `FilterPanel` | Search plus status filter with reset. |
-
-### Attachments, menus and questionnaires
-
-| Name | What it is |
-|---|---|
-| `Attachment` | Single native attachment with removal; kept locally. |
-| `DropdownMenuRow` | Row menu opened from a three-dot button. |
-| `HoverCard` | Card opened by click, not hover; click outside closes it. |
-| `Menubar` | File, Edit and View menus. |
-| `Questionnaire` | Single answer question with submit. |
-
-### Action and state variants
-
-| Name | What it is |
-|---|---|
-| `ButtonTransparent` | Transparent button. |
-| `ButtonLink` | Link-style button. |
-| `ButtonDisabled` | Static disabled button. |
-| `ButtonLoading` | Static loading button. |
-| `ButtonWithIcon` | Button with a leading icon. |
-| `ButtonSmall` | 32 px button. |
-| `ButtonLarge` | 44 px button. |
-| `AlertSuccess` | Success notice. |
-| `BadgeSuccess` | Success status tag. |
-| `ToastSuccess` | Success toast with icon, closes after five seconds. |
-| `AlertWarning` | Warning notice. |
-| `BadgeWarning` | Warning status tag. |
-| `ToastWarning` | Warning toast. |
-| `AlertInfo` | Info notice. |
-| `BadgeInfo` | Info status tag. |
-| `ToastInfo` | Info toast. |
-| `ToastError` | Error toast. |
-| `BadgeOutline` | Tag with no fill. |
-| `BadgeGhost` | Tag with no fill or border. |
-| `CardMuted` | Secondary surface with no border. |
-| `ItemMuted` | Secondary surface with no border. |
-| `EmptyMuted` | Secondary surface with no border. |
-| `MessageMuted` | Secondary surface with no border. |
-| `CardAction` | Card with a bottom action. |
-| `ProgressLabel` | Progress bar with a percentage label. |
-
-### Input and selection variants
-
-| Name | What it is |
-|---|---|
-| `InputMuted` | Input on a secondary background. |
-| `InputDisabled` | Disabled input. |
-| `TextareaMuted` | Multi-line input on a secondary background. |
-| `TextareaDisabled` | Disabled multi-line input. |
-| `SelectMuted` | Dropdown on a secondary background. |
-| `SelectDisabled` | Disabled dropdown. |
-| `FieldInvalid` | Field showing an error until corrected. |
-| `PasswordReveal` | Password input with a show/hide button. |
-| `RadioGroupVertical` | Vertical radio list. |
-| `SwitchCard` | Switch inside a card. |
-| `CheckboxCard` | Check box inside a card. |
-| `QuestionnaireMultiple` | Multiple-answer question with submit. |
-| `AttachmentMultiple` | Up to five attachments with a counter. |
-
-### Navigation variants
-
-| Name | What it is |
-|---|---|
-| `AccordionMultiple` | Accordion that allows several open entries. |
-| `SheetLeft` | Side panel from the left with filters. |
-| `SheetTop` | Panel from the top with filters. |
-| `SheetBottom` | Panel from the bottom with filters. |
-| `ToggleGhost` | Toggle without border. |
-| `DialogInfo` | Detail dialog that opens and closes. |
-| `DialogForm` | Centered form dialog; Cancel and outside click discard changes. |
-
-### Extended navigation
-
-| Name | What it is |
-|---|---|
-| `UserMenu` | Rounded identity, role, email, theme and exit. |
-| `WhatsNew` | Novedades: button with the current version (top right) that opens the list of versions with their kind and changes. Use `component("WhatsNew", "News", versions="latestVersions")` for ordered Version, Fecha, Tipo and Cambios. This binds the variable-height rows, separators and independent wrapped-text measurement together. |
-| `NavigationMenuDropdown` | Same top menu as NavigationMenu, as a separate entry. |
-| `SidebarCollapsible` | Compact sidebar with groups and profile. |
-| `PaginationNumbered` | Direct page numbers plus previous and next. |
-| `SkeletonList` | Three static loading rows with avatar and two lines. |
-
-### Conversation and activity
-
-| Name | What it is |
-|---|---|
-| `Bubble` | Incoming and outgoing chat bubbles. |
-| `Marker` | Conversation divider with a date. |
-| `MessageScroller` | Message list with show-history and jump-to-end actions; no streaming. |
-| `Trace` | Expandable stages of an operation to inspect the result. |
-
-### Layout adaptations
-
-| Name | What it is |
-|---|---|
-| `AspectRatio` | Responsive 16:9 image. |
-| `NativeSelect` | Language picker built on ModernDropdown; the platform draws its menu. |
-| `Resizable` | Left panel width adjusted with buttons instead of dragging. |
-
-### Capture and selection
-
-| Name | What it is |
-|---|---|
-| `PeoplePicker` | Searchable person picker over a local directory. |
-| `UserChip` | Person chip that can be removed and restored. |
-| `TimePicker` | 24-hour time with minute precision (two Selected.Value pickers). |
-| `PhoneInput` | Prefix picker plus 7 to 12 digit validation. |
-| `CurrencyInput` | Amount with local format and currency switch, no conversion. |
-| `SignaturePad` | Draw and clear a signature; the image is PenInput.Image. |
-
-### Actions and navigation
-
-| Name | What it is |
-|---|---|
-| `SplitButton` | Primary action plus a menu of alternatives. |
-| `DropdownMenuNested` | Two-level menu. |
-| `MegaMenu` | Two groups of destinations side by side. |
-| `SpeedDial` | Floating bottom-right button with three actions (reads varSdChoice). |
-| `ActionBar` | Bulk-selection bar with clear and archive. |
-
-### Record views
-
-| Name | What it is |
-|---|---|
-| `TableList` | Compact row list; selection by ID. |
-| `TableGrid` | Cards in one or two columns by width; selection by ID (alias CardGrid). |
-| `CardList` | Full-width detailed record cards; selection by ID. |
-
-### Progress and indicators
-
-| Name | What it is |
-|---|---|
-| `ProgressCircle` | SVG ring bound to a slider. |
-| `CountUpNumber` | Number that counts up to a target. |
-| `ChecklistProgress` | Checklist with overall progress. |
-| `StepperVertical` | Vertical stages. |
-| `AnnouncementBar` | Manual or five-second rotating announcements with pause. |
-| `KpiSpotlight` | Manual or five-second rotating KPIs with pause. |
-
-### Functional variants
-
-| Name | What it is |
-|---|---|
-| `TabsCounts` | Tabs with counters. |
-| `TabsVertical` | Vertical tabs. |
-| `SliderBubble` | Slider with a value bubble. |
-| `InputFloating` | Input whose label floats up when typing. |
-| `RatingFeedback` | Rating with an optional comment. |
-| `ButtonBadge` | Button with a counter badge and mark-as-read. |
-| `ToggleFavorite` | Favorite toggle. |
-| `SwitchList` | Independent switches per channel. |
-
-### Panels and confirmations
-
-| Name | What it is |
-|---|---|
-| `DrawerFilter` | Filter panel saving criteria in varSdFilters. |
-| `DrawerComments` | Panel for adding local comments. |
-| `DrawerActions` | Bottom sheet to pick an action. |
-| `DialogUnsaved` | Save, keep or discard a local draft. |
-| `DialogConfirmText` | Confirmation by typing an exact text. |
-| `DialogBulk` | Confirm the checked items. |
-| `DialogProgress` | Four-second progress demo. |
-| `DialogRating` | Rating with an optional comment. |
-| `TooltipHelp` | Contextual help with example and outside close. |
-
-### Reusable workflows
-
-| Name | What it is |
-|---|---|
-| `ApprovalCard` | Approve, reject or revert a local request. |
-| `TaskCard` | Reassign an owner and mark a task done. |
-| `FormDynamic` | Fields change with the request type. |
-| `AccordionSteps` | Groups that advance to the next stage. |
-| `AccordionSettings` | Groups with independent preference changes. |
-
-### HTML email
-
-| Name | What it is |
-|---|---|
-| `EmailLineItems` | HTML email preview with line items; use HtmlText as the body. |
-| `EmailTicket` | HTML email preview with status, priority and history. |
-| `EmailReminder` | HTML email preview highlighting the due date and time. |
-
-### Screen shells
-
-| Name | What it is |
-|---|---|
-| `ShellSidebar` | Full-screen responsive shell with a left sidebar. |
-| `ShellCollapsible` | Full-screen responsive shell with a collapsible sidebar. |
-| `ShellTopNav` | Full-screen responsive shell with a top navigation bar. |
-| `ShellMobile` | Full-screen responsive shell with bottom mobile navigation. |
-| `ShellPortal` | Full-screen responsive shell for a portal with search. |
-| `ShellSplit` | Full-screen responsive master-detail shell. |
-
-### Summaries and shortcuts
-
-| Name | What it is |
-|---|---|
-| `KpiGrid` | Metrics with icon, value, trend and period, in one to four columns. |
-| `RecordStrip` | Key facts of a record in columns, for a detail header; marked values can be copied. |
-| `LauncherGrid` | Shortcuts with a colored icon, title and description. |
-| `LauncherGridCompact` | Shortcuts with icon and title only. |
-| `DataCardDetails` | Card with header, actions menu and rows of icon and value. |
-| `SegmentedBar` | A total split by category, with percentages and legend. |
-
-### Charts
-
-| Name | What it is |
-|---|---|
-| `TrendChart` | Smooth line and area with the previous period dashed and a period picker. |
-| `ColumnChart` | Two columns per period: this one beside the previous one. |
-| `ColumnChartSingle` | One column per period. |
-| `StackedBars` | Stacked columns with totals, a split bar and a legend with figures. |
-| `ActivityHeatmap` | Activity by day and week, with streak, total and busiest day. |
-| `TimelineBars` | Many thin bars colored by state, with the share of each state. |
-| `DonutChart` | Parts of a total with the figure in the center. |
-| `RankedBars` | Horizontal bars from the largest to the smallest. |
-| `Sparkline` | A figure with its change and a small trend line. |
-| `GaugeChart` | Progress towards a goal on a half circle of marks. |
-
-### Filtered and hierarchical lists
-
-| Name | What it is |
-|---|---|
-| `FilterBarChips` | Two filters whose active values are chips, removed one by one or all at once. |
-| `AttachmentTypes` | Files with a colored tag by extension. |
-| `Tree` | Hierarchy of any depth; branches open and close. |
-| `TableGrouped` | Grouped table with subtotals; groups fold and rows are selectable. |
-
-### Boards and planning
-
-| Name | What it is |
-|---|---|
-| `KanbanBoard` | Cards by stage, moved with arrow buttons (no drag and drop). |
-| `EventCalendar` | Month of events with the agenda of the chosen day; dots on narrow screens. |
-| `Gantt` | Read-only plan by dates with progress and a line for today. |
-| `SlotPicker` | Pick a working day and a free time, then book it. |
-
-### Panels and records
-
-| Name | What it is |
-|---|---|
-| `SplitButtonJoined` | One button with a divider and a chevron: the main action and a menu of its variants. |
-| `DateFilter` | Button that filters by day: a month with a dot on the days with records. |
-| `RecordStepper` | Previous, next and position of the open record, in the order of your table. |
-| `RecordPreview` | Side panel opened by a row: person, figures, facts, related record and activity, with a stepper. |
-| `TableCompact` | Dense edge-to-edge table: 42 px rows, sorting by column, multiple selection with a count, cards on phones. |

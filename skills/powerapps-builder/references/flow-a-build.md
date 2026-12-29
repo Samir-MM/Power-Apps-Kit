@@ -21,8 +21,8 @@ A faithful copy settles colors, branding and language; a reference or a logo alo
 | Image | Everything visible, crop by crop. It does not show what a click opens: propose it, or ask when it changes the scope |
 | Description | The tasks of the brief, one by one, plus the look chosen in the interview. Open that link, image or product and note its structure; if you cannot see it, say so and ask for a capture |
 
-- **Library first.** For each element ask by what the person does with it, `python3 ../core/powerapps-yaml/library/components/choose.py <need>`, read when to use each answer and when not, then look in `app-kit.md`, and write that name in `component`. `--plan` prints the same lines for all the chosen ones: read them again.
-- **Several sections, roles or a dashboard:** read `../core/powerapps-yaml/references/complex-ui.md` before the inventory. It has the recipe by kind of work and what goes in each zone. `custom: <reason>` only when neither has it.
+- **Library first.** For each element ask by what the person does with it, `python3 ../core/powerapps-yaml/library/components/choose.py <need>`, read when to use each answer and when not, then look in `app-kit.md`, and write that name in `component`. `--plan` prints the same lines for all the chosen ones: read them again. `custom: <reason>` only when neither has it.
+- **Several sections, roles or a dashboard:** read `../core/powerapps-yaml/references/complex-ui.md` before the inventory. It has the recipe by kind of work and what goes in each zone.
 - **No silent simplification.** A simpler control than the reference, a part left out or a click that will do something else is a `difference`, in one sentence for the user.
 - Names: the plan accepts an empty `control`, but `screen`, `click` and `opens` need the name you will give them. After each build fill in and correct them: `write_app` numbers the screens by their order (`scrOrders` becomes `scr2Orders`, and `scr3Orders` when another goes before).
 

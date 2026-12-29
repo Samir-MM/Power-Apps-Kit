@@ -67,6 +67,7 @@ Every icon is a Lucide icon from `library/icons/icons.py`, or the native icon of
 - One keyboard stop per action, with a visible 1 px focus ring that is not cut by its container. Exceptions and compound buttons: `references/app-kit.md`, "Navigation and focus".
 - The brand block is decorative unless the user asks for an action (`pa_build.brand_action`).
 - Contrast is measured in both themes and every state: 4.5:1 text, 3:1 large text, icons and focus. The report lists what it could not resolve; look at those in Studio.
+- Right after pasting, Studio's checker reports "Missing accessible label" for texts whose label reads `varMe` or `ThisItem`: it keeps the result of the moment when those names did not exist. Writing the same formula again clears it, so do not change the label (Studio 2026-12-28).
 - `REVIEW` lines never fail the check. They are the list for Studio: App Checker (Accessibility, Performance), Tab and Shift+Tab, every modal opened and closed by each exit, both themes. Record what was seen; keep the rest pending.
 
 ## Conversation

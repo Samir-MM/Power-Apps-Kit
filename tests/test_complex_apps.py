@@ -164,6 +164,28 @@ class Spec(unittest.TestCase):
             self.assertIn("starts like a formula", " ".join(m for *_, m in app.problems))
 
 
+class WaitingColumns(unittest.TestCase):
+    def test_a_row_shows_one_date_and_the_amount(self):
+        from templates import Waiting, entity, field_def
+        bill = entity(key="Bill", collection="colBills", singular="bill", plural="bills", gender="m", title="Number", status="State", fields=[
+            field_def("Number", "Number", "text"), field_def("Issued", "Issued", "date"), field_def("Due", "Due", "date"),
+            field_def("Method", "Method", "text"), field_def("State", "State", "choice", options={"Open": "warning", "Paid": "success"}),
+            field_def("Total", "Total", "number", style=tpl_money.currency("PEN"))])
+        made = Waiting(title="Unpaid", entity=bill, open="Back()", all="Back()", where={"State": "Open"}, sort="Due")
+        self.assertEqual([f.name for f in made.columns], ["Number", "Due", "Total", "Method"])
+
+
+class Calc(unittest.TestCase):
+    def test_a_number_with_an_exponent_is_not_a_field(self):
+        self.assertEqual(tpl_money.calc_formula("Precio * 1e3", {"Precio": "p"}), "IfError(Round(p * 1e3, 2), 0)")
+
+
+class Names(unittest.TestCase):
+    def test_pa_build_exports_only_what_exists(self):
+        import pa_build
+        self.assertEqual([name for name in pa_build.__all__ if not hasattr(pa_build, name)], [])
+
+
 class Look(unittest.TestCase):
     def test_one_brand_color_gives_readable_ones_in_both_modes(self):
         for color in ("#FFD400", "#4338CA", "#111111", "#7FE3D3", "#C2410C"):

@@ -505,6 +505,8 @@ def validate(path, catalog, context, require_components=False, source=None, list
     rep.run("YAML/layout", check_wide_pills, root, rep)
     rep.run("YAML/layout", check_button_room, root, rep)
     check_shared_positions(root, rep)
+    rep.run("YAML/layout", check_stretched_galleries, root, rep)
+    rep.run("Power Fx", check_fixed_conditions, path, root, rep)
     rep.run("Power Fx", check_running_app, path, root, rep)
     check_row_index(root, rep)
     check_blank_text(root, rep)
@@ -1568,6 +1570,58 @@ def check_shared_positions(root, rep):
                                "pasting; lay the cells out in a horizontal AutoLayout row (app_kit.header_row)")
 
 
+def check_stretched_galleries(root, rep):
+    """A gallery with a Width of its own in a column that stretches it. Studio read the 320 while pasting and moved
+    everything in the row to X 1: the amounts of a ranking covered the names (Studio 2026-12-28)."""
+    def walk(children, column, stretch):
+        for item in children.value if isinstance(children, yaml.SequenceNode) else ():
+            if not (isinstance(item, yaml.MappingNode) and len(item.value) == 1):
+                continue
+            key, body = item.value[0]
+            pn = body_get(body, "Properties")
+            props = {k.value: (line_of(k), v.value) for k, v in pn.value if isinstance(v, yaml.ScalarNode)} \
+                if isinstance(pn, yaml.MappingNode) else {}
+            said = lambda prop: props.get(prop, (0, ""))[1].replace(" ", "")  # noqa: E731
+            own = said("AlignInContainer") or "=AlignInContainer.SetByContainer"
+            if (column and "Width" in props and (body_value(body, "Control") or "").startswith("Gallery")
+                    and (own.endswith(".Stretch") or own.endswith(".SetByContainer") and stretch) and "(" not in own):
+                rep.warn(props["Width"][0], f"'{key.value}' is stretched and has a Width: Studio reads it while pasting and moves "
+                                            "what the row has inside; delete the Width (references/layout.md)")
+            walk(body_get(body, "Children"), said("LayoutDirection") == "=LayoutDirection.Vertical",
+                 said("LayoutAlignItems") == "=LayoutAlignItems.Stretch")
+    screens = body_get(root, "Screens") if isinstance(root, yaml.MappingNode) else None
+    for _, body in screens.value if isinstance(screens, yaml.MappingNode) else ():
+        walk(body_get(body, "Children"), False, False)
+
+
+FIXED_CONDITION = re.compile(r"\b(Filter|LookUp|CountIf|SumIf|RemoveIf|UpdateIf)\s*\(")
+
+
+def check_fixed_conditions(path, root, rep):
+    """Filter(table, false): Studio warns that the condition is a literal value and does not refer to the table (2026-12-28)."""
+    base, places = Path(path).with_suffix(""), []
+    for screen, own, controls in _screens(root):
+        for name, props in [(screen.value, own), *((name, props) for _, name, _, props, *_ in controls)]:
+            places += [(line, f"'{name}'.{prop}", formula) for prop, (line, formula) in props.items() if formula.startswith("=")]
+    for name in ("Formulas", "OnStart"):
+        file = base.with_suffix(f".{name}.txt")
+        if file.is_file():
+            places.append((1, f"App.{name}", _invariant(_strip_comments(file.read_text(encoding="utf-8")))))
+    for line, where, formula in places:
+        if not re.search(r"\b(?:true|false)\b", formula):
+            continue
+        code = _code_only(formula)
+        for call in FIXED_CONDITION.finditer(code):
+            depth, end = 1, call.end()
+            while end < len(code) and depth:
+                depth += (code[end] in "([{") - (code[end] in ")]}")
+                end += 1
+            args = _split_args(code[call.end():end - 1])
+            if len(args) > 1 and args[1] in ("true", "false"):
+                rep.warn(line, f"{where}: {call[1]}(..., {args[1]}) does not look at the rows and Studio warns; for an empty table "
+                               "with its columns use FirstN(table, 0) (references/powerfx.md)")
+
+
 def check_running_app(path, root, rep):
     """Calculate the whole app as Studio does, also the hidden controls, on its own sample data and at three widths. It
     finds what no reading of one formula shows: Index past the end in some rows, or a gallery 6 px wider than its page,
@@ -1588,6 +1642,10 @@ def check_running_app(path, root, rep):
         fix = (" A row with fewer records fails even if the control is hidden; use Last(FirstN(rows, n)) (references/powerfx.md)"
                if message.startswith("Index") else "")
         rep.warn(props.get(prop, (line,))[0], f"'{name}'.{prop}: fails when the app runs: {message}.{fix}")
+    for name, low in result["low"]:
+        rep.warn(lines.get(name, (1,))[0], f"'{name}' ends {low['over']:g} px below its row in '{low['box']}' at {low['width']} px wide. "
+                                          "Studio moves it while pasting, also when it is hidden; take its Y from the row height "
+                                          "(references/layout.md)")
     for name, cut in result["cut"]:
         rep.warn(lines.get(name, (1,))[0], f"'{name}' passes the right edge of '{cut['box']}' by {cut['over']:g} px at {cut['width']} px "
                                           "wide, and Studio cuts it; its Width must fit in its container (references/layout.md)")

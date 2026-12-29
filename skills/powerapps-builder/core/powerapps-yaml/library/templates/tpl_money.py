@@ -80,7 +80,7 @@ def calc_names(expression, numbers):
 
 def calc_formula(expression, values, digits=2):
     """The same operation in Power Fx. values: field name -> formula of its number. A division by zero gives 0."""
-    body = re.sub(r"[^\W\d]\w*", lambda m: values[m[0]], expression.strip())
+    body = re.sub(r"(?<![\w.])[^\W\d]\w*", lambda m: values[m[0]], expression.strip())
     return f"IfError(Round({body}, {digits}), 0)"
 
 

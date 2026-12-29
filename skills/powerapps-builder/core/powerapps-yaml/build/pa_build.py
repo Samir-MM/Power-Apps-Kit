@@ -36,7 +36,7 @@ from format_fx import format_fx
 from svg_to_image import convert
 
 __all__ = ["rgba", "wl", "radius", "node", "free", "manual", "auto", "responsive_row", "text", "line", "label_mid",
-           "ellipsis", "button", "image", "svg_img", "photo", "gradient", "rect", "chart", "gallery", "text_width", "next_y",
+           "ellipsis", "button", "image", "svg_img", "photo", "gradient", "rect", "gallery", "text_width", "next_y",
            "write_screen", "set_breakpoint", "use_theme", "tok", "tv", "icon_set", "icon", "fx_record", "svg_colored",
            "use_themes", "icon_sets", "apply_mode", "screen", "write_screens", "overlay_button",
            "measured_stack", "gallery_extent", "tile_width", "pill", "write_app", "onstart_text", "installation_guide", "app_onstart", "app_startup", "write_guide"]
@@ -518,9 +518,6 @@ def ellipsis(text_expr, capacity):
     if re.search(r"\b(?:LookUp|Filter)\(", text_expr):        # worked out once, not three times
         return (f'=With({{slotChars: Max(0, RoundDown(Coalesce({capacity}, 0), 0)), slotText: {text_expr}}}, '
                 'If(slotChars = 0, "", Len(slotText) > slotChars, Left(slotText, Max(0, slotChars - 1)) & "…", slotText))')
-    if re.search(r"\b(?:LookUp|Filter)\(", text_expr):        # worked out once, not three times
-        return (f'=With({{slotChars: Max(0, RoundDown(Coalesce({capacity}, 0), 0)), slotText: {text_expr}}}, '
-                'If(slotChars = 0, "", Len(slotText) > slotChars, Left(slotText, Max(0, slotChars - 1)) & "…", slotText))')
     return (f'=With({{slotChars: Max(0, RoundDown(Coalesce({capacity}, 0), 0))}}, '
             f'If(slotChars = 0, "", Len({text_expr}) > slotChars, '
             f'Left({text_expr}, Max(0, slotChars - 1)) & "…", {text_expr}))')
@@ -635,6 +632,15 @@ def accessible_props(n, siblings=()):
     return props
 
 
+def _stretched(parent, n):
+    """A gallery whose column gives it the width. Studio reads a Width of its own while it pastes, takes the row for
+    narrower than it is and moves what the row has inside to X 1 (2026-12-28)."""
+    own = n["props"].get("AlignInContainer", "=AlignInContainer.SetByContainer")
+    return (n["control"].startswith("Gallery@") and parent["props"].get("LayoutDirection") == "=LayoutDirection.Vertical"
+            and (own == "=AlignInContainer.Stretch" or own == "=AlignInContainer.SetByContainer"
+                 and parent["props"].get("LayoutAlignItems") == "=LayoutAlignItems.Stretch"))
+
+
 def _emit(n, indent, siblings=()):
     pad = " " * indent
     out = [f"{pad}- {n['name']}:", f"{pad}    Control: {n['control']}"]
@@ -650,6 +656,8 @@ def _emit(n, indent, siblings=()):
             align = _row_child(n, c)   # a Height set after the row was built
             if align:
                 c = dict(c, props=dict(c["props"], AlignInContainer=align))
+            if _stretched(n, c):
+                c = dict(c, props={k: v for k, v in c["props"].items() if k != "Width"})
             out += _emit(c, indent + 6, layers)
     return out
 
@@ -796,7 +804,7 @@ SECTIONS = {
     "es": dict(list="LISTA", data="DATOS: lo único que cambia al conectar tus listas de SharePoint", library="AVISOS",
                app="REGLAS Y CÁLCULOS DE LA APLICACIÓN", look="TEMA E ICONOS",
                sample="DATOS DE EJEMPLO: borra este bloque al conectar tus listas", start="CARGA AL ABRIR LA APLICACIÓN",
-               state="ESTADO INICIAL",
+               state="ESTADO INICIAL", paste="Pega este texto en App.{}",
                connect=["Para conectar SharePoint:",
                         "1. En OnStart, borra el bloque DATOS DE EJEMPLO.",
                         "2. Agrega tus listas con estos nombres: {lists}. Si se llaman distinto, cambia el nombre aquí.",
@@ -807,7 +815,7 @@ SECTIONS = {
     "en": dict(list="LIST", data="DATA: the only thing that changes when you connect your SharePoint lists", library="NOTICES",
                app="RULES AND CALCULATIONS OF THE APP", look="THEME AND ICONS",
                sample="SAMPLE DATA: delete this block when you connect your lists", start="LOADING WHEN THE APP OPENS",
-               state="INITIAL STATE",
+               state="INITIAL STATE", paste="Paste this text in App.{}",
                connect=["To connect SharePoint:",
                         "1. In OnStart, delete the SAMPLE DATA block.",
                         "2. Add your lists with these names: {lists}. If they have other names, change them here.",
@@ -862,7 +870,8 @@ class Startup:
                      and ("filasMaximas" not in step or "filasMaximas" in self.formulas)]
             words = dict(lists=", ".join(self.samples), users=self.users, guarded=_joined(self.guarded, lang))
             blocks[0] = ("data", "\n".join("// " + step.format(**words) for step in steps) + "\n\n" + blocks[0][1])
-        return "\n\n".join(f"{_section(name, lang)}\n{text}" for name, text in blocks if text)
+        return "\n\n".join([f"// {SECTIONS[lang]['paste'].format('Formulas')}",
+                            *(f"{_section(name, lang)}\n{text}" for name, text in blocks if text)])
 
 
 def app_startup(light, dark, icons, light_hex, dark_hex, *, user=False, prefix="var", formulas=None, loads=(),
@@ -1278,7 +1287,7 @@ def write_app(screens, path, shared_init, setup=True, decimal_comma=None, *, pal
     called = _library_calls(pages)
     if isinstance(shared_init, Startup):
         definitions = replace(shared_init, library=called).definitions(decimal_comma, lang)
-        shared_init = "// App.Formulas required\n" + shared_init.onstart
+        shared_init = f"// App.Formulas required\n// {SECTIONS[lang]['paste'].format('OnStart')}\n" + shared_init.onstart
     elif called:
         raise ValueError(f"the screens call {', '.join(called)}, which lives in App.Formulas: build shared_init with app_startup")
     preview = None

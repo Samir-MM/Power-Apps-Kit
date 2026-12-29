@@ -49,10 +49,11 @@ Delegation means the data source runs the query. A query that cannot be delegate
 - In every source ([delegation list](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/delegation-list), 2026-10-07): the column goes on the left (`Filter(T, Col = value)`); compute constants outside the predicate (a variable, a control's value and `Today()` keep it delegable); `If`, `*`, `/`, `Mod`, `Text`, `Value`, `&`, `Lower`, `Upper`, `Left`, `Mid`, `Len` and `Rand` inside a predicate stop it delegating; `in` delegates only on columns of the base table. [Docs]
 - `Index(ThisItem.People, 2)` is an error in a row with one person, and `Visible` does not prevent it: hidden controls are evaluated too. Use `Last(FirstN(ThisItem.People, 2))`, which is never an error, and keep the condition in `Visible`. [Studio]
 - Prefer `StartsWith` and `Filter` with `=` (they use an index) over `in`, which reads the whole table, unless the table is a collection or very small. Index the list columns you filter or sort on, and join in a server view instead of in the app (Microsoft Learn, "Optimize query data patterns"). [Docs]
+- An empty table with its columns is `FirstN(Table({...}), 0)`. `Filter(Table({...}), false)` works, but Studio warns that the condition is a literal value (2026-12-28).
+- **Hundreds of errors at once, all "name isn't valid"** for `varLoaded`, `Usuarios` and other names of the startup: App.OnStart holds the text of App.Formulas, or nothing. The first lines of each text say where it goes. Fix that before reading any other error (348 became 0, Studio 2026-12-28).
 - These never delegate: `FirstN`, `Last`, `LastN`, `Choices`, `Concat`, `Collect`, `ClearCollect`, `GroupBy`, `Ungroup`, and text functions such as `Mid` and `Len` inside a `Filter`. [Docs]
 - In a delegable source, a delegation warning shows as a yellow triangle and a blue wavy underline. The formula still runs, but it can return incomplete results. [Docs]
 - Collections and variables (`Collect`, `Set`, `With`) are in memory and never delegate. For small reference tables, load them once in `OnVisible` with `ClearCollect`, then filter the collection. [Docs]
-- For a column on the base table, `in` delegates where the source supports it (Dataverse). It does not delegate on Excel. [Docs]
 
 ## Writing Power Fx
 
@@ -79,7 +80,7 @@ The person who receives the app has to read and change it. `pa_build` lays out e
 - An action reads as a sentence: check, write, tell. `If(<not valid>, Set(varTried, true), GuardarX(...), MostrarAviso(...), MostrarAviso("error", ..., varErrorDatos))`.
 - Readable never costs delegation: do not move a delegable `Filter` into a collection or a function only to shorten it.
 
-`validate.py` checks these: errors for a reserved variable name, a variable set to two types, `Concurrent` outside a behavior formula and an argument that reads what another sets; warnings for a missing `var`, `loc` or `col` prefix, a context variable that hides a global one, `Concurrent` with one argument, `Clear` then `Collect`, nested `ForAll`, `If(IsBlank(x), ...)` that is a `Coalesce`, a repeated `LookUp` or `Filter`, several `Set` reading the same call, a write to a source with no `IfError`, a save button that stays clickable while it writes and `LoadData` without `Clear`.
+`validate.py` checks these too, and its message says what to change.
 
 ## Concurrency
 

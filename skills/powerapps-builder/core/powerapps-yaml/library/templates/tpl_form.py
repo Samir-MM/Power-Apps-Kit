@@ -263,8 +263,6 @@ def _delete_button(e, name):
     """The button that asks, for who can delete a record that exists. Returns (button, when it shows)."""
     label = e.texts["delete"]
     button = icon_button(name, "Del", label, e.open_delete(e.record()), "dangerOutline", base.button_width(label, 112))
-    red = TONES["danger"][0]        # as in the detail
-    set_props(next(n for n in base.walk(button) if n["name"] == "btn" + name), Color=red, HoverColor=red, PressedColor=red)
     return button, both(e.can_delete, f"!IsBlank({e.var('Id')})")
 
 
@@ -386,11 +384,12 @@ def form_screen(entity, *, layout="page", delete=False, related=(), allowed="has
     card_props(next(part for part in parts if part["name"] == "conSaveRow"), fill="varTheme.Color.Soft")
     sections = [child(part, 0, "Center", w=COLUMN) for part in (*parts, gone)]
     reads = base.entry_reads(e, texts, allowed, [r["entity"] for r in related], notice=False)
+    first = f"Set({e.var('Step')}, 1); " if layout == "steps" else ""      # nothing else reads it
     return base.shell(
         e.screen("Form"), e.key + "Form", template="form", back=leave, roles=roles, texts=texts, sections=sections,
         allowed=allowed, exit=ask(exit, "true"),
         layers=[_question(e, texts, f"If({leaving}, {exit}, {out})"), *_delete_layers(e, delete, related, out, texts)],
-        on_visible=f"{reads + '; ' if reads else ''}Set({saved}, false); Set({e.var('Step')}, 1); Set({e.var('Tried')}, false); "
+        on_visible=f"{reads + '; ' if reads else ''}Set({saved}, false); {first}Set({e.var('Tried')}, false); "
                    f"Set({_leave_var(e)}, false); {e.close_delete() + '; ' if delete else ''}{e.reset()}")
 
 

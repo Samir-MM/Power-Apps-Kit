@@ -84,7 +84,7 @@ def register(u, b):
     """u is shadcn.py and b the drawing pieces of shadcn_boards.py."""
     p, child, box = u.p, u.child, u.box
     INK, MUTED, WHITE, SOFT, EDGE, SUBTLE = u.INK, u.MUTED, u.WHITE, u.SOFT, u.EDGE, u.SUBTLE
-    edit, shown, table, q, text, dot, hit, top = b.edit, b.shown, b.table, b.q, b.text, b.dot, b.hit, b.top
+    edit, shown, table, text, dot, hit, top = b.edit, b.shown, b.table, b.text, b.dot, b.hit, b.top
 
     def add(name, note, root, **tables):
         b.add(name, note, root, **tables)
@@ -223,7 +223,7 @@ def register(u, b):
     trend = let(
         f"{SIZE}, shown: {seen}",
         "most: Max(shown, Max(Amount, Coalesce(Previous, Amount))), lowest: Min(shown, Min(Amount, Coalesce(Previous, Amount))), "
-        f"start: Min(shown, Idx), count: CountRows(shown), gap: recSdTrendBand.Width",
+        "start: Min(shown, Idx), count: CountRows(shown), gap: recSdTrendBand.Width",
         "least: If(lowest > most * 0.4, lowest * 0.8, Min(0, lowest))",
         *axis("least"),
         f"ceiling: {TOP}, ground: high - {BOTTOM}, origin: {LEFT} + gap / 2",
@@ -366,7 +366,7 @@ def register(u, b):
     fit = f"Max(1, Min({all_weeks}, Int(conSdHeatPlot.Width / 19) - 1))"      # the weeks that fit beside the day names, the latest ones
     pitch = "recSdHeatWeek.Width"
     weeks = "recSdHeatWeeks.Width"
-    week_day = f"DateAdd(final, (spot.Value - weeks) * 7, TimeUnit.Days)"
+    week_day = "DateAdd(final, (spot.Value - weeks) * 7, TimeUnit.Days)"
     # Studio moved a gallery placed at X 34, Y 20 to 0, 0 while it pasted. Nothing here has a position: the months are a row
     # of their own and the day names are the first column of the gallery.
     month_row = let(
@@ -416,7 +416,7 @@ def register(u, b):
         child(months_art), child(hits, "Start")], "V", 0,
         h="7 * recSdHeatWeek.Width + 24", w="If(conSdHeatBody.Width >= 560, conSdHeatBody.Width - 156, conSdHeatBody.Width)")
     streak = (f"DateDiff(Coalesce(Max(Filter({records}, Amount = 0), Day), DateAdd(Min({records}, Day), -1, TimeUnit.Days)), {last}, TimeUnit.Days)")
-    by_day = f"ForAll(Sequence(7) As day, {{Idx: day.Value, Whole: Sum(Filter(log As one, Weekday(one.Day, StartOfWeek.Monday) = day.Value), Amount)}})"
+    by_day = "ForAll(Sequence(7) As day, {Idx: day.Value, Whole: Sum(Filter(log As one, Weekday(one.Day, StartOfWeek.Monday) = day.Value), Amount)})"
     best = f"With({{log: {records}}}, Index([" + ", ".join(f'"{d}"' for d in days) + f'], First(SortByColumns({by_day}, "Whole", SortOrder.Descending)).Idx).Value)'
 
     wide_heat = "conSdHeatBody.Width >= 560"

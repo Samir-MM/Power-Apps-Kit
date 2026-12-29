@@ -444,7 +444,9 @@ class Page(FormCase):
 
     def test_opening_starts_clean(self):
         opened = form(self.orders)["on_visible"]
-        for part in ("Set(varOrderStep, 1)", "Set(varOrderTried, false)", "Set(varOrderLeave, false)", self.orders.reset()):
+        self.assertNotIn("varOrderStep", opened)
+        self.assertIn("Set(varOrderStep, 1)", form(self.orders, layout="steps")["on_visible"])
+        for part in ("Set(varOrderTried, false)", "Set(varOrderLeave, false)", self.orders.reset()):
             self.assertIn(part, opened)
 
     def test_sections_are_cards_and_long_fields_take_the_row(self):

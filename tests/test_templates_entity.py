@@ -417,7 +417,7 @@ class Actions(Case):
         for formula in (new, edit):
             self.assertTrue(formula.startswith("If(varRank >= 2, "))
             self.assertIn("Set(varOrderTried, false)", formula)
-            self.assertIn("Set(varOrderStep, 1)", formula)
+            self.assertNotIn("varOrderStep", formula)    # only a form with steps reads it, and it sets it
             self.assertTrue(formula.endswith("Navigate(scrOrderForm))"))
             self.assertNotIn("Reset(", formula)      # the inputs live on another screen
         modal = self.balanced(self.orders.open_edit("ThisItem", form="modal"))
@@ -637,7 +637,7 @@ class StrictValidation(Case):
         shown = [kit.T(f"lblShown{i}", "=" + f.display(), "Body") for i, f in enumerate(e.fields)]
         count = kit.T("lblCount", f'="" & CountIf({e.collection}, {e.search("Trim(txtFind.Text)")})', "Caption")
         badges = [kit.child(f.badge(), 0, "Start") for f in e.fields if f.kind == "choice"]
-        state = kit.T("lblState", f"=If({e.var('Form')} || {e.var('Delete')}, \"\" & {e.var('Step')}, \"\")", "Caption")
+        state = kit.T("lblState", f"=If({e.var('Form')} || {e.var('Delete')}, \"\" & {e.var('Tried')}, \"\")", "Caption")
         controls = [kit.child(f.control(), 0, "Stretch") for f in e.fields]
         find = kit.child(kit.bounded_search(kit.search_box("Find", e.texts["search"], e.texts["search"])), 0)
         page = kit.V("conPage", [find, count, state,

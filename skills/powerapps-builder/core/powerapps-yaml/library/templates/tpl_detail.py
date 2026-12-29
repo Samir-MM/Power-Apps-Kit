@@ -19,7 +19,7 @@ import pa_build as pb
 import tpl_base as base
 from app_kit import H, P, T, V, alert_dialog, avatar, card_props, child, fit, height_of, icon_button, overlay, rule, tab_bar
 from tpl_base import both, fx_text, q, set_props, slug, stretch, total
-from tpl_entity import _OPEN as OPEN, TONES, WRITE_MODE, Entity, check_condition
+from tpl_entity import _OPEN as OPEN, WRITE_MODE, Entity, check_condition
 
 ICONS = {}      # every icon it uses is already in app_kit.ICONS
 
@@ -197,8 +197,6 @@ def _heading(e, status, form, texts, only_phone=False):
         # Its half of the row, or what the other button leaves free.
         others = "".join(f" - If({can}, {width + 8}, 0)" for n, (can, width, _) in enumerate(buttons) if n != i)
         base.cap_button(node, f"Max((Parent.Width - {8 * len(buttons)}) / {len(buttons)}, Parent.Width - 8{others})", 0)
-    red = TONES["danger"][0]        # Danger.Base is under 4.5:1 on its pressed fill
-    set_props(next(n for n in base.walk(nodes[0]) if n["name"] == "btnDelete"), Color=red, HoverColor=red, PressedColor=red)
     room = " + ".join(f"If({can}, {width + 8}, 0)" for can, width, _ in buttons)
     actions = child(H("conActions", nodes, 8, h=40, w=f"Min({room}, {limit})" if crowded else room, pad=(2, 2, 2, 2)), 0)
     set_props(actions, Visible=" || ".join(f"({can})" for can, _, _ in buttons),
@@ -558,8 +556,6 @@ def detail_dialog(entity, *, form="screen", texts=None):
 
     delete, edit = e.texts["delete"], texts["edit_action"]
     erase = icon_button("Delete", "Del", delete, e.open_delete(OPEN), "dangerOutline", base.button_width(delete, 112))
-    red = TONES["danger"][0]
-    set_props(next(n for n in base.walk(erase) if n["name"] == "btnDelete"), Color=red, HoverColor=red, PressedColor=red)
     buttons, can = [(erase, e.can_delete)], [e.can_delete]
     if form:
         change = icon_button("Edit", "EditInk", edit, f"Set({e.var('View')}, false); {e.open_edit(OPEN, form)}", "outline",

@@ -15,6 +15,7 @@ import re
 import app_kit as kit
 import pa_build as pb
 import tpl_base as base
+import tpl_money
 from app_kit import H, P, T, V, card_props, child, fit, height_of, overlay, rule
 from shadcn_boards import NEUTRAL, TONES
 from tpl_base import q, set_props, stretch
@@ -259,6 +260,10 @@ class Waiting:
         chosen = {name for name in (where or {}) if not isinstance(where[name], (list, tuple))}
         first = [f for f in entity.fields if f.name == name]
         rest = [f for f in entity.fields if f not in (*fixed, entity.status, *first) and f.kind != "long" and f.name not in chosen]
+        # The rows have no header: a second date would not say which one it is, and the amount decides what goes first.
+        if first and first[0].kind == "date":
+            rest = [f for f in rest if f.kind != "date"]
+        rest.sort(key=lambda f: not f.style or f.style == tpl_money.PERCENT)
         many = isinstance((where or {}).get(entity.status.name if entity.status else ""), (list, tuple)) or entity.status and entity.status.name not in chosen
         status = [entity.status] if entity.status and many and entity.status not in fixed else []
         named = {f.name: f for f in (*fixed, *first, *rest)}

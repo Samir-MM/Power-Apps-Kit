@@ -71,13 +71,16 @@ class Templates(unittest.TestCase):
         self.assertIn(f"{len(ui.library)} entries in {len({entry[0] for entry in ui.library.values()})} sections", text)
         for name, tables in ui.boards.samples.items():
             for key in tables:
-                self.assertIn(f"| `{name}` | `{key}` |", text)
+                if key in ("accent", "better", "motion", "unit"):      # single values: one row for all the charts that take it
+                    self.assertRegex(text, rf"\| `{key}` \| [^|]*`{name}`")
+                else:
+                    self.assertIn(f"| `{name}` | `{key}` |", text)
 
     def test_the_guides_say_when_to_use_every_component(self):
-        choose = (CORE / "references/shadcn.md").read_text(encoding="utf-8").split("## Which one to use")[1].split("\n## ")[0]
+        usage = (CORE / "library/components/usage.txt").read_text(encoding="utf-8")
         roles = (CORE / "references/catalog.md").read_text(encoding="utf-8")
         for name in NAMES:
-            self.assertIn(f"`{name}`", choose, name)
+            self.assertIn(f"\n{name} |", usage)
             self.assertIn(f"`{name}`", roles, name)
 
     def test_the_kit_adapter_passes_the_data(self):

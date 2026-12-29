@@ -255,7 +255,7 @@ def app_state(look, icons=None, *, people, extra_field, tester, versions=(), scr
     history = kit.sample_table(versions or [dict(Version="", Fecha="2000-01-01", Tipo="", Cambios=[""])])
     shared = {
         "appAvatarColors": kit.avatar_palette(),
-        "appVersions": history if versions else f"Filter({history}, false)",
+        "appVersions": history if versions else f"FirstN({history}, 0)",
         "latestVersions": "Sort(appVersions, Fecha, SortOrder.Descending)",
         "varMe": "User()",
         "myEmail": "Lower(Trim(varMe.Email))",
@@ -936,7 +936,7 @@ def table_row(columns, lead_field, status, w, end):
         kids.append(node if lead else set_props(node, Visible=f"!({FOLD})"))
     if extra:
         value, shown = _second_line(extra)
-        more = kit.TX("lblMore", "", "Caption", 16, 39, f"{w} - {16 + end}")
+        more = kit.TX("lblMore", "", "Caption", 16, f"{row} - 29", f"{w} - {16 + end}")
         kids.append(set_props(more, Visible=FOLD, AccessibleLabel=value, Text=shown))
     return row, kids, places
 
