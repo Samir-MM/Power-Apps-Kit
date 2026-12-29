@@ -2,7 +2,7 @@
 
 Get the latest version with `npx skills update powerapps-builder -g`. Older versions: see [Upgrading](#upgrading).
 
-## 5.8.0 (unreleased)
+## Unreleased
 
 For apps with several sections, roles and lists. An app of one or two screens comes out with the same screens and controls as before; only the tones of its brand change.
 
