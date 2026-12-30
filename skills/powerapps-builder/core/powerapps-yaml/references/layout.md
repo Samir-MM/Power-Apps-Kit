@@ -373,5 +373,5 @@ A replica of a desktop design must still fill the screen (a fixed 980×700 frame
 1. In Studio, set Settings > Display > App layout = **Adaptable**. This app setting is not part of the YAML; tell the user to set it.
 2. Read the breakpoint from the screen: `scrName.Size` is 1 Small (< 600 px), 2 Medium (< 900), 3 Large (< 1200) or 4 ExtraLarge. Compare it with `ScreenSize.Small` .. `ScreenSize.ExtraLarge`.
 3. Columns per breakpoint: `=Switch(scrName.Size, ScreenSize.Small, 1, ScreenSize.Medium, 2, 4)`. Card width in a wrapping row: `=(Parent.Width - paddingLeftRight - gap * (n - 1)) / n`, with `FillPortions: =0`.
-4. Hide the sidebar below Large and show a hamburger icon that toggles a variable: `Visible: =scrName.Size >= ScreenSize.Large || varMenuOpen`.
+4. Hide the sidebar below Large and show a hamburger icon, first in the top bar and at the left, that toggles a variable: `Visible: =scrName.Size >= ScreenSize.Large || varMenuOpen`.
 5. Check the canvas at Studio's size buttons (600×768, 900×768, 1200×768) and in the preview with a phone preset.

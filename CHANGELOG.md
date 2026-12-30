@@ -2,6 +2,12 @@
 
 Get the latest version with `npx skills update powerapps-builder -g`. Older versions: see [Upgrading](#upgrading).
 
+## [5.8.1](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.8.1) - 2026-12-29
+
+### Added
+
+- **The menu button stays where its menu opens.** With the side menu hidden, some apps showed the button that brings it back at the far right of the bar. The validator now reports it and the guide says where it goes.
+
 ## [5.8.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.8.0) - 2026-12-28
 
 For apps with several sections, roles and lists. An app of one or two screens comes out with the same screens and controls as before; only the tones of its brand change.

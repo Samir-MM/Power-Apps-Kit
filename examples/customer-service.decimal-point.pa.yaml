@@ -2324,38 +2324,6 @@ Screens:
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.Stretch
                       Children:
-                        - imgCustomersPhoneLogo:
-                            Control: Image@2.2.3
-                            Properties:
-                              AccessibleLabel: =""
-                              BorderThickness: =0
-                              FocusedBorderThickness: =0
-                              Image: =varIcons.LogoMark
-                              Width: =28
-                              Height: =28
-                              FillPortions: =0
-                              LayoutMinWidth: =0
-                              LayoutMinHeight: =0
-                        - lblCustomersPhoneBrand:
-                            Control: ModernText@1.0.2
-                            Properties:
-                              Text: ="Deskly"
-                              AutoHeight: =false
-                              Size: =varTheme.Text.Subheading.Size
-                              Color: =varTheme.Text.Subheading.Color
-                              Font: =varTheme.Font
-                              FontWeight: =varTheme.Text.Subheading.Weight
-                              Align: =Align.Left
-                              Height: =24
-                              Wrap: =false
-                              PaddingTop: =0
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              FillPortions: =1
-                              LayoutMinWidth: =0
-                              LayoutMinHeight: =0
-                              AccessibleLabel: =Self.Text
                         - conCustomersPhoneMenu:
                             Control: GroupContainer@1.5.0
                             Variant: ManualLayout
@@ -2419,6 +2387,38 @@ Screens:
                                     Height: =Parent.Height - 2
                                     DisabledColor: =RGBA(0,0,0,0)
                                     TabIndex: =0
+                        - imgCustomersPhoneLogo:
+                            Control: Image@2.2.3
+                            Properties:
+                              AccessibleLabel: =""
+                              BorderThickness: =0
+                              FocusedBorderThickness: =0
+                              Image: =varIcons.LogoMark
+                              Width: =28
+                              Height: =28
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                        - lblCustomersPhoneBrand:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              Text: ="Deskly"
+                              AutoHeight: =false
+                              Size: =varTheme.Text.Subheading.Size
+                              Color: =varTheme.Text.Subheading.Color
+                              Font: =varTheme.Font
+                              FontWeight: =varTheme.Text.Subheading.Weight
+                              Align: =Align.Left
+                              Height: =24
+                              Wrap: =false
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              FillPortions: =1
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AccessibleLabel: =Self.Text
                   - conCustomersPage:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
@@ -8432,38 +8432,6 @@ Screens:
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.Stretch
                       Children:
-                        - imgCustomerPhoneLogo:
-                            Control: Image@2.2.3
-                            Properties:
-                              AccessibleLabel: =""
-                              BorderThickness: =0
-                              FocusedBorderThickness: =0
-                              Image: =varIcons.LogoMark
-                              Width: =28
-                              Height: =28
-                              FillPortions: =0
-                              LayoutMinWidth: =0
-                              LayoutMinHeight: =0
-                        - lblCustomerPhoneBrand:
-                            Control: ModernText@1.0.2
-                            Properties:
-                              Text: ="Deskly"
-                              AutoHeight: =false
-                              Size: =varTheme.Text.Subheading.Size
-                              Color: =varTheme.Text.Subheading.Color
-                              Font: =varTheme.Font
-                              FontWeight: =varTheme.Text.Subheading.Weight
-                              Align: =Align.Left
-                              Height: =24
-                              Wrap: =false
-                              PaddingTop: =0
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              FillPortions: =1
-                              LayoutMinWidth: =0
-                              LayoutMinHeight: =0
-                              AccessibleLabel: =Self.Text
                         - conCustomerPhoneMenu:
                             Control: GroupContainer@1.5.0
                             Variant: ManualLayout
@@ -8527,6 +8495,38 @@ Screens:
                                     Height: =Parent.Height - 2
                                     DisabledColor: =RGBA(0,0,0,0)
                                     TabIndex: =0
+                        - imgCustomerPhoneLogo:
+                            Control: Image@2.2.3
+                            Properties:
+                              AccessibleLabel: =""
+                              BorderThickness: =0
+                              FocusedBorderThickness: =0
+                              Image: =varIcons.LogoMark
+                              Width: =28
+                              Height: =28
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                        - lblCustomerPhoneBrand:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              Text: ="Deskly"
+                              AutoHeight: =false
+                              Size: =varTheme.Text.Subheading.Size
+                              Color: =varTheme.Text.Subheading.Color
+                              Font: =varTheme.Font
+                              FontWeight: =varTheme.Text.Subheading.Weight
+                              Align: =Align.Left
+                              Height: =24
+                              Wrap: =false
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              FillPortions: =1
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AccessibleLabel: =Self.Text
                   - conCustomerPage:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout

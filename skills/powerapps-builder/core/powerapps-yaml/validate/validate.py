@@ -516,6 +516,7 @@ def validate(path, catalog, context, require_components=False, source=None, list
         rep.run("Architecture", check_template_looks, _control_index(root), rep)
     rep.run("Architecture", check_table_finish, _control_index(root), types, rep)
     rep.run("Accessibility", check_brand_targets, root, rep)
+    rep.run("YAML/layout", check_menu_opener, root, rep)
     rep.run("Performance", check_performance, root, rep, path, source, lists)
     return rep
 
@@ -3548,6 +3549,74 @@ def check_brand_targets(root, rep):
                 walk(v)
 
     walk(root)
+
+
+def check_menu_opener(root, rep):
+    """The button that shows a navigation menu sits where the menu opens (user review, 2026-12-29: with the side menu
+    hidden, the title of the bar took the free width and pushed the button to the far right, away from its menu).
+    A menu is a container on the left edge that shows with a variable and navigates; its button is any other that
+    turns that variable on."""
+
+    def items(body):
+        children = body_get(body, "Children")
+        for item in children.value if isinstance(children, yaml.SequenceNode) else ():
+            if isinstance(item, yaml.MappingNode) and item.value:
+                yield item.value[0]
+
+    def value(body, name):
+        return body_value(body_get(body, "Properties"), name) or ""
+
+    def navigates(body):
+        return "Navigate(" in value(body, "OnSelect") or any(navigates(child) for _, child in items(body))
+
+    def on_the_left(body):
+        x = rep.number(value(body, "X") or None)
+        return x is not None and x <= 32 and value(body, "Width").replace(" ", "") not in ("", "=Parent.Width", "=App.Width")
+
+    def menus(body, shown=""):
+        """(condition that shows it, container) of every menu on the left edge; a layer passes its condition to its card."""
+        for _, child in items(body):
+            if not (body_value(child, "Control") or "").startswith("GroupContainer@"):
+                continue
+            seen = f"{shown} {value(child, 'Visible')}"
+            if on_the_left(child) and re.search(r"\bvar\w+", seen) and navigates(child):
+                yield seen, child
+            else:
+                yield from menus(child, seen)
+
+    def pushed(body, index, siblings):
+        """What sends this child of a horizontal row, or of a manual container, to the right."""
+        child = siblings[index][1]
+        if body_value(body, "Variant") == "ManualLayout":
+            return "its X counts from the right edge" if re.match(r"=\(?\s*(Parent|App)\.Width\s*-(?!\s*Self\.Width\s*\)\s*/)", value(child, "X")) else ""
+        if value(body, "LayoutDirection") != "=LayoutDirection.Horizontal":
+            return ""
+        justify = value(body, "LayoutJustifyContent")
+        if justify.endswith(".End") or (index and justify.endswith(".SpaceBetween")):
+            return f"LayoutJustifyContent is {justify.rsplit('.', 1)[-1]}"
+        for key, before in siblings[:index]:
+            if value(before, "FillPortions").replace(" ", "") not in ("", "=0"):
+                return f"'{key.value}' takes the free width before it"
+        return ""
+
+    def openers(body, found, reason=""):
+        siblings = list(items(body))
+        for index, (key, child) in enumerate(siblings):
+            if any(child is menu for _, menu in found):
+                continue
+            why = reason or pushed(body, index, siblings)
+            for name, target in re.findall(r"\bSet\(\s*(var\w+)\s*,\s*(true|!\s*var\w+)\s*\)", value(child, "OnSelect")) if why else ():
+                if target.lstrip("! ") in ("true", name) and any(re.search(rf"\b{name}\b", shown) for shown, _ in found):
+                    rep.error(line_of(key), f"'{key.value}': opens the menu of the left edge from the right of its bar ({why}). "
+                              "Put it first in the row, before the title (references/ux-principles.md, section 3)")
+                    break
+            openers(child, found, why)
+
+    screens = body_get(root, "Screens")
+    for body in [s for _, s in screens.value] if isinstance(screens, yaml.MappingNode) else [yaml.MappingNode("", [(yaml.ScalarNode("", "Children"), root)])]:
+        found = list(menus(body))
+        if found:
+            openers(body, found)
 
 
 def check_row_pills(body, rep):
