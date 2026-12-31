@@ -121,7 +121,7 @@ RecordPreview | read | look at a record without losing the list | the record has
 RecordStrip | read | the three to five facts that identify an open record | more than six facts | DataCardDetails | datos clave, cabecera |
 DataCardDetails | read | the facts of a record in a side column, with actions | the top of a page | RecordStrip | ficha, datos del registro | detail
 DataCard | read | the summary of a project with one action | facts in label and value | DataCardDetails | ficha del proyecto |
-Timeline | read | what happened to a record, in order, and who did it | what will happen | Gantt | historial, bitácora, cambios, auditoría |
+Timeline | read | what happened to a record, in order, and who did it | what will happen, or more than some ten changes | Gantt, ActivityHistory | historial corto, bitácora, cambios, auditoría |
 Accordion | read | questions and answers, or help, one at a time | content everybody has to read | Typography | preguntas frecuentes, plegable |
 AccordionMultiple | read | the same when two answers are read together | content everybody has to read | Accordion | varias respuestas abiertas |
 AccordionSettings | read | many settings by family | a few settings | SwitchList | configuración plegable |
@@ -173,6 +173,8 @@ Marker | state | a date or an event between messages | a title of a section | Se
 # plan
 EventCalendar | plan | what happens each day of a month | the person fills in one date | DatePicker | calendario, eventos, turnos, vacaciones |
 Gantt | plan | tasks with start, end and progress, to read | people move the dates by hand | EventCalendar | cronograma, plan, proyecto |
+ArchitectureDiagram | plan | draw how the parts of a system connect, and keep it up to date | an ordered process of a few steps, or more than some thirty parts | Stepper | arquitectura, diagrama, nodos, flechas, infraestructura, servidores, zonas, flujo de sistemas |
+ArchitectureDiagramPaper | plan | the same diagram on the sheet that is printed or saved as PDF | on a screen that people use | ArchitectureDiagram | arquitectura en PDF, imprimir diagrama, exportar |
 TaskCard | plan | one task with its person and its end | many tasks | KanbanBoard | tarea, pendiente |
 ApprovalCard | plan | one request to approve, with what is needed to decide | many requests, decided from the list | TableCompact | aprobar, rechazar, solicitud |
 # inform
@@ -243,3 +245,4 @@ ShellSplit | structure | a list and its record side by side, all day long (inbox
 EmailLineItems | mail | a mail with lines and a total | a mail without lines | EmailTicket | correo con detalle, cotización |
 EmailTicket | mail | a mail that tells the state of a request | several requests | EmailLineItems | correo de solicitud |
 EmailReminder | mail | a mail that asks for something with a date | news that ask for nothing | EmailTicket | recordatorio, vencimiento |
+ActivityHistory | read | review a long history of changes and comments, by date and by kind | fewer than some ten changes, or figures over time | Timeline | historial, historia de actividad, registro de cambios, auditoría, comentarios, quién cambió qué |

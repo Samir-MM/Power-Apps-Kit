@@ -517,6 +517,7 @@ def validate(path, catalog, context, require_components=False, source=None, list
     rep.run("Architecture", check_table_finish, _control_index(root), types, rep)
     rep.run("Accessibility", check_brand_targets, root, rep)
     rep.run("YAML/layout", check_menu_opener, root, rep)
+    rep.run("YAML/layout", check_print, root, rep)
     rep.run("Performance", check_performance, root, rep, path, source, lists)
     return rep
 
@@ -3006,6 +3007,33 @@ def check_switching_row(root, rep):
                                "Start, Center or End on it (app_kit.child(node, fp, \"End\"))")
 
 
+def check_print(root, rep):
+    """Print() prints the whole open screen, buttons included, at the size of the window (Studio 2026-12-31). A screen that
+    calls it is made for that: it takes the size of a sheet and hides its buttons while Printing is true."""
+    def formulas(body):
+        props = body_get(body, "Properties")
+        yield from ((key.value, value) for key, value in (props.value if isinstance(props, yaml.MappingNode) else ()) if isinstance(value, yaml.ScalarNode))
+        children = body_get(body, "Children")
+        for item in children.value if isinstance(children, yaml.SequenceNode) else ():
+            if isinstance(item, yaml.MappingNode) and item.value:
+                yield from formulas(item.value[0][1])
+
+    screens = body_get(root, "Screens")
+    for key, body in screens.value if isinstance(screens, yaml.MappingNode) else ():
+        own = list(formulas(body))
+        calls = [value for _, value in own if re.search(r"(?<![\w.])Print\(\s*\)", _code_only(value.value))]
+        if not calls:
+            continue
+        waits = rf"(?:\b{re.escape(key.value)}|\bParent|\bSelf)\.Printing\b"
+        size = [body_value(body_get(body, "Properties"), side) or "" for side in ("Width", "Height")]
+        lacks = [text for text, missing in (
+            ("Width and Height of the sheet", not all(re.search(waits, value) for value in size)),
+            ("buttons hidden", not any(name == "Visible" and re.search(waits, value.value) for name, value in own))) if missing]
+        if lacks:
+            rep.warn(calls[0].start_mark.line + 1, f"'{key.value}' calls Print() and is not prepared for it: missing {' and '.join(lacks)} "
+                     f"while {key.value}.Printing is true. Print from a screen of its own: app_kit.print_sheet (references/print-pdf.md)")
+
+
 def check_scroll_end(root, rep):
     """The end of a scrolling page keeps no bottom padding in Studio: the last section touched the bottom of every
     page while PaddingBottom was 32 (Studio 2026-12-18). A page that fills the screen and scrolls ends
@@ -3657,7 +3685,8 @@ def check_paste_geometry(key, ctl, values, edge, rep):
     - Gallery TemplateSize is read with the user's list separator: If(x, 56, 178) failed with "Comma" where
       "ParenClose" was expected, while the same commas worked in every other property. Comma-free formulas
       (galStats.Width / 4) came back from Studio unchanged.
-    - A one-line ModernText shorter than 1.5 x its Size shows a small scrollbar (catalog note on ModernText).
+    - A one-line ModernText shorter than 1.5 x its Size shows a small scrollbar (catalog note on ModernText). So does one
+      that wraps and is a few pixels short of two lines: 38 for Size 13 (Studio 2026-12-31).
     - Width =Parent.Width inside a padded AutoLayout parent covers the padding: the selected menu row of the
       sidebar touched its right edge."""
     line = key.start_mark.line + 1
@@ -3673,6 +3702,13 @@ def check_paste_geometry(key, ctl, values, edge, rep):
         if height is not None and size is not None and height < 1.5 * size - 0.01:
             rep.warn(line, f"'{key.value}': Height {height:g} is below 1.5 x Size {size:g} ({1.5 * size:g} px), "
                            "so the text shows a scrollbar; make it taller or set AutoHeight")
+        elif size and (values.get("Wrap") or "").strip() == "=true":
+            # the height itself, or the ones an If chooses from
+            branches = [height] if height is not None else [float(n) for n in re.findall(r",\s*(\d+(?:\.\d+)?)\s*(?=[,)])", values.get("Height") or "")]
+            short = [n for n in branches if 1.7 <= n / (1.5 * size) < 2 - 0.001]
+            if short:
+                rep.warn(line, f"'{key.value}': Height {short[0]:g} is just below two lines of Size {size:g} ({3 * size:g} px), "
+                               "so a text that wraps shows a scrollbar; make it taller or set AutoHeight")
     if edge is not None and edge[0] == "AutoLayout":
         _, pname, (top, right, bottom, left) = edge
         for prop, whole, pad in (("Width", "=Parent.Width", right + left), ("Height", "=Parent.Height", top + bottom)):

@@ -3199,11 +3199,15 @@ import shadcn_patterns as patterns
 import shadcn_boards as boards
 import shadcn_panels as panels
 import shadcn_charts as charts
+import shadcn_diagrams as diagrams
+import shadcn_activity as activity
 
 patterns.register(sys.modules[__name__])
 pieces = boards.register(sys.modules[__name__])
 panels.register(sys.modules[__name__], pieces)
 charts.register(sys.modules[__name__], pieces)
+diagrams.register(sys.modules[__name__], pieces)
+activity.register(sys.modules[__name__], pieces)
 
 variants = {}
 for family, options in {
@@ -3246,6 +3250,7 @@ for family, options in {
     "FilterBar": "Chips",
     "DataCard": "Details",
     "ColumnChart": "Single",
+    "ArchitectureDiagram": "Paper",
 }.items():
     variants[family] = {opt.lower(): family + opt for opt in options.split()}
 variants["Button"]["icon"] = "ButtonIcon"

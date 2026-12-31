@@ -1,6 +1,6 @@
 # Component library (`library/components/shadcn.py`)
 
-224 ready-made components in a shadcn/ui style. Every template is validated and was reviewed in Studio. Every control of an app comes from here (`GUIDE.md`, "Library components only"). Customize color, size and style through `theme`, `variant`, `size`, `width`, `height` and `overrides`. A control is built by hand only when no component can be used, composed, adapted or customized for its role, marked `pa_build.custom(node, reason)` with the components tried.
+227 ready-made components in a shadcn/ui style. Every template is validated and was reviewed in Studio. Every control of an app comes from here (`GUIDE.md`, "Library components only"). Customize color, size and style through `theme`, `variant`, `size`, `width`, `height` and `overrides`. A control is built by hand only when no component can be used, composed, adapted or customized for its role, marked `pa_build.custom(node, reason)` with the components tried.
 
 The library is built on `build/pa_build.py` (`shadcn` imports it), so its output follows the same house rules and passes `validate.py --strict`.
 
@@ -73,7 +73,7 @@ Sidebars, navigation menus and `Shell*` roots ignore the centering and take `chi
 
 ## Which one to use
 
-224 entries in 27 sections. Start from what the person does with the data and ask for it: `python3 library/components/choose.py <words of the need>`, for example `choose.py aprobar solicitudes`, answers what to use, when not and what to use instead; `--job compare` lists all the ones of a job. For an app with several sections read `complex-ui.md` first.
+227 entries in 29 sections. Start from what the person does with the data and ask for it: `python3 library/components/choose.py <words of the need>`, for example `choose.py aprobar solicitudes`, answers what to use, when not and what to use instead; `--job compare` lists all the ones of a job. For an app with several sections read `complex-ui.md` first.
 
 What a component is and does: `python3 library/components/shadcn.py NAME --describe`; without a name it lists them all by section. Names that are variants (`ButtonOutline`) can also be built as `component("Button", ..., variant="outline")`. Only the names under "Your own data" take `data`.
 
@@ -126,7 +126,7 @@ nodes = ui("Button", "ScrOrdersSave", text="Save", action="Set(varOrderSaved, tr
 
 ## Your own data
 
-The components of `shadcn_boards.py`, `shadcn_panels.py` and `shadcn_charts.py` take their rows through `data`, so a template needs no edits to show real records:
+The components of `shadcn_boards.py`, `shadcn_panels.py`, `shadcn_charts.py`, `shadcn_diagrams.py` and `shadcn_activity.py` take their rows through `data`, so a template needs no edits to show real records:
 
 ```python
 shadcn.component("KanbanBoard", "ScrTasksBoard", layout=True, theme={"primary": "varTheme.Color.Primary.Base"},
@@ -166,6 +166,13 @@ Give the expression the same columns. Rename the ones of your source with `Renam
 | `KanbanBoard` | `tasks` | `Id`, `Title`, `Stage`, `Owner`, `Due`, `Priority`, `Tone` |
 | `EventCalendar` | `events` | `Id`, `Title`, `Day`, `Slot`, `Place`, `Tone` |
 | `Gantt` | `plan` | `Id`, `Title`, `Owner`, `StartOn`, `EndOn`, `Done`, `Tone` |
+| `ArchitectureDiagram` | `nodes` | `Id`, `Title`, `Detail`, `Kind`, `Col`, `Row`, `Origins`, `Zone`, `ZoneColor` |
+| `ArchitectureDiagram` | `kinds` | `Kind`, `Glyph` |
+| `ArchitectureDiagram` | `editable` | Not a table: a true or false formula. False leaves it to read |
+| `ArchitectureDiagramPaper` | `nodes` | the same as in `ArchitectureDiagram` |
+| `ArchitectureDiagramPaper` | `kinds` | the same as in `ArchitectureDiagram` |
+| `ActivityHistory` | `changes` | `Id` (from 1), `Date` (with its time), `Person`, `Kind`, `Detail` |
+| `ActivityHistory` | `kinds` | `Kind`, `Group` (its tab), `Glyph`, `Color` (`"#1D4ED8"`), `Comment` (true draws the text in a box) |
 | `SlotPicker` | `slots` | `Slot` |
 | `SlotPicker` | `booked` | `Day`, `Slot` |
 | `SplitButtonJoined` | `options` | `Title`, `Glyph` |
@@ -191,6 +198,10 @@ Some charts also take single values in `data`, not tables:
 - `Path` in `Tree` is the position of the node, with a slash after each level: `"1/"`, `"1/2/"`, `"1/2/1/"`. Sort the source by it.
 - `Idx` gives the order. `Id` must be unique.
 - Moves in `KanbanBoard`, bookings in `SlotPicker` and removed files in `AttachmentTypes` stay in local collections (`colSdMoves` and similar). Add the `Patch` or `Remove` of your source to that button's `OnSelect` with `overrides`.
+- `ArchitectureDiagram` places each element by `Col` and `Row` (1 to 10, never two in one cell). `Origins` holds the `Id` of the elements its arrows come from, between bars: `"|2|5|"`, or `"|"` for none. The lines draw themselves. Elements with the same `Zone` share a box, so keep them together in the grid; `ZoneColor` is `azul`, `verde`, `morado`, `naranja`, `rojo` or `gris`. Give `kinds` your own logos: a `Kind` and its image.
+- What people change in `ArchitectureDiagram` stays in `col<Instance>Nodes`, and `var<Instance>Edited` turns true. To keep it in your list, override `btnSdSave` and `btnSdDrop` with your save and delete functions, leave that variable alone and close with `Set(var<Instance>Open, false)`; the diagram then reads your source again. The values of the form: `txtSdTitle`, `txtSdDetail`, `drpSdKind`, `drpSdCol`, `drpSdRow`, `txtSdZone`, `varSdOrigins` and `lblSdTone` (the color). `varSdNode.Id` is blank for a new element. The color belongs to the zone: write it on all its elements. When one is deleted, take its `Id` out of the `Origins` of the others.
+- `ArchitectureDiagramPaper` goes inside `app_kit.print_sheet` (`print-pdf.md`).
+- `ActivityHistory` puts the changes in order and groups them: Hoy, Ayer, Últimos 7 días and then each month by its name, with the year when it is another one. The tabs come from the `Group` of `kinds`, five or fewer. It shows 15 changes and adds 15 with its button. Pass only the changes of the open record: `data={"changes": "Filter(colHistorial, ...)"}`; a list keeps one row for each change, written by the function that saves the record. To open the section of a change when it is touched, override `btnSdChange`: its `Visible` and its `OnSelect`.
 - Give the shortcuts of `LauncherGrid` and the menu of `DataCardDetails` their real action: `overrides={"btnSdLink": {"OnSelect": "=Navigate(...)"}}` and `btnSdItem`. The samples only store the choice or show a notice.
 - In the notes below `<Instance>` is the `instance` you give. `SplitButtonJoined` stores the chosen `Title` in `var<Instance>Choice`; give `btnSdMain` and `btnSdOption` their real action.
 - `DateFilter` stores the day in `var<Instance>Day`, blank for all. Filter your list with `Filter(colOrders, IsBlank(var<Instance>Day) || Day = var<Instance>Day)`. `Day` must be a date without time (`DateValue`). The months go from the first record to the last one and include today, so due dates work.

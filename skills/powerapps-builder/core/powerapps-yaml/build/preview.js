@@ -691,6 +691,7 @@ const FUNCTIONS = {
   Notify(app, [text, kind], c) { app.host.notify(str(app.eval(text, c)), kind ? str(app.eval(kind, c)).split(".")[1] : "Information"); return true; },
   Launch(app, [url], c) { app.host.launch(str(app.eval(url, c))); return true; },
   Copy(app, [text], c) { app.host.copy(str(app.eval(text, c))); return true; },
+  Print(app) { app.host.launch("Print()"); return true; },      // the dialog of the browser, over the app in the player
   Exit(app) { app.host.launch("Exit()"); return true; },
   GUID: () => crypto.randomUUID(),
   Refresh: () => true, Select: () => true, SetFocus: () => true,
@@ -878,10 +879,34 @@ class Page {
         made.after(made.choices = document.createElement("datalist"));
         made.setAttribute("list", made.choices.id = "list-" + key.replace(/\W/g, "-"));
         this.frame.append(made.choices);
+        const pick = item => { app.state.set(app.id(node, made.around), item); this.act(node, made.around, "OnChange"); };
+        // Several picks: a list with a box beside each item stays open until the focus leaves it, as in Studio.
+        const list = made.boxes = document.createElement("div");
+        list.setAttribute("role", "listbox"); list.setAttribute("aria-multiselectable", "true"); list.hidden = true;
+        Object.assign(list.style, { position: "fixed", zIndex: 99999, maxHeight: "240px", overflow: "auto", background: "#fff", color: "#171717", border: "1px solid #d4d4d4", borderRadius: "8px", boxShadow: "0 8px 24px #0003", padding: "4px", font: "14px 'Segoe UI', system-ui" });
+        document.body.append(list);
+        const open = () => {
+          if (!made.many || made.disabled) return;
+          const at = made.getBoundingClientRect(), had = () => app.get(node, made.around, "SelectedItems") || [], name = item => this.told(node, made.around, item);
+          list.replaceChildren(...made.items.map(item => {
+            const row = document.createElement("label"), box = document.createElement("input");
+            box.type = "checkbox"; box.checked = had().some(one => name(one) === name(item));
+            Object.assign(row.style, { display: "flex", gap: "8px", alignItems: "center", padding: "7px 8px", cursor: "pointer" });
+            box.onchange = () => { pick(box.checked ? [...had(), item] : had().filter(one => name(one) !== name(item))); made.value = had().map(name).join(", "); };
+            row.append(box, name(item)); return row;
+          }));
+          list.hidden = false;
+          const up = at.bottom + list.offsetHeight > innerHeight;
+          Object.assign(list.style, { left: at.left + "px", width: at.width - 10 + "px", top: (up ? at.top - list.offsetHeight - 4 : at.bottom + 4) + "px" });
+        };
+        const away = e => { if (!list.contains(e.relatedTarget) && e.relatedTarget !== made) list.hidden = true; };
+        made.onfocus = made.onclick = open; made.onblur = away; list.addEventListener("focusout", away);
+        list.onmousedown = e => { if (e.target.tagName !== "INPUT") e.preventDefault(); };      // touching a name keeps the list open
+        list.onkeydown = e => { if (e.key === "Escape") { list.hidden = true; made.focus(); list.hidden = true; } };
         made.onchange = () => {
+          if (made.many) return;
           const found = made.items.find(item => this.told(node, made.around, item) === made.value);
-          app.state.set(app.id(node, made.around), found ? [found] : []);
-          this.act(node, made.around, "OnChange");
+          pick(found ? [found] : []);
         };
       });
       written();
@@ -889,7 +914,9 @@ class Page {
       el.items = get("Items") || [];
       const names = el.items.map(item => this.told(node, rows, item)), all = names.join("\n");
       if (el.all !== all) { el.all = all; el.choices.replaceChildren(...names.map(name => { const o = document.createElement("option"); o.value = name; return o; })); }
-      const now = get("Selected"), text = now ? this.told(node, rows, now) : "";
+      el.many = el.readOnly = !!get("SelectMultiple");
+      if (el.many) el.removeAttribute("list");
+      const now = get("Selected"), text = el.many ? (get("SelectedItems") || []).map(item => this.told(node, rows, item)).join(", ") : now ? this.told(node, rows, now) : "";
       if (document.activeElement !== el || !app.state.has(app.id(node, rows))) el.value = text;
       el.placeholder = str(get("InputTextPlaceholder"));
     } else if (type === "Classic/Toggle") {

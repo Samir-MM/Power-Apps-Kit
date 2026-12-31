@@ -17,6 +17,7 @@ For screens built from components or templates, reviews and Studio fixes. An app
 | Which control for an element; its properties, enums and notes | `references/catalog.md`, `catalog/catalog.json` → `controls["<Type>"]` |
 | Containers, responsive, sizes, modals, text, borders, performance | `references/layout.md` |
 | Formulas, delegation, concurrency, reserved names | `references/powerfx.md` |
+| Print a screen or save it as PDF | `references/print-pdf.md` |
 | Tokens, icon sets, startup, entry flow, paste time, centering | `references/design-system.md` |
 | Behavior and copy of an app | `references/ux-principles.md` |
 | Node format, naming, clipboard, Studio messages | `references/yaml-format.md` |

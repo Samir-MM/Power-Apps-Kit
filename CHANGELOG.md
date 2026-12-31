@@ -2,6 +2,21 @@
 
 Get the latest version with `npx skills update powerapps-builder -g`. Older versions: see [Upgrading](#upgrading).
 
+## [5.9.0](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.9.0) - 2026-12-31
+
+### Added
+
+- **Architecture diagram** (`ArchitectureDiagram`): the parts of a system in a grid, with their icon, arrows that draw themselves and colored zones. People touch a free cell to add an element and an element to change it. `ArchitectureDiagramPaper` is the same diagram to print.
+- **Activity history** (`ActivityHistory`): what happened to a record, grouped by day and by month, with an icon for each kind of change, tabs to filter, groups that fold and long comments that open whole. The library has 227 components.
+- **Save a screen as PDF:** `references/print-pdf.md` says when `Print()` is enough, why it needs a screen of its own and what a browser leaves out. `app_kit.print_sheet` writes that screen, and the validator warns about one that prints without being prepared for it.
+
+### Fixed
+
+- The move buttons and dates of `KanbanBoard` and the agenda of `EventCalendar` stay clear of the scrollbar.
+- The text of the red delete buttons can be read in the dark theme.
+- `validate.py` warns about a text that wraps in a height just below two lines, which shows a small scrollbar in Studio.
+- The preview lets you choose several items in a list that accepts more than one, and answers `Print()`.
+
 ## [5.8.1](https://github.com/Samir-MM/Power-Apps-Kit/releases/tag/v5.8.1) - 2026-12-29
 
 ### Added

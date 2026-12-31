@@ -3,7 +3,7 @@ name: powerapps-builder
 description: "Builds Power Apps canvas apps, screens, forms and dashboards as paste-ready .pa.yaml, with an HTML preview to approve first. Use when the user asks for a Power Apps app, screen or form from a brief, image or video; to generate, review, validate or fix .pa.yaml or a Studio paste error; or about control properties, Power Fx, delegation or performance in canvas apps."
 metadata:
   author: "montalvansamir5"
-  version: "5.8.1"
+  version: "5.9.0"
 ---
 
 Install the whole `powerapps-builder` folder; use Python 3 with PyYAML. Paths start here; the YAML guide and its references start at `core/powerapps-yaml/`.
@@ -18,6 +18,7 @@ Install the whole `powerapps-builder` folder; use Python 3 with PyYAML. Paths st
 | Fix a paste error, or change existing YAML | Diagnose the control or formula, change its generator, validate again | `core/powerapps-yaml/GUIDE.md` and the one reference its table names |
 | Validate or review YAML | `python3 core/powerapps-yaml/validate/validate.py --strict <file>`; report, do not edit. With a known source add `--source sharepoint`, `dataverse` or `sql` | the reference each finding names |
 | Power Fx, delegation, performance | Answer from the reference | `core/powerapps-yaml/references/powerfx.md`, `layout.md` |
+| Print a screen, or a PDF button | A screen of its own with `Print()` | `core/powerapps-yaml/references/print-pdf.md` |
 | Real data for an app made from a spec | `app_spec.py sharepoint` | `core/powerapps-yaml/references/app-spec.md` |
 
 Technical requests, fixes and small changes of an existing app skip discovery, inventory and mockups. A project that already has `src/build_app.py` keeps it. Which screens have a template: `core/powerapps-yaml/references/templates.md`.

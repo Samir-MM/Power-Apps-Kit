@@ -442,6 +442,8 @@ def UI(name, instance, **options):
             step = _RADIUS_STEPS.get(p.get(corner))
             if step and f"={2 * int(p[corner][1:])}" not in (p.get("Width"), p.get("Height")):
                 p[corner] = step
+        if pb.THEME and p.get("Fill") == "=" + DANGER and p.get("Color") == "=varTheme.Color.White" and "HoverFill" in p:
+            p.update(_danger_fills(), FocusedBorderColor="=varTheme.Color.White")
     return nodes
 
 # kind -> (library variant of Button, extra theme)
@@ -618,6 +620,32 @@ def row_gutter(gallery, row, margin=6, cols=None):
     cols is the number of cards per line of a wrapped gallery."""
     rows = f"RoundUp({gallery}.AllItemsCount / {cols}, 0)" if cols else f"{gallery}.AllItemsCount"
     return f"If({rows} * ({row}) > {gallery}.Height, {12 + min(margin, 6)}, {margin})"
+
+
+SHEET = (1123, 794)      # horizontal A4 in pixels, as a browser prints it
+PAPER = {"Surface": 'ColorValue("#FFFFFF")', "Ink": 'ColorValue("#171717")', "Muted": 'ColorValue("#525252")'}
+
+
+def print_sheet(name, title, detail, body, back, *, portrait=False, width=None):
+    """The screen that saves something as PDF (references/print-pdf.md): Print() prints the whole open screen, so this one
+    holds only the sheet. name: its screen, such as "scrOrderSheet"; title and detail: text or formulas; body: nodes in light
+    literal colors, with widths taken from the sheet; back: what Volver runs; width: a formula, for more than one A4."""
+    wide, tall = reversed(SHEET) if portrait else SHEET
+    width, printing = width or str(wide), f"{name}.Printing"
+    hint = "En la ventana que se abre, elige Guardar como PDF." if portrait else "En la ventana que se abre, elige Diseño: Horizontal y guarda como PDF."
+    bar = H("conSheetBar", [child(button("btnSheetBack", "Volver", back, "outline", 96), 0), child(P("lblSheetHint", hint, "Muted"), 1),
+                            child(button("btnSheetPrint", "Guardar como PDF", "Print()", "primary", 168), 0)], 12, h=64, pad=(12, 32, 12, 32))
+    bar["props"].update(Fill="=varTheme.Color.Surface", Visible=f"=!{printing}")
+    head = [child(P("lblSheetTitle", title, "Heading"), 0, "Stretch"), child(P("lblSheetDetail", detail, "Muted"), 0, "Stretch")]
+    for line, tone in zip(head, ("Ink", "Muted")):
+        line["props"]["Color"] = "=" + PAPER[tone]
+    paper = V("conSheetPaper", [*head, *body], 12, pad=(28, 32, 20, 32))
+    # On the screen it can be longer than the window; what is out of the sheet is not printed.
+    paper["props"].update(Fill="=" + PAPER["Surface"], LayoutOverflowY=f"=If({printing}, LayoutOverflow.Hide, LayoutOverflow.Scroll)")
+    root = V("conSheetRoot", [child(bar, 0, "Stretch"), child(paper, 1, "Stretch")], 0, x=0, y=0, w="Parent.Width", h="Parent.Height")
+    root["props"]["Fill"] = "=" + PAPER["Surface"]
+    return pb.screen(name, [root], "=" + PAPER["Surface"], width=f"If({printing}, {width}, Max(App.Width, App.MinScreenWidth))",
+                     height=f"If({printing}, RoundDown({width} * {tall} / {wide}, 0), Max(App.Height, App.MinScreenHeight))")
 
 
 def inset_target(node, *, gutter=0):

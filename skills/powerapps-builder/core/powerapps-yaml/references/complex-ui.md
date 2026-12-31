@@ -18,7 +18,7 @@ A complex app is not one with more components. It is one where each person finds
 4. If it says `spec:`, that key of the app spec draws it, with its states, roles and data: never build it by hand.
 5. Write the name in the inventory. `check_inventory.py --plan` prints the same two lines for each component chosen, so read them again there.
 
-All 224 components have their entry. `catalog.json` is another thing: the properties of the controls of Power Apps, which say what can be written and not what should be used.
+All 227 components have their entry. `catalog.json` is another thing: the properties of the controls of Power Apps, which say what can be written and not what should be used.
 
 ## How the frame grows
 

@@ -716,9 +716,10 @@ def _manifest(n, subject, out):
         _manifest(c, subject, out)
 
 
-def screen(screen_name, children, fill="#FFFFFF", on_visible=None, subject=None):
-    """One screen for write_screens."""
-    return {"name": screen_name, "children": children, "fill": fill, "on_visible": on_visible, "subject": subject}
+def screen(screen_name, children, fill="#FFFFFF", on_visible=None, subject=None, width=None, height=None):
+    """One screen for write_screens. width, height: only for a screen with its own size, such as a sheet to print."""
+    return {"name": screen_name, "children": children, "fill": fill, "on_visible": on_visible, "subject": subject,
+            "width": width, "height": height}
 
 
 def write_screens(screens, path):
@@ -728,8 +729,12 @@ def write_screens(screens, path):
     out, total, manifest = ["Screens:"], 0, {}
     for sc in screens:
         lines = [f"  {sc['name']}:", "    Properties:", f"      Fill: {_color(sc['fill'])}"]
+        if sc.get("height"):
+            lines.append(f"      Height: {_value(_f(sc['height']), 6)}")
         if sc["on_visible"]:
             lines.append(f"      OnVisible: {_value('=' + sc['on_visible'], 6)}")
+        if sc.get("width"):
+            lines.append(f"      Width: {_value(_f(sc['width']), 6)}")
         lines.append("    Children:")
         for c in sc["children"]:
             lines += _emit(c, 6, sc["children"])

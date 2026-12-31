@@ -247,7 +247,7 @@ One `Screens:` block may hold several screens; Studio creates them all in one pa
 
 ## Text that must fit
 
-- **One line:** a fixed-height `ModernText` writes `Wrap: =false` (`pa_build.text` does for token sizes): a long value that wraps inside a one-line box shows a scrollbar.
+- **One line:** a fixed-height `ModernText` writes `Wrap: =false` (`pa_build.text` does for token sizes): a long value that wraps inside a one-line box shows a scrollbar. A text of two lines takes 3 x its size, 42 for 14 px: at 38 the scrollbar showed (Studio, 2026-12-31).
 - **Two lines in a card:** a fixed height of 2 × line height, and the value clamped to the characters that fit, `If(Len(t) > n, Left(t, n - 1) & "…", t)` with `n` from the width. An overflowing `ModernText` scrolls instead of clipping.
 - **Wrapping text:** `AutoHeight: =true` with a literal `Size`, never a token Size (`validate.py` errors; `design-system.md`).
 - **Icon and label in one button:** estimate the label at 0.52 × size per character and keep 6–8 px between icon and text; never paste a formula that starts with `=` into `Len(...)` (`validate.py` errors on `(=`).

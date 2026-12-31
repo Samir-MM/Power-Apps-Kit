@@ -106,6 +106,12 @@ class Templates(unittest.TestCase):
         self.assertEqual(target["props"]["Height"], "=Parent.Height - 4")
         self.assertEqual(order[order.index("btnTTask") + 1:], ["conTBack", "conTForward"])
 
+    def test_the_cards_end_before_the_scrollbar(self):
+        """Studio draws the bar over the last 12 px of the row: it covered the date and the arrows of the cards (2026-12-31)."""
+        for component, card, gallery in (("KanbanBoard", "conTTask", "galTCards"), ("EventCalendar", "conTEvent", "galTAgenda")):
+            width = next(n for n in nodes(component) if n["name"] == card)["props"]["Width"]
+            self.assertEqual(width, f"={gallery}.Width - If({gallery}.AllItemsCount * {gallery}.TemplateHeight > {gallery}.Height, 12, 0) - 4")
+
     def test_variants(self):
         for family, variant, name in (("LauncherGrid", "compact", "LauncherGridCompact"), ("FilterBar", "chips", "FilterBarChips"),
                                       ("Attachment", "types", "AttachmentTypes"), ("DataCard", "details", "DataCardDetails")):
@@ -205,6 +211,15 @@ class Behavior(unittest.TestCase):
     def test_horizontal_galleries_report_their_tile_width(self):
         wide, tile = self.run_app("KanbanBoard", "return [get('galTLanes', 'TemplateWidth'), get('recTStep', 'Width')];")
         self.assertEqual(wide, tile)
+
+    def test_a_screen_can_have_its_own_size(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "sheet.pa.yaml"
+            ui.p.write_screens([ui.p.screen("scrSheet", [], width="If(scrSheet.Printing, 1123, App.Width)", height="794"), ui.p.screen("scrPlain", [])], path)
+            sheet, plain = path.read_text(encoding="utf-8").split("  scrPlain:")
+        self.assertIn("Width: =If(scrSheet.Printing, 1123, App.Width)", sheet)
+        self.assertIn("Height: =794", sheet)
+        self.assertNotIn("Width:", plain)
 
 
 if __name__ == "__main__":

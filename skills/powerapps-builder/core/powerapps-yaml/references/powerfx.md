@@ -92,6 +92,10 @@ From Microsoft's [Concurrent](https://learn.microsoft.com/en-us/power-platform/p
 - A save button is disabled while its write runs: `OnSelect: Set(varOrdersSaving, true); IfError(Patch(...), <toast>); Set(varOrdersSaving, false)` and `DisplayMode: If(varOrdersSaving, DisplayMode.Disabled, DisplayMode.Edit)`.
 - Throttling: SharePoint allows 600 calls per connection every 60 seconds. Dataverse allows each user 6,000 requests and 20 minutes of execution in 5 minutes, and 52 at once, then answers 429 with Retry-After. The daily quota is 40,000 requests per user in 24 hours with a Power Apps per-user license and 6,000 with per-app or Microsoft 365 licenses.
 
+## Print or save as PDF
+
+`Print()` needs a screen of its own: `print-pdf.md`.
+
 ## Offline
 
 From Microsoft's [SaveData and LoadData](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-savedata-loaddata) (2025-06-18). [Docs]

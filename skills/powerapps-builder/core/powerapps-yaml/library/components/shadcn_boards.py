@@ -13,6 +13,9 @@ groups = [
     ["KanbanBoard TableCompact"],
     ["EventCalendar"],
     ["Gantt"],
+    ["ArchitectureDiagram"],
+    ["ArchitectureDiagramPaper"],
+    ["ActivityHistory"],
 ]
 # {component: {data key: sample expression}}
 samples = {}
@@ -125,6 +128,11 @@ def register(u):
         """A card inside a gallery cell, 2 px away from its edges so Studio does not cut the border."""
         return p.manual("conSd" + key, kids, 2, 2, w + " - 4", h, fill=fill or (WHITE if frame else None),
                         r=10 if frame else 0, border=EDGE if frame else None)
+
+    def beside_bar(name):
+        """Width of the cards of a list that scrolls: while it does, they end before its bar, which Studio draws over the row."""
+        g = "galSd" + name
+        return f"{g}.Width - If({g}.AllItemsCount * {g}.TemplateHeight > {g}.Height, 12, 0)"
 
     def initials(value):
         return (f'Upper(Left({value}, 1) & If(CountRows(Split({value}, " ")) > 1, '
@@ -477,7 +485,7 @@ def register(u):
         hit("Task", "=ThisItem.Title", "Set(varSdTask, ThisItem.Id)", 9),
         move("Back", -1, "arrow-left", "Retroceder", "Parent.Width - 72"),
         move("Forward", 1, "arrow-right", "Avanzar", "Parent.Width - 40"),
-    ], "galSdCards.Width", 120)], "Tarjetas")
+    ], beside_bar("Cards"), 120)], "Tarjetas")
     edit(cards, X="=6", Y="=46", ShowScrollbar="=true")
     lanes = gallery("Lanes", stages, "recSdStep.Width", 320, "Parent.Height - 24", [p.manual("conSdLane", [
         dot("LaneTone", tone("ThisItem.Tone", 1), 14, 19),
@@ -572,7 +580,7 @@ def register(u):
         text("EventTitle", "=ThisItem.Title", 24, 10, "Parent.Width - 36", 22, 14, INK, True),
         text("EventInfo", '=ThisItem.Slot & " · " & ThisItem.Place', 24, 34, "Parent.Width - 36", 20, 13, SUBTLE),
         hit("Event", "=ThisItem.Title", "Set(varSdEvent, ThisItem.Id)", 9),
-    ], "galSdAgenda.Width", 66)], "Eventos del día", ShowScrollbar="=true")
+    ], beside_bar("Agenda"), 66)], "Eventos del día", ShowScrollbar="=true")
     day_pane = top(box("DayPane", [
         label("DayName", f'=Text({chosen}, "dddd d", "es-PE")', 16, INK, True),
         label("DayCount", f'=If(IsEmpty({agenda}), "Sin eventos este día", "Eventos: " & CountRows({agenda}))', 13,
